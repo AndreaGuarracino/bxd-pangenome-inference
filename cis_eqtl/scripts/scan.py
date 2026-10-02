@@ -86,6 +86,15 @@ with open(f"{OUT}/snps.txt", "w") as o:
 with open(f"{OUT}/samples.txt", "w") as o:
     o.writelines(s + "\n" for s in samples)
 chroms = sorted({c for _, c, _ in markers})
+# GEMMA's own SNP filters: missing <= 5%, maf >= 0.01
+def ok(i):
+    v = [int(G[s][i]) for s in samples if G[s][i] != "NA"]
+    if len(v) < 0.95 * len(samples):
+        return False
+    f = sum(v) / (2 * len(v))
+    return min(f, 1 - f) >= 0.01
+usable = {m for i, (m, _, _) in enumerate(markers) if ok(i)}
+print(f"markers passing GEMMA filters {len(usable)} of {len(markers)}", file=sys.stderr)
 
 
 def gemma(args, tag):
@@ -107,11 +116,12 @@ for c in chroms:
 # one LMM per probe set, on its own chromosome's markers
 res = open(f"{OUT}/scan.tsv", "w")
 res.write("probe\tchr\tmb\tmarker\tmarker_chr\tmarker_mb\tp_lrt\tminus_log10_p\n")
-done = 0
+done, untested = 0, []
 for pr in probes:
     c, p = pos[pr]
-    keep = {m for m, cc, pp in markers if MODE == "all" or (cc == c and abs(pp - p) <= 1_000_000)}
+    keep = {m for m, cc, pp in markers if m in usable and (MODE == "all" or (cc == c and abs(pp - p) <= 1_000_000))}
     if not keep:
+        untested.append(pr)
         continue
     with open(f"{OUT}/ph.txt", "w") as o:
         o.writelines((E[pr][s] if E[pr][s] not in ("", "x") else "NA") + "\n" for s in samples)
@@ -131,6 +141,8 @@ for pr in probes:
             res.write(f"{pr}\t{c}\t{p/1e6:.6f}\t{f[1]}\t{f[0]}\t{int(f[2])/1e6:.6f}\t{pw:.6g}\t{-math.log10(pw) if pw > 0 else 'inf'}\n")
     done += 1
 res.close()
-if done == 0:
-    sys.exit("FATAL: no probe set scanned")
-print(f"scanned {done} probe sets", file=sys.stderr)
+with open(f"{OUT}/untested.txt", "w") as o:
+    o.writelines(p + "\n" for p in untested)
+if done == 0 or done + len(untested) != len(probes):
+    sys.exit(f"FATAL: scanned {done}, untested {len(untested)}, probe sets {len(probes)}")
+print(f"scanned {done} probe sets, untested {len(untested)} (no marker within 1 Mb passes the filters)", file=sys.stderr)

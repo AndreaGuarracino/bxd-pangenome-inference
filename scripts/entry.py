@@ -21,7 +21,7 @@ ori = {}
 for n in P[ref[0]]:
     pos.setdefault(n[1:], p); ori.setdefault(n[1:], n[0]); p += L[n[1:]]
 if p - off != sum(L[n[1:]] for n in P[ref[0]]): sys.exit("FATAL: length")
-win = {n for n in pos if lo <= pos[n] < hi}
+win = {n for n in pos if pos[n] < hi and pos[n] + L[n] > lo}   # overlap, not start
 wbp = sum(L[n] for n in win)
 print(f"{g}: mm10 {ref[0]} length {p-off}; window {lo}-{hi}: {len(win)} nodes {wbp} bp")
 for k, ns in P.items():
