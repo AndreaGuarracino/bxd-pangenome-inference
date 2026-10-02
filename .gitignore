@@ -5,3 +5,4 @@ seg_nodecov/
 seg_patched/
 lift/
 *concordance.tsv
+cis_eqtl/data/
