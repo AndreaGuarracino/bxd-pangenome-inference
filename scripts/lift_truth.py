@@ -1,0 +1,131 @@
+"""Project GeneNetwork SNPs from mm10 to another sample's frame through the graph.
+
+A SNP lifts when the mm10 node holding it is walked exactly once by the target
+sample; its position inside the node carries over, flipped on reverse. SNPs
+landing on a different chromosome are dropped and counted.
+
+Writes two truth files with identical SNP sets: one in the target frame, one
+in mm10, so arms on either reference are scored on the same SNPs.
+Usage: lift_truth.py <graph.gfa[.gz]> <truth.txt> <target_sample> <out_target> <out_mm10>
+"""
+import gzip, re, sys
+from collections import defaultdict
+import numpy as np
+
+GFA, TRUTH, TGT, OUT_T, OUT_M = sys.argv[1:6]
+op = gzip.open if GFA.endswith(".gz") else open
+
+
+def norm(c):
+    """chr1, Chr01, 1 -> 1"""
+    return re.sub(r"^[Cc]hr0*", "", c)
+
+
+head, hdr, rows = [], None, []
+for line in open(TRUTH):
+    if line.startswith(("#", "@")):
+        head.append(line); continue
+    f = line.rstrip("\n").split("\t")
+    if hdr is None:
+        hdr = f; continue
+    rows.append(f)
+snps = defaultdict(list)
+for i, f in enumerate(rows):
+    snps[f[0]].append((int(round(float(f[3]) * 1e6)) - 1, i))   # 0-based
+for c in snps:
+    snps[c].sort()
+print(f"truth SNPs {len(rows)}", file=sys.stderr)
+
+# pass 1: node lengths
+maxid, lens = 0, {}
+with op(GFA, "rt") as fh:
+    for line in fh:
+        if line[0] == "S":
+            f = line.split("\t", 3)
+            lens[int(f[1])] = len(f[2].rstrip("\n"))   # no tags: newline stays in f[2]
+L = np.zeros(max(lens) + 1, dtype=np.int32)
+for k, v in lens.items():
+    L[k] = v
+del lens
+print(f"nodes {len(L) - 1}", file=sys.stderr)
+
+
+def steps(walk):
+    for m in re.finditer(r"([<>])(\d+)", walk):
+        yield int(m.group(2)), m.group(1)
+
+
+# pass 2: SNP -> (node, offset from node start in walk direction, orientation)
+hit = {}
+tvisits, tpos = defaultdict(int), {}
+with op(GFA, "rt") as fh:
+    for line in fh:
+        if line[0] != "W":
+            continue
+        f = line.rstrip("\n").split("\t")
+        samp, contig, start = f[1], f[3], int(f[4])
+        if samp == "mm10":
+            pts = snps.get(norm(contig), [])
+            if not pts:
+                continue
+            ps = [p for p, _ in pts]
+            k = int(np.searchsorted(ps, start))
+            pos = start
+            for n, o in steps(f[6]):
+                l = int(L[n])
+                while k < len(ps) and ps[k] < pos + l:
+                    if ps[k] >= pos:
+                        hit[pts[k][1]] = (n, ps[k] - pos, o)
+                    k += 1
+                pos += l
+                if k >= len(ps):
+                    break
+print(f"SNPs on an mm10 walk {len(hit)}", file=sys.stderr)
+want = {v[0] for v in hit.values()}
+
+# pass 3: target sample positions of those nodes
+with op(GFA, "rt") as fh:
+    for line in fh:
+        if line[0] != "W":
+            continue
+        f = line.rstrip("\n").split("\t")
+        if f[1] != TGT:
+            continue
+        pos = int(f[4])
+        for n, o in steps(f[6]):
+            if n in want:
+                tvisits[n] += 1
+                tpos[n] = (f[3], pos, o)
+            pos += int(L[n])
+        # node lengths must add up to the walk
+        if pos != int(f[5]):
+            sys.exit(f"FATAL: walk {f[1]} {f[3]}:{f[4]}-{f[5]} sums to {pos}")
+
+lifted = {}
+drop = defaultdict(int)
+for i, (n, off, o) in hit.items():
+    if tvisits.get(n, 0) != 1:
+        drop["target visits != 1"] += 1; continue
+    c, p0, ot = tpos[n]
+    if norm(c) != rows[i][0]:
+        drop["other chromosome"] += 1; continue
+    lo = int(L[n])
+    # offset counted along the mm10 walk; convert to forward-strand node offset
+    fo = off if o == ">" else lo - 1 - off
+    lifted[i] = p0 + (fo if ot == ">" else lo - 1 - fo)
+drop["not on an mm10 walk"] = len(rows) - len(hit)
+print(f"lifted {len(lifted)} of {len(rows)}  dropped {dict(drop)}", file=sys.stderr)
+if len(lifted) < 0.9 * len(rows):
+    sys.exit(f"FATAL: only {len(lifted)} of {len(rows)} SNPs lifted to {TGT}")
+
+for path, conv in ((OUT_T, True), (OUT_M, False)):
+    with open(path, "w") as o:
+        o.writelines(head)
+        o.write("\t".join(hdr) + "\n")
+        for i, f in enumerate(rows):
+            if i not in lifted:
+                continue
+            g = list(f)
+            if conv:
+                g[3] = f"{(lifted[i] + 1) / 1e6:.6f}"   # back to 1-based
+            o.write("\t".join(g) + "\n")

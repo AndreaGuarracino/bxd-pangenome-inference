@@ -1,0 +1,340 @@
+--- a/src/recombinator.hpp
++++ b/src/recombinator.hpp
+@@ -600,6 +600,21 @@
+         /// Samples whose haplotypes shouldn't be used, even if they score well.
+         unordered_set<std::string> banned_samples;
+ 
++        // --- per-subchain evidence emit (bxd-typer) ---
++
++        /// Where to write SUBCHAIN_SCORE records. Empty disables the emit.
++        std::string score_output;
++
++        /// Sample names identifying the reference and the two founders.
++        std::string emit_ref_sample, emit_b_sample, emit_d_sample;
++
++        /// Reference kmer sets, loaded once by the caller and borrowed here.
++        /// ref_mm10 splits elsewhere from novel; ref_b and ref_d give the
++        /// paralogy stratum. Null leaves the corresponding split unresolved.
++        const hash_map<Haplotypes::Subchain::kmer_type, size_t>* ref_mm10 = nullptr;
++        const hash_map<Haplotypes::Subchain::kmer_type, size_t>* ref_b = nullptr;
++        const hash_map<Haplotypes::Subchain::kmer_type, size_t>* ref_d = nullptr;
++
+         /// Kmer scoring model used for a chain.
+         enum scoring_model_t {
+             /// Standard model: absent, heterozygous, present, and frequent bands
+@@ -727,6 +742,13 @@
+ 
+ //------------------------------------------------------------------------------
+ 
++//------------------------------------------------------------------------------
++
++// [bxd-typer] Open and close the per-subchain evidence output. Call open before
++// generate_haplotypes() and close after it.
++void bxd_open_score_output(const std::string& path);
++void bxd_close_score_output();
++
+ } // namespace vg
+ 
+ #endif // VG_RECOMBINATOR_HPP_INCLUDED
+--- a/src/recombinator.cpp
++++ b/src/recombinator.cpp
+@@ -6,6 +6,7 @@
+ #include "algorithms/extract_subchain.hpp"
+ 
+ #include <algorithm>
++#include <fstream>
+ #include <cmath>
+ #include <map>
+ 
+@@ -2070,6 +2071,140 @@
+ // Updates statistics with the number of kmers used if provided.
+ // Updates the local haplotypes with scores and ranks in each round of selection
+ // if provided.
++//------------------------------------------------------------------------------
++
++// [bxd-typer] Per-subchain evidence emit.
++//
++// Writes one SUBCHAIN_SCORE record per subchain: the greedy round-0 score for
++// each of the three samples, plus a 24-cell joint table of the discriminating
++// kmers. A kmer discriminates when the two founders disagree on its presence.
++// Absence votes for the OTHER founder, so downstream forms
++//   k_B = nB_obs + nD_missing, k_D = nD_obs + nB_missing.
++// Cells are founder x {obs,missing} x {local,elsewhere,novel} x {para0,para1},
++// with paralogy changing fastest.
++
++static std::ofstream bxd_score_out;
++static bool bxd_score_open = false;
++
++void bxd_open_score_output(const std::string& path) {
++    if (path.empty() || bxd_score_open) {
++        return;
++    }
++    bxd_score_out.open(path);
++    if (!bxd_score_out) {
++        throw std::runtime_error("cannot open score output " + path);
++    }
++    bxd_score_out << "#SUBCHAIN_SCORE\tchain\tsubchain\tcontig\tn_kmers\tn_seqs"
++                  << "\tscore_B\tscore_D\tscore_ref";
++    const char* founder[2] = { "nB", "nD" };
++    const char* ev[2] = { "obs", "missing" };
++    const char* mm[3] = { "local", "elsewhere", "novel" };
++    const char* pa[2] = { "para0", "para1" };
++    for (int f = 0; f < 2; f++) {
++        for (int e = 0; e < 2; e++) {
++            for (int m = 0; m < 3; m++) {
++                for (int q = 0; q < 2; q++) {
++                    bxd_score_out << "\t" << founder[f] << "_" << ev[e]
++                                  << "_" << mm[m] << "_" << pa[q];
++                }
++            }
++        }
++    }
++    bxd_score_out << std::endl;
++    bxd_score_open = true;
++}
++
++void bxd_close_score_output() {
++    if (bxd_score_open) {
++        bxd_score_out.close();
++        bxd_score_open = false;
++    }
++}
++
++static bool bxd_in_set(const hash_map<Haplotypes::Subchain::kmer_type, size_t>* set,
++    Haplotypes::Subchain::kmer_type kmer) {
++    if (set == nullptr) {
++        return false;
++    }
++    auto iter = set->find(kmer);
++    return (iter != set->end() && iter->second > 0);
++}
++
++void bxd_emit_subchain(
++    const gbwtgraph::GBZ& gbz,
++    const Haplotypes::Subchain& subchain,
++    const std::vector<std::pair<Recombinator::kmer_presence, double>>& kmer_types,
++    const Recombinator::Parameters& parameters,
++    size_t chain_id, const std::string& contig_name, size_t subchain_id
++) {
++    size_t K = subchain.kmers.size();
++    size_t N = subchain.sequences.size();
++
++    // Group sequence offsets by sample. A sample may visit a subchain more than
++    // once, so presence is the OR over all of its offsets.
++    std::vector<size_t> b_off, d_off, r_off;
++    double score_b = 0.0, score_d = 0.0, score_r = 0.0;
++    bool have_b = false, have_d = false, have_r = false;
++    for (size_t i = 0; i < N; i++) {
++        gbwt::size_type path_id = gbwt::Path::id(subchain.sequences[i].first);
++        gbwt::FullPathName name = gbz.index.metadata.fullPath(path_id);
++        double score = 0.0;
++        for (size_t j = 0; j < K; j++) {
++            double multiplier = -1.0 + 2.0 * subchain.kmers_present[i * K + j];
++            score += multiplier * kmer_types[j].second;
++        }
++        if (name.sample_name == parameters.emit_b_sample) {
++            b_off.push_back(i);
++            if (!have_b || score > score_b) { score_b = score; have_b = true; }
++        } else if (name.sample_name == parameters.emit_d_sample) {
++            d_off.push_back(i);
++            if (!have_d || score > score_d) { score_d = score; have_d = true; }
++        } else if (name.sample_name == parameters.emit_ref_sample) {
++            r_off.push_back(i);
++            if (!have_r || score > score_r) { score_r = score; have_r = true; }
++        }
++    }
++
++    size_t cells[24] = { 0 };
++    if (!b_off.empty() && !d_off.empty()) {
++        for (size_t j = 0; j < K; j++) {
++            if (kmer_types[j].second == 0.0) {
++                continue;                       // frequent: counted, but weightless
++            }
++            bool bm = false, dm = false, rm = false;
++            for (size_t o : b_off) { bm |= subchain.kmers_present[o * K + j]; }
++            for (size_t o : d_off) { dm |= subchain.kmers_present[o * K + j]; }
++            for (size_t o : r_off) { rm |= subchain.kmers_present[o * K + j]; }
++            if (bm == dm) {
++                continue;                       // cancels from the B minus D difference
++            }
++            int f = (bm ? 0 : 1);               // 0 = B-specific, 1 = D-specific
++            int e = (kmer_types[j].first == Recombinator::present ? 0 : 1);
++            int m = rm ? 0 : (bxd_in_set(parameters.ref_mm10, subchain.kmers[j]) ? 1 : 2);
++            // paralogy: does the OTHER founder carry this kmer elsewhere?
++            const hash_map<Haplotypes::Subchain::kmer_type, size_t>* other =
++                (bm ? parameters.ref_d : parameters.ref_b);
++            int q = bxd_in_set(other, subchain.kmers[j]) ? 1 : 0;
++            cells[((f * 2 + e) * 3 + m) * 2 + q]++;
++        }
++    }
++
++    std::ostringstream oss;
++    oss << "SUBCHAIN_SCORE\t" << chain_id << "\t" << subchain_id << "\t" << contig_name
++        << "\t" << K << "\t" << N
++        << "\t" << score_b << "\t" << score_d << "\t" << score_r;
++    for (size_t i = 0; i < 24; i++) {
++        oss << "\t" << cells[i];
++    }
++    oss << "\n";
++#pragma omp critical
++    {
++        bxd_score_out << oss.str();
++    }
++}
++
++//------------------------------------------------------------------------------
++
+ std::vector<std::pair<size_t, double>> select_haplotypes(
+     const gbwtgraph::GBZ& gbz,
+     const Haplotypes::Subchain& subchain,
+@@ -2077,11 +2212,17 @@
+     double coverage,
+     Recombinator::Statistics* statistics,
+     std::vector<Recombinator::LocalHaplotype>* local_haplotypes,
+-    const Recombinator::Parameters& parameters
++    const Recombinator::Parameters& parameters,
++    size_t chain_id, const std::string& contig_name, size_t subchain_id
+ ) {
+     // Classify the kmers.
+     std::vector<std::pair<Recombinator::kmer_presence, double>> kmer_types = classify_kmers(subchain, kmer_counts, coverage, statistics, parameters);
+ 
++    // [bxd-typer] Emit the round-0 evidence before any greedy feedback.
++    if (!parameters.score_output.empty()) {
++        bxd_emit_subchain(gbz, subchain, kmer_types, parameters, chain_id, contig_name, subchain_id);
++    }
++
+     // Select the haplotypes greedily.
+     std::vector<std::pair<size_t, double>> selected_haplotypes;
+     std::vector<std::pair<size_t, double>> remaining_haplotypes;
+@@ -2204,7 +2345,8 @@
+             // Select the haplotypes greedily. If we are doing diploid sampling and we get
+             // extra fragments, store them for later processing.
+             std::vector<std::pair<size_t, double>> selected_haplotypes = select_haplotypes(
+-                this->gbz, subchain, kmer_counts, coverage, &statistics, nullptr, parameters
++                this->gbz, subchain, kmer_counts, coverage, &statistics, nullptr, parameters,
++                chain.offset, chain.contig_name, subchain_id
+             );
+ #ifdef debug_selected_haplotypes
+             for (size_t i = 0; i < selected_haplotypes.size(); i++) {
+--- a/src/subcommand/haplotypes_main.cpp
++++ b/src/subcommand/haplotypes_main.cpp
+@@ -117,6 +117,10 @@
+     std::vector<std::string> excluded_contigs; // Contig/path names to exclude from personalization.
+     std::vector<std::string> wrap_contigs; // Contig/path names whose origin fragment to double (circular wrap).
+ 
++    // [bxd-typer] Per-subchain evidence emit.
++    std::string score_output, ref_kmers_mm10, ref_kmers_b, ref_kmers_d;
++    std::string emit_ref_sample, emit_b_sample, emit_d_sample;
++
+     // For subchain statistics.
+     std::string ref_sample;
+ 
+@@ -286,6 +290,11 @@
+         std::cerr << "Developer options:" << std::endl;
+         std::cerr << "      --validate               validate the generated information (may be slow)" << std::endl;
+         std::cerr << "      --statistics NAME        output subchain statistics over reference sample" << std::endl;
++        std::cerr << "      --score-output FILE      write per-subchain evidence to FILE (with -k)" << std::endl;
++        std::cerr << "      --emit-samples R,B,D     sample names for the reference and the two founders" << std::endl;
++        std::cerr << "      --reference-kmers-mm10 X reference kmer KFF, splits elsewhere from novel" << std::endl;
++        std::cerr << "      --reference-kmers-b X    founder B whole-genome kmer KFF, paralogy stratum" << std::endl;
++        std::cerr << "      --reference-kmers-d X    founder D whole-genome kmer KFF, paralogy stratum" << std::endl;
+         std::cerr << "      --density                output statistics on kmer presence matrix density" << std::endl;
+         std::cerr << std::endl;
+     }
+@@ -319,6 +328,11 @@
+     constexpr int OPT_WRAP = 1318;
+     constexpr int OPT_VALIDATE = 1400;
+     constexpr int OPT_STATISTICS = 1500;
++    constexpr int OPT_SCORE_OUTPUT = 1510;
++    constexpr int OPT_REF_KMERS_MM10 = 1511;
++    constexpr int OPT_REF_KMERS_B = 1512;
++    constexpr int OPT_REF_KMERS_D = 1513;
++    constexpr int OPT_EMIT_SAMPLES = 1514;
+     constexpr int OPT_DENSITY = 1600;
+ 
+     static struct option long_options[] =
+@@ -356,6 +370,11 @@
+         { "threads", required_argument, 0, 't' },
+         { "validate", no_argument, 0,  OPT_VALIDATE },
+         { "statistics", required_argument, 0, OPT_STATISTICS },
++        { "score-output", required_argument, 0, OPT_SCORE_OUTPUT },
++        { "reference-kmers-mm10", required_argument, 0, OPT_REF_KMERS_MM10 },
++        { "reference-kmers-b", required_argument, 0, OPT_REF_KMERS_B },
++        { "reference-kmers-d", required_argument, 0, OPT_REF_KMERS_D },
++        { "emit-samples", required_argument, 0, OPT_EMIT_SAMPLES },
+         { "density", no_argument, 0, OPT_DENSITY },
+         { "help", no_argument, 0, 'h' },
+         { 0, 0, 0, 0 }
+@@ -524,6 +543,31 @@
+         case OPT_VALIDATE:
+             this->validate = true;
+             break;
++        case OPT_SCORE_OUTPUT:
++            this->score_output = optarg;
++            this->recombinator_parameters.score_output = optarg;
++            break;
++        case OPT_REF_KMERS_MM10:
++            this->ref_kmers_mm10 = optarg;
++            break;
++        case OPT_REF_KMERS_B:
++            this->ref_kmers_b = optarg;
++            break;
++        case OPT_REF_KMERS_D:
++            this->ref_kmers_d = optarg;
++            break;
++        case OPT_EMIT_SAMPLES:
++            {
++                std::string spec = optarg;
++                size_t c1 = spec.find(','), c2 = spec.rfind(',');
++                if (c1 == std::string::npos || c1 == c2) {
++                    this->logger.error() << "--emit-samples needs REF,B,D" << std::endl;
++                }
++                this->emit_ref_sample = spec.substr(0, c1);
++                this->emit_b_sample = spec.substr(c1 + 1, c2 - c1 - 1);
++                this->emit_d_sample = spec.substr(c2 + 1);
++            }
++            break;
+         case OPT_STATISTICS:
+             this->mode = mode_statistics;
+             this->ref_sample = optarg;
+@@ -736,12 +780,40 @@
+         }
+     }
+ 
++    // [bxd-typer] Load the reference kmer sets once, then open the evidence output.
++    vg::hash_map<Haplotypes::Subchain::kmer_type, size_t> ref_mm10, ref_b, ref_d;
++    if (!config.score_output.empty()) {
++        if (config.emit_b_sample.empty() || config.emit_d_sample.empty()) {
++            config.logger.error() << "--score-output requires --emit-samples REF,B,D" << std::endl;
++        }
++        // --preset replaces the whole Parameters object, so re-apply here rather
++        // than relying on the flag order on the command line.
++        parameters.score_output = config.score_output;
++        parameters.emit_ref_sample = config.emit_ref_sample;
++        parameters.emit_b_sample = config.emit_b_sample;
++        parameters.emit_d_sample = config.emit_d_sample;
++        if (!config.ref_kmers_mm10.empty()) {
++            ref_mm10 = haplotypes.kmer_counts(config.ref_kmers_mm10, config.verbosity);
++            parameters.ref_mm10 = &ref_mm10;
++        }
++        if (!config.ref_kmers_b.empty()) {
++            ref_b = haplotypes.kmer_counts(config.ref_kmers_b, config.verbosity);
++            parameters.ref_b = &ref_b;
++        }
++        if (!config.ref_kmers_d.empty()) {
++            ref_d = haplotypes.kmer_counts(config.ref_kmers_d, config.verbosity);
++            parameters.ref_d = &ref_d;
++        }
++        bxd_open_score_output(config.score_output);
++    }
++
+     gbwt::GBWT merged;
+     try {
+         merged = recombinator.generate_haplotypes(config.kmer_input, parameters);
+     } catch (const std::runtime_error& e) {
+         config.logger.error() << e.what() << std::endl;
+     }
++    bxd_close_score_output();
+     omp_set_num_threads(config.threads); // Restore the number of threads.
+ 
+     // Build and serialize GBWTGraph.

@@ -1,0 +1,285 @@
+<title>BXD Founder Mosaics</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<style>
+:root{--bg:#f7f8fa;--panel:#ffffff;--ink:#1d232b;--ink2:#56606c;--line:#dde1e6;--acc:#2166ac;
+--B:#2166ac;--D:#b2182b;--H:#1baf7a;--X:#eda100;--U:#e8eaee;color-scheme:light}
+body{background:var(--bg);color:var(--ink);font:14px/1.45 "IBM Plex Sans",system-ui,sans-serif;padding-inline:16px;padding-block:14px 24px}
+h1{font-size:19px;font-weight:600;margin:0;text-wrap:balance}
+.sub{color:var(--ink2);margin:2px 0 12px;max-width:72ch}
+.bar{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;margin-bottom:10px}
+.grp{display:flex;flex-wrap:wrap;gap:4px;align-items:center}
+.lab{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--ink2);margin-right:4px}
+button{font:inherit;font-size:13px;border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:5px;padding:3px 9px;cursor:pointer}
+button[aria-pressed="true"]{background:var(--ink);color:#fff;border-color:var(--ink)}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.chr button{font-family:"IBM Plex Mono",monospace;font-size:12px;padding:2px 6px}
+select,input{font:inherit;font-size:13px;border:1px solid var(--line);border-radius:5px;padding:3px 6px;background:var(--panel);color:var(--ink)}
+.stats{display:flex;flex-wrap:wrap;gap:6px 22px;font-size:13px;color:var(--ink2);margin-bottom:8px}
+.stats b{color:var(--ink);font-family:"IBM Plex Mono",monospace;font-weight:500;font-variant-numeric:tabular-nums}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:12.5px;color:var(--ink2)}
+.sw{display:inline-block;width:14px;height:10px;border-radius:2px;margin-right:5px;vertical-align:-1px;border:1px solid rgba(0,0,0,.08)}
+.wrap{position:relative;background:var(--panel);border:1px solid var(--line);border-radius:6px;overflow-x:auto}
+canvas{display:block;cursor:crosshair}
+#tip{position:fixed;pointer-events:none;background:var(--ink);color:#fff;font:12px/1.4 "IBM Plex Mono",monospace;padding:6px 8px;border-radius:4px;white-space:pre;z-index:5}
+.note{font-size:12.5px;color:var(--ink2);margin-top:8px;max-width:80ch}
+[title]:not([title=""]){text-decoration:underline dotted;text-underline-offset:3px;cursor:help}
+button[title]:not([title=""]){text-decoration:none}
+h2{font-size:15px;font-weight:600;margin:26px 0 8px}
+.tbl{overflow-x:auto;border:1px solid var(--line);border-radius:6px;background:var(--panel)}
+table{border-collapse:collapse;font-size:12.5px;width:100%}
+th,td{padding:4px 10px;text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums;border-bottom:1px solid var(--line)}
+th{font-weight:600;color:var(--ink2);background:var(--bg);position:sticky;top:0;cursor:pointer}
+th:first-child,td:first-child{text-align:left}
+td{font-family:"IBM Plex Mono",monospace}
+tbody tr:hover{background:#eef2f7;cursor:pointer}
+.bad{color:var(--D);font-weight:500}
+.scroll{max-height:420px;overflow:auto}
+.notes{max-width:80ch;margin:0;padding-left:18px;color:var(--ink)}
+.notes li{margin-bottom:4px}
+.dl{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.dl span{font-size:12.5px;color:var(--ink2)}
+</style>
+
+<h1>BXD Founder Mosaics</h1>
+<p class="sub">Rows are strains, x is the mm10 genome. Drag to zoom, double-click to reset. Hover any label for its meaning.</p>
+
+<div class="bar">
+  <div class="grp" id="arms"><span class="lab">Method</span></div>
+  <div class="grp"><label class="lab" for="sort">Order</label>
+    <select id="sort"><option value="num">strain name</option><option value="clu">clustering, similar mosaics together</option><option value="epoch">breeding epoch</option><option value="conc">agreement with GeneNetwork</option><option value="brk">breakpoints</option></select><button id="dir" title="Click to reverse the order">↑ ascending</button></div>
+  <div class="grp"><input type="checkbox" id="mm" checked> <label for="mm">mark disagreement with GeneNetwork</label></div>
+  <div class="grp"><label class="lab" for="find">Strain</label><input id="find" size="9" placeholder="BXD21"></div>
+</div>
+<div class="bar"><div class="grp chr" id="chrs"><span class="lab">Chromosome</span></div></div>
+<div class="stats" id="stats"></div>
+<div class="legend">
+  <span><i class="sw" style="background:var(--B)"></i>B, C57BL/6J</span>
+  <span><i class="sw" style="background:var(--D)"></i>D, DBA/2J</span>
+  <span><i class="sw" style="background:var(--H)"></i>H, heterozygous (GeneNetwork only)</span>
+  <span><i class="sw" style="background:var(--U)"></i>unknown: no evidence, or between a B and a D call</span>
+  <span><i class="sw" style="background:var(--X)"></i>GeneNetwork marker that disagrees</span>
+</div>
+<div class="legend" id="eplegend"><span class="lab">Epoch, left strip</span></div>
+<div class="wrap" id="wrap"><canvas id="cv"></canvas></div>
+<div id="tip" hidden></div>
+<h2>Methods compared</h2>
+<div class="tbl"><table id="sum"></table></div>
+<ul class="notes">
+  <li>Same 142 strains and 2,950,744 SNP-strain pairs for every method.</li>
+  <li>BXD24-Cep290 has no GeneNetwork column, so it is not scored.</li>
+</ul>
+<h2>Sample anomalies</h2>
+<p class="note">Each of our 143 strains against all 198 GeneNetwork columns. No label swap among our samples.</p>
+<div class="tbl"><table>
+  <tr><th>Strain</th><th>Seen</th><th>Reading</th></tr>
+  <tr><td>BXD194</td><td>Matches no GeneNetwork column (own 0.46, best BXD146 0.67). GeneNetwork's BXD194 column equals its BXD87 column at 0.9998.</td><td>GeneNetwork error: its BXD194 column is BXD87. Ours is a distinct strain.</td></tr>
+  <tr><td>BXD87</td><td>Matches its own and GeneNetwork's BXD194 column equally (0.9949, 0.9950).</td><td>Follows from the BXD194 error; fine.</td></tr>
+  <tr><td>BXD152, BXD155</td><td>Our two differ at 0.30% of 100 kb bins (median nearest pair 34.25%). GeneNetwork's two agree at 0.9988.</td><td>Suspect: same line or mixed before both typings. Both sources agree.</td></tr>
+  <tr><td>BXD21</td><td>chr19 59.18 and 59.21 Mb: GeneNetwork B, we D.</td><td>Reads: D 8 and 30, B 0. GeneNetwork error in one region.</td></tr>
+  <tr><td>BXD24-Cep290</td><td>No GeneNetwork column; matches BXD24a at 0.9946.</td><td>Congenic; expected.</td></tr>
+  <tr><td>BXD24/24a, BXD65/65b</td><td>Close to each other.</td><td>Substrains; expected.</td></tr>
+</table></div>
+<h2>Downloads</h2>
+<p class="note">Rename .geno.txt to .geno for GeneNetwork.</p>
+<div id="dl" style="display:grid;gap:8px"></div>
+<h2>Strains</h2>
+<div class="tbl scroll"><table id="st"></table></div>
+
+
+<script>
+const D = __DATA__;
+const css = getComputedStyle(document.documentElement);
+const COL = ["B","D","H"].map(k => css.getPropertyValue("--"+k).trim());
+const UNK = css.getPropertyValue("--U").trim(), XC = css.getPropertyValue("--X").trim();
+const INK = css.getPropertyValue("--ink").trim(), INK2 = css.getPropertyValue("--ink2").trim(), LINE = css.getPropertyValue("--line").trim();
+const GEN = D.chroms.reduce((s, c) => s + c[1], 0);
+const LW = 100, TOP = 22, RH = 5, EPX = 80, EPW = 12;
+const EPK = ["1","1.5","2","3","4","5","6"], EPC = Object.fromEntries(EPK.map((k, i) => [k, ["#d3d0e6","#c3bfdd","#b1acd4","#9e9ac8","#807dba","#6a51a3","#4a1486"][i]]));
+const eleg = document.getElementById("eplegend");
+for (const k of EPK) { const n = D.strains.filter(s => s.epoch === k).length; if (n) eleg.insertAdjacentHTML("beforeend", `<span><i class="sw" style="background:${EPC[k]}"></i>${k} <span style="color:var(--ink2)">(${n})</span></span>`); }
+let clu = {};
+const TIP = {
+  "k-mer, MC": "Read k-mers vs founders, Minigraph-Cactus graph.",
+  "k-mer, PGGB": "Read k-mers vs founders, PGGB graph.",
+  "k-mer, MC patched by PGGB": "k-mer MC, with its gaps filled by k-mer PGGB where PGGB calls.",
+  "k-mer, PGGB patched by MC": "k-mer PGGB, with its gaps filled by k-mer MC where MC calls.",
+  "node coverage": "Graph nodes covered by the strain's reads.",
+  "GeneNetwork": "Curated genotypes, the reference.",
+  "SNPs called": "GeneNetwork SNPs where the method says B or D.",
+  "genome called": "Genome inside a B or D segment, mean over strains.",
+  "agreement": "Called SNPs that match GeneNetwork.",
+  "disagreeing pairs": "SNP-strain pairs that differ from GeneNetwork (amber).",
+  "breakpoints F2": "Median B/D switches, F2-derived strains. Expected 46.",
+  "breakpoints AI": "Median B/D switches, advanced-intercross strains. Expected 92.",
+  "breakpoints": "B/D switches. Expected 46 (F2) or 92 (AI).",
+  "epoch": "Breeding epoch, 1 oldest.",
+  "strain": "GeneNetwork strain name."
+};
+const tipOf = t => TIP[t] || TIP[Object.keys(TIP).find(k => t.endsWith(k) || t.startsWith(k))] || "";
+let arm = 0, v0 = 0, v1 = GEN, order = [], hi = -1, drag = null;
+const cv = document.getElementById("cv"), cx = cv.getContext("2d"), tip = document.getElementById("tip");
+
+function btn(parent, text, on) { const b = document.createElement("button"); b.textContent = text; b.onclick = on; parent.appendChild(b); return b; }
+D.arms.forEach((a, i) => { btn(document.getElementById("arms"), a.label, () => { arm = i; sync(); }).title = tipOf(a.label); });
+btn(document.getElementById("chrs"), "all", () => zoom(0, GEN));
+D.chroms.forEach(c => btn(document.getElementById("chrs"), c[0].slice(3), () => zoom(c[2], c[2] + c[1])));
+
+function med(a) { a = a.filter(x => x != null).sort((x, y) => x - y); return a.length ? a[a.length >> 1] : null; }
+// average-linkage clustering on 1 Mb B/D calls
+function cluster(a) {
+  if (clu[a]) return clu[a];
+  const A = D.arms[a], n = D.strains.length, step = 1000, G = Math.ceil(GEN / step);
+  const V = A.segs.map(s => { const v = new Int8Array(G).fill(-1); for (let k = 0; k < s.length; k += 3) if (s[k + 2] < 2) for (let g = Math.ceil(s[k] / step); g * step <= s[k + 1]; g++) v[g] = s[k + 2]; return v; });
+  const d = Array.from({ length: n }, () => new Float64Array(n));
+  for (let i = 0; i < n; i++) for (let j = i + 1; j < n; j++) {
+    let m = 0, t = 0; const x = V[i], y = V[j];
+    for (let g = 0; g < G; g++) if (x[g] >= 0 && y[g] >= 0) { t++; m += x[g] !== y[g]; }
+    d[i][j] = d[j][i] = t ? m / t : 0.5;
+  }
+  let C = D.strains.map((_, i) => ({ leaves: [i] }));
+  const dist = (p, q) => { let s = 0; for (const i of p.leaves) for (const j of q.leaves) s += d[i][j]; return s / (p.leaves.length * q.leaves.length); };
+  while (C.length > 1) {
+    let bi = 0, bj = 1, bd = Infinity;
+    for (let i = 0; i < C.length; i++) for (let j = i + 1; j < C.length; j++) { const x = dist(C[i], C[j]); if (x < bd) { bd = x; bi = i; bj = j; } }
+    const m = { leaves: C[bi].leaves.concat(C[bj].leaves) };
+    C = C.filter((_, k) => k !== bi && k !== bj); C.push(m);
+  }
+  return (clu[a] = C[0].leaves);
+}
+function sync() {
+  document.querySelectorAll("#arms button").forEach((b, i) => b.setAttribute("aria-pressed", i === arm));
+  const A = D.arms[arm], g = k => D.strains.map((s, i) => s.group === k ? A.brk[i] : null);
+  const c = A.conc.filter(x => x != null), mm = A.mism.reduce((s, x) => s + x.length, 0);
+  document.getElementById("stats").innerHTML = A.label === "GeneNetwork"
+    ? `<span>reference genotypes, <b>${D.strains.length}</b> strains</span><span title="${TIP["breakpoints F2"]}">breakpoints F2 <b>${med(g("F2"))}</b></span><span title="${TIP["breakpoints AI"]}">AI <b>${med(g("AI"))}</b></span>`
+    : `<span title="${TIP.agreement} Median of strains.">agreement <b>${med(c).toFixed(4)}</b></span><span title="Lowest strain agreement.">lowest <b>${Math.min(...c).toFixed(4)}</b></span><span title="${TIP["disagreeing pairs"]}">disagreeing pairs <b>${mm.toLocaleString("en")}</b></span><span title="${TIP["breakpoints F2"]}">breakpoints F2 <b>${med(g("F2"))}</b></span><span title="${TIP["breakpoints AI"]}">AI <b>${med(g("AI"))}</b></span>`;
+  resort();
+}
+function resort() {
+  const k = document.getElementById("sort").value, A = D.arms[arm], idx = D.strains.map((_, i) => i);
+  const db = document.getElementById("dir");
+  db.disabled = k === "clu"; db.textContent = k === "clu" ? "no direction" : dir > 0 ? "↑ ascending" : "↓ descending";
+  if (k === "clu") { order = cluster(arm); draw(); return; }
+  const key = { num: i => i, epoch: i => parseFloat(D.strains[i].epoch || 9) * 1e4 + i,
+    conc: i => A.conc[i] == null ? 2 : A.conc[i], brk: i => A.brk[i] }[k];
+  order = idx.sort((a, b) => dir * (key(a) - key(b)));
+  draw();
+}
+function zoom(a, b) { v0 = Math.max(0, a); v1 = Math.min(GEN, b); if (v1 - v0 < 50) v1 = v0 + 50; draw(); }
+function X(g, W) { return LW + (g - v0) / (v1 - v0) * (W - LW - 8); }
+
+function draw() {
+  const W = Math.max(document.getElementById("wrap").clientWidth, 360), H = TOP + order.length * RH + 4, dpr = devicePixelRatio || 1;
+  cv.width = W * dpr; cv.height = H * dpr; cv.style.width = W + "px"; cv.style.height = H + "px";
+  cx.setTransform(dpr, 0, 0, dpr, 0, 0); cx.clearRect(0, 0, W, H);
+  const A = D.arms[arm], x0 = LW, x1 = W - 8;
+  cx.fillStyle = UNK; cx.fillRect(x0, TOP, x1 - x0, order.length * RH);
+  order.forEach((i, r) => {
+    const y = TOP + r * RH, s = A.segs[i];
+    for (let k = 0; k < s.length; k += 3) {
+      if (s[k + 1] < v0 || s[k] > v1) continue;
+      const a = Math.max(x0, X(s[k], W)), b = Math.min(x1, X(s[k + 1] + 1, W));
+      cx.fillStyle = COL[s[k + 2]]; cx.fillRect(a, y, Math.max(b - a, 0.6), RH - 1);
+    }
+    if (document.getElementById("mm").checked) {
+      cx.fillStyle = XC;
+      for (const p of A.mism[i]) if (p >= v0 && p <= v1) cx.fillRect(X(p, W) - 0.75, y, 1.5, RH - 1);
+    }
+    if (r === hi) { cx.strokeStyle = INK; cx.lineWidth = 1; cx.strokeRect(x0 - .5, y - .5, x1 - x0 + 1, RH); }
+  });
+  cx.font = '10px "IBM Plex Mono", monospace'; cx.textBaseline = "middle";
+  const step = Math.max(1, Math.ceil(9 / RH));
+  order.forEach((i, r) => { if (r % step === 0 || r === hi) { cx.fillStyle = r === hi ? INK : INK2; cx.fillText(D.strains[i].name, 4, TOP + r * RH + RH / 2); } });
+  order.forEach((i, r) => { cx.fillStyle = EPC[D.strains[i].epoch] || "#ffffff"; cx.fillRect(EPX, TOP + r * RH, EPW, RH - 1); });
+  order.forEach((i, r) => { if (!A.segs[i].length) { cx.fillStyle = INK2; cx.font = '10px "IBM Plex Sans", sans-serif'; cx.fillText("not genotyped in " + A.label, LW + 6, TOP + r * RH + RH / 2); cx.font = '10px "IBM Plex Mono", monospace'; } });
+  cx.textBaseline = "alphabetic"; cx.font = '11px "IBM Plex Mono", monospace';
+  for (const c of D.chroms) {
+    if (c[2] + c[1] < v0 || c[2] > v1) continue;
+    const a = X(Math.max(c[2], v0), W), b = X(Math.min(c[2] + c[1], v1), W);
+    cx.strokeStyle = "#ffffff"; cx.lineWidth = 1.5; cx.beginPath(); cx.moveTo(X(c[2], W), TOP); cx.lineTo(X(c[2], W), H); cx.stroke();
+    cx.fillStyle = INK2; if (b - a > 14) cx.fillText(c[0].slice(3), (a + b) / 2 - 4, 15);
+  }
+  if (v1 - v0 < GEN) { cx.fillStyle = INK2; cx.fillText(`${(v0 / 1000).toFixed(1)}-${(v1 / 1000).toFixed(1)} Mb genome coordinate`, W - 250, 15); }
+  if (drag && drag.b != null) { cx.fillStyle = "rgba(33,102,172,.12)"; cx.fillRect(Math.min(drag.a, drag.b), TOP, Math.abs(drag.b - drag.a), H - TOP); }
+}
+function at(e) {
+  const r = cv.getBoundingClientRect(), W = r.width, x = e.clientX - r.left, y = e.clientY - r.top;
+  const row = Math.floor((y - TOP) / RH), g = v0 + (x - LW) / (W - LW - 8) * (v1 - v0);
+  return { x, row, g };
+}
+function callAt(s, g) { for (let k = 0; k < s.length; k += 3) if (s[k] <= g && g <= s[k + 1] + 1) return "BDH"[s[k + 2]]; return "U"; }
+function where(g) { for (const c of D.chroms) if (g >= c[2] && g < c[2] + c[1]) return `${c[0]}:${((g - c[2]) / 1000).toFixed(3)} Mb`; return ""; }
+cv.addEventListener("mousemove", e => {
+  const p = at(e);
+  if (drag) { drag.b = p.x; draw(); return; }
+  if (p.row < 0 || p.row >= order.length || p.x < LW) { tip.hidden = true; if (hi !== -1) { hi = -1; draw(); } return; }
+  const i = order[p.row], s = D.strains[i], A = D.arms[arm], G = D.arms[D.arms.length - 1];
+  if (hi !== p.row) { hi = p.row; draw(); }
+  const gcall = G.segs[i].length ? callAt(G.segs[i], p.g) : "not genotyped";
+  tip.textContent = `${s.name}  epoch ${s.epoch || "?"}, ${s.group === "AI" ? "advanced intercross" : "F2-derived"}\n${where(p.g)}\n${A.label}: ${A.segs[i].length ? callAt(A.segs[i], p.g) : "not genotyped"}   GeneNetwork: ${gcall}\nagreement ${A.conc[i] == null ? "n/a" : A.conc[i].toFixed(4)}   breakpoints ${A.brk[i]}`;
+  tip.hidden = false; tip.style.left = Math.min(e.clientX + 14, innerWidth - 300) + "px"; tip.style.top = (e.clientY + 14) + "px";
+});
+cv.addEventListener("mouseleave", () => { tip.hidden = true; hi = -1; drag = null; draw(); });
+cv.addEventListener("mousedown", e => { drag = { a: at(e).x, b: null }; });
+addEventListener("mouseup", e => {
+  if (!drag) return;
+  const d = drag; drag = null;
+  if (d.b != null && Math.abs(d.b - d.a) > 4) {
+    const W = cv.getBoundingClientRect().width, f = x => v0 + (Math.min(Math.max(x, LW), W - 8) - LW) / (W - LW - 8) * (v1 - v0);
+    zoom(f(Math.min(d.a, d.b)), f(Math.max(d.a, d.b)));
+  } else draw();
+});
+cv.addEventListener("dblclick", () => zoom(0, GEN));
+let dir = 1;
+document.getElementById("sort").onchange = e => { dir = e.target.value === "brk" ? -1 : 1; resort(); };
+document.getElementById("dir").onclick = () => { dir = -dir; resort(); };
+document.getElementById("mm").onchange = draw;
+document.getElementById("find").oninput = e => {
+  const q = e.target.value.trim().toLowerCase(), r = order.findIndex(i => D.strains[i].name.toLowerCase() === q);
+  hi = r; draw(); if (r >= 0) document.getElementById("wrap").scrollIntoView({ block: "nearest" });
+};
+addEventListener("resize", draw);
+sync();
+
+// summary, strain table, downloads
+const arms = D.arms.filter(A => A.label !== "GeneNetwork");
+const f4 = x => x == null ? "n/a" : x.toFixed(4), pct = x => (100 * x).toFixed(2) + "%";
+document.getElementById("sum").innerHTML = "<thead><tr>" + ["method", "SNPs called", "genome called", "agreement", "disagreeing pairs", "breakpoints F2", "breakpoints AI"].map(h => `<th title="${tipOf(h)}">${h}</th>`).join("") + "</tr></thead><tbody>" +
+  arms.map(A => { const g = k => med(D.strains.map((s, i) => s.group === k ? A.brk[i] : null)); const [p, c, o] = A.tot;
+    const gc = A.called.reduce((x, y) => x + y, 0) / A.called.length;
+    return `<tr><td title="${tipOf(A.label)}">${A.label}</td><td>${pct(c / p)}</td><td>${pct(gc)}</td><td>${(o / c).toFixed(5)}</td><td>${(c - o).toLocaleString("en")}</td><td>${g("F2")}</td><td>${g("AI")}</td></tr>`; }).join("") +
+  `<tr><td>GeneNetwork</td><td></td><td></td><td></td><td></td><td>46</td><td>92</td></tr></tbody>`;
+let sk = 0, sd = 1;
+const cols = [["strain", i => i], ["epoch", i => parseFloat(D.strains[i].epoch || 9)]].concat(...arms.map((A, a) => [
+  [`${A.label} agreement`, i => A.conc[i] ?? 2], [`${A.label} breakpoints`, i => A.brk[i]], [`${A.label} genome called`, i => A.called[i]]]));
+function table() {
+  const idx = D.strains.map((_, i) => i).sort((x, y) => sd * (cols[sk][1](x) - cols[sk][1](y)));
+  document.getElementById("st").innerHTML = "<thead><tr>" + cols.map((c, k) => `<th data-k="${k}" title="${tipOf(c[0].replace(/^.*? (agreement|breakpoints|genome called)$/, "$1"))} Click to sort, again to reverse.">${c[0]}${k === sk ? (sd > 0 ? " ↑ asc" : " ↓ desc") : ""}</th>`).join("") + "</tr></thead><tbody>" +
+    idx.map(i => `<tr data-i="${i}"><td>${D.strains[i].name}</td><td>${D.strains[i].epoch || ""}</td>` + arms.map(A =>
+      `<td class="${A.conc[i] != null && A.conc[i] < 0.95 ? "bad" : ""}">${f4(A.conc[i])}</td><td>${A.brk[i]}</td><td>${pct(A.called[i])}</td>`).join("") + "</tr>").join("") + "</tbody>";
+}
+document.getElementById("st").addEventListener("click", e => {
+  const th = e.target.closest("th"), tr = e.target.closest("tr[data-i]");
+  if (th) { const k = +th.dataset.k; sd = k === sk ? -sd : 1; sk = k; table(); }
+  else if (tr) { hi = order.indexOf(+tr.dataset.i); draw(); document.getElementById("wrap").scrollIntoView({ behavior: "smooth", block: "start" }); }
+});
+table();
+(async () => {
+  const box = document.getElementById("dl"), dl = window.claude?.use ? await claude.use("downloads") : null;
+  const kinds = [["genotypes .geno", ".geno.txt"], ["strain table .csv", ".strains.csv"], ["figure .png", ".strains.png"]];
+  for (const A of arms) {
+    if (!A.zip) continue;
+    const row = document.createElement("div"); row.className = "dl";
+    row.insertAdjacentHTML("beforeend", `<span style="min-width:120px;color:var(--ink)">${A.label}</span>`);
+    for (const [lab, ext] of kinds) {
+      const b = document.createElement("button"); b.textContent = lab; row.appendChild(b);
+      if (!dl) { b.disabled = true; b.title = "Downloads are not available in this view"; continue; }
+      b.onclick = async () => {
+        try { await dl.save({ filename: A.zip + ext, data: await (await fetch(A.zip + ext)).blob() }); }
+        catch (err) { if (!err || err.code !== "declined") b.textContent = lab + ": unavailable"; }
+      };
+    }
+    box.appendChild(row);
+  }
+})();
+</script>
