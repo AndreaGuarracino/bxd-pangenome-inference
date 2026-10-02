@@ -5,7 +5,7 @@ set -euo pipefail
 KMC=/lustre/isaac24/proj/UTHSC0007/guarracino/condatools/kmc/3.2.4/bin/kmc
 KT=${KMC}_tools
 T=$SLURM_CPUS_PER_TASK
-read -r name reads < <(sed -n "${SLURM_ARRAY_TASK_ID}p" "$1")
+read -r name reads < <(sed -n "${SLURM_ARRAY_TASK_ID}p" "$1") || { echo "FATAL: no line $SLURM_ARRAY_TASK_ID in $1"; exit 1; }
 o=$2/$name
 [ -s $o.kff ] && [ -s $o.hist ] && { echo "skip $name"; exit 0; }
 # per-task TMPDIR: shared /tmp corrupts KMC

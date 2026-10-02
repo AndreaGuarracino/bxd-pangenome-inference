@@ -22,7 +22,7 @@ $VG gbwt -G $P.rs.gfa -o $P.gbwt -g $P.gbz --max-node 1024 --num-jobs 8 -p
 $VG gbwt -r $P.ri -Z $P.gbz --num-threads $T -p
 $VG index -j $P.dist -t $T -p $P.gbz
 $VG haplotypes -H $P.hapl -d $P.dist -r $P.ri -t $T $P.gbz
-test -s $P.hapl
+test -s $P.hapl || { echo "FATAL: empty $P.hapl"; exit 1; }
 $VG haplotypes -i $P.hapl --statistics mm10 $P.gbz |
   awk -v c=$C 'BEGIN{OFS="\t"} $1=="C"{h=$2; split($3,a,/[:-]/)} $1=="N"||$1=="F"{print c"_"h, $2, a[1], a[2]+$3, a[2]+$4}' > $P.coords.tsv
 awk '{n++; if($5-$4>m) m=$5-$4} END{print "subchains", n, "max_bp", m; if(!n){print "FATAL: no coords"; exit 1}}' $P.coords.tsv

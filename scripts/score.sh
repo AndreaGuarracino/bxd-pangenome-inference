@@ -6,6 +6,7 @@ set -euo pipefail
 VG=/lustre/isaac24/proj/UTHSC0007/guarracino/tools/vg-1.76.1-SUBCHAIN-SCORE/vg
 kmc=/lustre/isaac24/proj/UTHSC0007/guarracino/t2t-mouse/vg-haplotypes/kmc
 S=$(sed -n "${SLURM_ARRAY_TASK_ID}p" "$1"); K=$2/$S; out=$(printf "$3" "$S"); shift 3
+[ -n "$S" ] && [ -s $K.kff ] && [ -s $K.hist ] || { echo "FATAL: no sample $SLURM_ARRAY_TASK_ID in $1, or no $K.kff/.hist"; exit 1; }
 [ -s "$out" ] && { echo "skip $S"; exit 0; }
 # coverage: histogram peak after error valley
 COV=$(awk '$1<=1000{h[$1]=$2; c[n++]=$1} END{v=c[0]; for(i=1;i<n && h[c[i]]<h[v];i++) v=c[i]
@@ -22,6 +23,6 @@ for P in "$@"; do
   [ -s $out.tmp ] || head -1 $out.part > $out.tmp
   c=$(basename $(dirname $P)); case $c in chr*) c=${c}_ ;; *) c= ;; esac
   n=$(awk -v c=$c 'BEGIN{FS=OFS="\t"} !/^#/{$2=c$2; print; n++} END{print n > "/dev/stderr"}' $out.part 2>&1 >> $out.tmp)
-  echo "$P rows $n"; [ "$n" -gt 0 ]
+  echo "$P rows $n"; [ "$n" -gt 0 ] || { echo "FATAL: $P gave no rows"; exit 1; }
 done
 rm -f $out.part; mv $out.tmp $out

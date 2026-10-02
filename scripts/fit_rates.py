@@ -41,7 +41,7 @@ def load(path):
     names = list(raw.dtype.names)
     got = [c for c in COLS if c in names]
     if len(got) != 24:
-        raise SystemExit(f"{path}: expected 24 evidence columns, got {len(got)}")
+        raise SystemExit(f"FATAL: {path}: expected 24 evidence columns, got {len(got)}")
     d = {}
     for f in "BD":
         for e in ("obs", "missing"):
@@ -85,7 +85,7 @@ def main():
     a = ap.parse_args()
 
     if not a.b_control and not a.d_control:
-        raise SystemExit("give at least one of --b-control and --d-control")
+        raise SystemExit("FATAL: give at least one of --b-control and --d-control")
     B = load(a.b_control) if a.b_control else None
     D = load(a.d_control) if a.d_control else None
     print(f"controls: B={bool(B)} D={bool(D)}")

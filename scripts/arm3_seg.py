@@ -52,13 +52,15 @@ for s, L in segs.items():
         if a <= b:
             out.append((c, a, b, v))
     for x, y in zip(out, out[1:]):
-        assert not (x[0] == y[0] and y[1] <= x[2]), f"FATAL: overlap left in {s} {x} {y}"
-    assert out, f"FATAL: no segments for {s}"
+        if x[0] == y[0] and y[1] <= x[2]:
+            sys.exit(f"FATAL: overlap left in {s} {x} {y}")
+    if not out:
+        sys.exit(f"FATAL: no segments for {s}")
     clean[s] = out
 if len(clean) != len(samples):
     sys.exit(f"FATAL: {len(clean)} strains with segments, {len(samples)} samples")
 for s, L in clean.items():
-    with open(f"{OUT}/arm3nog.{s}.seg.tsv", "w") as o:
+    with open(f"{OUT}/nodecov.{s}.seg.tsv", "w") as o:
         o.write("method\tchr\tstart\tend\tcall\n")
         o.writelines(f"{lab}\t{c}\t{a}\t{b}\t{v}\n" for c, a, b, v in L)
-print(f"wrote {len(segs)} strains", file=sys.stderr)
+print(f"wrote {len(clean)} strains", file=sys.stderr)

@@ -97,6 +97,8 @@ print(f"{TAG}: subchains with mm10 interval {len(coords)}", flush=True)
 # load every strain, split per chain, sorted by mm10 start
 data = {}
 for path in FILES:
+    if not os.path.basename(path).startswith(f"scores.{TAG}."):
+        sys.exit(f"FATAL: {path} is not a scores.{TAG}.<strain>.tsv file")
     name = os.path.basename(path)[len(f"scores.{TAG}."):-len(".tsv")]
     raw = np.genfromtxt(path, names=True, dtype=None, encoding="utf-8",
                         delimiter="\t", comments=None)

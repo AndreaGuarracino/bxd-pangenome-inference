@@ -74,7 +74,7 @@ tbody tr:hover{background:#eef2f7;cursor:pointer}
   <tr><th>Strain</th><th>Seen</th><th>Reading</th></tr>
   <tr><td>BXD194</td><td>Matches no GeneNetwork column (own 0.46, best BXD146 0.67). GeneNetwork's BXD194 column equals its BXD87 column at 0.9998.</td><td>GeneNetwork error: its BXD194 column is BXD87. Ours is a distinct strain.</td></tr>
   <tr><td>BXD87</td><td>Matches its own and GeneNetwork's BXD194 column equally (0.9949, 0.9950).</td><td>Follows from the BXD194 error; fine.</td></tr>
-  <tr><td>BXD152, BXD155</td><td>Our two differ at 0.30% of 100 kb bins (median nearest pair 34.25%). GeneNetwork's two agree at 0.9988.</td><td>Suspect: same line or mixed before both typings. Both sources agree.</td></tr>
+  <tr><td>BXD152, BXD155</td><td>Our two differ at 0.30% of 100 kb bins (median nearest pair 34.26%). GeneNetwork's two agree at 0.9988.</td><td>Suspect: same line or mixed before both typings. Both sources agree.</td></tr>
   <tr><td>BXD21</td><td>chr19 59.18 and 59.21 Mb: GeneNetwork B, we D.</td><td>Reads: D 8 and 30, B 0. GeneNetwork error in one region.</td></tr>
   <tr><td>BXD24-Cep290</td><td>No GeneNetwork column; matches BXD24a at 0.9946.</td><td>Congenic; expected.</td></tr>
   <tr><td>BXD24/24a, BXD65/65b</td><td>Close to each other.</td><td>Substrains; expected.</td></tr>
@@ -268,15 +268,15 @@ table();
   const box = document.getElementById("dl"), dl = window.claude?.use ? await claude.use("downloads") : null;
   const kinds = [["genotypes .geno", ".geno.txt"], ["strain table .csv", ".strains.csv"], ["figure .png", ".strains.png"]];
   for (const A of arms) {
-    if (!A.zip) continue;
+    if (!A.files) continue;
     const row = document.createElement("div"); row.className = "dl";
     row.insertAdjacentHTML("beforeend", `<span style="min-width:120px;color:var(--ink)">${A.label}</span>`);
     for (const [lab, ext] of kinds) {
       const b = document.createElement("button"); b.textContent = lab; row.appendChild(b);
       if (!dl) { b.disabled = true; b.title = "Downloads are not available in this view"; continue; }
       b.onclick = async () => {
-        try { await dl.save({ filename: A.zip + ext, data: await (await fetch(A.zip + ext)).blob() }); }
-        catch (err) { if (!err || err.code !== "declined") b.textContent = lab + ": unavailable"; }
+        try { await dl.save({ filename: A.files + ext, data: await (await fetch(A.files + ext)).blob() }); }
+        catch (err) { if (!err || err.code !== "declined") { b.textContent = lab + ": unavailable"; console.error("download failed", A.files + ext, err); } }
       };
     }
     box.appendChild(row);

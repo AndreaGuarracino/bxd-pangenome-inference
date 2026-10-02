@@ -1,6 +1,6 @@
-"""Combine two arms' segments per strain: fill gaps each way, union, intersection.
+"""Combine two arms' segments per strain: each fills the other's gaps.
 
-Where both call and disagree, union and intersection say unknown.
+<A>_patched keeps A and fills its gaps with B; <B>_patched the reverse.
 Usage: combine_seg.py <a_src> <a_method> <b_src> <b_method> <seg_dir> <out_dir>
 """
 import glob, os, sys
@@ -8,7 +8,8 @@ from collections import defaultdict
 
 AS, AM, BS, BM, SEG, OUT = sys.argv[1:7]
 os.makedirs(OUT, exist_ok=True)
-RULES = ("afill", "bfill", "union", "inter")
+RA, RB = f"{AS}_patched", f"{BS}_patched"
+RULES = (RA, RB)
 
 
 def load(src, m):
@@ -24,6 +25,9 @@ def load(src, m):
 
 
 A, B = load(AS, AM), load(BS, BM)
+empty = [s for X in (A, B) for s, d in X.items() if not d]
+if empty:
+    sys.exit(f"FATAL: no {AM}/{BM} segments for {sorted(set(empty))}")
 strains = sorted(set(A) & set(B))
 if not strains or len(strains) != len(A) or len(strains) != len(B):
     sys.exit(f"FATAL: strains {len(A)} in {AS}, {len(B)} in {BS}, {len(strains)} shared")
@@ -41,9 +45,7 @@ for s in strains:
             while ib < len(b) and b[ib][1] < lo: ib += 1
             x = a[ia][2] if ia < len(a) and a[ia][0] <= lo else None
             y = b[ib][2] if ib < len(b) and b[ib][0] <= lo else None
-            call = dict(afill=x or y, bfill=y or x,
-                        union=x if x == y else (x or y) if not (x and y) else None,
-                        inter=x if x and x == y else None)
+            call = {RA: x or y, RB: y or x}
             for r, v in call.items():
                 if v is None:
                     continue
@@ -57,14 +59,15 @@ for s in strains:
                 if y[0] <= x[1]:
                     sys.exit(f"FATAL: {s} {c} {r}: overlap {x} {y}")
             rows += [f"{r}\t{c}\t{p}\t{q}\t{v}\n" for p, q, v in L]
-    # a rule may never call more than both inputs together
+    # a fill covers each input, never more than both
     bp = lambda d: sum(q - p + 1 for L in d.values() for p, q, _ in L)
     got = defaultdict(int)
     for line in rows:
         r, c, p, q, v = line.split("\t"); got[r] += int(q) - int(p) + 1
-    if got["inter"] > min(bp(A[s]), bp(B[s])) or got["union"] > bp(A[s]) + bp(B[s]):
-        sys.exit(f"FATAL: {s}: combined span exceeds the inputs")
-    with open(f"{OUT}/combo.{s}.seg.tsv", "w") as o:
+    lo, hi = max(bp(A[s]), bp(B[s])), bp(A[s]) + bp(B[s])
+    if got[RA] != got[RB] or not lo <= got[RA] <= hi:
+        sys.exit(f"FATAL: {s}: fill span {dict(got)} outside [{lo}, {hi}] or unequal")
+    with open(f"{OUT}/patched.{s}.seg.tsv", "w") as o:
         o.write("method\tchr\tstart\tend\tcall\n")
         o.writelines(rows)
 print(f"combined {len(strains)} strains: {', '.join(RULES)}", file=sys.stderr)

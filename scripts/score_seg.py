@@ -48,6 +48,8 @@ def group(name):
 calls = defaultdict(lambda: defaultdict(lambda: defaultdict(list)))
 for spec in INPUTS:
     kind, rest = spec.split(":", 1)
+    if kind != "seg":
+        sys.exit(f"FATAL: input {spec} is not seg:<file>")
     if kind == "seg":
         src = os.path.basename(rest).split(".")[0]
         strain = os.path.basename(rest).split(".")[1]
@@ -58,6 +60,11 @@ for spec in INPUTS:
                 calls[(src, m)][strain][c].append((int(a), int(b), v))
 
 # common strain set across every source and method
+nocol = sorted({s for v in calls.values() for s in v if truth_col(s) is None and "Cep290" not in s})
+allset = [set(v) for v in calls.values()]
+if nocol or any(x != allset[0] for x in allset):
+    sys.exit(f"FATAL: strains without a truth column {nocol}, or strain sets differ across methods: "
+             f"{sorted(set.union(*allset) - set.intersection(*allset))}")
 sets = [set(s for s in v if truth_col(s) is not None) for v in calls.values()]
 common = sorted(set.intersection(*sets))
 used = defaultdict(list)

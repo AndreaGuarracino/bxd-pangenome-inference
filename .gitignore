@@ -1,2 +1,7 @@
 CLAUDE.md
 .claude/
+seg_kmer/
+seg_nodecov/
+seg_patched/
+lift/
+*concordance.tsv

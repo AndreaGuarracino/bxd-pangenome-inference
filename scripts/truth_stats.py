@@ -12,6 +12,8 @@ for line in open(sys.argv[1]):
         hdr = f
     else:
         rows.append(f)
+if len(rows) < 1000 or len(hdr) < 100:
+    sys.exit(f"FATAL: {len(rows)} markers, {len(hdr)} columns: not a GeneNetwork geno")
 chrs = defaultdict(list)
 for f in rows:
     chrs[f[0]].append((int(round(float(f[3]) * 1e6)), f))
@@ -21,12 +23,10 @@ for v in chrs.values():
     span += v[-1][0] - v[0][0]
     gaps += [v[i+1][0] - v[i][0] for i in range(len(v) - 1)]
 print(f"chromosomes {len(chrs)}  markers {len(rows)}  covered span {span/1e6:.1f} Mb  median gap {st.median(gaps)} bp")
-for t in (100_000, 328_000, 500_000, 1_000_000, 2_000_000):
+for t in (500_000, 1_000_000):
     s = [g for g in gaps if g > t]
     print(f"  gaps > {t/1000:>5.0f} kb: {len(s):>5d} gaps, {sum(s)/1e6:>7.1f} Mb = {100*sum(s)/span:.1f}%")
 print(f"largest gap {max(gaps)/1e6:.1f} Mb")
-if len(rows) < 1000 or len(hdr) < 100:
-    sys.exit(f"FATAL: {len(rows)} markers, {len(hdr)} columns: not a GeneNetwork geno")
 
 brk, hr = defaultdict(list), []
 for j, name in enumerate(hdr):
@@ -44,6 +44,6 @@ for j, name in enumerate(hdr):
     k = int(m.group(1))
     brk["advanced_intercross" if any(a <= k <= b for a, b in AI) else "F2_derived"].append(nb)
     hr.append(nh / n)
-for e, v in sorted(brk.items(), reverse=True):
-    print(f"  {e:<20s} n={len(v):>3d} median={st.median(v):>4.0f} r={st.median(v)/span:.4g} per bp")
+for e, v in sorted(brk.items()):
+    print(f"  {e:<20s} n={len(v):>3d} median={st.median(v):>4.0f}")
 print(f"median H rate {100*st.median(hr):.2f}%")

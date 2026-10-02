@@ -1,6 +1,6 @@
 """Deliverables for one arm and method: .geno, per-strain table, figure.
 
-Usage: deliver.py <source> <method> <seg_dir> <per_strain.tsv> <out_dir> <prefix>
+Usage: deliver.py <source> <method> <seg_dir> <concordance.tsv from score_seg> <out_dir> <prefix>
 """
 import glob, os, re, sys
 from collections import defaultdict
@@ -31,6 +31,9 @@ for f in sorted(glob.glob(f"{SEG}/{SRC}.*.seg.tsv")):
         if m == M and c[3:] in {str(i) for i in range(1, 20)} | {"X"}:
             seg[s][c].append((int(a), int(b), v))
 strains = sorted(seg, key=lambda s: (int(re.match(r"BXD(\d+)", s).group(1)), s))
+nseg = len(glob.glob(f"{SEG}/{SRC}.*.seg.tsv"))
+if not strains or len(strains) != nseg:
+    sys.exit(f"FATAL: {len(strains)} strains with {M} segments, {nseg} {SRC} files in {SEG}")
 print(f"{SRC} {M}: {len(strains)} strains", file=sys.stderr)
 
 # 1. geno: cut every chromosome at every segment edge, merge equal rows

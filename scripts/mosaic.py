@@ -8,7 +8,7 @@ from collections import defaultdict
 
 TRUTH, EPO, TPL, OUT = sys.argv[1:5]
 SPECS = [s.split("|") for s in sys.argv[5:]]
-ZIP = {x[0]: os.path.basename(x[4]) for x in SPECS if len(x) > 4}   # delivery file prefix
+FILES = {x[0]: os.path.basename(x[4]) for x in SPECS if len(x) > 4}   # delivery file prefix
 SPECS = [x[:4] for x in SPECS]
 EP = dict(l.split()[:2] for l in open(EPO) if not l.startswith("sample"))
 CH = [("chr%s" % c, L) for c, L in zip(list(range(1, 20)) + ["X"], (
@@ -52,8 +52,14 @@ for line in open(TRUTH):
 col = {h: j for j, h in enumerate(hdr)}
 
 arms = [(lab, load(src, m, p)) for lab, src, m, p in SPECS]
-strains = sorted(set.intersection(*(set(a) for _, a in arms)), key=lambda s: (num(s), s))
+sets = [set(a) for _, a in arms]
+if not sets[0] or any(x != sets[0] for x in sets):
+    sys.exit(f"FATAL: strain sets differ across methods: {sorted(set.union(*sets) - set.intersection(*sets))}")
+strains = sorted(sets[0], key=lambda s: (num(s), s))
 tcol = {s: None if "Cep290" in s else col.get(s.split("_")[0]) for s in strains}
+bad = [s for s in strains if s not in EP or (tcol[s] is None and "Cep290" not in s)]
+if bad:
+    sys.exit(f"FATAL: no epoch or no GeneNetwork column for {bad}")
 
 # GeneNetwork as one more arm: runs of equal calls between markers
 gn = defaultdict(lambda: defaultdict(list))
@@ -77,7 +83,7 @@ for s in strains:
     data["strains"].append(dict(id=s, name="BXD24-Cep290" if "Cep290" in s else s.split("_")[0],
                                 group="AI" if any(a <= n <= b for a, b in AI) else "F2", epoch=EP.get(s)))
 for lab, seg in arms:
-    A = dict(label=lab, segs=[], mism=[], conc=[], brk=[], called=[], tot=[0, 0, 0], zip=ZIP.get(lab))
+    A = dict(label=lab, segs=[], mism=[], conc=[], brk=[], called=[], tot=[0, 0, 0], files=FILES.get(lab))
     for s in strains:
         flat, mm, ok, n, brk, bp, pairs = [], [], 0, 0, 0, 0, 0
         for c in OFF:
