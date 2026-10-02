@@ -2,13 +2,15 @@
 
 source: geno:<file.geno>  or  seg:<dir>:<src>:<method> (genotype read at each marker of <markers.geno>)
 cis: markers within 1 Mb of each probe set; all: every marker (control).
-Usage: scan.py <source> <markers.geno> <expr.txt> <traits.json> <out_dir> <cis|all> [probe,...]
+Usage: scan.py <source> <markers.geno> <expr.txt> <traits.json> <out_dir> <cis|all> [probe,...|-] [strains.txt]
+strains.txt restricts the scan to those strains (GeneNetwork names), so sources compare on the same animals.
 """
 import bisect, glob, json, math, os, subprocess, sys
 from collections import defaultdict
 
 SRC, MK, EXPR, TRAITS, OUT, MODE = sys.argv[1:7]
-ONLY = set(sys.argv[7].split(",")) if len(sys.argv) > 7 else None
+ONLY = set(sys.argv[7].split(",")) if len(sys.argv) > 7 and sys.argv[7] != "-" else None
+KEEP = {l.strip() for l in open(sys.argv[8])} if len(sys.argv) > 8 else None
 GEMMA = "/lustre/isaac24/proj/UTHSC0007/guarracino/condatools/gemma/0.98.5/bin/gemma"
 CODE = {"B": "0", "D": "2", "H": "1"}          # dosage of the D allele
 os.makedirs(OUT, exist_ok=True)
@@ -67,7 +69,9 @@ for l in open(EXPR):
         f = l.rstrip("\n").split("\t")
         if len(f) == len(eh):
             E[f[0]] = dict(zip(eh, f))
-samples = [s for s in eh[14:] if s in G]
+samples = [s for s in eh[14:] if s in G and (KEEP is None or s in KEEP)]
+if KEEP is not None and len(samples) != len(KEEP & set(eh[14:])):
+    sys.exit(f"FATAL: {len(KEEP & set(eh[14:]))} listed strains have expression, only {len(samples)} have genotypes in {SRC}")
 if len(samples) < 20:
     sys.exit(f"FATAL: {len(samples)} strains shared by expression and {SRC}")
 pos = {t["Name"]: (str(t["Chr"]), int(t["Mb"] * 1e6)) for t in json.load(open(TRAITS))
@@ -81,6 +85,7 @@ if not probes:
 with open(f"{OUT}/geno.txt", "w") as o:
     for i, (m, c, p) in enumerate(markers):
         o.write(f"{m},D,B," + ",".join(G[s][i] for s in samples) + "\n")
+GL = {l.split(",", 1)[0]: l for l in open(f"{OUT}/geno.txt")}
 with open(f"{OUT}/snps.txt", "w") as o:
     o.writelines(f"{m},{p},{c}\n" for m, c, p in markers)
 with open(f"{OUT}/samples.txt", "w") as o:
@@ -116,7 +121,7 @@ for c in chroms:
 # one LMM per probe set, on its own chromosome's markers
 res = open(f"{OUT}/scan.tsv", "w")
 res.write("probe\tchr\tmb\tmarker\tmarker_chr\tmarker_mb\tp_lrt\tminus_log10_p\n")
-done, untested = 0, []
+done, untested, nan_rows = 0, [], 0
 for pr in probes:
     c, p = pos[pr]
     keep = {m for m, cc, pp in markers if m in usable and (MODE == "all" or (cc == c and abs(pp - p) <= 1_000_000))}
@@ -129,20 +134,26 @@ for pr in probes:
         ks = [m for m, c2, _ in markers if c2 == cc and m in keep]
         if not ks:
             continue
-        with open(f"{OUT}/keep.txt", "w") as o:
-            o.writelines(m + "\n" for m in ks)
-        gemma(["-g", f"{OUT}/geno.txt", "-p", f"{OUT}/ph.txt", "-a", f"{OUT}/snps.txt",
-               "-snps", f"{OUT}/keep.txt", "-k", f"{OUT}/K{cc}.cXX.txt", "-lmm", "2", "-maf", "0.01"], "a")
+        # only this probe set's markers: GEMMA reads a small file, not 21,056 lines
+        with open(f"{OUT}/sub.txt", "w") as o:
+            o.writelines(GL[m] for m in ks)
+        gemma(["-g", f"{OUT}/sub.txt", "-p", f"{OUT}/ph.txt", "-a", f"{OUT}/snps.txt",
+               "-k", f"{OUT}/K{cc}.cXX.txt", "-lmm", "2", "-maf", "0.01"], "a")
         for l in open(f"{OUT}/a.assoc.txt"):
             f = l.split("\t")
             if f[0] == "chr":
                 continue
             pw = float(f[-1])
-            res.write(f"{pr}\t{c}\t{p/1e6:.6f}\t{f[1]}\t{f[0]}\t{int(f[2])/1e6:.6f}\t{pw:.6g}\t{-math.log10(pw) if pw > 0 else 'inf'}\n")
+            # nan: GEMMA could not test the marker; never a signal
+            if math.isnan(pw) or pw <= 0:
+                nan_rows += 1
+                res.write(f"{pr}\t{c}\t{p/1e6:.6f}\t{f[1]}\t{f[0]}\t{int(f[2])/1e6:.6f}\tNA\tNA\n")
+                continue
+            res.write(f"{pr}\t{c}\t{p/1e6:.6f}\t{f[1]}\t{f[0]}\t{int(f[2])/1e6:.6f}\t{pw:.6g}\t{-math.log10(pw)}\n")
     done += 1
 res.close()
 with open(f"{OUT}/untested.txt", "w") as o:
     o.writelines(p + "\n" for p in untested)
 if done == 0 or done + len(untested) != len(probes):
     sys.exit(f"FATAL: scanned {done}, untested {len(untested)}, probe sets {len(probes)}")
-print(f"scanned {done} probe sets, untested {len(untested)} (no marker within 1 Mb passes the filters)", file=sys.stderr)
+print(f"scanned {done} probe sets, untested {len(untested)} (no marker within 1 Mb passes the filters), marker tests GEMMA returned nan {nan_rows}", file=sys.stderr)
