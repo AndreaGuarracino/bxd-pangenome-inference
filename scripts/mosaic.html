@@ -38,9 +38,25 @@ tbody tr:hover{background:#eef2f7;cursor:pointer}
 .notes li{margin-bottom:4px}
 .dl{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 .dl span{font-size:12.5px;color:var(--ink2)}
+.cgrid{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:16px;margin-top:12px;align-items:start}
+.six{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:8px}
+@media (max-width:860px){.six{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.six svg{width:100%;height:auto;background:var(--panel);border:1px solid var(--line);border-radius:6px;cursor:pointer}
+.six svg.on{border:2px solid var(--ink)}
+.six text{font:11px "IBM Plex Sans",sans-serif;fill:var(--ink2)}
+.six .nm{font:10.5px "IBM Plex Mono",monospace;fill:var(--ink)}
+.verdict{font-size:14px;margin:4px 0 8px;padding:8px 12px;border-left:4px solid var(--ink2);background:var(--panel);max-width:110ch}
+@media (max-width:860px){.cgrid{grid-template-columns:minmax(0,1fr)}}
+tr.sel{background:#e3ebf5}
+#cdna td{white-space:normal}
+.tabs{display:flex;gap:2px;border-bottom:1px solid var(--line);margin:10px 0 12px}
+.tabs button{border:1px solid transparent;border-bottom:none;border-radius:6px 6px 0 0;padding:6px 14px;font-size:14px;background:transparent;color:var(--ink2);margin-bottom:-1px}
+.tabs button[aria-selected="true"]{background:var(--panel);border-color:var(--line);color:var(--ink);font-weight:600}
 </style>
 
 <h1>BXD Founder Mosaics</h1>
+<nav class="tabs" role="tablist"><button role="tab" data-tab="tgeno" aria-selected="true">Genotypes, genome-wide</button><button role="tab" data-tab="cis" aria-selected="false">Genotype errors, cis-eQTL</button></nav>
+<div id="tgeno" role="tabpanel">
 <p class="sub">Rows are strains, x is the mm10 genome. Drag to zoom, double-click to reset. Hover any label for its meaning.</p>
 
 <div class="bar">
@@ -61,7 +77,6 @@ tbody tr:hover{background:#eef2f7;cursor:pointer}
 </div>
 <div class="legend" id="eplegend"><span class="lab">Epoch, left strip</span></div>
 <div class="wrap" id="wrap"><canvas id="cv"></canvas></div>
-<div id="tip" hidden></div>
 <h2>Methods compared</h2>
 <div class="tbl"><table id="sum"></table></div>
 <ul class="notes">
@@ -84,6 +99,51 @@ tbody tr:hover{background:#eef2f7;cursor:pointer}
 <div id="dl" style="display:grid;gap:8px"></div>
 <h2>Strains</h2>
 <div class="tbl scroll"><table id="st"></table></div>
+
+</div>
+<section id="cis" role="tabpanel" hidden>
+<h2 style="margin-top:12px">cis-eQTL explorer, spleen (GN283)</h2>
+<p class="note">Each dot is one gene whose expression maps near itself (cis-eQTL). A strong cis-eQTL reads the genotype off expression: a sample whose expression sits with the other genotype group is an outlier. Click a gene to see its scatter; pick a strain to see where its expression disagrees with its genotype.</p>
+<div class="bar">
+  <div class="grp" id="csrc"><span class="lab">Genotypes</span></div>
+</div>
+<div class="bar">
+  <div class="grp"><label class="lab" for="cminp" title="Genes shown, and genes used for identity and outliers.">Min -logP</label><select id="cminp"><option>5</option><option selected>10</option><option>15</option><option>20</option><option>30</option></select></div>
+  <div class="grp"><input type="checkbox" id="call"> <label for="call" title="Strains without genotypes in our sources (BXD23, BXD25, BXD44, BXD82, BXD90, BXD93 in spleen), and genes whose cis-eQTL is seen only with GeneNetwork genotypes. Hidden from view; GeneNetwork means and -logP still use all its strains.">show GeneNetwork-only strains and genes</label></div>
+  <div class="grp"><label class="lab" for="cdiff" title="Minimum distance between the B and D group means for a gene to call a sample.">Min B-D gap</label><select id="cdiff"><option>0</option><option selected>0.5</option><option>1</option></select></div>
+  <div class="grp"><label class="lab" for="cchr">Chromosome</label><select id="cchr"><option value="">all</option></select></div>
+  <div class="grp"><label class="lab" for="cgene">Gene</label><input id="cgene" size="12" list="cgenes" placeholder="Trim12a"><datalist id="cgenes"></datalist></div>
+</div>
+<div class="stats" id="cstats"></div>
+<div class="legend">
+  <span><i class="sw" style="background:var(--ink2)"></i>cis-eQTL gene, height = -logP</span>
+  <span><i class="sw" style="background:var(--X)"></i>selected strain: expression disagrees with its genotype</span>
+  <span><i class="sw" style="background:#fff;border:2px solid var(--ink)"></i>selected gene</span>
+</div>
+<div class="wrap"><canvas id="cmap"></canvas></div>
+<h2 id="cardh">Genotype</h2>
+<p class="note">One genotype: one strain at one gene, seen through every source. Pick the gene in the map; pick the strain here, by clicking any dot in the panels, or a row in the tables below. Everything below, the neighbourhood included, follows the selected strain.</p>
+<div class="bar pick"><label class="lab" for="cstr">Strain</label><select id="cstr"><option value="">none</option></select><button id="cprev" title="Previous strain">&#9664;</button><button id="cnext" title="Next strain">&#9654;</button><span class="lab" style="margin-left:10px">Outliers at this gene</span><span class="grp" id="cout"></span></div>
+<div id="cardv" class="verdict"></div>
+<div class="legend"><span><i class="sw" style="background:var(--B)"></i>B</span><span><i class="sw" style="background:var(--D)"></i>D</span><span><i class="sw" style="background:var(--H)"></i>H</span><span><i class="sw" style="background:#a9adb3"></i>? genotype missing</span><span><i class="sw" style="background:var(--X)"></i>outlier: expression sits with the other group</span><span><i class="sw" style="background:#fff;border:2px solid var(--ink)"></i>selected strain</span><span>dashed: parents C57BL/6J, DBA/2J</span></div>
+<div class="six" id="csix"></div>
+<div class="cgrid">
+  <div><div class="lab">This strain at this gene, per source</div><div class="tbl"><table id="cev"></table></div></div>
+  <div><div class="lab">DNA, identity, expression</div><div class="tbl"><table id="cdna"></table></div></div>
+</div>
+<div class="bar" style="margin-top:14px"><span class="lab" id="cnbh" style="text-transform:none;font-size:13px;color:var(--ink);font-weight:600;letter-spacing:0">Around the gene</span><select id="cwin"><option value="0.01">10 kb each side</option><option value="0.1">100 kb each side</option><option value="1">1 Mb each side</option><option value="5">5 Mb each side</option><option value="10" selected>10 Mb each side</option><option value="25">25 Mb each side</option></select><span class="note" style="margin:0">Rows: the selected strain's segments in each source; its expression call and its DNA k-mer call at every cis gene shown; dashed line: the selected gene. Outlined dot: expression disagrees with the selected source.</span></div>
+<div class="wrap"><canvas id="cnb"></canvas></div>
+<h2 id="cstrh">Strain</h2>
+<p class="note" id="cstrn">Pick a strain above, or click a row in the identity table.</p>
+<div class="tbl scroll"><table id="cstrt"></table></div>
+<h2>Sample identity</h2>
+<p class="note">Every sample genotyped from its expression at all cis genes shown, then compared with its own strain and with every other strain. A low own agreement with a higher other strain means the sample is not the strain it says. Between groups: fraction of genes where the sample sits between the B and D means (position 0.25 to 0.75), high in a mixed or heterozygous sample.</p>
+<div class="tbl scroll"><table id="cid"></table></div>
+<h2>Tracts</h2>
+<p class="note">Runs of at least 3 genes, one direction, gaps of 5 Mb or less, at least 80% disagreeing (-logP 10, gap 0.5, k-mer MC genotypes). DNA: B and D founder k-mers found in the strain's own reads over the tract. "animals differ": DNA matches the genotype, so the spleen animals differ from the sequenced animal there. "complex": tracts in 3 or more strains at the same place.</p>
+<div class="tbl scroll"><table id="ctr"></table></div>
+</section>
+<div id="tip" hidden></div>
 
 
 <script>
@@ -282,4 +342,275 @@ table();
     box.appendChild(row);
   }
 })();
+
+// cis-eQTL explorer
+const C = __CIS__;
+// core begin
+function cisSums(C, s) { return C.probes.map(p => { const g = p.g[s]; if (!g) return null; const S = { B: [0, 0], D: [0, 0] };
+  p.e.forEach((e, i) => { if (e != null && (g[i] === "B" || g[i] === "D")) { S[g[i]][0] += e; S[g[i]][1]++; } }); return S; }); }
+// expression call of sample i, itself left out
+function cisCall(p, S, s, i, diff) {
+  const g = p.g[s], e = p.e[i]; if (!S || e == null) return null;
+  let [sb, nb] = S.B, [sd, nd] = S.D;
+  if (g[i] === "B") { sb -= e; nb--; } else if (g[i] === "D") { sd -= e; nd--; }
+  if (nb < 5 || nd < 5) return null;
+  const mb = sb / nb, md = sd / nd; if (Math.abs(mb - md) < diff) return null;
+  return Math.abs(e - mb) < Math.abs(e - md) ? "B" : "D";
+}
+function cisPool(C, s, P) { return C.probes.map((_, k) => k).filter(k => C.probes[k].lp[s] != null && C.probes[k].lp[s] >= P); }
+function cisIdentity(C, s, P, diff, keepK = () => true, keepQ = () => true) {
+  const S = cisSums(C, s), pool = cisPool(C, s, P).filter(keepK), n = C.samples.length;
+  const inSrc = C.samples.map((_, i) => keepQ(i) && pool.some(k => C.probes[k].g[s][i] !== "-"));
+  return C.samples.map((_, q) => {
+    const calls = []; for (const k of pool) { const c = cisCall(C.probes[k], S[k], s, q, diff); if (c) calls.push([k, c]); }
+    const sc = j => { let m = 0, ok = 0; for (const [k, c] of calls) { const g = C.probes[k].g[s][j]; if (g === "B" || g === "D") { m++; ok += g === c; } } return [ok, m]; };
+    const own = inSrc[q] ? sc(q) : [0, 0];
+    let best = [-1, -1, 0, 0];
+    for (let j = 0; j < n; j++) if (j !== q && inSrc[j]) { const [ok, m] = sc(j); if (m && (ok / m > best[1] || (ok / m === best[1] && C.samples[j] > C.samples[best[0]]))) best = [j, ok / m, ok, m]; }   // ties: larger name, as identify.py
+    return { q, called: calls.length, nb: calls.filter(x => x[1] === "B").length, ok: own[0], m: own[1], frac: own[1] ? own[0] / own[1] : null, best: best[0], bfrac: best[1] };
+  });
+}
+function cisOutliers(C, S, s, k, diff) { const p = C.probes[k], g = p.g[s], o = [];
+  if (!g) return o; p.e.forEach((_, i) => { const c = cisCall(p, S[k], s, i, diff); if (c && (g[i] === "B" || g[i] === "D") && c !== g[i]) o.push(i); }); return o; }
+// core end
+let cisRedraw = () => {};
+document.querySelectorAll(".tabs button").forEach(b => b.onclick = () => {
+  document.querySelectorAll(".tabs button").forEach(x => { const on = x === b; x.setAttribute("aria-selected", on); document.getElementById(x.dataset.tab).hidden = !on; });
+  try { localStorage.setItem("bxdtab", b.dataset.tab); } catch (e) { console.warn("tab not stored", e); }
+  if (b.dataset.tab === "tgeno") draw(); else cisRedraw();
+});
+if (!C) document.querySelector('.tabs [data-tab="cis"]').hidden = true; else cisInit();
+let t0 = location.hash === "#errors" ? "cis" : location.hash === "#genotypes" ? "tgeno" : null;
+try { t0 = t0 || localStorage.getItem("bxdtab"); } catch (e) { console.warn("tab not read", e); }
+if (t0 && C) document.querySelector(`.tabs [data-tab="${t0}"]`)?.click();
+function cisInit() {
+  const $ = id => document.getElementById(id);
+  const st = { all: false, s: 1, P: 10, diff: 0.5, chr: "", k: -1, q: -1 };
+  let S = null, pool = [], ids = null, dis = new Set(), pts = [], bw = [], bwMed = 0;
+  const GC = { B: COL[0], D: COL[1], H: COL[2], "?": "#a9adb3" };
+  const off = Object.fromEntries(D.chroms.map(c => [c[0].slice(3), c]));
+  C.sources.forEach((l, i) => { btn($("csrc"), l, () => { st.s = i; recompute(); }).title = tipOf(l); });
+  D.chroms.forEach(c => $("cchr").insertAdjacentHTML("beforeend", `<option>${c[0].slice(3)}</option>`));
+  const GN = C.sources.indexOf("GeneNetwork"), OURS = C.sources.map((_, s) => s).filter(s => s !== GN);
+  const seq = C.samples.map((_, i) => C.probes.some(p => OURS.some(s => p.g[s] && p.g[s][i] !== "-")));
+  const ours = C.probes.map(p => OURS.some(s => p.lp[s] != null && p.lp[s] >= C.minp));
+  const vis = i => st.all || seq[i], visk = k => st.all || ours[k];
+  function fillLists() {
+    $("cstr").innerHTML = '<option value="">none</option>' + C.samples.map((n, i) => [n, i]).filter(([, i]) => vis(i)).sort((a, b) => num(a[0]) - num(b[0]) || a[0].localeCompare(b[0])).map(([n, i]) => `<option value="${i}">${n}${seq[i] ? "" : " (GeneNetwork only)"}</option>`).join("");
+    $("cgenes").innerHTML = [...new Set(C.probes.filter((_, k) => visk(k)).map(p => p.sym))].sort().map(g => `<option value="${g}">`).join("");
+    $("cstr").value = st.q < 0 ? "" : st.q;
+  }
+  console.log(`cis explorer: sequenced strains ${seq.filter(x => x).length} of ${C.samples.length}; genes with a cis-eQTL in our sources ${ours.filter(x => x).length} of ${C.probes.length}`);
+  function num(n) { return parseInt(n.slice(3)) || 0; }
+  const f2 = x => x == null ? "n/a" : x.toFixed(2), f3 = x => x == null ? "n/a" : x.toFixed(3);
+  function recompute() {
+    document.querySelectorAll("#csrc button").forEach((b, i) => b.setAttribute("aria-pressed", i === st.s));
+    S = cisSums(C, st.s); pool = cisPool(C, st.s, st.P).filter(visk); ids = cisIdentity(C, st.s, st.P, st.diff, visk, vis);
+    bw = C.samples.map((_, i) => { let n = 0, m = 0; for (const k of pool) { const gr = groups(C.probes[k], st.s, i), e = C.probes[k].e[i]; if (!gr || e == null || Math.abs(gr.mB - gr.mD) < st.diff) continue; m++; const r = (e - gr.mB) / (gr.mD - gr.mB); n += r > 0.25 && r < 0.75; } return [n, m]; });
+    bwMed = med(bw.filter(x => x[1]).map(x => x[0] / x[1]));
+    let no = 0; for (const k of pool) no += cisOutliers(C, S, st.s, k, st.diff).filter(vis).length;
+    $("cstats").innerHTML = `<span>genes shown <b>${pool.length}</b></span><span title="Sample-gene pairs where expression sits with the other genotype group.">outlier pairs <b>${no}</b></span><span title="Tick the box above to add strains with GeneNetwork genotypes only.">samples shown <b>${C.samples.filter((_, i) => vis(i)).length}</b> of ${C.samples.length}</span><span title="Genotyped by this source.">strains with genotypes <b>${ids.filter(r => r.m).length}</b></span>`;
+    strain(); idTable(); map(); scatter();
+  }
+  function strain() {
+    dis = new Set(); const q = st.q, t = $("cstrt");
+    if (q < 0) { $("cstrh").textContent = "Strain"; $("cstrn").textContent = "Pick a strain above, or click a row in the identity table."; t.innerHTML = ""; return; }
+    const r = ids[q], rows = [];
+    for (const k of pool) { const p = C.probes[k], g = p.g[st.s][q], c = cisCall(p, S[k], st.s, q, st.diff);
+      if (c && (g === "B" || g === "D")) { if (c !== g) dis.add(k); rows.push([k, g, c]); } }
+    $("cstrh").textContent = C.samples[q];
+    $("cstrn").textContent = r.m ? `Expression agrees with its ${C.sources[st.s]} genotype at ${r.ok} of ${r.m} genes (${f3(r.frac)}); best other strain ${C.samples[r.best]} ${f3(r.bfrac)}. Rows: the ${dis.size} genes that disagree, then the ones that agree.`
+      : `${C.samples[q]} has no genotypes in ${C.sources[st.s]}. Its expression calls ${r.called} genes; best matching strain ${r.best >= 0 ? C.samples[r.best] + " " + f3(r.bfrac) : "none"}.`;
+    rows.sort((a, b) => (a[2] === a[1]) - (b[2] === b[1]) || ord(a[0]) - ord(b[0]));
+    t.innerHTML = "<thead><tr><th>gene</th><th>chr</th><th>Mb</th><th>-logP</th><th>genotype</th><th>expression says</th></tr></thead><tbody>" +
+      rows.map(([k, g, c]) => { const p = C.probes[k]; return `<tr data-k="${k}" class="${k === st.k ? "sel" : ""}"><td>${p.sym}</td><td>${p.chr}</td><td>${p.mb.toFixed(3)}</td><td>${f2(p.lp[st.s])}</td><td>${g}</td><td class="${c !== g ? "bad" : ""}">${c}</td></tr>`; }).join("") + "</tbody>";
+  }
+  function ord(k) { const p = C.probes[k], c = off[p.chr]; return c ? c[2] + p.mb * 1000 : 1e9; }
+  let isk = 9, isd = 1;
+  function idTable() {
+    const cols = [["sample", r => num(C.samples[r.q]) + r.q / 1e3], ["genes called", r => r.called], ["own agreement", r => r.frac ?? 2], ["own genes", r => r.m], ["best other strain", r => r.best], ["its agreement", r => r.bfrac], ["between groups", r => bw[r.q][1] ? bw[r.q][0] / bw[r.q][1] : 2]];
+    const k = isk === 9 ? 2 : isk, rows = ids.slice().sort((a, b) => isd * (cols[k][1](a) - cols[k][1](b)));
+    $("cid").innerHTML = "<thead><tr>" + cols.map((c, j) => `<th data-j="${j}">${c[0]}${j === k ? (isd > 0 ? " ↑" : " ↓") : ""}</th>`).join("") + "</tr></thead><tbody>" +
+      rows.filter(r => vis(r.q)).map(r => `<tr data-q="${r.q}" class="${r.q === st.q ? "sel" : ""}"><td>${C.samples[r.q]}</td><td>${r.called}</td><td class="${r.frac != null && r.frac < 0.7 ? "bad" : ""}">${f3(r.frac)}</td><td>${r.m}</td><td>${r.best >= 0 ? C.samples[r.best] : ""}</td><td>${f3(r.bfrac)}</td><td>${bw[r.q][1] ? (bw[r.q][0] / bw[r.q][1]).toFixed(3) : "n/a"}</td></tr>`).join("") + "</tbody>";
+  }
+  $("cid").addEventListener("click", e => { const th = e.target.closest("th"), tr = e.target.closest("tr[data-q]");
+    if (th) { const j = +th.dataset.j; isd = j === (isk === 9 ? 2 : isk) ? -isd : 1; isk = j; idTable(); }
+    else if (tr) pickStrain(+tr.dataset.q, true); });
+  function pickStrain(q, scroll) { st.q = q; $("cstr").value = q < 0 ? "" : q; strain(); idTable(); map(); scatter(); if (scroll) $("cardh").scrollIntoView({ behavior: "smooth", block: "start" }); }
+  // genome map
+  const cm = $("cmap"), cc = cm.getContext("2d"), MT = 14, MB = 22, MH = 240;
+  function span() { if (!st.chr) return [0, GEN]; const c = off[st.chr]; return [c[2], c[2] + c[1]]; }
+  function map() {
+    const W = Math.max(cm.parentElement.clientWidth, 360), dpr = devicePixelRatio || 1, [a, b] = span();
+    cm.width = W * dpr; cm.height = (MT + MH + MB) * dpr; cm.style.width = W + "px"; cm.style.height = (MT + MH + MB) + "px";
+    cc.setTransform(dpr, 0, 0, dpr, 0, 0); cc.clearRect(0, 0, W, MT + MH + MB);
+    const ymax = Math.max(st.P + 5, ...pool.map(k => C.probes[k].lp[st.s])), ylo = Math.sqrt(st.P * 0.9), X0 = 40, X1 = W - 10;
+    const x = g => X0 + (g - a) / (b - a) * (X1 - X0), y = v => MT + MH - (Math.sqrt(v) - ylo) / (Math.sqrt(ymax) - ylo) * MH;
+    cc.font = '10.5px "IBM Plex Mono", monospace'; cc.fillStyle = INK2; cc.strokeStyle = LINE; cc.lineWidth = 1;
+    for (const v of [5, 10, 15, 20, 30, 40, 60, 80].filter(v => v >= st.P && v <= ymax)) { cc.beginPath(); cc.moveTo(X0, y(v)); cc.lineTo(X1, y(v)); cc.stroke(); cc.fillText(v, 4, y(v) + 3); }
+    D.chroms.forEach((c, i) => { if (c[2] + c[1] <= a || c[2] >= b) return; const u = x(Math.max(c[2], a)), w = x(Math.min(c[2] + c[1], b));
+      if (!st.chr && i % 2) { cc.fillStyle = "rgba(0,0,0,.03)"; cc.fillRect(u, MT, w - u, MH); }
+      cc.fillStyle = INK2; if (st.chr) cc.fillText(`chr${c[0].slice(3)}, Mb`, X0, MT + 4); else cc.fillText(c[0].slice(3), (u + w) / 2 - 4, MT + MH + 15); });
+    if (st.chr) for (let m = 0; m <= off[st.chr][1] / 1000; m += 20) { cc.fillStyle = INK2; cc.fillText(m, x(a + m * 1000) - 6, MT + MH + 15); }
+    pts = [];
+    for (const k of pool) { const p = C.probes[k], c = off[p.chr]; if (!c) continue; const g = c[2] + p.mb * 1000; if (g < a || g > b) continue;
+      const px = x(g), py = y(p.lp[st.s]); pts.push([px, py, k]);
+      if (!dis.has(k)) { cc.fillStyle = INK2; cc.globalAlpha = .55; cc.beginPath(); cc.arc(px, py, 2.6, 0, 7); cc.fill(); cc.globalAlpha = 1; } }
+    for (const [px, py, k] of pts) if (dis.has(k)) { cc.fillStyle = XC; cc.strokeStyle = "#fff"; cc.lineWidth = 1.5; cc.beginPath(); cc.moveTo(px, py - 5); cc.lineTo(px + 5, py); cc.lineTo(px, py + 5); cc.lineTo(px - 5, py); cc.closePath(); cc.stroke(); cc.fill(); }
+    const sel = pts.find(t => t[2] === st.k);
+    if (sel) { cc.strokeStyle = INK; cc.lineWidth = 2; cc.beginPath(); cc.arc(sel[0], sel[1], 6.5, 0, 7); cc.stroke(); cc.fillStyle = INK; cc.font = '600 11px "IBM Plex Sans", sans-serif'; cc.fillText(C.probes[st.k].sym, Math.min(sel[0] + 9, W - 90), Math.max(sel[1] - 6, MT + 8)); }
+    if (st.q >= 0 && dis.size) { cc.fillStyle = INK; cc.font = '11px "IBM Plex Sans", sans-serif'; cc.fillText(`${C.samples[st.q]}: ${dis.size} genes disagree`, X1 - 190, MT + 4); }
+  }
+  function near(e) { const r = cm.getBoundingClientRect(), mx = e.clientX - r.left, my = e.clientY - r.top; let b = null, bd = 64;
+    for (const t of pts) { const d = (t[0] - mx) ** 2 + (t[1] - my) ** 2; if (d < bd) { bd = d; b = t; } } return b; }
+  cm.addEventListener("mousemove", e => { const t = near(e); if (!t) { tip.hidden = true; cm.style.cursor = "default"; return; }
+    const p = C.probes[t[2]]; cm.style.cursor = "pointer";
+    tip.textContent = `${p.sym}  chr${p.chr}:${p.mb.toFixed(3)} Mb\n-logP ${f2(p.lp[st.s])}  peak ${p.mk[st.s] ? p.mk[st.s][0] + " " + p.mk[st.s][1].toFixed(3) + " Mb" : "n/a"}\nprobe set ${p.id}` + (dis.has(t[2]) ? `\n${C.samples[st.q]}: expression disagrees` : "");
+    tip.hidden = false; tip.style.left = Math.min(e.clientX + 14, innerWidth - 300) + "px"; tip.style.top = (e.clientY + 14) + "px"; });
+  cm.addEventListener("mouseleave", () => { tip.hidden = true; });
+  cm.addEventListener("click", e => { const t = near(e); if (t) pickGene(t[2]); });
+  function pickGene(k) { st.k = k; $("cgene").value = C.probes[k].sym; map(); scatter(); strain(); }
+  // genotype card: one strain at one gene, every source
+  const SW = 320, SH = 190, sname = i => C.samples[i];
+  const dIdx = Object.fromEntries(D.strains.map((x, i) => [x.name, i]));
+  function groups(p, s, i) {            // B and D means and sd, sample i left out
+    const g = p.g[s], o = { B: [], D: [] };
+    if (!g) return null;
+    p.e.forEach((e, j) => { if (j !== i && e != null && (g[j] === "B" || g[j] === "D")) o[g[j]].push(e); });
+    const m = a => a.reduce((x, y) => x + y, 0) / a.length, sd = a => { const u = m(a); return Math.sqrt(a.reduce((x, y) => x + (y - u) ** 2, 0) / (a.length - 1)); };
+    return o.B.length < 5 || o.D.length < 5 ? null : { mB: m(o.B), mD: m(o.D), sB: sd(o.B), sD: sd(o.D) };
+  }
+  function dnaAt(p, i) { const b = p.d ? p.d[2 * i] : -1, d = p.d ? p.d[2 * i + 1] : -1;
+    if (b < 0 || d < 0) return { b, d, call: "none" }; return { b, d, call: b > 80 && d < 20 ? "B" : d > 80 && b < 20 ? "D" : "mixed" }; }
+  function panel(s, k, q) {
+    const p = C.probes[k], g = p.g[s], Ss = s === st.s ? S : cisSums(C, s);
+    if (!g || p.lp[s] == null) return `<svg viewBox="0 0 ${SW} ${SH}" data-s="${s}" class="${s === st.s ? "on" : ""}"><text x="${SW / 2}" y="16" text-anchor="middle" style="fill:var(--ink);font-weight:600">${C.sources[s]}</text><text x="${SW / 2}" y="${SH / 2}" text-anchor="middle">not tested in this source</text></svg>`;
+    const out = new Set(cisOutliers(C, Ss, s, k, st.diff));
+    const vals = p.e.filter(v => v != null).concat(p.par.filter(v => v != null)), lo = Math.min(...vals), hi = Math.max(...vals), pad = (hi - lo) * .06 || .1;
+    const L = 40, R = SW - 62, T = 34, Bt = SH - 24, y = v => Bt - (v - lo + pad) / (hi - lo + 2 * pad) * (Bt - T);
+    const cats = ["B", "D", "H", "?"].filter(c => [...g].some((h, i) => h === c && p.e[i] != null && vis(i)));
+    const cx0 = c => L + (cats.indexOf(c) + .5) * (R - L) / Math.max(cats.length, 1);
+    const fl = p.f && p.f[s] && q >= 0 ? p.f[s][q] : undefined;
+    let h = `<text x="${SW / 2}" y="14" text-anchor="middle" style="fill:var(--ink);font-weight:600">${C.sources[s]}</text>` +
+      `<text x="${SW / 2}" y="28" text-anchor="middle">-logP ${f2(p.lp[s])}` + (q >= 0 && g[q] !== "-" ? `, ${sname(q)} ${g[q]}` + (fl != null ? `, flipped ${f2(fl)}` : "") : "") + `</text>`;
+    for (const v of [lo, (lo + hi) / 2, hi]) h += `<line x1="${L}" x2="${R}" y1="${y(v)}" y2="${y(v)}" stroke="${LINE}"/><text x="${L - 4}" y="${y(v) + 4}" text-anchor="end">${v.toFixed(1)}</text>`;
+    p.par.forEach((v, j) => { if (v != null) h += `<line x1="${L}" x2="${R}" y1="${y(v)}" y2="${y(v)}" stroke="${COL[j]}" stroke-dasharray="4 3"/><text x="${R + 3}" y="${y(v) + 4}" style="fill:${COL[j]}">${["B6", "D2"][j]}</text>`; });
+    for (const c of cats) h += `<text x="${cx0(c)}" y="${SH - 8}" text-anchor="middle" style="fill:var(--ink)">${c} (${[...g].filter((x, i) => x === c && p.e[i] != null && vis(i)).length})</text>`;
+    const dots = [], labels = [];
+    p.e.forEach((v, i) => { if (v == null || g[i] === "-" || !vis(i)) return;
+      const px = cx0(g[i]) + (((i * 7919) % 23) - 11) / 11 * 0.16 * (R - L) / Math.max(cats.length, 1), py = y(v), o = out.has(i), me = i === q;
+      dots.push([me ? 2 : o ? 1 : 0, `<circle data-q="${i}" cx="${px}" cy="${py}" r="${me ? 6 : o ? 4.5 : 3.2}" fill="${o ? XC : GC[g[i]]}" fill-opacity="${o || me ? 1 : .7}" stroke="${me ? INK : "#fff"}" stroke-width="${me ? 2.2 : 1}"><title>${sname(i)}: ${v.toFixed(3)}, genotype ${g[i]}${o ? ", sits with " + (g[i] === "B" ? "D" : "B") : ""}</title></circle>`]);
+      if (o || me) labels.push([px, py, sname(i)]); });
+    h += dots.sort((x, z) => x[0] - z[0]).map(d => d[1]).join("");
+    labels.sort((x, z) => x[1] - z[1]); let last = -99;
+    for (const [px, py, n] of labels) { const ly = Math.max(py + 4, last + 11); last = ly; h += `<text class="nm" x="${px + 7}" y="${ly}">${n}</text>`; }
+    if (q >= 0 && g[q] === "-") h += `<text x="${R}" y="${T + 6}" text-anchor="end" style="fill:${XC};font-weight:600">${sname(q)} not genotyped</text>`;
+    return `<svg viewBox="0 0 ${SW} ${SH}" data-s="${s}" class="${s === st.s ? "on" : ""}">${h}</svg>`;
+  }
+  function verdict(p, q) {
+    const s = st.s, g = p.g[s] ? p.g[s][q] : "-", gr = groups(p, s, q), e = p.e[q], dn = dnaAt(p, q);
+    if (p.lp[s] == null || p.lp[s] < st.P) return ["not correctable here", `-logP ${f2(p.lp[s])} in ${C.sources[s]} is below ${st.P}.`];
+    if (e == null) return ["no expression", `${sname(q)} has no value for this probe set.`];
+    if (!gr || Math.abs(gr.mB - gr.mD) < st.diff) return ["not correctable here", "B and D groups too close to call a sample."];
+    const ex = Math.abs(e - gr.mB) < Math.abs(e - gr.mD) ? "B" : "D", r = (e - gr.mB) / (gr.mD - gr.mB);
+    const mid = r > 0.25 && r < 0.75 ? " Expression sits between the groups." : r < -0.75 || r > 1.75 ? " Expression is beyond both groups." : "";
+    if (g === "-" || g === "?") return ["expression only", `${sname(q)} has no ${C.sources[s]} genotype here; expression says ${ex}; DNA ${dn.call === "none" ? "not available" : dn.call}.${mid}`];
+    if (ex === g) return ["consistent", `Expression says ${ex}, the genotype is ${g}${dn.call !== "none" ? ", DNA " + dn.call : ""}.${mid}`];
+    if (dn.call === g) return ["animals differ", `Expression says ${ex}, but the genotype ${g} matches the DNA (B ${dn.b}%, D ${dn.d}% k-mers): the genotype is right; the animals in this dataset differ from the sequenced animal. Correct the dataset, not the source.${mid}`];
+    if (dn.call === ex) return ["source error", `Expression and DNA (B ${dn.b}%, D ${dn.d}% k-mers) say ${ex}; ${C.sources[s]} says ${g}. Correct ${C.sources[s]} to ${ex}.${mid}`];
+    return ["undecided", `Expression says ${ex}, genotype ${g}, DNA ${dn.call === "none" ? "not available" : `mixed (B ${dn.b}%, D ${dn.d}%)`}.${mid}`];
+  }
+  function scatter() {
+    const k = st.k, q = st.q;
+    if (k < 0) { $("csix").innerHTML = ""; $("cardv").textContent = "Click a gene in the map."; $("cev").innerHTML = $("cdna").innerHTML = ""; nb(); return; }
+    const p = C.probes[k];
+    $("cardh").textContent = `${p.sym}, chr${p.chr}:${p.mb.toFixed(3)} Mb (probe set ${p.id})` + (q >= 0 ? `, ${sname(q)}` : "");
+    $("csix").innerHTML = C.sources.map((_, s) => panel(s, k, q)).join("");
+    const os = {}; C.sources.forEach((_, s) => { if (p.g[s]) for (const i of cisOutliers(C, s === st.s ? S : cisSums(C, s), s, k, st.diff).filter(vis)) (os[i] = os[i] || []).push(s); });
+    $("cout").innerHTML = Object.keys(os).length ? Object.entries(os).map(([i, v]) => `<button data-q="${i}" aria-pressed="${+i === q}" title="outlier in ${v.length} of ${C.sources.length} sources: ${v.map(s => C.sources[s]).join(", ")}">${sname(+i)} (${v.length}/${C.sources.length})</button>`).join("") : '<span class="note" style="margin:0">none</span>';
+    $("cnbh").textContent = q >= 0 ? `${sname(q)} around ${p.sym}` : "Around the gene";
+    if (q < 0) { $("cardv").textContent = "Pick a strain: click its dot in any panel."; $("cev").innerHTML = $("cdna").innerHTML = ""; nb(); return; }
+    const [vk, vt] = verdict(p, q), vc = { "source error": "var(--D)", "animals differ": XC, consistent: "var(--B)" }[vk] || "var(--ink2)";
+    $("cardv").style.borderLeftColor = vc; $("cardv").innerHTML = `<b>${vk}</b> (${C.sources[st.s]}). ${vt}`;
+    $("cev").innerHTML = "<thead><tr><th>source</th><th>-logP</th><th>peak Mb</th><th>geno</th><th>expression</th><th title='Where the value sits: 0 = B group mean, 1 = D group mean'>position</th><th title='-logP when only this strain is flipped B<->D'>flipped</th></tr></thead><tbody>" +
+      C.sources.map((l, s) => { const g = p.g[s] ? p.g[s][q] : "-", gr = groups(p, s, q), e = p.e[q];
+        const ex = gr && e != null && Math.abs(gr.mB - gr.mD) >= st.diff ? (Math.abs(e - gr.mB) < Math.abs(e - gr.mD) ? "B" : "D") : "";
+        const fl = p.f && p.f[s] ? p.f[s][q] : undefined, ft = g !== "B" && g !== "D" ? "" : fl != null ? `${f2(fl)} (+${(fl - p.lp[s]).toFixed(2)})` : p.lp[s] != null ? "lower" : "";
+        return `<tr data-s="${s}" class="${s === st.s ? "sel" : ""}"><td>${l}</td><td>${f2(p.lp[s])}</td><td>${p.mk[s] ? p.mk[s][1].toFixed(3) : ""}</td><td>${g === "-" ? "not genotyped" : g}</td><td class="${ex && (g === "B" || g === "D") && ex !== g ? "bad" : ""}">${ex}</td><td>${gr && e != null ? ((e - gr.mB) / (gr.mD - gr.mB)).toFixed(2) : ""}</td><td>${ft}</td></tr>`; }).join("") + "</tbody>";
+    const dn = dnaAt(p, q), r = ids[q], di = dIdx[sname(q)], conc = di == null ? null : D.arms[0].conc[di], gr = groups(p, st.s, q), e = p.e[q];
+    const own = gr && e != null ? (p.g[st.s][q] === "D" ? (e - gr.mD) / gr.sD : (e - gr.mB) / gr.sB) : null;
+    const rows = [["DNA k-mers at the gene (+-100 kb)", dn.call === "none" ? (di == null ? "not sequenced" : "no founder k-mers") : `B ${dn.b}%, D ${dn.d}%: ${dn.call}`],
+      ["DNA sample vs GeneNetwork, genome-wide", conc == null ? "not sequenced" : `${conc.toFixed(4)} agreement (k-mer MC)`],
+      ["expression vs own genotype, genome-wide", r.m ? `${r.ok}/${r.m} = ${f3(r.frac)}` : "no genotypes in this source"],
+      ["best other strain by expression", r.best >= 0 ? `${sname(r.best)} ${f3(r.bfrac)}` : ""],
+      ["genes where it sits between groups", `${bw[q][0]}/${bw[q][1]} = ${bw[q][1] ? (bw[q][0] / bw[q][1]).toFixed(3) : "n/a"} (median ${bwMed.toFixed(3)})`],
+      ["distance from own group, this gene", own == null ? "" : `${own.toFixed(2)} sd`]];
+    $("cdna").innerHTML = "<tbody>" + rows.map(([a, b]) => `<tr><td>${a}</td><td>${b}</td></tr>`).join("") + "</tbody>";
+    nb();
+  }
+  $("csix").addEventListener("click", e => { const c = e.target.closest("circle[data-q]"), sv = e.target.closest("svg[data-s]");
+    if (c) pickStrain(+c.dataset.q, false); else if (sv) { st.s = +sv.dataset.s; recompute(); } });
+  $("cev").addEventListener("click", e => { const tr = e.target.closest("tr[data-s]"); if (tr) { st.s = +tr.dataset.s; recompute(); } });
+  // neighbourhood: segments per source, expression and DNA calls at cis genes
+  const nbc = $("cnb"), nx = nbc.getContext("2d"); let nbp = [];
+  function nb() {
+    const W = Math.max(nbc.parentElement.clientWidth, 360), dpr = devicePixelRatio || 1, RW = 18, LW2 = 150;
+    const rowsN = C.sources.length + 2, H = 22 + rowsN * RW + 22;
+    nbc.width = W * dpr; nbc.height = H * dpr; nbc.style.width = W + "px"; nbc.style.height = H + "px";
+    nx.setTransform(dpr, 0, 0, dpr, 0, 0); nx.clearRect(0, 0, W, H); nbp = [];
+    if (st.k < 0 || st.q < 0) { nx.fillStyle = INK2; nx.font = '12px "IBM Plex Sans", sans-serif'; nx.fillText("Pick a gene and a strain.", 10, 30); return; }
+    const p = C.probes[st.k], c = off[p.chr], w = +$("cwin").value, a = Math.max(0, p.mb - w), b = Math.min(c[1] / 1000, p.mb + w);
+    const x = mb => LW2 + (mb - a) / (b - a) * (W - LW2 - 10), di = dIdx[sname(st.q)];
+    nx.font = '11px "IBM Plex Sans", sans-serif'; nx.textBaseline = "middle";
+    C.sources.forEach((l, s) => { const y = 22 + s * RW; nx.fillStyle = s === st.s ? INK : INK2; nx.fillText(l, 4, y + RW / 2);
+      nx.fillStyle = UNK; nx.fillRect(LW2, y + 2, W - LW2 - 10, RW - 5);
+      const A = D.arms.find(z => z.label === l); if (!A || di == null) { nx.fillStyle = INK2; nx.fillText("not sequenced", LW2 + 6, y + RW / 2); return; }
+      const sg = A.segs[di];
+      for (let j = 0; j < sg.length; j += 3) { const u = (sg[j] - c[2]) / 1000, v = (sg[j + 1] - c[2]) / 1000; if (v < a || u > b || sg[j] < c[2] || sg[j] > c[2] + c[1]) continue;
+        nx.fillStyle = COL[sg[j + 2]]; nx.fillRect(x(Math.max(u, a)), y + 2, Math.max(x(Math.min(v, b)) - x(Math.max(u, a)), 0.8), RW - 5); } });
+    const ye = 22 + C.sources.length * RW, yd = ye + RW;
+    nx.fillStyle = INK; nx.fillText("expression", 4, ye + RW / 2); nx.fillText("DNA k-mers", 4, yd + RW / 2);
+    for (const k of pool) { const g = C.probes[k]; if (g.chr !== p.chr || g.mb < a || g.mb > b) continue;
+      const px = x(g.mb), c2 = cisCall(g, S[k], st.s, st.q, st.diff), gt = g.g[st.s] ? g.g[st.s][st.q] : "-", dn = dnaAt(g, st.q), bad = c2 && (gt === "B" || gt === "D") && c2 !== gt;
+      if (c2) { nx.beginPath(); nx.arc(px, ye + RW / 2, bad ? 5 : 4, 0, 7); nx.fillStyle = c2 === "B" ? COL[0] : COL[1]; nx.fill(); if (bad) { nx.strokeStyle = INK; nx.lineWidth = 1.8; nx.stroke(); } }
+      if (dn.call !== "none") { nx.beginPath(); nx.arc(px, yd + RW / 2, 4, 0, 7); nx.fillStyle = dn.call === "B" ? COL[0] : dn.call === "D" ? COL[1] : "#a9adb3"; nx.fill(); }
+      nbp.push([px, k, g, c2, gt, dn]);
+      if (k === st.k) { nx.strokeStyle = INK; nx.lineWidth = 1; nx.setLineDash([3, 3]); nx.beginPath(); nx.moveTo(px, 18); nx.lineTo(px, yd + RW); nx.stroke(); nx.setLineDash([]); } }
+    nx.fillStyle = INK2; nx.textBaseline = "alphabetic"; nx.font = '10.5px "IBM Plex Mono", monospace';
+    const raw = (b - a) / 6, e10 = 10 ** Math.floor(Math.log10(raw)), step = [1, 2, 5, 10].map(f => f * e10).find(v => v >= raw), dg = Math.max(0, -Math.floor(Math.log10(step)));
+    for (let m = Math.ceil(a / step) * step; m <= b + 1e-9; m += step) { const t = m.toFixed(dg); nx.fillText(t, x(m) - t.length * 3, H - 6); }
+    nx.fillText(`chr${p.chr} Mb`, 4, H - 6);
+  }
+  nbc.addEventListener("mousemove", e => { const r = nbc.getBoundingClientRect(), mx = e.clientX - r.left;
+    const t = nbp.reduce((z, v) => Math.abs(v[0] - mx) < (z ? Math.abs(z[0] - mx) : 6) ? v : z, null);
+    if (!t) { tip.hidden = true; return; }
+    const [, k, g, c2, gt, dn] = t;
+    tip.textContent = `${g.sym}  chr${g.chr}:${g.mb.toFixed(3)} Mb  -logP ${f2(g.lp[st.s])}\n${C.sources[st.s]}: ${gt}   expression: ${c2 || "no call"}\nDNA: ${dn.call === "none" ? "n/a" : `B ${dn.b}% D ${dn.d}% ${dn.call}`}`;
+    tip.hidden = false; tip.style.left = Math.min(e.clientX + 14, innerWidth - 300) + "px"; tip.style.top = (e.clientY + 14) + "px"; });
+  nbc.addEventListener("mouseleave", () => { tip.hidden = true; });
+  nbc.addEventListener("click", e => { const r = nbc.getBoundingClientRect(), mx = e.clientX - r.left; const t = nbp.find(v => Math.abs(v[0] - mx) < 6); if (t) pickGene(t[1]); });
+  $("cwin").onchange = nb;
+  $("cout").addEventListener("click", e => { const b = e.target.closest("button[data-q]"); if (b) pickStrain(+b.dataset.q, false); });
+  const stepStrain = d => { const o = [...$("cstr").options].map(x => x.value).filter(v => v !== ""), j = o.indexOf(String(st.q)); pickStrain(+o[(j + d + o.length) % o.length], false); };
+  $("cprev").onclick = () => stepStrain(-1); $("cnext").onclick = () => stepStrain(1);
+  $("cstrt").addEventListener("click", e => { const tr = e.target.closest("tr[data-k]"); if (tr) pickGene(+tr.dataset.k); });
+  $("cminp").onchange = e => { st.P = +e.target.value; recompute(); };
+  $("call").onchange = e => { st.all = e.target.checked; if (st.q >= 0 && !vis(st.q)) st.q = -1; fillLists(); recompute(); if (st.k >= 0 && !visk(st.k)) pickGene(pool[0]); };
+  $("cdiff").onchange = e => { st.diff = +e.target.value; recompute(); };
+  $("cchr").onchange = e => { st.chr = e.target.value; map(); };
+  $("cstr").onchange = e => pickStrain(e.target.value === "" ? -1 : +e.target.value, false);
+  $("cgene").onchange = e => { const v = e.target.value.trim().toLowerCase(), ks = C.probes.map((p, k) => k).filter(k => C.probes[k].sym.toLowerCase() === v && visk(k));
+    if (!ks.length) { e.target.setCustomValidity("not a cis gene at -logP 5"); e.target.reportValidity(); return; } e.target.setCustomValidity("");
+    const k = ks.sort((a, b) => (C.probes[b].lp[st.s] ?? 0) - (C.probes[a].lp[st.s] ?? 0))[0]; st.chr = C.probes[k].chr in off ? C.probes[k].chr : ""; $("cchr").value = st.chr; pickGene(k); };
+  // tracts
+  const TH = ["strain", "chr", "start Mb", "end Mb", "genes", "disagree", "genotype", "expression", "DNA", "DNA B/D k-mers", "locus", "reading", "disagreeing genes"];
+  $("ctr").innerHTML = "<thead><tr>" + TH.map(h => `<th>${h}</th>`).join("") + "</tr></thead><tbody>" + C.tracts.slice().sort((x, y) => (x[10] === "complex") - (y[10] === "complex")).map(t => `<tr data-q="${C.samples.indexOf(t[0])}" data-c="${t[1]}"><td>${t[0]}</td><td>${t[1]}</td><td>${t[2].toFixed(3)}</td><td>${t[3].toFixed(3)}</td><td>${t[4]}</td><td>${t[5]}</td><td>${t[6]}</td><td>${t[7]}</td><td>${t[8]}</td><td>${t[9]}</td><td>${t[10]}</td><td>${t[11]}</td><td style="text-align:left">${t[12].replace(/,/g, ", ")}</td></tr>`).join("") + "</tbody>";
+  $("ctr").addEventListener("click", e => { const tr = e.target.closest("tr[data-q]"); if (!tr) return; st.chr = tr.dataset.c; $("cchr").value = st.chr;
+    if (st.s !== 1) { st.s = 1; recompute(); } pickStrain(+tr.dataset.q, true); });
+  fillLists();
+  addEventListener("resize", () => { map(); nb(); });
+  cisRedraw = () => { map(); nb(); };
+  recompute();
+  pickGene(pool.reduce((a, k) => C.probes[k].lp[st.s] > C.probes[a].lp[st.s] ? k : a, pool[0]));
+}
 </script>

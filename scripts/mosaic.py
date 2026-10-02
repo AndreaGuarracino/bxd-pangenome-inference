@@ -1,13 +1,14 @@
 """Interactive B/D mosaic page: strains on rows, genome on x, one tab per method.
 
-Usage: mosaic.py <truth.txt> <epochs.txt> <template.html> <out.html> <label|src|method|seg_dir|delivery_prefix>...
+Usage: mosaic.py <truth.txt> <epochs.txt> <template.html> <out.html> <label|src|method|seg_dir|delivery_prefix>... [cis=<explore.json>]
 Coordinates are kept in kb; GeneNetwork is shown as a method, runs of equal markers.
 """
 import bisect, glob, json, os, re, sys
 from collections import defaultdict
 
 TRUTH, EPO, TPL, OUT = sys.argv[1:5]
-SPECS = [s.split("|") for s in sys.argv[5:]]
+CIS = [a[4:] for a in sys.argv[5:] if a.startswith("cis=")]
+SPECS = [s.split("|") for s in sys.argv[5:] if not s.startswith("cis=")]
 FILES = {x[0]: os.path.basename(x[4]) for x in SPECS if len(x) > 4}   # delivery file prefix
 SPECS = [x[:4] for x in SPECS]
 EP = dict(l.split()[:2] for l in open(EPO) if not l.startswith("sample"))
@@ -120,7 +121,8 @@ for A in data["arms"]:
         sys.exit(f"FATAL: {A['label']}: {len(A['segs'])} strains, expected {len(strains)}")
     if A["label"] != "GeneNetwork" and sum(map(len, A["mism"])) != A["tot"][1] - A["tot"][2]:
         sys.exit(f"FATAL: {A['label']}: disagreements do not equal called minus correct")
-html = open(TPL).read().replace("__DATA__", json.dumps(data, separators=(",", ":")))
+cis = open(CIS[0]).read() if CIS else "null"
+html = open(TPL).read().replace("__DATA__", json.dumps(data, separators=(",", ":"))).replace("__CIS__", cis)
 if len(html) > 16_000_000:
     sys.exit(f"FATAL: page {len(html)} bytes, over the 16 MB artifact limit")
 open(OUT, "w").write(html)

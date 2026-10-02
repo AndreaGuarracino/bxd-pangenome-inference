@@ -6,3 +6,7 @@ seg_patched/
 lift/
 *concordance.tsv
 cis_eqtl/data/
+cis_eqtl/dna/
+cis_eqtl/flips/
+cis_eqtl/explore_*.json
+__pycache__/
