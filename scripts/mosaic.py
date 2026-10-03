@@ -3,7 +3,7 @@
 Usage: mosaic.py <truth.txt> <epochs.txt> <template.html> <out.html> <label|src|method|seg_dir|delivery_prefix>... [cis=<explore.json>]
 Coordinates are kept in kb; GeneNetwork is shown as a method, runs of equal markers.
 """
-import bisect, glob, json, os, re, sys
+import bisect, glob, json, os, re, shutil, subprocess, sys
 from collections import defaultdict
 
 TRUTH, EPO, TPL, OUT = sys.argv[1:5]
@@ -121,9 +121,40 @@ for A in data["arms"]:
         sys.exit(f"FATAL: {A['label']}: {len(A['segs'])} strains, expected {len(strains)}")
     if A["label"] != "GeneNetwork" and sum(map(len, A["mism"])) != A["tot"][1] - A["tot"][2]:
         sys.exit(f"FATAL: {A['label']}: disagreements do not equal called minus correct")
-cis = open(CIS[0]).read() if CIS else "null"
-html = open(TPL).read().replace("__DATA__", json.dumps(data, separators=(",", ":"))).replace("__CIS__", cis)
+# compact payload, nothing lost: segments as gap from the previous end, length, call;
+# disagreeing markers as gaps between indices into the sorted marker list mk
+mk = sorted({OFF[c] + p // 1000 for c, p, f in rows if c in OFF})
+mi = {m: i for i, m in enumerate(mk)}
+orig = [(A["segs"], [sorted(x) for x in A["mism"]]) for A in data["arms"]]
+for A in data["arms"]:
+    A["mism"] = [[j - (L[k - 1] if k else 0) for k, j in enumerate(L)] for L in ([mi[m] for m in sorted(x)] for x in A["mism"])]
+    A["segs"] = [[v for k in range(0, len(f), 3) for v in (f[k] - (f[k - 2] if k else 0), f[k + 1] - f[k], f[k + 2])] for f in A["segs"]]
+data["mk"] = [mk[0]] + [y - x for x, y in zip(mk, mk[1:])]
+for A, (sg, mm) in zip(data["arms"], orig):      # decode as the page does: must give back the originals
+    dec = []
+    for f in A["segs"]:
+        o, e = [], 0
+        for k in range(0, len(f), 3):
+            a = e + f[k]; e = a + f[k + 1]; o += [a, e, f[k + 2]]
+        dec.append(o)
+    dm = [[mk[j] for j in __import__("itertools").accumulate(L)] for L in A["mism"]]
+    if dec != sg or dm != mm:
+        sys.exit(f"FATAL: {A['label']}: compact encoding does not decode to the original segments or markers")
+print(f"compact encoding decodes exactly for {len(orig)} arms", file=sys.stderr)
+cisname = os.path.basename(OUT).replace(".html", ".cis.json")   # explorer data beside the page, fetched by it
+if CIS:
+    cj = json.load(open(CIS[0]))
+    json.dump(cj, open(os.path.join(os.path.dirname(OUT), cisname), "w"), separators=(",", ":"))
+    print(f"wrote {cisname}: {os.path.getsize(os.path.join(os.path.dirname(OUT), cisname))} bytes, {len(cj['probes'])} probe sets", file=sys.stderr)
+html = open(TPL).read().replace("__DATA__", json.dumps(data, separators=(",", ":"))).replace("__CIS__", json.dumps(cisname) if CIS else "null")
 if len(html) > 16_000_000:
     sys.exit(f"FATAL: page {len(html)} bytes, over the 16 MB artifact limit")
+# the page's script must parse: a broken page publishes silently otherwise
+js = html[html.index("<script>") + 8:html.rindex("</script>")]
+r = subprocess.run(["node", "--check", "-"], input=js, capture_output=True, text=True) if shutil.which("node") else None
+if r is None:
+    print("node not found: page script syntax NOT checked", file=sys.stderr)
+elif r.returncode:
+    sys.exit("FATAL: page script does not parse: " + next((l for l in r.stderr.splitlines() if "Error" in l), r.stderr[-300:]))
 open(OUT, "w").write(html)
 print(f"wrote {OUT} {len(html)} bytes", file=sys.stderr)

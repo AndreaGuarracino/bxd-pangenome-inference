@@ -176,6 +176,10 @@ tr.sel{background:#e3ebf5}
 
 <script>
 const D = __DATA__;
+// decode: segments arrive as gap from the previous end, length, call; markers as gaps
+D.arms.forEach(A => A.segs = A.segs.map(f => { const o = []; let e = 0; for (let k = 0; k < f.length; k += 3) { const a = e + f[k]; e = a + f[k + 1]; o.push(a, e, f[k + 2]); } return o; }));
+{ let m = 0; D.mk = D.mk.map(d => (m += d)); }
+D.arms.forEach(A => A.mism = A.mism.map(L => { let j = 0; return L.map(d => D.mk[j += d]); }));
 const css = getComputedStyle(document.documentElement);
 const COL = ["B","D","H"].map(k => css.getPropertyValue("--"+k).trim());
 const UNK = css.getPropertyValue("--U").trim(), XC = css.getPropertyValue("--X").trim();
@@ -237,7 +241,7 @@ function cluster(a) {
 function sync() {
   document.querySelectorAll("#arms button").forEach((b, i) => b.setAttribute("aria-pressed", i === arm));
   const A = D.arms[arm], g = k => D.strains.map((s, i) => s.group === k ? A.brk[i] : null);
-  const c = A.conc.filter(x => x != null), mm = A.mism.reduce((s, x) => s + x.length, 0);
+  const c = A.conc.filter(x => x != null), mm = A.tot[1] - A.tot[2];
   document.getElementById("stats").innerHTML = A.label === "GeneNetwork"
     ? `<span>reference genotypes, <b>${D.strains.length}</b> strains</span><span title="${TIP["breakpoints F2"]}">breakpoints F2 <b>${med(g("F2"))}</b></span><span title="${TIP["breakpoints AI"]}">AI <b>${med(g("AI"))}</b></span>`
     : `<span title="${TIP.agreement} Median of strains.">agreement <b>${med(c).toFixed(4)}</b></span><span title="Lowest strain agreement.">lowest <b>${Math.min(...c).toFixed(4)}</b></span><span title="${TIP["disagreeing pairs"]}">disagreeing pairs <b>${mm.toLocaleString("en")}</b></span><span title="${TIP["breakpoints F2"]}">breakpoints F2 <b>${med(g("F2"))}</b></span><span title="${TIP["breakpoints AI"]}">AI <b>${med(g("AI"))}</b></span>`;
@@ -372,7 +376,8 @@ table();
 })();
 
 // cis-eQTL explorer
-const C = __CIS__;
+let C = null;                           // explorer data, fetched after the mosaic is up
+const CIS_URL = __CIS__;
 // core begin
 function cisSums(C, s) { return C.probes.map(p => { const g = p.g[s]; if (!g) return null; const S = { B: [0, 0], D: [0, 0] };
   p.e.forEach((e, i) => { if (e != null && (g[i] === "B" || g[i] === "D")) { S[g[i]][0] += e; S[g[i]][1]++; } }); return S; }); }
@@ -407,11 +412,23 @@ document.querySelectorAll(".tabs button").forEach(b => b.onclick = () => {
   try { localStorage.setItem("bxdtab", b.dataset.tab); } catch (e) { console.warn("tab not stored", e); }
   if (b.dataset.tab === "tgeno") draw(); else if (b.dataset.tab === "tcorr") corrRedraw(); else cisRedraw();
 });
-if (!C) document.querySelector('.tabs [data-tab="cis"]').hidden = true; else cisInit();
-if (!C || !C.corr || !C.corr.loci) document.querySelector('.tabs [data-tab="tcorr"]').hidden = true; else corrInit();
+const tabB = t => document.querySelector(`.tabs [data-tab="${t}"]`);
 let t0 = location.hash === "#errors" ? "cis" : location.hash === "#genotypes" ? "tgeno" : location.hash === "#corrections" ? "tcorr" : null;
 try { t0 = t0 || localStorage.getItem("bxdtab"); } catch (e) { console.warn("tab not read", e); }
-if (t0 && C) document.querySelector(`.tabs [data-tab="${t0}"]`)?.click();
+if (!CIS_URL) { tabB("cis").hidden = tabB("tcorr").hidden = true; }
+else {
+  for (const t of ["cis", "tcorr"]) { tabB(t).disabled = true; tabB(t).dataset.name = tabB(t).textContent; tabB(t).textContent += " (loading)"; }
+  const t1 = performance.now();
+  fetch(CIS_URL).then(r => { if (!r.ok) throw new Error(`HTTP ${r.status}`); return r.json(); }).then(c => {
+    C = c;
+    console.log(`explorer data ${CIS_URL}: ${C.probes.length} probe sets in ${(performance.now() - t1).toFixed(0)} ms`);
+    cisInit();
+    if (C.corr && C.corr.loci) corrInit(); else tabB("tcorr").hidden = true;
+    for (const t of ["cis", "tcorr"]) { tabB(t).disabled = false; tabB(t).textContent = tabB(t).dataset.name; }
+    if (t0 === "cis" || t0 === "tcorr") tabB(t0).click();
+  }).catch(e => { console.error("explorer data failed to load", CIS_URL, e); for (const t of ["cis", "tcorr"]) tabB(t).textContent = tabB(t).dataset.name + " (failed to load)"; });
+}
+if (t0 === "tgeno") tabB("tgeno").click();
 function cisInit() {
   const $ = id => document.getElementById(id);
   const st = { all: false, s: 1, P: 10, diff: 0.5, chr: "", k: -1, q: -1 };
@@ -509,6 +526,7 @@ function cisInit() {
     const m = a => a.reduce((x, y) => x + y, 0) / a.length, sd = a => { const u = m(a); return Math.sqrt(a.reduce((x, y) => x + (y - u) ** 2, 0) / (a.length - 1)); };
     return o.B.length < 5 || o.D.length < 5 ? null : { mB: m(o.B), mD: m(o.D), sB: sd(o.B), sD: sd(o.D) };
   }
+  function flipOf(p, s, i) { const f = p.f && p.f[s]; if (f) for (let k = 0; k < f.length; k += 2) if (f[k] === i) return f[k + 1] / 100; return undefined; }
   function dnaAt(p, i) { const b = p.d ? p.d[2 * i] : -1, d = p.d ? p.d[2 * i + 1] : -1;
     if (b < 0 || d < 0) return { b, d, call: "none" }; return { b, d, call: b > 80 && d < 20 ? "B" : d > 80 && b < 20 ? "D" : "mixed" }; }
   function panel(s, k, q) {
@@ -519,7 +537,7 @@ function cisInit() {
     const L = 40, R = SW - 62, T = 34, Bt = SH - 24, y = v => Bt - (v - lo + pad) / (hi - lo + 2 * pad) * (Bt - T);
     const cats = ["B", "D", "H", "?"].filter(c => [...g].some((h, i) => h === c && p.e[i] != null && vis(i)));
     const cx0 = c => L + (cats.indexOf(c) + .5) * (R - L) / Math.max(cats.length, 1);
-    const fl = p.f && p.f[s] && q >= 0 ? p.f[s][q] : undefined;
+    const fl = q >= 0 ? flipOf(p, s, q) : undefined;
     let h = `<text x="${SW / 2}" y="14" text-anchor="middle" style="fill:var(--ink);font-weight:600">${C.sources[s]}</text>` +
       `<text x="${SW / 2}" y="28" text-anchor="middle">-logP ${f2(p.lp[s])}` + (q >= 0 && g[q] !== "-" ? `, ${sname(q)} ${g[q]}` + (fl != null ? `, flipped ${f2(fl)}` : "") : "") + `</text>`;
     for (const v of [lo, (lo + hi) / 2, hi]) h += `<line x1="${L}" x2="${R}" y1="${y(v)}" y2="${y(v)}" stroke="${LINE}"/><text x="${L - 4}" y="${y(v) + 4}" text-anchor="end">${v.toFixed(1)}</text>`;
@@ -570,7 +588,7 @@ function cisInit() {
     $("cev").innerHTML = "<thead><tr><th>source</th><th>-logP</th><th>peak Mb</th><th title='genotype at the peak marker'>at peak</th><th title='genotype at the gene, from the segments'>at gene</th><th>expression</th><th title='Where the value sits: 0 = B group mean, 1 = D group mean'>position</th><th title='-logP when only this strain is flipped B<->D'>flipped</th></tr></thead><tbody>" +
       C.sources.map((l, s) => { const g = p.g[s] ? p.g[s][q] : "-", gr = groups(p, s, q), e = p.e[q];
         const ex = gr && e != null && Math.abs(gr.mB - gr.mD) >= st.diff ? (Math.abs(e - gr.mB) < Math.abs(e - gr.mD) ? "B" : "D") : "";
-        const fl = p.f && p.f[s] ? p.f[s][q] : undefined, ft = g !== "B" && g !== "D" ? "" : fl != null ? `${f2(fl)} (+${(fl - p.lp[s]).toFixed(2)})` : p.lp[s] != null ? "lower" : "";
+        const fl = flipOf(p, s, q), ft = g !== "B" && g !== "D" ? "" : fl != null ? `${f2(fl)} (+${(fl - p.lp[s]).toFixed(2)})` : p.lp[s] != null ? "lower" : "";
         return `<tr data-s="${s}" class="${s === st.s ? "sel" : ""}"><td>${l}</td><td>${f2(p.lp[s])}</td><td>${p.mk[s] ? p.mk[s][1].toFixed(3) : ""}</td><td>${g === "-" ? "not genotyped" : g}</td><td>${atGene(p, s, q)}</td><td class="${ex && (g === "B" || g === "D") && ex !== g ? "bad" : ""}">${ex}</td><td>${gr && e != null ? ((e - gr.mB) / (gr.mD - gr.mB)).toFixed(2) : ""}</td><td>${ft}</td></tr>`; }).join("") + "</tbody>";
     const dn = dnaAt(p, q), r = ids[q], di = dIdx[sname(q)], conc = di == null ? null : D.arms[0].conc[di], gr = groups(p, st.s, q), e = p.e[q];
     const own = gr && e != null ? (p.g[st.s][q] === "D" ? (e - gr.mD) / gr.sD : (e - gr.mB) / gr.sB) : null;
@@ -711,7 +729,7 @@ function corrInit() {
     $("xstats").innerHTML = `<span>changes <b>${all}</b></span><span>with tissue votes <b>${voted}</b></span><span title="new call is a single genotype and the tissue majority is the other">tissues disagree with the new call <b>${bad}</b></span><span>rows shown <b>${R.length}</b></span>`;
     $("xtabh").textContent = `Changes, ${lab}`;
     R.sort((x, y) => (y.nb + y.nd) - (x.nb + x.nd));
-    $("xtab").innerHTML = "<thead><tr><th>strain</th><th>chr</th><th>Mb</th><th title="calls of v1 over the corrected region">v1 calls in region</th><th>v2</th><th>tissue votes B / D</th><th>datasets</th><th>tissues agree with v2</th><th>note</th></tr></thead><tbody>" +
+    $("xtab").innerHTML = "<thead><tr><th>strain</th><th>chr</th><th>Mb</th><th title='calls of v1 over the corrected region'>v1 calls in region</th><th>v2</th><th>tissue votes B / D</th><th>datasets</th><th>tissues agree with v2</th><th>note</th></tr></thead><tbody>" +
       R.slice(0, 3000).map((r, k) => { const f = fits(r); return `<tr data-k="${k}"><td>${r.q}</td><td>${r.c}</td><td>${r.a.toFixed(3)}-${r.b.toFixed(3)}</td><td>${r.from}</td><td>${r.to}</td><td>${r.nb} / ${r.nd}</td><td>${r.nds}</td><td class="${f === false ? "bad" : ""}">${f == null ? (r.nb + r.nd ? "mixed call" : "") : f ? "yes" : "no"}</td><td style="text-align:left">${r.note}</td></tr>`; }).join("") + "</tbody>";
     $("xtab").onclick = e => { const tr = e.target.closest("tr[data-k]"); if (tr) pick(R[+tr.dataset.k]); };
   }
