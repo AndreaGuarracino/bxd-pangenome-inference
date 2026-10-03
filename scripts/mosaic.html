@@ -133,6 +133,12 @@ tr.sel{background:#e3ebf5}
 </div>
 <div class="bar" style="margin-top:14px"><span class="lab" id="cnbh" style="text-transform:none;font-size:13px;color:var(--ink);font-weight:600;letter-spacing:0">Around the gene</span><select id="cwin"><option value="0.01">10 kb each side</option><option value="0.1">100 kb each side</option><option value="1">1 Mb each side</option><option value="5">5 Mb each side</option><option value="10" selected>10 Mb each side</option><option value="25">25 Mb each side</option></select><span class="note" style="margin:0">Rows: the selected strain's segments in each source; its expression call and its DNA k-mer call at every cis gene shown; dashed line: the selected gene. Outlined dot: expression disagrees with the selected source.</span></div>
 <div class="wrap"><canvas id="cnb"></canvas></div>
+<h2 id="cproph">Proposed corrections</h2>
+<p class="note">One row per run of genes where a strain's spleen expression disagrees with the selected source. Verdict from the DNA k-mers over the run: <b>correct source</b> when DNA agrees with expression, <b>dataset differs</b> when DNA agrees with the source (these spleen animals differ from the sequenced one), <b>marker only</b> when the source at the run already agrees with DNA and expression and only the peak marker sits across a breakpoint (no error), <b>expression only</b> when the strain has no reads, <b>undecided</b> when DNA is mixed or has no founder k-mers. The source genotype is read at the run, not at the peak marker. Independent test: the run is flipped and every other cis gene it touches is rescanned with GEMMA; up/down count genes whose -logP moves by more than 0.1. Amygdala: the same flip on the GN280 scan, other animals. Click a row to open its genotype.</p>
+<div class="bar"><div class="grp" id="cpv"><span class="lab">Verdict</span></div><div class="grp"><input type="checkbox" id="cpsup"> <label for="cpsup">only runs the independent genes support</label></div></div>
+<div class="stats" id="cpstats"></div>
+<div class="tbl scroll"><table id="cprop"></table></div>
+<div id="chbox" hidden><h2>GeneNetwork H calls</h2><p class="note">Heterozygous calls at strong cis genes. Position: 0 = B group mean, 1 = D group mean. Proposal B or D when expression sits on that side and no sequenced source disagrees.</p><div class="tbl scroll"><table id="chcalls"></table></div></div>
 <h2 id="cstrh">Strain</h2>
 <p class="note" id="cstrn">Pick a strain above, or click a row in the identity table.</p>
 <div class="tbl scroll"><table id="cstrt"></table></div>
@@ -410,7 +416,7 @@ function cisInit() {
     bwMed = med(bw.filter(x => x[1]).map(x => x[0] / x[1]));
     let no = 0; for (const k of pool) no += cisOutliers(C, S, st.s, k, st.diff).filter(vis).length;
     $("cstats").innerHTML = `<span>genes shown <b>${pool.length}</b></span><span title="Sample-gene pairs where expression sits with the other genotype group.">outlier pairs <b>${no}</b></span><span title="Tick the box above to add strains with GeneNetwork genotypes only.">samples shown <b>${C.samples.filter((_, i) => vis(i)).length}</b> of ${C.samples.length}</span><span title="Genotyped by this source.">strains with genotypes <b>${ids.filter(r => r.m).length}</b></span>`;
-    strain(); idTable(); map(); scatter();
+    strain(); idTable(); map(); scatter(); props();
   }
   function strain() {
     dis = new Set(); const q = st.q, t = $("cstrt");
@@ -507,17 +513,23 @@ function cisInit() {
     if (q >= 0 && g[q] === "-") h += `<text x="${R}" y="${T + 6}" text-anchor="end" style="fill:${XC};font-weight:600">${sname(q)} not genotyped</text>`;
     return `<svg viewBox="0 0 ${SW} ${SH}" data-s="${s}" class="${s === st.s ? "on" : ""}">${h}</svg>`;
   }
+  function atGene(p, s, q) {             // source genotype at the gene itself, from the page's segments
+    const di = dIdx[sname(q)], A = D.arms.find(z => z.label === C.sources[s]), c = off[p.chr];
+    if (di == null || !A || !c || !A.segs[di].length) return "-";
+    return callAt(A.segs[di], c[2] + p.mb * 1000);
+  }
   function verdict(p, q) {
-    const s = st.s, g = p.g[s] ? p.g[s][q] : "-", gr = groups(p, s, q), e = p.e[q], dn = dnaAt(p, q);
+    const s = st.s, g = p.g[s] ? p.g[s][q] : "-", gr = groups(p, s, q), e = p.e[q], dn = dnaAt(p, q), sg = atGene(p, s, q);
     if (p.lp[s] == null || p.lp[s] < st.P) return ["not correctable here", `-logP ${f2(p.lp[s])} in ${C.sources[s]} is below ${st.P}.`];
     if (e == null) return ["no expression", `${sname(q)} has no value for this probe set.`];
     if (!gr || Math.abs(gr.mB - gr.mD) < st.diff) return ["not correctable here", "B and D groups too close to call a sample."];
     const ex = Math.abs(e - gr.mB) < Math.abs(e - gr.mD) ? "B" : "D", r = (e - gr.mB) / (gr.mD - gr.mB);
     const mid = r > 0.25 && r < 0.75 ? " Expression sits between the groups." : r < -0.75 || r > 1.75 ? " Expression is beyond both groups." : "";
     if (g === "-" || g === "?") return ["expression only", `${sname(q)} has no ${C.sources[s]} genotype here; expression says ${ex}; DNA ${dn.call === "none" ? "not available" : dn.call}.${mid}`];
+    if (ex !== g && sg === ex && dn.call === ex) return ["marker only", `${C.sources[s]} says ${g} at the peak marker (${p.mk[s][1].toFixed(3)} Mb) but ${sg} at the gene, like expression and DNA (B ${dn.b}%, D ${dn.d}%): a breakpoint lies between gene and marker. No genotype error.${mid}`];
     if (ex === g) return ["consistent", `Expression says ${ex}, the genotype is ${g}${dn.call !== "none" ? ", DNA " + dn.call : ""}.${mid}`];
     if (dn.call === g) return ["animals differ", `Expression says ${ex}, but the genotype ${g} matches the DNA (B ${dn.b}%, D ${dn.d}% k-mers): the genotype is right; the animals in this dataset differ from the sequenced animal. Correct the dataset, not the source.${mid}`];
-    if (dn.call === ex) return ["source error", `Expression and DNA (B ${dn.b}%, D ${dn.d}% k-mers) say ${ex}; ${C.sources[s]} says ${g}. Correct ${C.sources[s]} to ${ex}.${mid}`];
+    if (dn.call === ex) return ["source error", `Expression and DNA (B ${dn.b}%, D ${dn.d}% k-mers) say ${ex}; ${C.sources[s]} says ${g} at the peak marker and ${sg === "U" ? "no call" : sg} at the gene. Correct ${C.sources[s]} to ${ex}.${mid}`];
     return ["undecided", `Expression says ${ex}, genotype ${g}, DNA ${dn.call === "none" ? "not available" : `mixed (B ${dn.b}%, D ${dn.d}%)`}.${mid}`];
   }
   function scatter() {
@@ -532,11 +544,11 @@ function cisInit() {
     if (q < 0) { $("cardv").textContent = "Pick a strain: click its dot in any panel."; $("cev").innerHTML = $("cdna").innerHTML = ""; nb(); return; }
     const [vk, vt] = verdict(p, q), vc = { "source error": "var(--D)", "animals differ": XC, consistent: "var(--B)" }[vk] || "var(--ink2)";
     $("cardv").style.borderLeftColor = vc; $("cardv").innerHTML = `<b>${vk}</b> (${C.sources[st.s]}). ${vt}`;
-    $("cev").innerHTML = "<thead><tr><th>source</th><th>-logP</th><th>peak Mb</th><th>geno</th><th>expression</th><th title='Where the value sits: 0 = B group mean, 1 = D group mean'>position</th><th title='-logP when only this strain is flipped B<->D'>flipped</th></tr></thead><tbody>" +
+    $("cev").innerHTML = "<thead><tr><th>source</th><th>-logP</th><th>peak Mb</th><th title='genotype at the peak marker'>at peak</th><th title='genotype at the gene, from the segments'>at gene</th><th>expression</th><th title='Where the value sits: 0 = B group mean, 1 = D group mean'>position</th><th title='-logP when only this strain is flipped B<->D'>flipped</th></tr></thead><tbody>" +
       C.sources.map((l, s) => { const g = p.g[s] ? p.g[s][q] : "-", gr = groups(p, s, q), e = p.e[q];
         const ex = gr && e != null && Math.abs(gr.mB - gr.mD) >= st.diff ? (Math.abs(e - gr.mB) < Math.abs(e - gr.mD) ? "B" : "D") : "";
         const fl = p.f && p.f[s] ? p.f[s][q] : undefined, ft = g !== "B" && g !== "D" ? "" : fl != null ? `${f2(fl)} (+${(fl - p.lp[s]).toFixed(2)})` : p.lp[s] != null ? "lower" : "";
-        return `<tr data-s="${s}" class="${s === st.s ? "sel" : ""}"><td>${l}</td><td>${f2(p.lp[s])}</td><td>${p.mk[s] ? p.mk[s][1].toFixed(3) : ""}</td><td>${g === "-" ? "not genotyped" : g}</td><td class="${ex && (g === "B" || g === "D") && ex !== g ? "bad" : ""}">${ex}</td><td>${gr && e != null ? ((e - gr.mB) / (gr.mD - gr.mB)).toFixed(2) : ""}</td><td>${ft}</td></tr>`; }).join("") + "</tbody>";
+        return `<tr data-s="${s}" class="${s === st.s ? "sel" : ""}"><td>${l}</td><td>${f2(p.lp[s])}</td><td>${p.mk[s] ? p.mk[s][1].toFixed(3) : ""}</td><td>${g === "-" ? "not genotyped" : g}</td><td>${atGene(p, s, q)}</td><td class="${ex && (g === "B" || g === "D") && ex !== g ? "bad" : ""}">${ex}</td><td>${gr && e != null ? ((e - gr.mB) / (gr.mD - gr.mB)).toFixed(2) : ""}</td><td>${ft}</td></tr>`; }).join("") + "</tbody>";
     const dn = dnaAt(p, q), r = ids[q], di = dIdx[sname(q)], conc = di == null ? null : D.arms[0].conc[di], gr = groups(p, st.s, q), e = p.e[q];
     const own = gr && e != null ? (p.g[st.s][q] === "D" ? (e - gr.mD) / gr.sD : (e - gr.mB) / gr.sB) : null;
     const rows = [["DNA k-mers at the gene (+-100 kb)", dn.call === "none" ? (di == null ? "not sequenced" : "no founder k-mers") : `B ${dn.b}%, D ${dn.d}%: ${dn.call}`],
@@ -590,6 +602,34 @@ function cisInit() {
   nbc.addEventListener("mouseleave", () => { tip.hidden = true; });
   nbc.addEventListener("click", e => { const r = nbc.getBoundingClientRect(), mx = e.clientX - r.left; const t = nbp.find(v => Math.abs(v[0] - mx) < 6); if (t) pickGene(t[1]); });
   $("cwin").onchange = nb;
+  // proposed corrections for the selected source
+  const VERD = ["correct source", "dataset differs", "marker only", "expression only", "undecided"];
+  let pv = new Set(["correct source"]);
+  VERD.forEach(v => { const b = btn($("cpv"), v, () => { pv.has(v) ? pv.delete(v) : pv.add(v); props(); }); b.dataset.v = v; });
+  const symK = {}; C.probes.forEach((p, k) => (symK[p.sym] = symK[p.sym] || []).push(k));
+  function props() {
+    document.querySelectorAll("#cpv button").forEach(b => b.setAttribute("aria-pressed", pv.has(b.dataset.v)));
+    const all = (C.props || []).filter(r => r[0] === st.s && (st.all || seq[C.samples.indexOf(r[1])]));
+    const sup = r => r[12] > 0 && r[15] > 0 && r[13] > r[14];
+    const rows = all.filter(r => pv.has(r[20]) && (!$("cpsup").checked || sup(r)));
+    const cnt = v => all.filter(r => r[20] === v).length, cs = v => all.filter(r => r[20] === v && sup(r)).length;
+    $("cproph").textContent = `Proposed corrections, ${C.sources[st.s]}`;
+    $("cpstats").innerHTML = VERD.map(v => `<span>${v} <b>${cnt(v)}</b> (spleen support ${cs(v)})</span>`).join("") + `<span>rows shown <b>${rows.length}</b></span>`;
+    const ord = r => VERD.indexOf(r[20]) * 1e4 - r[6] * 100 - r[15];
+    rows.sort((x, y) => ord(x) - ord(y));
+    const fs = x => (x > 0 ? "+" : "") + x.toFixed(2);
+    $("cprop").innerHTML = "<thead><tr><th>strain</th><th>chr</th><th>Mb</th><th>genes</th><th title='source genotype at the peak marker / over the run'>source</th><th>expression</th><th>DNA</th><th title='independent spleen genes up/down, sum of -logP change'>spleen, independent</th><th title='amygdala genes up/down, sum of -logP change'>amygdala</th><th>verdict</th><th>disagreeing genes</th></tr></thead><tbody>" +
+      rows.map(r => `<tr data-q="${C.samples.indexOf(r[1])}" data-g="${r[21].split(",")[0]}" data-c="${r[2]}"><td>${r[1]}</td><td>${r[2]}</td><td>${r[3] === r[4] ? r[3].toFixed(3) : r[3].toFixed(3) + "-" + r[4].toFixed(3)}</td><td>${r[6]}/${r[5]}</td><td>${r[7]} / ${r[22]}</td><td>${r[8]}</td><td>${r[9] === "none" ? "none" : r[9] + " (" + Math.round(100 * r[10]) + "/" + Math.round(100 * r[11]) + "%)"}</td><td class="${sup(r) ? "" : "bad"}">${r[12] ? `${r[13]}/${r[14]}, ${fs(r[15])}` : "no genes"}</td><td>${r[16] ? `${r[17]}/${r[18]}, ${fs(r[19])}` : "n/a"}</td><td>${r[20]}</td><td style="text-align:left">${r[21].replace(/,/g, ", ")}</td></tr>`).join("") + "</tbody>";
+    $("chbox").hidden = !(C.hcalls && C.hcalls.length && C.sources[st.s] === "GeneNetwork");
+    if (!$("chbox").hidden) $("chcalls").innerHTML = "<thead><tr><th>strain</th><th>chr</th><th>Mb</th><th>gene</th><th>-logP</th><th>position</th><th>our sources</th><th>proposal</th></tr></thead><tbody>" +
+      C.hcalls.filter(h => st.all || seq[C.samples.indexOf(h.strain)]).map(h => `<tr data-q="${C.samples.indexOf(h.strain)}" data-p="${h.probe}" data-c="${h.chr}"><td>${h.strain}</td><td>${h.chr}</td><td>${(+h.gene_mb).toFixed(3)}</td><td>${h.gene}</td><td>${h.logp}</td><td>${(+h.position).toFixed(2)}</td><td>${h.ours}</td><td>${h.proposal}</td></tr>`).join("") + "</tbody>";
+  }
+  function openRow(q, k, c) { st.chr = c in off ? c : ""; $("cchr").value = st.chr; st.q = q; $("cstr").value = q; strain(); idTable(); pickGene(k); $("cardh").scrollIntoView({ behavior: "smooth", block: "start" }); }
+  $("cprop").addEventListener("click", e => { const tr = e.target.closest("tr[data-q]"); if (!tr) return;
+    const ks = (symK[tr.dataset.g] || []).filter(k => C.probes[k].lp[st.s] != null).sort((a, b) => C.probes[b].lp[st.s] - C.probes[a].lp[st.s]);
+    if (!ks.length) { console.error("no probe set for gene", tr.dataset.g); return; } openRow(+tr.dataset.q, ks[0], tr.dataset.c); });
+  $("chcalls").addEventListener("click", e => { const tr = e.target.closest("tr[data-q]"); if (!tr) return; const k = C.probes.findIndex(p => p.id === tr.dataset.p); if (k >= 0) openRow(+tr.dataset.q, k, tr.dataset.c); });
+  $("cpsup").onchange = props;
   $("cout").addEventListener("click", e => { const b = e.target.closest("button[data-q]"); if (b) pickStrain(+b.dataset.q, false); });
   const stepStrain = d => { const o = [...$("cstr").options].map(x => x.value).filter(v => v !== ""), j = o.indexOf(String(st.q)); pickStrain(+o[(j + d + o.length) % o.length], false); };
   $("cprev").onclick = () => stepStrain(-1); $("cnext").onclick = () => stepStrain(1);

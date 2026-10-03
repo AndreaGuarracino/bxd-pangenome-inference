@@ -10,3 +10,5 @@ cis_eqtl/dna/
 cis_eqtl/flips/
 cis_eqtl/explore_*.json
 __pycache__/
+cis_eqtl/corr/spl_*.tsv
+cis_eqtl/corr/amg_*.tsv

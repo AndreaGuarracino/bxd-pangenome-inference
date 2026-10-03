@@ -1,6 +1,6 @@
 """Data for the page's cis-eQTL explorer: cis genes, -logP and peak per source, expression, genotypes at each peak.
 
-Usage: explore.py <expr.txt> <traits.json> <refGene.txt.gz> <best_dir> <dna_dir> <tracts.tsv> <tracts_dna.tsv> <genes_dna.tsv> <flip_dir> <min_logp> <out.json> <key|label>...
+Usage: explore.py <expr.txt> <traits.json> <refGene.txt.gz> <best_dir> <dna_dir> <tracts.tsv> <tracts_dna.tsv> <genes_dna.tsv> <flip_dir> <min_logp> <out.json> <key|label>... [props=<proposals.tsv>] [hcalls=<gn_hcalls.tsv>]
 flip_dir holds flipall_spl_<key>.tsv; only flips that raise -logP are kept.
 best_dir holds spl_<key>.tsv (probe, -logP, marker, marker Mb); dna_dir/<key> holds the scan's geno.txt and samples.txt.
 """
@@ -9,7 +9,8 @@ from collections import defaultdict
 
 EXPR, TRAITS, REF, BD, DD, TR, TRD, GDNA, FD, MINP, OUT = sys.argv[1:12]
 MINP = float(MINP)
-SRC = [x.split("|") for x in sys.argv[12:]]
+OPT = dict(x.split("=", 1) for x in sys.argv[12:] if "=" in x and "|" not in x)
+SRC = [x.split("|") for x in sys.argv[12:] if "|" in x]
 T = {t["Name"]: t for t in json.load(open(TRAITS))}
 
 # expression: BXD samples plus the two parents
@@ -149,5 +150,19 @@ for sym, q in (("Trim12a", "BXD69"), ("Ifi202b", "BXD65b")):
         if call == g[i]:
             sys.exit(f"FATAL: {q} at {sym} agrees with {k} ({call}); known answer is a disagreement")
     print(f"known answer: {q} disagrees at {sym} in every source that genotypes it")
-json.dump(dict(samples=samples, sources=[l for _, l in SRC], minp=MINP, probes=probes, tracts=tracts), open(OUT, "w"), separators=(",", ":"))
+# correction proposals per source, and GeneNetwork H calls
+props, hcalls = [], []
+if "props" in OPT:
+    keys = [k for k, _ in SRC]
+    for r in csv.DictReader(open(OPT["props"]), delimiter="\t"):
+        if r["source"] not in keys:
+            sys.exit(f"FATAL: proposal for unknown source {r['source']}")
+        props.append([keys.index(r["source"]), r["strain"], r["chr"], float(r["start_mb"]), float(r["end_mb"]), int(r["genes"]), int(r["disagree"]),
+                      r["genotype"], r["expression"], r["dna"], r["dna_B"], r["dna_D"], int(r["spl_ind_n"]), int(r["spl_ind_up"]), int(r["spl_ind_down"]),
+                      float(r["spl_ind_sum"]), int(r["amg_n"]), int(r["amg_up"]), int(r["amg_down"]), float(r["amg_sum"]), r["verdict"], r["disagreeing_genes"], r["source_at_run"]])
+    print(f"proposals {len(props)}")
+if "hcalls" in OPT:
+    hcalls = [r for r in csv.DictReader(open(OPT["hcalls"]), delimiter="\t")]
+    print(f"GeneNetwork H calls {len(hcalls)}")
+json.dump(dict(samples=samples, sources=[l for _, l in SRC], minp=MINP, probes=probes, tracts=tracts, props=props, hcalls=hcalls), open(OUT, "w"), separators=(",", ":"))
 print(f"wrote {OUT}")
