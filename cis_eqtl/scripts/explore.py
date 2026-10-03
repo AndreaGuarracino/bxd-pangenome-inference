@@ -1,6 +1,6 @@
 """Data for the page's cis-eQTL explorer: cis genes, -logP and peak per source, expression, genotypes at each peak.
 
-Usage: explore.py <expr.txt> <traits.json> <refGene.txt.gz> <best_dir> <dna_dir> <tracts.tsv> <tracts_dna.tsv> <genes_dna.tsv> <flip_dir> <min_logp> <out.json> <key|label>... [props=<proposals.tsv>] [hcalls=<gn_hcalls.tsv>] [mono=<monomorphic.tsv>] [recal=<recal_tiles.tsv>] [arb=<dir with arb_<key>.tsv>]
+Usage: explore.py <expr.txt> <traits.json> <refGene.txt.gz> <best_dir> <dna_dir> <tracts.tsv> <tracts_dna.tsv> <genes_dna.tsv> <flip_dir> <min_logp> <out.json> <key|label>... [props=<proposals.tsv>] [hcalls=<gn_hcalls.tsv>] [mono=<monomorphic.tsv>] [recal=<recal_tiles.tsv>] [arb=<dir with arb_<key>.tsv>] [v2log=<dir with v2dna_<key>.log.tsv>] [gnlog=<v2_gn.log.tsv>] [multi=<multi.loci.tsv>]
 flip_dir holds flipall_spl_<key>.tsv; only flips that raise -logP are kept.
 best_dir holds spl_<key>.tsv (probe, -logP, marker, marker Mb); dna_dir/<key> holds the scan's geno.txt and samples.txt.
 """
@@ -188,5 +188,53 @@ if "mono" in OPT:
         mono.append([[l for _, l in SRC].index(r["source"]), r["chr"], a, b, int(r["markers"]), r["source_call"], float(r["gn_D_share"]),
                      f"{res} of {len(T)} tiles", sum(t[2] for t in T), sum(t[3] for t in T), v.count("GeneNetwork"), v.count("source")])
     print(f"non-segregating regions {len(mono)}")
-json.dump(dict(samples=samples, sources=[l for _, l in SRC], minp=MINP, probes=probes, tracts=tracts, props=props, hcalls=hcalls, mono=mono), open(OUT, "w"), separators=(",", ":"))
+# corrections: v2 changes per source, GeneNetwork v2 markers, tissue votes around them, sample anomalies by dataset
+corr = {}
+if "multi" in OPT:
+    keys = [k for k, _ in SRC]
+    v2 = {}
+    for i, k in enumerate(keys):
+        f = f"{OPT.get('v2log', '-')}/v2dna_{k}.log.tsv"
+        if os.path.exists(f):
+            v2[i] = [[r["strain"], r["chr"], float(r["start_mb"]), float(r["end_mb"]), r["from"], r["to"]]
+                     for r in csv.DictReader(open(f), delimiter="\t") if r["from"] != r["to"]]
+    gn = []
+    for r in csv.DictReader(open(OPT["gnlog"]), delimiter="\t"):
+        if not r["marker"]:
+            gn.append([r["strain"], r["chr"], float(r["mb"]), float(r["mb"]), 0, r["from"], r["to"], r["reason"]])
+            continue
+        mb, why = float(r["mb"]), r["reason"].split(",")[0]
+        g = gn[-1] if gn else None
+        if g and g[0] == r["strain"] and g[1] == r["chr"] and g[7] == why and mb - g[3] < 2:
+            g[3] = mb; g[4] += 1
+        else:
+            gn.append([r["strain"], r["chr"], mb, mb, 1, r["from"], r["to"], why])
+    win = defaultdict(list)                      # strain -> windows to keep tissue votes for
+    for rows in v2.values():
+        for q, c, a, b, *_ in rows:
+            win[q].append((c, a - 2, b + 2))
+    for q, c, a, b, *_ in gn:
+        win[q].append((c, a - 2, b + 2))
+    ds, loci, anom = [], [], defaultdict(lambda: [0, 0])
+    for r in csv.DictReader(open(OPT["multi"]), delimiter="\t"):
+        ev = [e.rsplit(":", 1) for e in r["evidence"].split(",")]
+        ev = [(x[0].split(":", 1)[0], x[0].split(":", 1)[1].rsplit("@", 1), x[1]) for x in ev]
+        for d, _, c in ev:
+            if d not in ds:
+                ds.append(d)
+            if r["k-mer, MC v2"] in ("B", "D"):
+                anom[(r["strain"], d)][0] += c != r["k-mer, MC v2"]; anom[(r["strain"], d)][1] += 1
+        a, b = float(r["start_mb"]), float(r["end_mb"])
+        conf = r["call"] in ("B", "D") and len({d for d, _, c in ev if c == r["call"]}) >= 2 and not any(c != r["call"] for _, _, c in ev)
+        dis = conf and r["genenetwork"] in ("B", "D") and r["k-mer, MC v2"] in ("B", "D") and r["genenetwork"] != r["k-mer, MC v2"]
+        if dis or any(c == r["chr"] and lo <= b and hi >= a for c, lo, hi in win.get(r["strain"], [])):
+            loci.append([r["strain"], r["chr"], a, b, r["call"], r["genenetwork"], r["k-mer, MC v2"], int(conf), int(dis),
+                         [[ds.index(d), g[0], float(g[1]), c] for d, g, c in ev]])
+    an = [[q, d, x, n] for (q, d), (x, n) in anom.items() if n >= 100 and x / n >= 0.15]
+    corr = dict(datasets=ds, v2=v2, gn=gn, loci=loci, anomalies=sorted(an, key=lambda r: -r[2] / r[3]))
+    print(f"corrections: v2 changed rows {sum(len(v) for v in v2.values())}, GeneNetwork runs {len(gn)}, loci kept {len(loci)} "
+          f"(confident GeneNetwork vs MC v2 disagreements {sum(l[8] for l in loci)}), sample anomalies {len(an)}")
+    if not loci or sum(l[8] for l in loci) != 133:
+        sys.exit("FATAL: expected the 133 confident GeneNetwork vs MC v2 disagreements")
+json.dump(dict(samples=samples, sources=[l for _, l in SRC], minp=MINP, probes=probes, tracts=tracts, props=props, hcalls=hcalls, mono=mono, corr=corr), open(OUT, "w"), separators=(",", ":"))
 print(f"wrote {OUT}")

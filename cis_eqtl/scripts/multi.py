@@ -139,7 +139,7 @@ for (q, c), V in votes.items():
                     agree[lab][0] += 1
                     agree[lab][1] += x == call
         nloc += 1
-        ev = ",".join(f"{v[1]}:{v[2]}:{v[3]}" for v in L)
+        ev = ",".join(f"{v[1]}:{v[2]}@{v[0] / 1e6:.3f}:{v[3]}" for v in L)   # dataset:gene@Mb:call
         o.write(f"{q}\t{c}\t{a / 1e6:.3f}\t{b / 1e6:.3f}\t{len({v[1] for v in L})}\t{len({v[2] for v in L})}\t{nb}\t{nd}\t{call}\t{gn}\t" + "\t".join(sc) + f"\t{ev}\n")
 o.close()
 if nloc == 0:
