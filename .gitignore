@@ -12,3 +12,5 @@ cis_eqtl/explore_*.json
 __pycache__/
 cis_eqtl/corr/spl_*.tsv
 cis_eqtl/corr/amg_*.tsv
+seg_v2/
+seg_v2dna/

@@ -1,0 +1,91 @@
+source	chr	start_mb	end_mb	markers	source_call	source_D_share	gn_D_share	strains
+k-mer, MC	2	90.566	92.415	7	D	1.000	0.526	140
+k-mer, MC	3	86.256	93.349	24	D	1.000	0.733	63
+k-mer, MC	4	87.492	88.305	8	D	0.999	0.475	137
+k-mer, MC	4	92.273	93.340	2	D	1.000	0.493	141
+k-mer, MC	4	98.370	103.635	17	D	1.000	0.543	140
+k-mer, MC	9	123.035	123.035	1	D	1.000	0.431	137
+k-mer, MC	11	39.452	41.966	11	D	1.000	0.498	141
+k-mer, MC	11	44.627	51.054	27	D	1.000	0.487	140
+k-mer, MC	11	53.722	56.212	38	D	1.000	0.497	140
+k-mer, MC	14	116.007	117.936	7	D	1.000	0.543	134
+k-mer, MC	18	16.280	19.304	11	D	1.000	0.525	140
+k-mer, MC	18	68.590	72.910	55	D	1.000	0.669	73
+k-mer, PGGB	2	90.566	92.415	7	D	1.000	0.526	140
+k-mer, PGGB	3	86.256	93.349	24	D	1.000	0.733	63
+k-mer, PGGB	4	87.492	88.305	8	D	1.000	0.475	138
+k-mer, PGGB	4	92.273	93.340	2	D	1.000	0.493	141
+k-mer, PGGB	4	98.370	103.635	17	D	1.000	0.543	140
+k-mer, PGGB	9	123.035	123.035	1	D	1.000	0.431	137
+k-mer, PGGB	11	39.452	41.788	10	D	1.000	0.499	141
+k-mer, PGGB	11	45.969	51.068	37	D	1.000	0.484	140
+k-mer, PGGB	11	53.722	56.212	38	D	1.000	0.498	138
+k-mer, PGGB	14	116.007	117.936	7	D	1.000	0.543	134
+k-mer, PGGB	18	16.280	19.304	11	D	1.000	0.542	132
+k-mer, PGGB	18	68.590	72.910	55	D	0.988	0.660	74
+node coverage	1	57.596	57.596	1	D	0.993	0.511	139
+node coverage	1	61.673	61.848	2	D	0.910	0.545	139
+node coverage	1	69.844	70.081	2	B	0.089	0.518	141
+node coverage	2	77.655	81.022	27	D	0.996	0.555	133
+node coverage	2	90.566	92.415	9	D	1.000	0.526	140
+node coverage	2	137.000	137.000	1	D	1.000	0.471	136
+node coverage	2	146.144	146.270	3	B	0.000	0.525	141
+node coverage	2	178.717	179.961	9	D	1.000	0.536	137
+node coverage	3	92.575	93.587	6	D	0.993	0.466	141
+node coverage	3	95.684	96.827	2	D	0.954	0.465	141
+node coverage	3	102.111	102.111	1	D	1.000	0.486	140
+node coverage	4	27.217	27.217	1	D	1.000	0.525	141
+node coverage	4	37.862	37.862	1	D	1.000	0.478	138
+node coverage	4	85.613	88.305	8	D	0.999	0.473	140
+node coverage	4	92.273	94.432	3	D	1.000	0.492	141
+node coverage	4	97.868	103.558	17	D	0.997	0.538	139
+node coverage	5	93.775	93.777	4	B	0.000	0.518	141
+node coverage	8	125.946	125.946	1	D	0.985	0.540	137
+node coverage	9	27.688	27.688	1	B	0.085	0.504	141
+node coverage	9	121.419	123.035	14	D	0.994	0.453	136
+node coverage	10	22.905	22.905	1	B	0.085	0.525	141
+node coverage	10	80.697	81.994	4	B	0.014	0.420	141
+node coverage	10	100.238	100.238	1	B	0.037	0.366	134
+node coverage	11	36.647	43.366	21	D	0.993	0.494	118
+node coverage	11	45.656	55.926	68	D	0.979	0.495	138
+node coverage	11	79.547	79.547	1	D	1.000	0.579	140
+node coverage	13	41.695	43.327	3	B	0.028	0.424	140
+node coverage	14	17.372	17.857	14	D	1.000	0.426	141
+node coverage	14	116.007	117.936	5	D	1.000	0.543	134
+node coverage	15	35.214	35.214	1	D	1.000	0.556	142
+node coverage	15	58.000	58.000	1	B	0.057	0.574	122
+node coverage	15	76.513	76.513	1	B	0.014	0.582	141
+node coverage	16	21.678	21.678	1	D	0.920	0.547	137
+node coverage	16	29.785	29.856	2	B	0.045	0.424	128
+node coverage	16	31.151	31.151	1	D	0.914	0.443	140
+node coverage	18	16.280	19.304	15	D	1.000	0.526	126
+node coverage	18	25.698	25.698	1	D	1.000	0.535	142
+node coverage	18	68.565	68.603	4	B	0.057	0.468	141
+node coverage	18	68.988	73.226	38	D	0.990	0.410	140
+node coverage	19	29.216	29.216	1	B	0.086	0.468	139
+node coverage	X	136.254	136.519	14	D	0.993	0.446	136
+node coverage	X	170.829	170.872	3	B	0.000	0.558	141
+k-mer, MC patched by PGGB	2	90.566	92.415	7	D	1.000	0.526	140
+k-mer, MC patched by PGGB	3	86.256	93.349	24	D	1.000	0.733	63
+k-mer, MC patched by PGGB	4	87.492	88.305	8	D	0.999	0.475	138
+k-mer, MC patched by PGGB	4	92.273	93.340	2	D	1.000	0.493	141
+k-mer, MC patched by PGGB	4	98.370	103.635	17	D	1.000	0.543	140
+k-mer, MC patched by PGGB	9	123.035	123.035	1	D	1.000	0.431	137
+k-mer, MC patched by PGGB	11	39.452	41.966	11	D	1.000	0.498	141
+k-mer, MC patched by PGGB	11	44.627	51.068	33	D	1.000	0.486	140
+k-mer, MC patched by PGGB	11	53.722	56.212	38	D	1.000	0.497	140
+k-mer, MC patched by PGGB	14	116.007	117.936	7	D	1.000	0.543	134
+k-mer, MC patched by PGGB	18	16.280	19.304	11	D	1.000	0.525	140
+k-mer, MC patched by PGGB	18	68.590	72.910	55	D	0.988	0.660	74
+k-mer, PGGB patched by MC	2	90.566	92.415	7	D	1.000	0.526	140
+k-mer, PGGB patched by MC	3	86.256	93.349	24	D	1.000	0.733	63
+k-mer, PGGB patched by MC	4	87.492	88.305	8	D	1.000	0.475	138
+k-mer, PGGB patched by MC	4	92.273	93.340	2	D	1.000	0.493	141
+k-mer, PGGB patched by MC	4	98.370	103.635	17	D	1.000	0.543	140
+k-mer, PGGB patched by MC	9	123.035	123.035	1	D	1.000	0.431	137
+k-mer, PGGB patched by MC	11	39.452	41.966	11	D	1.000	0.498	141
+k-mer, PGGB patched by MC	11	45.969	51.068	37	D	0.999	0.484	140
+k-mer, PGGB patched by MC	11	53.722	56.212	38	D	1.000	0.497	140
+k-mer, PGGB patched by MC	14	116.007	117.936	7	D	1.000	0.543	134
+k-mer, PGGB patched by MC	18	16.280	19.304	11	D	1.000	0.525	140
+k-mer, PGGB patched by MC	18	68.590	72.910	55	D	0.988	0.660	74

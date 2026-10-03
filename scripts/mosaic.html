@@ -133,6 +133,9 @@ tr.sel{background:#e3ebf5}
 </div>
 <div class="bar" style="margin-top:14px"><span class="lab" id="cnbh" style="text-transform:none;font-size:13px;color:var(--ink);font-weight:600;letter-spacing:0">Around the gene</span><select id="cwin"><option value="0.01">10 kb each side</option><option value="0.1">100 kb each side</option><option value="1">1 Mb each side</option><option value="5">5 Mb each side</option><option value="10" selected>10 Mb each side</option><option value="25">25 Mb each side</option></select><span class="note" style="margin:0">Rows: the selected strain's segments in each source; its expression call and its DNA k-mer call at every cis gene shown; dashed line: the selected gene. Outlined dot: expression disagrees with the selected source.</span></div>
 <div class="wrap"><canvas id="cnb"></canvas></div>
+<h2 id="cmonoh">Non-segregating regions</h2>
+<p class="note">Regions where the selected source calls the same genotype in at least 95% of strains while GeneNetwork splits them (20-80% D): impossible in a RIL panel, so a systematic error of the source, not of one strain. DNA recalibrated: the strains split into two clusters by their own B-minus-D k-mer score, without GeneNetwork; agreement with GeneNetwork is a check. Expression votes: GeneNetwork-vs-source disagreement runs nearby where the strain's spleen expression sides with one of them. In v2 these regions take the DNA recalibrated call, or U when the DNA cannot resolve them.</p>
+<div class="tbl scroll"><table id="cmono"></table></div>
 <h2 id="cproph">Proposed corrections</h2>
 <p class="note">One row per run of genes where a strain's spleen expression disagrees with the selected source. Verdict from the DNA k-mers over the run: <b>correct source</b> when DNA agrees with expression, <b>dataset differs</b> when DNA agrees with the source (these spleen animals differ from the sequenced one), <b>marker only</b> when the source at the run already agrees with DNA and expression and only the peak marker sits across a breakpoint (no error), <b>expression only</b> when the strain has no reads, <b>undecided</b> when DNA is mixed or has no founder k-mers. The source genotype is read at the run, not at the peak marker. Independent test: the run is flipped and every other cis gene it touches is rescanned with GEMMA; up/down count genes whose -logP moves by more than 0.1. Amygdala: the same flip on the GN280 scan, other animals. Click a row to open its genotype.</p>
 <div class="bar"><div class="grp" id="cpv"><span class="lab">Verdict</span></div><div class="grp"><input type="checkbox" id="cpsup"> <label for="cpsup">only runs the independent genes support</label></div></div>
@@ -416,7 +419,7 @@ function cisInit() {
     bwMed = med(bw.filter(x => x[1]).map(x => x[0] / x[1]));
     let no = 0; for (const k of pool) no += cisOutliers(C, S, st.s, k, st.diff).filter(vis).length;
     $("cstats").innerHTML = `<span>genes shown <b>${pool.length}</b></span><span title="Sample-gene pairs where expression sits with the other genotype group.">outlier pairs <b>${no}</b></span><span title="Tick the box above to add strains with GeneNetwork genotypes only.">samples shown <b>${C.samples.filter((_, i) => vis(i)).length}</b> of ${C.samples.length}</span><span title="Genotyped by this source.">strains with genotypes <b>${ids.filter(r => r.m).length}</b></span>`;
-    strain(); idTable(); map(); scatter(); props();
+    strain(); idTable(); map(); scatter(); props(); monoTable();
   }
   function strain() {
     dis = new Set(); const q = st.q, t = $("cstrt");
@@ -630,6 +633,14 @@ function cisInit() {
     if (!ks.length) { console.error("no probe set for gene", tr.dataset.g); return; } openRow(+tr.dataset.q, ks[0], tr.dataset.c); });
   $("chcalls").addEventListener("click", e => { const tr = e.target.closest("tr[data-q]"); if (!tr) return; const k = C.probes.findIndex(p => p.id === tr.dataset.p); if (k >= 0) openRow(+tr.dataset.q, k, tr.dataset.c); });
   $("cpsup").onchange = props;
+  function monoTable() {
+    const rows = (C.mono || []).filter(r => r[0] === st.s);
+    $("cmonoh").textContent = `Non-segregating regions, ${C.sources[st.s]} (${rows.length}, ${rows.reduce((x, r) => x + r[3] - r[2], 0).toFixed(2)} Mb)`;
+    $("cmono").innerHTML = rows.length ? "<thead><tr><th>chr</th><th>start Mb</th><th>end Mb</th><th>markers</th><th>source calls</th><th>GeneNetwork D share</th><th>DNA recalibrated</th><th>agrees with GeneNetwork</th><th>expression: GeneNetwork / source</th></tr></thead><tbody>" +
+      rows.map(r => `<tr data-c="${r[1]}" data-a="${r[2]}"><td>${r[1]}</td><td>${r[2].toFixed(3)}</td><td>${r[3].toFixed(3)}</td><td>${r[4]}</td><td>all ${r[5]}</td><td>${r[6].toFixed(3)}</td><td>${r[7]}</td><td>${r[8] ? `${r[9]}/${r[8]}` : "n/a"}</td><td>${r[10]} / ${r[11]}</td></tr>`).join("") + "</tbody>"
+      : `<tbody><tr><td>${C.sources[st.s] === "GeneNetwork" ? "Not computed for GeneNetwork: it is the reference of the test." : "none"}</td></tr></tbody>`;
+  }
+  $("cmono").addEventListener("click", e => { const tr = e.target.closest("tr[data-c]"); if (!tr) return; st.chr = tr.dataset.c; $("cchr").value = st.chr; map(); $("cmap").scrollIntoView({ behavior: "smooth", block: "center" }); });
   $("cout").addEventListener("click", e => { const b = e.target.closest("button[data-q]"); if (b) pickStrain(+b.dataset.q, false); });
   const stepStrain = d => { const o = [...$("cstr").options].map(x => x.value).filter(v => v !== ""), j = o.indexOf(String(st.q)); pickStrain(+o[(j + d + o.length) % o.length], false); };
   $("cprev").onclick = () => stepStrain(-1); $("cnext").onclick = () => stepStrain(1);

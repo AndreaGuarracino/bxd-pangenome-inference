@@ -1,0 +1,80 @@
+strain	chr	marker	mb	from	to	reason
+BXD11	18	rs3663078	71.368682	B	D	expression and DNA, 4930503L19Rik,Stard6
+BXD27	19	rs50610897	47.412184	B	D	expression and DNA, Gsto1
+BXD27	19	rsm10000014217	47.435474	B	D	expression and DNA, Gsto1
+BXD27	19	rsm10000014218	47.435668	B	D	expression and DNA, Gsto1
+BXD27	19	rs30567369	47.510191	B	D	expression and DNA, Gsto1
+BXD27	19	rsm10000014219	47.535504	B	D	expression and DNA, Gsto1
+BXD27	19	rsm10000014220	47.538363	B	D	expression and DNA, Gsto1
+BXD27	19	rs30556607	47.618192	B	D	expression and DNA, Gsto1
+BXD27	19	rsm10000014221	47.648988	B	D	expression and DNA, Gsto1
+BXD27	19	rsm10000014222	47.649369	B	D	expression and DNA, Gsto1
+BXD27	19	rsm10000014223	47.64966	B	D	expression and DNA, Gsto1
+BXD27	19	rs46999879	47.678594	B	D	expression and DNA, Gsto1
+BXD27	19	rs31157694	47.938045	B	D	expression and DNA, Gsto1
+BXD27	19	rsm10000014224	47.958306	B	D	expression and DNA, Gsto1
+BXD27	19	rs30419326	47.960434	B	D	expression and DNA, Gsto1
+BXD27	19	rs255692658	48.00558	B	D	expression and DNA, Gsto1
+BXD27	19	rsm10000014225	48.127116	B	D	expression and DNA, Gsto1
+BXD27	19	rsm10000014226	48.127145	B	D	expression and DNA, Gsto1
+BXD27	19	rsm10000014227	48.127302	B	D	expression and DNA, Gsto1
+BXD27	19	rsm10000014228	48.12738	B	D	expression and DNA, Gsto1
+BXD27	19	rsm10000014229	48.127967	B	D	expression and DNA, Gsto1
+BXD27	19	rsm10000014230	48.128006	B	D	expression and DNA, Gsto1
+BXD27	19	rsm10000014231	48.128249	B	D	expression and DNA, Gsto1
+BXD27	19	rs36491952	48.140553	B	D	expression and DNA, Gsto1
+BXD27	19	rsm10000014232	48.213103	B	D	expression and DNA, Gsto1
+BXD27	19	rsm10000014233	48.215854	B	D	expression and DNA, Gsto1
+BXD27	19	rsm10000014234	48.310394	B	D	expression and DNA, Gsto1
+BXD27	19	rsm10000014235	48.327789	B	D	expression and DNA, Gsto1
+BXD27	19	rs30902297	48.327925	B	D	expression and DNA, Gsto1
+BXD27	19	rs3660360	48.373875	B	D	expression and DNA, Gsto1
+BXD27	19	rs30367626	48.527999	B	D	expression and DNA, Gsto1
+BXD27	19	rsm10000014236	48.564949	B	D	expression and DNA, Gsto1
+BXD27	19	rsm10000014237	48.572473	B	D	expression and DNA, Gsto1
+BXD27	19	rsm10000014238	48.572605	B	D	expression and DNA, Gsto1
+BXD27	19	rsm10000014239	48.573851	B	D	expression and DNA, Gsto1
+BXD27	19	rs50499354	48.5744	B	D	expression and DNA, Gsto1
+BXD63	7		84.585	B	D	rejected: amygdala sum -5.572
+BXD99	2	rs13476870	158.740779	D	B	expression and DNA, Fam83d
+BXD14	5	rs49767107	108.674384	H	B	H at Slc26a1, expression position 0.096
+BXD36	6	rsm10000003228	47.650869	H	B	H at Pdia4, expression position 0.232
+BXD36	6	rsm10000003229	47.753325	H	B	H at Pdia4, expression position 0.232
+BXD36	6	rs30716240	47.98292	H	B	H at Pdia4, expression position 0.232
+BXD36	6	rs37440219	48.436632	H	B	H at Pdia4, expression position 0.232
+BXD36	6	rsm10000003236	48.442859	H	B	H at Pdia4, expression position 0.232
+BXD36	6	rs30118542	48.476519	H	B	H at Pdia4, expression position 0.232
+BXD36	6	rsm10000003237	48.536832	H	B	H at Pdia4, expression position 0.232
+BXD36	6	rsm10000003238	48.791331	H	B	H at Pdia4, expression position 0.232
+BXD36	6	rsm10000003239	48.792149	H	B	H at Pdia4, expression position 0.232
+BXD71	6	rsm10000003229	47.753325	H	B	H at Pdia4, expression position -0.082
+BXD71	6	rs37440219	48.436632	H	B	H at Pdia4, expression position -0.082
+BXD71	6	rsm10000003236	48.442859	H	B	H at Pdia4, expression position -0.082
+BXD71	6	rs30118542	48.476519	H	B	H at Pdia4, expression position -0.082
+BXD71	6	rsm10000003237	48.536832	H	B	H at Pdia4, expression position -0.082
+BXD71	6	rsm10000003238	48.791331	H	B	H at Pdia4, expression position -0.082
+BXD71	6	rsm10000003239	48.792149	H	B	H at Pdia4, expression position -0.082
+BXD56	7	rsm10000004224	4.460715	H	B	H at Lilra6, expression position -0.101
+BXD64	7	rsm10000004224	4.460715	H	D	H at Lilra6, expression position 1.419
+BXD36	11	rsm10000008832	114.141313	H	D	H at near Cd300c2, expression position 0.833
+BXD36	11	rsm10000008833	114.651696	H	D	H at near Cd300c2, expression position 0.833
+BXD36	11	rs29482544	114.671594	H	D	H at near Cd300c2, expression position 0.833
+BXD36	11	rsm10000008834	114.678005	H	D	H at near Cd300c2, expression position 0.833
+BXD36	11	rsm10000008835	114.70412	H	D	H at near Cd300c2, expression position 0.833
+BXD36	11	rsm10000008836	114.718154	H	D	H at near Cd300c2, expression position 0.833
+BXD36	11	rsm10000008837	114.718188	H	D	H at near Cd300c2, expression position 0.833
+BXD36	11	rsm10000008838	114.746562	H	D	H at near Cd300c2, expression position 0.833
+BXD36	11	rsm10000008839	114.746616	H	D	H at near Cd300c2, expression position 0.833
+BXD36	11	rsm10000008840	114.763326	H	D	H at near Cd300c2, expression position 0.833
+BXD36	11	rsm10000008841	114.764783	H	D	H at near Cd300c2, expression position 0.833
+BXD36	11	rsm10000008842	114.764991	H	D	H at near Cd300c2, expression position 0.833
+BXD36	11	rsm10000008843	114.767138	H	D	H at near Cd300c2, expression position 0.833
+BXD36	11	rsm10000008844	114.786534	H	D	H at near Cd300c2, expression position 0.833
+BXD36	11	rsm10000008845	114.792786	H	D	H at near Cd300c2, expression position 0.833
+BXD36	11	rsm10000008846	114.792832	H	D	H at near Cd300c2, expression position 0.833
+BXD36	11	rsm10000008847	114.792939	H	D	H at near Cd300c2, expression position 0.833
+BXD36	11	rsm10000008848	114.793758	H	D	H at near Cd300c2, expression position 0.833
+BXD36	11	rsm10000008849	114.79929	H	D	H at near Cd300c2, expression position 0.833
+BXD36	11	rsm10000008850	114.799323	H	D	H at near Cd300c2, expression position 0.833
+BXD71	12	rsm10000009024	26.68952	H	D	H at Rnf144a, expression position 0.845
+BXD71	12	rsm10000009025	26.689531	H	D	H at Rnf144a, expression position 0.845

@@ -1,10 +1,10 @@
 """Data for the page's cis-eQTL explorer: cis genes, -logP and peak per source, expression, genotypes at each peak.
 
-Usage: explore.py <expr.txt> <traits.json> <refGene.txt.gz> <best_dir> <dna_dir> <tracts.tsv> <tracts_dna.tsv> <genes_dna.tsv> <flip_dir> <min_logp> <out.json> <key|label>... [props=<proposals.tsv>] [hcalls=<gn_hcalls.tsv>]
+Usage: explore.py <expr.txt> <traits.json> <refGene.txt.gz> <best_dir> <dna_dir> <tracts.tsv> <tracts_dna.tsv> <genes_dna.tsv> <flip_dir> <min_logp> <out.json> <key|label>... [props=<proposals.tsv>] [hcalls=<gn_hcalls.tsv>] [mono=<monomorphic.tsv>] [recal=<recal.summary.tsv>] [arb=<dir with arb_<key>.tsv>]
 flip_dir holds flipall_spl_<key>.tsv; only flips that raise -logP are kept.
 best_dir holds spl_<key>.tsv (probe, -logP, marker, marker Mb); dna_dir/<key> holds the scan's geno.txt and samples.txt.
 """
-import bisect, csv, gzip, json, sys
+import bisect, csv, gzip, json, os, sys
 from collections import defaultdict
 
 EXPR, TRAITS, REF, BD, DD, TR, TRD, GDNA, FD, MINP, OUT = sys.argv[1:12]
@@ -164,5 +164,23 @@ if "props" in OPT:
 if "hcalls" in OPT:
     hcalls = [r for r in csv.DictReader(open(OPT["hcalls"]), delimiter="\t")]
     print(f"GeneNetwork H calls {len(hcalls)}")
-json.dump(dict(samples=samples, sources=[l for _, l in SRC], minp=MINP, probes=probes, tracts=tracts, props=props, hcalls=hcalls), open(OUT, "w"), separators=(",", ":"))
+# non-segregating regions per source, DNA recalibration, expression votes on GeneNetwork vs source runs inside
+mono = []
+if "mono" in OPT:
+    rs = {r["id"]: r for r in csv.DictReader(open(OPT["recal"]), delimiter="\t")} if "recal" in OPT else {}
+    labels = {l: k for k, l in SRC}
+    arb = {}
+    for k, _ in SRC:
+        f = f"{OPT.get('arb', '-')}/arb_{k}.tsv"
+        if os.path.exists(f):
+            arb[k] = [r for r in csv.DictReader(open(f), delimiter="\t") if r["kind"] == "disagree"]
+    for r in csv.DictReader(open(OPT["mono"]), delimiter="\t"):
+        k, wid = labels[r["source"]], f"{r['chr']}:{r['start_mb']}-{r['end_mb']}"
+        a, b = float(r["start_mb"]), float(r["end_mb"])
+        v = [x["verdict"] for x in arb.get(k, []) if x["chr"] == r["chr"] and float(x["start_mb"]) <= b + 1 and float(x["end_mb"]) >= a - 1]
+        x = rs.get(wid, {})
+        mono.append([[l for _, l in SRC].index(r["source"]), r["chr"], a, b, int(r["markers"]), r["source_call"], float(r["gn_D_share"]),
+                     x.get("resolved", "not computed"), int(x.get("gn_compared") or 0), int(x.get("gn_agree") or 0), v.count("GeneNetwork"), v.count("source")])
+    print(f"non-segregating regions {len(mono)}")
+json.dump(dict(samples=samples, sources=[l for _, l in SRC], minp=MINP, probes=probes, tracts=tracts, props=props, hcalls=hcalls, mono=mono), open(OUT, "w"), separators=(",", ":"))
 print(f"wrote {OUT}")
