@@ -49,6 +49,7 @@ for fn in files:
             n["regions recalled"] += 1
             log.write(f"{LAB}\t{q}\t{c}\t{a / 1e6:.3f}\t{b / 1e6:.3f}\t{old}\t{''.join(sorted({x[2] for x in new})) or 'U'}\n")
     with open(f"{OD}/{SRC}.{full}.seg.tsv", "w") as o:
+        o.write("method\tchr\tstart\tend\tcall\n")   # header, as in the source files (score_seg.py skips line 1)
         for c in sorted(segs, key=lambda c: (len(c), c)):
             L = []                                # merge touching segments with the same call
             for x, y, v in sorted(segs[c]):
