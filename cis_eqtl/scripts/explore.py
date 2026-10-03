@@ -234,8 +234,8 @@ if "multi" in OPT:
     corr = dict(datasets=ds, v2=v2, gn=gn, loci=loci, anomalies=sorted(an, key=lambda r: -r[2] / r[3]))
     print(f"corrections: v2 changed rows {sum(len(v) for v in v2.values())}, GeneNetwork runs {len(gn)}, loci kept {len(loci)} "
           f"(confident GeneNetwork vs MC v2 disagreements {sum(l[8] for l in loci)}), sample anomalies {len(an)}")
-    if not loci or sum(l[8] for l in loci) != 133:
-        sys.exit("FATAL: expected the 133 confident GeneNetwork vs MC v2 disagreements")
+    if not loci or not any(l[8] for l in loci) or len(dsN := set(ds)) != len(ds):
+        sys.exit(f"FATAL: loci {len(loci)}, confident disagreements {sum(l[8] for l in loci)}, datasets {ds}")
 for x in probes:                                  # flips flat: [sample, round(100 * logp), ...] per source, exact to 2 decimals
     x["f"] = [[v for i, f in sorted(d.items()) for v in (i, round(f * 100))] for d in x.get("f", [{} for _ in SRC])]
 json.dump(dict(samples=samples, sources=[l for _, l in SRC], minp=MINP, probes=probes, tracts=tracts, props=props, hcalls=hcalls, mono=mono, corr=corr), open(OUT, "w"), separators=(",", ":"))

@@ -1,6 +1,7 @@
 """Every expression dataset votes on every strain's genotype at every cis gene; votes are compared with each genotype source.
 
-Per dataset: cis genes = probe sets with best cis -logP >= MINP in any of its scans. Groups B and D = strains whose reference
+Per dataset: cis genes = probe sets with best cis -logP >= MINP in any of its scans, whose genome-wide peak in GeneNetwork
+(traits Peak Chr, Peak Mb) lies on the same chromosome within 5 Mb of the gene, so a far peak's shoulder never votes. Groups B and D = strains whose reference
 genotype (REF: a segment source, read at the gene itself) is B or D there, the voting strain left out. A strain votes when
 the two group means are at least SEP pooled sd apart: B or D by the nearer mean, and its distance in sd from that mean.
 Votes of the same strain at genes within MERGE Mb are pooled across datasets into one locus call (majority, ties none).
@@ -80,7 +81,10 @@ for name, expr, traits, scans in DS:
             f = l.rstrip("\n").split("\t")
             if f[0] != "probe" and f[7] != "NA":
                 best[f[0]] = max(best.get(f[0], 0.0), float(f[7]))
-    cis = {p for p, v in best.items() if v >= MINP and p in T}
+    near = lambda t: str(t.get("Peak Chr")) == str(t["Chr"]) and t.get("Peak Mb") is not None and abs(float(t["Peak Mb"]) - t["Mb"]) <= 5
+    strong = {p for p, v in best.items() if v >= MINP and p in T}
+    cis = {p for p in strong if near(T[p])}
+    print(f"{name}: cis -logP >= {MINP:g} {len(strong)}, genome-wide peak elsewhere {len(strong) - len(cis)}", file=sys.stderr)
     eh, n_call, n_gene = None, 0, 0
     for l in open(expr, errors="replace"):
         if l.startswith("ProbeSet"):
