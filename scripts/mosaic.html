@@ -154,7 +154,7 @@ tr.sel{background:#e3ebf5}
 </section>
 <section id="tcorr" role="tabpanel" hidden>
 <h2 style="margin-top:12px">Corrections, one by one</h2>
-<p class="note">Every change from v1 to v2, with the evidence. v2 changes: regions where a source called every strain D, called again from the DNA alone. GeneNetwork v2: markers changed where expression and DNA agree against GeneNetwork, and H calls resolved. Tissue votes: 11 expression datasets (spleen, amygdala, eye old and young, hippocampus twice, kidney, liver twice, gut, muscle) each call the strain B or D at every strong cis gene; a vote is one gene in one dataset. Click a row to draw the strain around it.</p>
+<p class="note">Every change from v1 to v2, with the evidence. v2 changes: regions where a source called every strain D, called again from the DNA alone. GeneNetwork v2: markers changed where expression and DNA agree against GeneNetwork, and H calls resolved. Tissue votes: 62 GeneNetwork expression and protein experiments (one dataset per experiment, at least 25 of our strains) each call the strain B or D at every strong cis gene whose genome-wide peak lies within 5 Mb; a vote is one gene in one experiment. Click a row to draw the strain around it.</p>
 <div class="bar"><div class="grp" id="xsrc"><span class="lab">Source</span></div>
   <div class="grp"><input type="checkbox" id="xvote" checked> <label for="xvote">only rows with tissue votes</label></div>
   <div class="grp"><input type="checkbox" id="xbad"> <label for="xbad">only rows where the tissues disagree with the new call</label></div></div>
@@ -165,7 +165,7 @@ tr.sel{background:#e3ebf5}
 <h2 id="xtabh">Changes</h2>
 <div class="tbl scroll"><table id="xtab"></table></div>
 <h2>Confident loci where GeneNetwork and k-mer MC v2 disagree</h2>
-<p class="note">At least 2 datasets call the same genotype and none calls the other.</p>
+<p class="note">At least 2 experiments call the same genotype and none calls the other.</p>
 <div class="tbl scroll"><table id="xdis"></table></div>
 <h2>Sample anomalies by dataset</h2>
 <p class="note">Strain and dataset pairs where at least 15% of the votes (100 or more) go against the strain's DNA (k-mer MC v2): the animals of that dataset differ from the sequenced strain, unless one dataset alone does not stand out.</p>

@@ -72,7 +72,7 @@ def gn_at(q, c, p):
 
 ref = seg_load(REF)
 srcs = [(lab, seg_load(spec)) for lab, spec in SRC]
-votes = defaultdict(list)                        # (strain, chr) -> (bp, dataset, gene, call, sd_from_mean)
+votes, silent = defaultdict(list), []                        # (strain, chr) -> (bp, dataset, gene, call, sd_from_mean)
 for name, expr, traits, scans in DS:
     T = {t["Name"]: t for t in json.load(open(traits)) if t.get("Mb") and str(t.get("Chr")) not in ("Un", "M", "Y", "None")}
     best = {}
@@ -110,13 +110,16 @@ for name, expr, traits, scans in DS:
             if abs(mb - md) < SEP * sd:
                 continue
             call = "B" if abs(e - mb) < abs(e - md) else "D"
-            votes[(q, c)].append((p, name, t["Symbol"], call, abs(e - (mb if call == "B" else md)) / sd))
+            votes[(q, c)].append((p, name, t.get("Symbol") or f[0], call, abs(e - (mb if call == "B" else md)) / sd))
             n_call += 1
             used = True
         n_gene += used
     print(f"{name}: cis probe sets {len(cis)}, voting genes {n_gene}, strain votes {n_call}", file=sys.stderr)
     if n_call == 0:
-        sys.exit(f"FATAL: no votes from {name}")
+        silent.append(name)                       # no cis gene separates B from D here: listed, not fatal
+print(f"datasets without votes {len(silent)}: {', '.join(silent)}", file=sys.stderr)
+if len(silent) == len(DS):
+    sys.exit("FATAL: no dataset votes")
 # pool votes into loci per strain
 o = open(f"{OUT}.loci.tsv", "w")
 o.write("strain\tchr\tstart_mb\tend_mb\tdatasets\tgenes\tvotes_B\tvotes_D\tcall\tgenenetwork\t" + "\t".join(l for l, _ in srcs) + "\tevidence\n")

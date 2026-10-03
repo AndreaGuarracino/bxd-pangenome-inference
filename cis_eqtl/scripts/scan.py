@@ -2,14 +2,14 @@
 
 source: geno:<file.geno>  or  seg:<dir>:<src>:<method> (genotype read at each marker of <markers.geno>)
 cis: markers within 1 Mb of each probe set; all: every marker (control).
-Usage: scan.py <source> <markers.geno> <expr.txt> <traits.json> <out_dir> <cis|all> [probe,...|-] [strains.txt]
+Usage: scan.py <source> <markers.geno> <expr.txt> <traits.json> <out_dir> <cis|all> [probe,...|@probes.txt|-] [strains.txt]
 strains.txt restricts the scan to those strains (GeneNetwork names), so sources compare on the same animals.
 """
 import bisect, glob, json, math, os, subprocess, sys
 from collections import defaultdict
 
 SRC, MK, EXPR, TRAITS, OUT, MODE = sys.argv[1:7]
-ONLY = set(sys.argv[7].split(",")) if len(sys.argv) > 7 and sys.argv[7] != "-" else None
+ONLY = None if len(sys.argv) <= 7 or sys.argv[7] == "-" else {l.strip() for l in open(sys.argv[7][1:])} if sys.argv[7].startswith("@") else set(sys.argv[7].split(","))
 KEEP = {l.strip() for l in open(sys.argv[8])} if len(sys.argv) > 8 else None
 GEMMA = "/lustre/isaac24/proj/UTHSC0007/guarracino/condatools/gemma/0.98.5/bin/gemma"
 CODE = {"B": "0", "D": "2", "H": "1"}          # dosage of the D allele
