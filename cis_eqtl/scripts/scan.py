@@ -72,7 +72,7 @@ for l in open(EXPR, errors="replace"):        # descriptions carry latin-1 bytes
 samples = [s for s in eh[14:] if s in G and (KEEP is None or s in KEEP)]
 if KEEP is not None and len(samples) != len(KEEP & set(eh[14:])):
     sys.exit(f"FATAL: {len(KEEP & set(eh[14:]))} listed strains have expression, only {len(samples)} have genotypes in {SRC}")
-if len(samples) < 20:
+if len(samples) < 12:                        # 5 B + 5 D + the voting strain, and a margin
     sys.exit(f"FATAL: {len(samples)} strains shared by expression and {SRC}")
 pos = {t["Name"]: (str(t["Chr"]), int(t["Mb"] * 1e6)) for t in json.load(open(TRAITS))
        if t.get("Mb") and str(t.get("Chr")) not in ("Un", "UN", "M", "Y", "None")}

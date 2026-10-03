@@ -67,6 +67,8 @@ INIA_Adrenal_RMA_0612: cis -logP >= 10 270, genome-wide peak elsewhere 0
 INIA_Adrenal_RMA_0612: cis probe sets 270, voting genes 267, strain votes 12923
 INIA_PG_RMA_0612: cis -logP >= 10 723, genome-wide peak elsewhere 0
 INIA_PG_RMA_0612: cis probe sets 723, voting genes 717, strain votes 33834
+BXD_GLA_0911: cis -logP >= 10 0, genome-wide peak elsewhere 0
+BXD_GLA_0911: cis probe sets 0, voting genes 0, strain votes 0
 GSE16780_UCLA_ML0911: cis -logP >= 10 351, genome-wide peak elsewhere 0
 GSE16780_UCLA_ML0911: cis probe sets 351, voting genes 349, strain votes 10470
 EPFLMouseMuscleRMA1211: cis -logP >= 10 420, genome-wide peak elsewhere 0
@@ -125,12 +127,44 @@ UTHSC_BXD_MamGland_cpm_0322: cis -logP >= 10 26, genome-wide peak elsewhere 0
 UTHSC_BXD_MamGland_cpm_0322: cis probe sets 26, voting genes 24, strain votes 672
 UTHSC_BXDOldEyeRNAseq_DESeq2-rlog2_0422: cis -logP >= 10 1019, genome-wide peak elsewhere 0
 UTHSC_BXDOldEyeRNAseq_DESeq2-rlog2_0422: cis probe sets 1019, voting genes 802, strain votes 58382
-datasets without votes 2: BR_U_0805_R, UTHSC_BXD_Hip_miRNASeq0214
-loci 56475 (strain x locus)
-  GeneNetwork                  loci compared   54297, agree with expression   52240 (0.9621)
-  k-mer, MC                    loci compared   49783, agree with expression   47763 (0.9594)
-  k-mer, MC v2                 loci compared   49879, agree with expression   48051 (0.9634)
-  node coverage                loci compared   50575, agree with expression   48084 (0.9507)
-  node coverage v2             loci compared   50176, agree with expression   48107 (0.9588)
-  k-mer, PGGB                  loci compared   49400, agree with expression   47388 (0.9593)
-  k-mer, PGGB v2               loci compared   49452, agree with expression   47636 (0.9633)
+CB_M_1004_R: cis -logP >= 10 222, genome-wide peak elsewhere 0
+CB_M_1004_R: cis probe sets 222, voting genes 218, strain votes 5643
+UMCG_0907_Myeloid: cis -logP >= 10 60, genome-wide peak elsewhere 0
+UMCG_0907_Myeloid: cis probe sets 60, voting genes 58, strain votes 1392
+UCLA_BXD_CARTILAGE: cis -logP >= 10 0, genome-wide peak elsewhere 0
+UCLA_BXD_CARTILAGE: cis probe sets 0, voting genes 0, strain votes 0
+UCLA_BXDBXH_CARTILAGE_V2: cis -logP >= 10 0, genome-wide peak elsewhere 0
+UCLA_BXDBXH_CARTILAGE_V2: cis probe sets 0, voting genes 0, strain votes 0
+Illum_BXD_PBL_1108: cis -logP >= 10 9, genome-wide peak elsewhere 0
+Illum_BXD_PBL_1108: cis probe sets 9, voting genes 9, strain votes 162
+IoP_SPL_RMA_0509: cis -logP >= 10 109, genome-wide peak elsewhere 0
+IoP_SPL_RMA_0509: cis probe sets 109, voting genes 98, strain votes 2249
+B6D2ONCILM_0412: cis -logP >= 10 0, genome-wide peak elsewhere 0
+B6D2ONCILM_0412: cis probe sets 0, voting genes 0, strain votes 0
+HZI_LTCF_0313: cis -logP >= 10 0, genome-wide peak elsewhere 0
+HZI_LTCF_0313: cis probe sets 0, voting genes 0, strain votes 0
+VCU_BXD_Nac_CIE_Air_0416: cis -logP >= 10 19, genome-wide peak elsewhere 0
+VCU_BXD_Nac_CIE_Air_0416: cis probe sets 19, voting genes 18, strain votes 358
+CMMTUBCBXDCerILM0513: cis -logP >= 10 293, genome-wide peak elsewhere 0
+CMMTUBCBXDCerILM0513: cis probe sets 293, voting genes 285, strain votes 5030
+UTHSC-Neut-1014: cis -logP >= 10 9, genome-wide peak elsewhere 0
+UTHSC-Neut-1014: cis probe sets 9, voting genes 4, strain votes 46
+CRTD_HipPreCell1214: cis -logP >= 10 18, genome-wide peak elsewhere 0
+CRTD_HipPreCell1214: cis probe sets 18, voting genes 17, strain votes 291
+EPFL_AdiPro0416: cis -logP >= 10 3, genome-wide peak elsewhere 0
+EPFL_AdiPro0416: cis probe sets 3, voting genes 3, strain votes 72
+UTHSC_BXD_MamGlandTOnly_tpmLog2_0124: cis -logP >= 10 38, genome-wide peak elsewhere 0
+UTHSC_BXD_MamGlandTOnly_tpmLog2_0124: cis probe sets 38, voting genes 37, strain votes 962
+JAX_BXD_AD_GSE101144_1124: cis -logP >= 10 13, genome-wide peak elsewhere 0
+JAX_BXD_AD_GSE101144_1124: cis probe sets 13, voting genes 3, strain votes 24
+JAX_BXD_AD_GSE119408_1124: cis -logP >= 10 2, genome-wide peak elsewhere 0
+JAX_BXD_AD_GSE119408_1124: cis probe sets 2, voting genes 2, strain votes 40
+datasets without votes 7: BR_U_0805_R, BXD_GLA_0911, UTHSC_BXD_Hip_miRNASeq0214, UCLA_BXD_CARTILAGE, UCLA_BXDBXH_CARTILAGE_V2, B6D2ONCILM_0412, HZI_LTCF_0313
+loci 56563 (strain x locus)
+  GeneNetwork                  loci compared   54324, agree with expression   52267 (0.9621)
+  k-mer, MC                    loci compared   49818, agree with expression   47795 (0.9594)
+  k-mer, MC v2                 loci compared   49914, agree with expression   48084 (0.9633)
+  node coverage                loci compared   50609, agree with expression   48118 (0.9508)
+  node coverage v2             loci compared   50210, agree with expression   48140 (0.9588)
+  k-mer, PGGB                  loci compared   49434, agree with expression   47418 (0.9592)
+  k-mer, PGGB v2               loci compared   49486, agree with expression   47667 (0.9632)
