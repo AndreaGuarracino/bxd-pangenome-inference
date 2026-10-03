@@ -62,7 +62,7 @@ if not G:
 
 # expression: strains with genotypes, GeneNetwork column names
 eh, E = None, {}
-for l in open(EXPR):
+for l in open(EXPR, errors="replace"):        # descriptions carry latin-1 bytes; never read
     if l.startswith("ProbeSet"):
         eh = l.rstrip("\n").split("\t")
     elif eh:
@@ -102,10 +102,11 @@ usable = {m for i, (m, _, _) in enumerate(markers) if ok(i)}
 print(f"markers passing GEMMA filters {len(usable)} of {len(markers)}", file=sys.stderr)
 
 
-def gemma(args, tag):
+def gemma(args, tag, fatal=True):
     r = subprocess.run([GEMMA] + args + ["-outdir", OUT, "-o", tag], capture_output=True, text=True)
-    if r.returncode:
+    if r.returncode and fatal:
         sys.exit(f"FATAL: gemma {tag}: {r.stderr[-400:]}")
+    return r.returncode == 0
 
 
 for c in chroms:
@@ -121,7 +122,7 @@ for c in chroms:
 # one LMM per probe set, on its own chromosome's markers
 res = open(f"{OUT}/scan.tsv", "w")
 res.write("probe\tchr\tmb\tmarker\tmarker_chr\tmarker_mb\tp_lrt\tminus_log10_p\n")
-done, untested, nan_rows = 0, [], 0
+done, untested, nan_rows, failed = 0, [], 0, []
 for pr in probes:
     c, p = pos[pr]
     keep = {m for m, cc, pp in markers if m in usable and (MODE == "all" or (cc == c and abs(pp - p) <= 1_000_000))}
@@ -137,8 +138,11 @@ for pr in probes:
         # only this probe set's markers: GEMMA reads a small file, not 21,056 lines
         with open(f"{OUT}/sub.txt", "w") as o:
             o.writelines(GL[m] for m in ks)
-        gemma(["-g", f"{OUT}/sub.txt", "-p", f"{OUT}/ph.txt", "-a", f"{OUT}/snps.txt",
-               "-k", f"{OUT}/K{cc}.cXX.txt", "-lmm", "2", "-maf", "0.01"], "a")
+        if not gemma(["-g", f"{OUT}/sub.txt", "-p", f"{OUT}/ph.txt", "-a", f"{OUT}/snps.txt",
+                      "-k", f"{OUT}/K{cc}.cXX.txt", "-lmm", "2", "-maf", "0.01"], "a", fatal=False):
+            failed.append(pr)                     # GEMMA error on this phenotype: counted, listed, not scanned
+            print(f"gemma failed on {pr}", file=sys.stderr)
+            break
         for l in open(f"{OUT}/a.assoc.txt"):
             f = l.split("\t")
             if f[0] == "chr":
@@ -150,10 +154,12 @@ for pr in probes:
                 res.write(f"{pr}\t{c}\t{p/1e6:.6f}\t{f[1]}\t{f[0]}\t{int(f[2])/1e6:.6f}\tNA\tNA\n")
                 continue
             res.write(f"{pr}\t{c}\t{p/1e6:.6f}\t{f[1]}\t{f[0]}\t{int(f[2])/1e6:.6f}\t{pw:.6g}\t{-math.log10(pw)}\n")
-    done += 1
+    done += not failed or failed[-1] != pr
 res.close()
 with open(f"{OUT}/untested.txt", "w") as o:
     o.writelines(p + "\n" for p in untested)
-if done == 0 or done + len(untested) != len(probes):
+with open(f"{OUT}/failed.txt", "w") as o:
+    o.writelines(p + "\n" for p in failed)
+if done == 0 or done + len(untested) + len(failed) != len(probes) or len(failed) > 0.01 * len(probes):
     sys.exit(f"FATAL: scanned {done}, untested {len(untested)}, probe sets {len(probes)}")
-print(f"scanned {done} probe sets, untested {len(untested)} (no marker within 1 Mb passes the filters), marker tests GEMMA returned nan {nan_rows}", file=sys.stderr)
+print(f"scanned {done} probe sets, untested {len(untested)} (no marker within 1 Mb passes the filters), marker tests GEMMA returned nan {nan_rows}, probe sets GEMMA failed on {len(failed)}", file=sys.stderr)
