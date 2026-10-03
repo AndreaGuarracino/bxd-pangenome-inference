@@ -1,0 +1,17 @@
+== >= 2 experiments agree, none against: 15946 loci
+  genenetwork    compared  15906, errors   80 (0.0050); without BXD65b 43 (0.0027)
+  k-mer, MC v2   compared  14590, errors   84 (0.0058); without BXD65b 47 (0.0032)
+  GATK           compared  12682, errors   62 (0.0049); without BXD65b 32 (0.0025)
+  GeneNetwork, MC v2, GATK (True = agrees with expression): (True, True, True) 12192, (True, True, 'U') 2297, (True, 'U', '-') 800, (True, 'U', True) 415, (True, 'U', 'U') 115, (False, False, False) 60, (False, False, 'U') 13, ('X', 'U', 'U') 11, ('X', True, True) 11, (True, False, 'U') 7, ('X', True, 'U') 5, (False, 'U', '-') 4, ('H', 'U', '-') 3, ('H', 'U', 'H') 2, (False, 'U', 'U') 2, ('X', 'U', True) 2, ('H', False, 'H') 2, ('X', False, 'U') 1, ('X', False, False) 1, (False, 'U', False) 1, ('X', 'U', '-') 1, ('H', True, 'H') 1
+== >= 3 experiments agree, none against: 12699 loci
+  genenetwork    compared  12670, errors   36 (0.0028); without BXD65b 15 (0.0012)
+  k-mer, MC v2   compared  11818, errors   42 (0.0036); without BXD65b 21 (0.0018)
+  GATK           compared  10117, errors   26 (0.0026); without BXD65b 10 (0.0010)
+  GeneNetwork, MC v2, GATK (True = agrees with expression): (True, True, True) 9726, (True, True, 'U') 2037, (True, 'U', '-') 398, (True, 'U', True) 356, (True, 'U', 'U') 110, (False, False, False) 26, ('X', 'U', 'U') 10, (False, False, 'U') 8, (True, False, 'U') 7, ('X', True, True) 7, ('X', True, 'U') 5, ('H', 'U', 'H') 2, (False, 'U', 'U') 2, ('X', 'U', True) 2, ('H', 'U', '-') 1, ('H', False, 'H') 1, ('H', True, 'H') 1
+== every 100 kb in GATK B/D segments, strains in all sources 142
+  k-mer, MC v1   outside v2 changes: compared  1644934, agree 0.99945, uncalled  13830 | inside: compared  34608, agree 0.7959, uncalled 11596
+  k-mer, MC v2   outside v2 changes: compared  1644934, agree 0.99945, uncalled  13830 | inside: compared  36285, agree 0.9979, uncalled  9919
+  k-mer, PGGB v1 outside v2 changes: compared  1629563, agree 0.99948, uncalled  29201 | inside: compared  35455, agree 0.8027, uncalled 10749
+  k-mer, PGGB v2 outside v2 changes: compared  1629563, agree 0.99948, uncalled  29201 | inside: compared  36283, agree 0.9978, uncalled  9921
+  node cov v1    outside v2 changes: compared  1657521, agree 0.99589, uncalled   1243 | inside: compared  46057, agree 0.7689, uncalled   147
+  node cov v2    outside v2 changes: compared  1651999, agree 0.99833, uncalled   6765 | inside: compared  39248, agree 0.9946, uncalled  6956

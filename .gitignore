@@ -14,3 +14,4 @@ cis_eqtl/corr/spl_*.tsv
 cis_eqtl/corr/amg_*.tsv
 seg_v2/
 seg_v2dna/
+seg_gatk/
