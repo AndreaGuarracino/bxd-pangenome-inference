@@ -6,11 +6,13 @@ when >= K datasets agree and none disagree. Each confident locus is checked agai
 holdout DNA (BC-BXD, never used to choose). Datasets in EXCLUDE are left out (the one-dataset-per-study rule).
 Independence: per dataset pair, over strain x locus where both vote and the tuning DNA calls B or D (base thresholds),
 observed co-errors (both against DNA) divided by expected (n x error rate A x error rate B).
-Usage: sweep.py <votes.tsv.gz> <tune=dir:src:method> <holdout=dir:src:method> <exclude,list|-> <merge_mb> <out_prefix>
+Grids are comma lists; combinations run in parallel (THREADS processes).
+Usage: sweep.py <votes.tsv.gz> <tune=dir:src:method> <holdout=dir:src:method> <exclude,list|-> <merge_mb> <logps> <seps> <ks> <threads> <out_prefix>
 """
-import bisect, csv, glob, gzip, itertools, os, sys
+import bisect, csv, glob, gzip, itertools, multiprocessing as mp, os, sys
 from collections import defaultdict
-VOTES, TUNE, HOLD, EXCL, MERGE, OUT = sys.argv[1:7]
+VOTES, TUNE, HOLD, EXCL, MERGE, LPS, SEPS, KS, THREADS, OUT = sys.argv[1:11]
+LPS, SEPS, KS = [[float(x) for x in a.split(",")] for a in (LPS, SEPS, KS)]
 EXCL, MERGE = set(EXCL.split(",")) - {"-"}, float(MERGE) * 1e6
 
 
@@ -46,6 +48,7 @@ with gzip.open(VOTES, "rt") as f:
         q, c, p, ds, gene, probe, call, sdm, lp, sep, near = l.rstrip("\n").split("\t")
         if near == "1" and ds not in EXCL:
             V.append((q, c, int(p), ds, call, float(lp), float(sep)))
+V.sort(key=lambda v: (v[0], v[1], v[2]))                    # grouping needs no per-call sort
 print(f"votes near peak {len(V)}, datasets {len({v[3] for v in V})}, excluded {sorted(EXCL)}", file=sys.stderr)
 if not V:
     sys.exit("FATAL: no votes")
@@ -58,7 +61,6 @@ def loci(lp, sep):
             by[(v[0], v[1])].append(v)
     out = []
     for (q, c), L in by.items():
-        L.sort(key=lambda v: v[2])
         g = [L[0]]
         for v in L[1:]:
             if v[2] - g[-1][2] <= MERGE:
@@ -70,26 +72,34 @@ def loci(lp, sep):
     return out
 
 
+def rows(cut):
+    lp, sep = cut
+    G, out = loci(lp, sep), []
+    for k in KS:
+        n = tn = te = hn = he = 0
+        for q, c, g in G:
+            dB, dD = {v[3] for v in g if v[4] == "B"}, {v[3] for v in g if v[4] == "D"}
+            if (len(dB) >= k and not dD) or (len(dD) >= k and not dB):
+                call, n = ("B" if dB else "D"), n + 1
+                mid = (g[0][2] + g[-1][2]) // 2
+                t, h = seg_at(T, q, c, mid), seg_at(H, q, c, mid)
+                if t in ("B", "D"):
+                    tn, te = tn + 1, te + (t != call)
+                if h in ("B", "D"):
+                    hn, he = hn + 1, he + (h != call)
+        out.append(f"{lp:g}\t{sep:g}\t{k:g}\t{n}\t{tn}\t{te}\t{te / max(tn, 1):.4f}\t{hn}\t{he}\t{he / max(hn, 1):.4f}\n")
+    return out
+
+
+cuts = [(lp, sep) for lp in LPS for sep in SEPS]
+with mp.get_context("fork").Pool(int(THREADS)) as pool:
+    res = pool.map(rows, cuts, chunksize=1)
 o = open(f"{OUT}.thresholds.tsv", "w")
 o.write("min_logp\tmin_sep_sd\tmin_datasets\tconfident\ttune_compared\ttune_against\ttune_rate\thold_compared\thold_against\thold_rate\n")
-for lp in (7, 8, 10, 12, 15, 20):
-    for sep in (1, 1.5, 2, 3):
-        G = loci(lp, sep)
-        for k in (1, 2, 3):
-            n = tn = te = hn = he = 0
-            for q, c, g in G:
-                dB, dD = {v[3] for v in g if v[4] == "B"}, {v[3] for v in g if v[4] == "D"}
-                if (len(dB) >= k and not dD) or (len(dD) >= k and not dB):
-                    call, n = ("B" if dB else "D"), n + 1
-                    mid = (g[0][2] + g[-1][2]) // 2
-                    t, h = seg_at(T, q, c, mid), seg_at(H, q, c, mid)
-                    if t in ("B", "D"):
-                        tn, te = tn + 1, te + (t != call)
-                    if h in ("B", "D"):
-                        hn, he = hn + 1, he + (h != call)
-            o.write(f"{lp}\t{sep}\t{k}\t{n}\t{tn}\t{te}\t{te / max(tn, 1):.4f}\t{hn}\t{he}\t{he / max(hn, 1):.4f}\n")
-        print(f"-logP >= {lp}, sep >= {sep}: done", file=sys.stderr)
+for r in res:
+    o.writelines(r)
 o.close()
+print(f"combinations {len(cuts) * len(KS)}", file=sys.stderr)
 # independence at the base thresholds
 G = loci(10, 2)
 per = defaultdict(dict)                                     # (strain, chr, locus start) -> dataset -> against DNA?
