@@ -14,7 +14,7 @@ echo "task $SLURM_ARRAY_TASK_ID: $prj $run $strain $layout $bytes bytes, $(hostn
 W=$OD/tmp/$run
 if [ $MODE != align ]; then
   rm -rf $W && mkdir -p $W && cd $W
-  for u in ${ftp//;/ }; do curl -sS --retry 5 --retry-delay 30 -o $(basename $u).part https://$u && mv $(basename $u).part $(basename $u); done
+  for u in ${ftp//;/ }; do curl -sS --retry 10 --retry-delay 60 --retry-all-errors -o $(basename $u).part https://$u && mv $(basename $u).part $(basename $u); done
   got=$(stat -c %s *.fastq.gz | awk '{s += $1} END {print s}')
   [ "$got" = "$bytes" ] || { echo "FATAL: $run downloaded $got bytes, ENA says $bytes"; exit 1; }
   echo "$run downloaded $got bytes"
