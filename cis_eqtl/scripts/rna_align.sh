@@ -21,6 +21,7 @@ if [ $MODE != align ]; then
   [ $MODE = get ] && exit 0
 fi
 cd $W
+[ $MODE = both ] || grep -q "^$run downloaded" $OD/get_$SLURM_ARRAY_TASK_ID.txt || { echo "FATAL: $run download not complete"; exit 1; }
 fq=(*.fastq.gz)
 [ $layout = PAIRED ] && ls *_1.fastq.gz >/dev/null 2>&1 && fq=(*_1.fastq.gz *_2.fastq.gz)
 echo "reads: ${fq[*]}"
