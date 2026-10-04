@@ -54,8 +54,13 @@ col = {h: j for j, h in enumerate(hdr)}
 
 arms = [(lab, load(src, m, p)) for lab, src, m, p in SPECS]
 sets = [set(a) for _, a in arms]
-if not sets[0] or any(x != sets[0] for x in sets):
-    sys.exit(f"FATAL: strain sets differ across methods: {sorted(set.union(*sets) - set.intersection(*sets))}")
+if not sets[0] or any(not sets[0] <= x for x in sets):
+    sys.exit(f"FATAL: methods miss strains of the first: {sorted(set.union(*sets) - set.intersection(*sets))}")
+for lab, a in arms:                               # extra strains of a method are dropped
+    if set(a) - sets[0]:
+        print(f"{lab}: dropped {len(set(a) - sets[0])} strains not in the first method: {sorted(set(a) - sets[0])}", file=sys.stderr)
+        for q in set(a) - sets[0]:
+            del a[q]
 strains = sorted(sets[0], key=lambda s: (num(s), s))
 tcol = {s: None if "Cep290" in s else col.get(s.split("_")[0]) for s in strains}
 bad = [s for s in strains if s not in EP or (tcol[s] is None and "Cep290" not in s)]

@@ -2,23 +2,30 @@
 
 Input: sites.chr*.tsv.gz, biallelic SNPs where both C57BL/6J samples are 0/0 and both DBA/2J samples 1/1 (B = mm10 allele).
 Per strain, SNPs in WIN bp windows: B or D when >= MINF of its homozygous calls agree, H when >= MINF of its calls are 0/1,
-U otherwise or with fewer than MINN calls; equal neighbours merge, segments span first to last SNP.
-Sample to strain: the part before the first '_' after the 4512-JFI id, leading zeros dropped; congenics dropped.
+U otherwise or with fewer than MINN calls; equal neighbours merge, U windows break runs (no guessing), segments span first to last SNP.
+Sample to strain: the part before the first '_' after the 4512-JFI id, leading zeros dropped, written under the k-mer
+directory name of that strain when names.txt has one; the Tlr4 congenic is dropped, the Cep290 congenic kept by name.
 Library 4512-JFI-0457 is labelled BXD151 in the BAMs but is BXD128a (BXD_extracted/BXD128a_RwwJ; 0.9994 with GeneNetwork BXD128a).
 Check: per strain, agreement with GeneNetwork at every marker where both call B or D; FATAL when the median is < 0.95.
-Usage: gatk_seg.py <sites_dir> <geno.txt> <win_bp> <min_calls> <min_frac> <out_dir>
+Usage: gatk_seg.py <sites_dir> <geno.txt> <win_bp> <min_calls> <min_frac> <out_dir> <names.txt>
 """
 import glob, gzip, os, re, statistics as st, sys
 from collections import defaultdict
 SD, G, WIN, MINN, MINF, OD = sys.argv[1], sys.argv[2], int(sys.argv[3]), int(sys.argv[4]), float(sys.argv[5]), sys.argv[6]
+NAME = {}                                         # truth name -> k-mer directory name
+for l in open(sys.argv[7]):
+    n = l.strip()
+    NAME["BXD24_Cep290" if "Cep290" in n else re.sub(r"^BXD0*", "BXD", n.split("_")[0])] = n
 METH = f"gatk_w{WIN // 1000}k"
 os.makedirs(OD, exist_ok=True)
 
 
 def strain_of(s):
     n = re.sub(r"^4512-JFI-\d+_", "", s).replace("_phased_possorted_bam", "")
-    if "Cep290" in n or "Tlr4" in n or n.startswith(("C57BL", "DBA")):
+    if "Tlr4" in n or n.startswith(("C57BL", "DBA")):
         return None
+    if "Cep290" in n:
+        return "BXD24_Cep290"
     return "BXD128a" if s.startswith("4512-JFI-0457_") else re.sub(r"^BXD0*", "BXD", n.split("_")[0])
 
 
@@ -70,7 +77,7 @@ for s, L in segs.items():
     for x, y in zip(L, L[1:]):
         if x[0] == y[0] and y[1] <= x[2]:
             sys.exit(f"FATAL: {s} overlapping segments {x} {y}")
-    with open(f"{OD}/gatk.{s}.seg.tsv", "w") as o:
+    with open(f"{OD}/gatk.{NAME.get(s, s)}.seg.tsv", "w") as o:
         o.write("method\tchr\tstart\tend\tcall\n")
         o.writelines(f"{METH}\t{c}\t{a}\t{b}\t{v}\n" for c, a, b, v in L if v != "U")
 # agreement with GeneNetwork
