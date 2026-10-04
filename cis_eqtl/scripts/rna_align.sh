@@ -13,6 +13,7 @@ echo "task $SLURM_ARRAY_TASK_ID: $prj $run $strain $layout $bytes bytes, $(hostn
 [ -s $OD/$run.counts.tsv.gz ] && { echo "$run done before"; exit 0; }
 W=$OD/tmp/$run
 have=$(stat -c %s $W/*.fastq.gz 2>/dev/null | awk '{s += $1} END {print s + 0}')
+[ "$have" = "$bytes" ] && ! gzip -t $W/*.fastq.gz 2>/dev/null && { echo "$run kept download fails gzip -t, fetched again"; have=0; }
 if [ $MODE != align ] && [ "$have" = "$bytes" ]; then
   echo "$run downloaded $have bytes (before)"                  # complete download kept
   [ $MODE = get ] && exit 0
@@ -25,6 +26,7 @@ elif [ $MODE != align ]; then
   done
   got=$(stat -c %s *.fastq.gz | awk '{s += $1} END {print s}')
   [ "$got" = "$bytes" ] || { echo "FATAL: $run downloaded $got bytes, ENA says $bytes"; exit 1; }
+  gzip -t *.fastq.gz || { echo "FATAL: $run download corrupt (gzip -t), size matched"; rm -f *.fastq.gz; exit 1; }
   echo "$run downloaded $got bytes"
   [ $MODE = get ] && exit 0
 fi

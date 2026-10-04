@@ -6,9 +6,10 @@ genotype (REF: a segment source, read at the gene itself) is B or D there, the v
 the two group means are at least SEP pooled sd apart: B or D by the nearer mean, and its distance in sd from that mean.
 Votes of the same strain at genes within MERGE Mb are pooled across datasets into one locus call (majority, ties none).
 Each locus call is then checked against GeneNetwork (markers flanking the locus) and every segment source (at the locus).
+Every vote, near peak or not, goes to <out_prefix>.votes.tsv.gz with its -logP, group separation (sd) and near flag.
 Usage: multi.py <truth.geno> <ref=dir:src:method> <min_logp> <sep> <merge_mb> <out_prefix> <name|expr|traits|scan_dir[,scan_dir]>... -- <label=dir:src:method>...
 """
-import bisect, glob, json, os, statistics as st, sys
+import bisect, glob, gzip, json, os, statistics as st, sys
 from collections import defaultdict
 args = sys.argv[1:]
 cut = args.index("--")
@@ -73,6 +74,8 @@ def gn_at(q, c, p):
 ref = seg_load(REF)
 srcs = [(lab, seg_load(spec)) for lab, spec in SRC]
 votes, silent = defaultdict(list), []                        # (strain, chr) -> (bp, dataset, gene, call, sd_from_mean)
+vo = gzip.open(f"{OUT}.votes.tsv.gz", "wt")
+vo.write("strain\tchr\tbp\tdataset\tgene\tprobe\tcall\tsd_from_mean\tlogp\tsep_sd\tnear\n")
 for name, expr, traits, scans in DS:
     T = {t["Name"]: t for t in json.load(open(traits)) if t.get("Mb") and str(t.get("Chr")) not in ("Un", "M", "Y", "None")}
     best = {}
@@ -93,8 +96,9 @@ for name, expr, traits, scans in DS:
         if not eh:
             continue
         f = l.rstrip("\n").split("\t")
-        if len(f) != len(eh) or f[0] not in cis:
+        if len(f) != len(eh) or f[0] not in strong:
             continue
+        isnear = f[0] in cis
         t = T[f[0]]
         c, p = str(t["Chr"]), int(t["Mb"] * 1e6)
         E = {s: float(x) for s, x in zip(eh[14:], f[14:]) if s.startswith("BXD") and x not in ("", "x")}
@@ -110,6 +114,9 @@ for name, expr, traits, scans in DS:
             if abs(mb - md) < SEP * sd:
                 continue
             call = "B" if abs(e - mb) < abs(e - md) else "D"
+            vo.write(f"{q}\t{c}\t{p}\t{name}\t{t.get('Symbol') or f[0]}\t{f[0]}\t{call}\t{abs(e - (mb if call == 'B' else md)) / sd:.3f}\t{best[f[0]]!r}\t{abs(mb - md) / sd!r}\t{int(isnear)}\n")
+            if not isnear:
+                continue
             votes[(q, c)].append((p, name, t.get("Symbol") or f[0], call, abs(e - (mb if call == "B" else md)) / sd))
             n_call += 1
             used = True
@@ -117,6 +124,7 @@ for name, expr, traits, scans in DS:
     print(f"{name}: cis probe sets {len(cis)}, voting genes {n_gene}, strain votes {n_call}", file=sys.stderr)
     if n_call == 0:
         silent.append(name)                       # no cis gene separates B from D here: listed, not fatal
+vo.close()
 print(f"datasets without votes {len(silent)}: {', '.join(silent)}", file=sys.stderr)
 if len(silent) == len(DS):
     sys.exit("FATAL: no dataset votes")
