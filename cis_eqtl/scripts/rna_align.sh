@@ -18,10 +18,15 @@ if [ $MODE != align ] && [ "$have" = "$bytes" ]; then
   echo "$run downloaded $have bytes (before)"                  # complete download kept
   [ $MODE = get ] && exit 0
 elif [ $MODE != align ]; then
-  rm -rf $W && mkdir -p $W && cd $W
+  mkdir -p $W && cd $W && rm -rf Aligned* Log* _STARtmp      # keep .part files: resume across jobs
   for u in ${ftp//;/ }; do                                # resume after dropped connections
     f=$(basename $u)
-    for t in 1 2 3 4 5; do curl -fsS -C - --retry 10 --retry-delay 60 --retry-all-errors -o $f.part https://$u && break; echo "$f attempt $t failed"; sleep 60; done
+    [ -s $f ] && gzip -t $f 2>/dev/null && continue
+    rm -f $f
+    [ -s $f.part ] && echo "$f resumes at $(stat -c %s $f.part) bytes"
+    ok=0
+    for t in 1 2 3 4 5; do curl -fsS -C - --retry 10 --retry-delay 60 --retry-all-errors -o $f.part https://$u && { ok=1; break; }; echo "$f attempt $t failed"; sleep 60; done
+    [ $ok = 1 ] || { echo "FATAL: $run $f failed 5 attempts, $(stat -c %s $f.part 2>/dev/null) bytes kept for the next job"; exit 1; }
     mv $f.part $f
   done
   got=$(stat -c %s *.fastq.gz | awk '{s += $1} END {print s}')
