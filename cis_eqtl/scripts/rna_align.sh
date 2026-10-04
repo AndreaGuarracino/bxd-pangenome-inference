@@ -1,0 +1,42 @@
+#!/bin/bash
+# One RNA-seq run per array task. Mode get: ENA download, bytes checked.
+# Mode align: STAR to mm10, allele counts at founder SNPs, BAM of the regions of interest; FASTQ and whole BAM deleted.
+# Usage: sbatch --array=1-N rna_align.sh <get|align|both> <rna_runs.tsv> <out_dir> <founder.vcf.gz> <roi.bed>
+set -euo pipefail
+module load star/2.7.6a samtools/1.16.1-gcc bcftools/1.19-gcc
+MODE=$1 RUNS=$2 OD=$3 SITES=$4 ROI=$5
+IDX=/lustre/isaac24/proj/UTHSC0007/AD_BXD_retina/Ref/mm10_star_index_2025
+FA=/lustre/isaac24/proj/UTHSC0007/AD_BXD_retina/Ref/refdata-gex-mm10-2020-A/fasta/genome.fa
+BGZIP=/lustre/isaac24/proj/UTHSC0007/guarracino/condatools/htslib/1.21/bin/bgzip
+IFS=$'\t' read -r prj run strain layout bytes ftp title < <(awk -F'\t' -v n=$((SLURM_ARRAY_TASK_ID + 1)) 'NR == n' $RUNS)
+echo "task $SLURM_ARRAY_TASK_ID: $prj $run $strain $layout $bytes bytes, $(hostname)"
+[ -s $OD/$run.counts.tsv.gz ] && { echo "$run done before"; exit 0; }
+W=$OD/tmp/$run
+if [ $MODE != align ]; then
+  rm -rf $W && mkdir -p $W && cd $W
+  for u in ${ftp//;/ }; do curl -sS --retry 5 --retry-delay 30 -o $(basename $u).part https://$u && mv $(basename $u).part $(basename $u); done
+  got=$(stat -c %s *.fastq.gz | awk '{s += $1} END {print s}')
+  [ "$got" = "$bytes" ] || { echo "FATAL: $run downloaded $got bytes, ENA says $bytes"; exit 1; }
+  echo "$run downloaded $got bytes"
+  [ $MODE = get ] && exit 0
+fi
+cd $W
+fq=(*.fastq.gz)
+[ $layout = PAIRED ] && ls *_1.fastq.gz >/dev/null 2>&1 && fq=(*_1.fastq.gz *_2.fastq.gz)
+echo "reads: ${fq[*]}"
+STAR --runThreadN $SLURM_CPUS_PER_TASK --genomeDir $IDX --readFilesCommand zcat --readFilesIn ${fq[@]} \
+  --outSAMtype BAM SortedByCoordinate --limitBAMsortRAM 8000000000 --outSAMattributes NH HI nM --outFileNamePrefix $W/
+rm -f *.fastq.gz
+grep -E "Number of input reads|Uniquely mapped reads %" Log.final.out
+cp Log.final.out $OD/$run.star.log
+samtools index -@ 4 Aligned.sortedByCoord.out.bam
+# unique reads only (STAR MAPQ 255)
+bcftools mpileup -f $FA -T $SITES -q 255 -Q 20 -d 100000 -a AD -Ou Aligned.sortedByCoord.out.bam \
+  | bcftools query -i 'INFO/DP > 0' -f '%CHROM\t%POS\t%REF\t%ALT[\t%AD]\n' | $BGZIP -l 9 > $OD/$run.counts.tmp.gz
+n=$(zcat $OD/$run.counts.tmp.gz | wc -l)
+[ $n -gt 1000 ] || { echo "FATAL: $run only $n covered founder sites"; exit 1; }
+samtools view -@ 4 -b -q 255 -L $ROI -o $OD/$run.roi.bam Aligned.sortedByCoord.out.bam
+samtools index $OD/$run.roi.bam
+mv $OD/$run.counts.tmp.gz $OD/$run.counts.tsv.gz
+cd $OD && rm -rf $W
+echo "$run $strain: covered founder sites $n, roi reads $(samtools view -c $OD/$run.roi.bam)"
