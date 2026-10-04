@@ -57,6 +57,11 @@ for K in (2, 3):
                 e += x != r["call"]
                 e65 += x != r["call"] and r["strain"] != "BXD65b"
         print(f"  {lab:14s} compared {n:6d}, errors {e:4d} ({e / max(n, 1):.4f}); without BXD65b {e65} ({e65 / max(n, 1):.4f})")
+    for lab, S in srcs.items():                   # every source at the same loci
+        z = [seg_at(S, r["strain"], r["chr"], int((float(r["start_mb"]) + float(r["end_mb"])) / 2 * 1e6)) for r in C]
+        n = sum(x in ("B", "D") for x in z)
+        e = [r["strain"] for x, r in zip(z, C) if x in ("B", "D") and x != r["call"]]
+        print(f"  {lab:14s} compared {n:6d}, errors {len(e):4d} ({len(e) / max(n, 1):.4f}); without BXD65b {sum(q != 'BXD65b' for q in e)}")
     print(f"  GeneNetwork, MC v2, {GL} (True = agrees with expression): " + ", ".join(f"{k} {v}" for k, v in T.most_common()))
     if sum(T.values()) != len(C):
         sys.exit("FATAL: locus count mismatch")
