@@ -79,21 +79,10 @@ tr.sel{background:#e3ebf5}
 <div class="wrap" id="wrap"><canvas id="cv"></canvas></div>
 <h2>Methods compared</h2>
 <div class="tbl"><table id="sum"></table></div>
-<ul class="notes">
-  <li>Same 142 strains and 2,950,744 SNP-strain pairs for every method.</li>
-  <li>BXD24-Cep290 has no GeneNetwork column, so it is not scored.</li>
-</ul>
+<ul class="notes" id="sumnotes"></ul>
 <h2>Sample anomalies</h2>
-<p class="note">Each of our 143 strains against all 198 GeneNetwork columns. No label swap among our samples.</p>
-<div class="tbl"><table>
-  <tr><th>Strain</th><th>Seen</th><th>Reading</th></tr>
-  <tr><td>BXD194</td><td>Matches no GeneNetwork column (own 0.46, best BXD146 0.67). GeneNetwork's BXD194 column equals its BXD87 column at 0.9998.</td><td>GeneNetwork error: its BXD194 column is BXD87. Ours is a distinct strain.</td></tr>
-  <tr><td>BXD87</td><td>Matches its own and GeneNetwork's BXD194 column equally (0.9949, 0.9950).</td><td>Follows from the BXD194 error; fine.</td></tr>
-  <tr><td>BXD152, BXD155</td><td>Our two differ at 0.30% of 100 kb bins (median nearest pair 34.26%). GeneNetwork's two agree at 0.9988.</td><td>Suspect: same line or mixed before both typings. Both sources agree.</td></tr>
-  <tr><td>BXD21</td><td>chr19 59.18 and 59.21 Mb: GeneNetwork B, we D.</td><td>Reads: D 8 and 30, B 0. GeneNetwork error in one region.</td></tr>
-  <tr><td>BXD24-Cep290</td><td>No GeneNetwork column; matches BXD24a at 0.9946.</td><td>Congenic; expected.</td></tr>
-  <tr><td>BXD24/24a, BXD65/65b</td><td>Close to each other.</td><td>Substrains; expected.</td></tr>
-</table></div>
+<p class="note" id="anomnote"></p>
+<div class="tbl"><table id="anom"></table></div>
 <h2>Downloads</h2>
 <p class="note">Rename .geno.txt to .geno for GeneNetwork.</p>
 <div id="dl" style="display:grid;gap:8px"></div>
@@ -336,6 +325,17 @@ sync();
 // summary, strain table, downloads
 const arms = D.arms.filter(A => A.label !== "GeneNetwork");
 const f4 = x => x == null ? "n/a" : x.toFixed(4), pct = x => (100 * x).toFixed(2) + "%";
+{ const A0 = D.arms.find(a => a.label !== "GeneNetwork"), n = A0.conc.filter(x => x !== null).length, X = D.anom;
+  document.getElementById("sumnotes").innerHTML = `<li>Same ${n} strains and ${A0.tot[0].toLocaleString("en-US")} SNP-strain pairs for every method.</li>` +
+    D.strains.filter((s, i) => A0.conc[i] === null).map(s => `<li>${s.name} has no GeneNetwork column, so it is not scored.</li>`).join("");
+  if (X) {
+    document.getElementById("anomnote").textContent = `Each of our ${X.strains} strains (k-mer MC v2) against all ${X.gn_columns} GeneNetwork columns (F1 left out); GeneNetwork column pairs agreeing at ${X.gn_min} or more; pairs of our strains differing at ${(100 * X.our_max).toFixed(0)}% or less of 100 kb bins (median nearest pair ${(100 * X.our_near_median).toFixed(2)}%).`;
+    const rows = X.own.filter(r => r[1] === null || r[3] - r[1] > 0.002).map(r => [r[0], r[1] === null ? `No GeneNetwork column; best ${r[2]} ${r[3]}, then ${r[4]} ${r[5]}` : `Own column ${r[1]}; best ${r[2]} ${r[3]}, then ${r[4]} ${r[5]}`, r[1] === null ? "no column to compare" : "matches another GeneNetwork column better than its own"])
+      .concat(X.gn_pairs.map(r => [`${r[0]}, ${r[1]}`, `GeneNetwork columns agree at ${r[2]} over ${r[3].toLocaleString("en-US")} markers`, "same genotypes in GeneNetwork"]))
+      .concat(X.our_pairs.map(r => [`${r[0]}, ${r[1]}`, `our calls differ at ${(100 * r[2]).toFixed(2)}% of 100 kb bins`, "same or sister lines in our data"]));
+    document.getElementById("anom").innerHTML = "<thead><tr><th>Strain</th><th>Seen</th><th>Reading</th></tr></thead><tbody>" + rows.map(r => `<tr>${r.map(x => `<td>${x}</td>`).join("")}</tr>`).join("") + "</tbody>";
+  }
+}
 document.getElementById("sum").innerHTML = "<thead><tr>" + ["method", "SNPs called", "genome called", "agreement", "disagreeing pairs", "breakpoints F2", "breakpoints AI"].map(h => `<th title="${tipOf(h)}">${h}</th>`).join("") + "</tr></thead><tbody>" +
   arms.map(A => { const g = k => med(D.strains.map((s, i) => s.group === k ? A.brk[i] : null)); const [p, c, o] = A.tot;
     const gc = A.called.reduce((x, y) => x + y, 0) / A.called.length;
