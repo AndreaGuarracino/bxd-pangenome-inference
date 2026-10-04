@@ -12,7 +12,11 @@ IFS=$'\t' read -r prj run strain layout bytes ftp title < <(awk -F'\t' -v n=$((S
 echo "task $SLURM_ARRAY_TASK_ID: $prj $run $strain $layout $bytes bytes, $(hostname)"
 [ -s $OD/$run.counts.tsv.gz ] && { echo "$run done before"; exit 0; }
 W=$OD/tmp/$run
-if [ $MODE != align ]; then
+have=$(stat -c %s $W/*.fastq.gz 2>/dev/null | awk '{s += $1} END {print s + 0}')
+if [ $MODE != align ] && [ "$have" = "$bytes" ]; then
+  echo "$run downloaded $have bytes (before)"                  # complete download kept
+  [ $MODE = get ] && exit 0
+elif [ $MODE != align ]; then
   rm -rf $W && mkdir -p $W && cd $W
   for u in ${ftp//;/ }; do                                # resume after dropped connections
     f=$(basename $u)
