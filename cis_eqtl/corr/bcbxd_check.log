@@ -1,0 +1,16 @@
+== >= 2 experiments agree, none against: 15946 loci
+  genenetwork    compared  15906, errors   80 (0.0050); without BXD65b 43 (0.0027)
+  k-mer, MC v2   compared  14590, errors   84 (0.0058); without BXD65b 47 (0.0032)
+  BC-BXD         compared   1149, errors    5 (0.0044); without BXD65b 5 (0.0044)
+  GeneNetwork, MC v2, BC-BXD (True = agrees with expression): (True, True, '-') 11070, (True, True, 'H') 1499, (True, True, True) 974, (True, True, 'U') 945, (True, 'U', '-') 728, (True, 'U', 'H') 264, (True, 'U', 'U') 170, (True, 'U', True) 167, (False, False, '-') 65, ('X', 'U', '-') 11, ('X', True, '-') 10, (True, False, '-') 6, ('H', 'U', '-') 5, (False, 'U', '-') 5, (False, False, 'H') 4, ('X', True, 'U') 3, (False, False, False) 2, ('X', True, 'H') 2, ('X', 'U', 'U') 2, (False, 'U', 'H') 1, ('X', False, 'U') 1, ('X', 'U', True) 1, ('X', False, '-') 1, (False, False, 'U') 1, (False, 'U', False) 1, (True, False, 'U') 1, (True, 'U', False) 1, (False, False, True) 1, ('X', True, True) 1, (True, True, False) 1, ('H', False, 'U') 1, ('H', False, 'H') 1, ('H', True, 'H') 1
+== >= 3 experiments agree, none against: 12699 loci
+  genenetwork    compared  12670, errors   36 (0.0028); without BXD65b 15 (0.0012)
+  k-mer, MC v2   compared  11818, errors   42 (0.0036); without BXD65b 21 (0.0018)
+  BC-BXD         compared    862, errors    0 (0.0000); without BXD65b 0 (0.0000)
+  GeneNetwork, MC v2, BC-BXD (True = agrees with expression): (True, True, '-') 9061, (True, True, 'H') 1198, (True, True, 'U') 767, (True, True, True) 737, (True, 'U', '-') 414, (True, 'U', 'H') 198, (True, 'U', 'U') 130, (True, 'U', True) 122, (False, False, '-') 31, ('X', 'U', '-') 9, (True, False, '-') 6, ('X', True, '-') 6, ('H', 'U', '-') 3, ('X', True, 'U') 3, ('X', True, 'H') 2, ('X', 'U', 'U') 2, (False, 'U', 'H') 1, ('X', 'U', True) 1, (False, False, 'U') 1, (False, 'U', '-') 1, (True, False, 'U') 1, (False, False, True) 1, ('X', True, True) 1, (False, False, 'H') 1, ('H', False, 'U') 1, ('H', True, 'H') 1
+== every 100 kb in BC-BXD B/D segments, strains in all sources 25
+  GATK           outside v2 changes: compared    84584, agree 0.99207, uncalled  57423 | inside: compared   2049, agree 0.9898, uncalled  2276
+  k-mer, MC v1   outside v2 changes: compared   135588, agree 0.98739, uncalled   6419 | inside: compared   3035, agree 0.6428, uncalled  1290
+  k-mer, MC v2   outside v2 changes: compared   135588, agree 0.98739, uncalled   6419 | inside: compared   2420, agree 0.9727, uncalled  1905
+  k-mer, PGGB v2 outside v2 changes: compared   134062, agree 0.98573, uncalled   7945 | inside: compared   2420, agree 0.9727, uncalled  1905
+  node cov v2    outside v2 changes: compared   140188, agree 0.97444, uncalled   1819 | inside: compared   2835, agree 0.9513, uncalled  1490

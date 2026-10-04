@@ -1,8 +1,8 @@
-"""Score the GATK alignment calls against expression loci and against every DNA source.
+"""Score one reference source (GATK, BC-BXD, RNA) against expression loci and against every DNA source.
 
-1. Confident expression loci (>= K experiments agree, none against): errors of GeneNetwork, k-mer MC v2 and GATK at the locus.
-2. Every 100 kb inside GATK B/D segments: agreement of each source with GATK, outside and inside the k-mer MC v2 changes.
-Usage: gatk_check.py <loci.tsv> <v2_log.tsv> <gatk=dir:src:method> <label=dir:src:method>...
+1. Confident expression loci (>= K experiments agree, none against): errors of GeneNetwork, k-mer MC v2 and the reference.
+2. Every 100 kb inside the reference B/D segments: agreement of each source with it, outside and inside the MC v2 changes.
+Usage: gatk_check.py <loci.tsv> <v2_log.tsv> <ref_label=dir:src:method> <label=dir:src:method>...
 """
 import bisect, csv, glob, os, sys
 from collections import Counter, defaultdict
@@ -36,7 +36,8 @@ def seg_at(S, q, c, p):
     return L[k][2] if k >= 0 and L[k][1] >= p else "U"
 
 
-G = seg_load(GSPEC.split("=", 1)[1])
+GL, gs = GSPEC.split("=", 1)
+G = seg_load(gs)
 srcs = {lab: seg_load(spec) for lab, spec in SRC}
 R = list(csv.DictReader(open(LOCI), delimiter="\t"))
 ds = lambda r, c: {e.split(":")[0] for e in r["evidence"].split(",") if e.endswith(":" + c)}
@@ -44,26 +45,26 @@ for K in (2, 3):
     C = [r for r in R if r["call"] in "BD" and len(ds(r, r["call"])) >= K and not ds(r, "D" if r["call"] == "B" else "B")]
     print(f"== >= {K} experiments agree, none against: {len(C)} loci")
     T = Counter()
-    for lab in ("genenetwork", "k-mer, MC v2", "GATK"):
+    for lab in ("genenetwork", "k-mer, MC v2", GL):
         n = e = e65 = 0
         for r in C:
             g = seg_at(G, r["strain"], r["chr"], int((float(r["start_mb"]) + float(r["end_mb"])) / 2 * 1e6))
-            x = g if lab == "GATK" else r[lab]
-            if lab == "GATK":
+            x = g if lab == GL else r[lab]
+            if lab == GL:
                 T[(r["genenetwork"] == r["call"] if r["genenetwork"] in "BD" else r["genenetwork"], r["k-mer, MC v2"] == r["call"] if r["k-mer, MC v2"] in "BD" else r["k-mer, MC v2"], g == r["call"] if g in "BD" else g)] += 1
             if x in ("B", "D"):
                 n += 1
                 e += x != r["call"]
                 e65 += x != r["call"] and r["strain"] != "BXD65b"
         print(f"  {lab:14s} compared {n:6d}, errors {e:4d} ({e / max(n, 1):.4f}); without BXD65b {e65} ({e65 / max(n, 1):.4f})")
-    print("  GeneNetwork, MC v2, GATK (True = agrees with expression): " + ", ".join(f"{k} {v}" for k, v in T.most_common()))
+    print(f"  GeneNetwork, MC v2, {GL} (True = agrees with expression): " + ", ".join(f"{k} {v}" for k, v in T.most_common()))
     if sum(T.values()) != len(C):
         sys.exit("FATAL: locus count mismatch")
 chg = defaultdict(list)
 for r in csv.DictReader(open(V2LOG), delimiter="\t"):
     chg[(r["strain"], r["chr"])].append((float(r["start_mb"]) * 1e6, float(r["end_mb"]) * 1e6))
 common = sorted(set(G) & set.intersection(*(set(S) for S in srcs.values())))
-print(f"== every 100 kb in GATK B/D segments, strains in all sources {len(common)}")
+print(f"== every 100 kb in {GL} B/D segments, strains in all sources {len(common)}")
 cnt = {k: [[0, 0, 0], [0, 0, 0]] for k in srcs}
 for q in common:
     for c, (L, _) in G[q].items():
