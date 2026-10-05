@@ -20,3 +20,4 @@ seg_bcbxd/
 cis_eqtl/corr/*.votes.tsv.gz
 seg_mm10b/
 seg_merge/
+seg_rna_id/
