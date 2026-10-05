@@ -42,8 +42,9 @@ fq=(*.fastq.gz)
 echo "reads: ${fq[*]}"
 STAR --runThreadN $SLURM_CPUS_PER_TASK --genomeDir $IDX --readFilesCommand zcat --readFilesIn ${fq[@]} \
   --outSAMtype BAM SortedByCoordinate --limitBAMsortRAM 8000000000 --outSAMattributes NH HI nM --outFileNamePrefix $W/
-rm -f *.fastq.gz
 grep -E "Number of input reads|Uniquely mapped reads %" Log.final.out
+samtools quickcheck Aligned.sortedByCoord.out.bam || { echo "FATAL: $run STAR BAM fails quickcheck, FASTQ kept"; exit 1; }
+rm -f *.fastq.gz
 cp Log.final.out $OD/$run.star.log
 samtools index -@ 4 Aligned.sortedByCoord.out.bam
 # unique reads only (STAR MAPQ 255)
