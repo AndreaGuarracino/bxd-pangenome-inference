@@ -30,7 +30,7 @@ val = lambda p, s: None if E[p].get(s) in ("", "x", None) else round(float(E[p][
 best = {}
 for k, _ in SRC:
     best[k] = {}
-    for l in open(f"{BD}/spl_{k}.tsv"):
+    for l in open(f"{BD}/spl_{k}.tsv.gz"):
         p, v, m, mb = l.rstrip("\n").split("\t")
         best[k][p] = (None if v == "NA" else float(v), m, float(mb))
 keep = [p for p in E if p in T and any(p in best[k] and best[k][p][0] is not None and best[k][p][0] >= MINP for k, _ in SRC)]

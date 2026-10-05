@@ -41,7 +41,7 @@ log = open(f"{C}/multi_t15.log").read()
 minp = re.search(r"cis -logP >= ([0-9.]+)", log).group(1)
 nds = len(set(re.findall(r"^(\S+): cis probe sets", log, re.M)))
 silent = int(re.search(r"datasets without votes (\d+)", log).group(1))
-R = tsv(f"{C}/multi_t15.loci.tsv")
+R = tsv(f"{C}/multi_t15.loci.tsv.gz")
 ds = lambda r, x: {e.split(":")[0] for e in r["evidence"].split(",") if e.endswith(":" + x)}
 conf = [r for r in R if r["call"] in "BD" and len(ds(r, r["call"])) >= 2 and not ds(r, "D" if r["call"] == "B" else "B")]
 SW = tsv(f"{C}/sweep_fine.thresholds.tsv")
