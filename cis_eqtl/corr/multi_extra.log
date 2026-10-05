@@ -1,0 +1,328 @@
+HC_U_0304_R: cis -logP >= 15 2, genome-wide peak elsewhere 0
+HC_U_0304_R: cis probe sets 2, voting genes 2, strain votes 60
+gn10: cis -logP >= 15 962, genome-wide peak elsewhere 0
+gn10: cis probe sets 962, voting genes 935, strain votes 49501
+LV_G_0704_A: cis -logP >= 15 36, genome-wide peak elsewhere 0
+LV_G_0704_A: cis probe sets 36, voting genes 36, strain votes 1224
+CB_M_0305_R: cis -logP >= 15 248, genome-wide peak elsewhere 0
+CB_M_0305_R: cis probe sets 248, voting genes 244, strain votes 10907
+SA_M2_0405_RC: cis -logP >= 15 162, genome-wide peak elsewhere 0
+SA_M2_0405_RC: cis probe sets 162, voting genes 162, strain votes 4698
+GCB_M2_0505_R: cis -logP >= 15 62, genome-wide peak elsewhere 0
+GCB_M2_0505_R: cis probe sets 62, voting genes 62, strain votes 1726
+BR_U_0805_R: cis -logP >= 15 0, genome-wide peak elsewhere 0
+BR_U_0805_R: cis probe sets 0, voting genes 0, strain votes 0
+IBR_M_0106_R: cis -logP >= 15 95, genome-wide peak elsewhere 0
+IBR_M_0106_R: cis probe sets 95, voting genes 94, strain votes 3629
+HC_M2_0606_R: cis -logP >= 15 1019, genome-wide peak elsewhere 0
+HC_M2_0606_R: cis probe sets 1019, voting genes 877, strain votes 47210
+MA_M2_0706_R: cis -logP >= 15 78, genome-wide peak elsewhere 0
+MA_M2_0706_R: cis probe sets 78, voting genes 77, strain votes 3962
+RTC_1106_R: cis -logP >= 15 36, genome-wide peak elsewhere 0
+RTC_1106_R: cis probe sets 36, voting genes 36, strain votes 1188
+BR_M2_1106_R: cis -logP >= 15 23, genome-wide peak elsewhere 0
+BR_M2_1106_R: cis probe sets 23, voting genes 23, strain votes 690
+VCUSal_1206_R: cis -logP >= 15 61, genome-wide peak elsewhere 0
+VCUSal_1206_R: cis probe sets 61, voting genes 61, strain votes 1647
+UTHSC_Striatum_RankInv_1210: cis -logP >= 15 490, genome-wide peak elsewhere 0
+UTHSC_Striatum_RankInv_1210: cis probe sets 490, voting genes 465, strain votes 22599
+VCUEtOH_1007_R: cis -logP >= 15 132, genome-wide peak elsewhere 0
+VCUEtOH_1007_R: cis probe sets 132, voting genes 131, strain votes 4585
+VCUSalo_1007_R: cis -logP >= 15 168, genome-wide peak elsewhere 0
+VCUSalo_1007_R: cis probe sets 168, voting genes 167, strain votes 5678
+HQFNeoc_1210_RankInv: cis -logP >= 15 1083, genome-wide peak elsewhere 0
+HQFNeoc_1210_RankInv: cis probe sets 1083, voting genes 1059, strain votes 52810
+INIA_Amg_BLA_RMA_1110: cis -logP >= 15 250, genome-wide peak elsewhere 0
+INIA_Amg_BLA_RMA_1110: cis probe sets 250, voting genes 248, strain votes 13094
+INIA_Hyp_RMA_1110: cis -logP >= 15 173, genome-wide peak elsewhere 0
+INIA_Hyp_RMA_1110: cis probe sets 173, voting genes 173, strain votes 7870
+HZI_0408_R: cis -logP >= 15 286, genome-wide peak elsewhere 0
+HZI_0408_R: cis probe sets 286, voting genes 285, strain votes 13268
+UTHSC_BXD_WB_RNASeqtrim1_1112: cis -logP >= 15 3, genome-wide peak elsewhere 0
+UTHSC_BXD_WB_RNASeqtrim1_1112: cis probe sets 3, voting genes 3, strain votes 84
+Illum_BXD_Spl_1108: cis -logP >= 15 15, genome-wide peak elsewhere 0
+Illum_BXD_Spl_1108: cis probe sets 15, voting genes 15, strain votes 390
+Illum_BXD_Thy_1108: cis -logP >= 15 21, genome-wide peak elsewhere 0
+Illum_BXD_Thy_1108: cis probe sets 21, voting genes 20, strain votes 580
+VCUSal_0609_R: cis -logP >= 15 109, genome-wide peak elsewhere 0
+VCUSal_0609_R: cis probe sets 109, voting genes 108, strain votes 3780
+UT_ILM_BXD_hipp_5T_1112: cis -logP >= 15 635, genome-wide peak elsewhere 0
+UT_ILM_BXD_hipp_5T_1112: cis probe sets 635, voting genes 622, strain votes 26671
+GenEx_BXD_liverEt_RMA_0211: cis -logP >= 15 301, genome-wide peak elsewhere 0
+GenEx_BXD_liverEt_RMA_0211: cis probe sets 301, voting genes 299, strain votes 11960
+UTK_BXDSpl_VST_0110: cis -logP >= 15 331, genome-wide peak elsewhere 0
+UTK_BXDSpl_VST_0110: cis probe sets 331, voting genes 328, strain votes 12464
+Illum_Retina_BXD_RankInv0410: cis -logP >= 15 1390, genome-wide peak elsewhere 0
+Illum_Retina_BXD_RankInv0410: cis probe sets 1390, voting genes 1110, strain votes 71023
+UTHSC_SPL_RMA_1210: cis -logP >= 15 385, genome-wide peak elsewhere 0
+UTHSC_SPL_RMA_1210: cis probe sets 385, voting genes 217, strain votes 13630
+RTHC_0211_R: cis -logP >= 15 164, genome-wide peak elsewhere 0
+RTHC_0211_R: cis probe sets 164, voting genes 164, strain votes 5084
+SUH_Liv_RMA_0611: cis -logP >= 15 43, genome-wide peak elsewhere 0
+SUH_Liv_RMA_0611: cis probe sets 43, voting genes 43, strain votes 1290
+INIA_Adrenal_RMA_0612: cis -logP >= 15 85, genome-wide peak elsewhere 0
+INIA_Adrenal_RMA_0612: cis probe sets 85, voting genes 84, strain votes 4079
+INIA_PG_RMA_0612: cis -logP >= 15 298, genome-wide peak elsewhere 0
+INIA_PG_RMA_0612: cis probe sets 298, voting genes 295, strain votes 13740
+BXD_GLA_0911: cis -logP >= 15 0, genome-wide peak elsewhere 0
+BXD_GLA_0911: cis probe sets 0, voting genes 0, strain votes 0
+GSE16780_UCLA_ML0911: cis -logP >= 15 124, genome-wide peak elsewhere 0
+GSE16780_UCLA_ML0911: cis probe sets 124, voting genes 124, strain votes 3720
+EPFLMouseMuscleRMA1211: cis -logP >= 15 158, genome-wide peak elsewhere 0
+EPFLMouseMuscleRMA1211: cis probe sets 158, voting genes 155, strain votes 6076
+VUBXDMouseMidBrainQ0512: cis -logP >= 15 2218, genome-wide peak elsewhere 0
+VUBXDMouseMidBrainQ0512: cis probe sets 2218, voting genes 2183, strain votes 80675
+STJ_PLN_0912: cis -logP >= 15 1, genome-wide peak elsewhere 0
+STJ_PLN_0912: cis probe sets 1, voting genes 1, strain votes 28
+UTHSC_BXD_HArev3_0912: cis -logP >= 15 452, genome-wide peak elsewhere 0
+UTHSC_BXD_HArev3_0912: cis probe sets 452, voting genes 407, strain votes 21644
+UCLA_BXD_Femur_0113_RSN: cis -logP >= 15 26, genome-wide peak elsewhere 0
+UCLA_BXD_Femur_0113_RSN: cis probe sets 26, voting genes 26, strain votes 780
+GenEx_BXD_CerebEt_RMA_0213: cis -logP >= 15 450, genome-wide peak elsewhere 0
+GenEx_BXD_CerebEt_RMA_0213: cis probe sets 450, voting genes 443, strain votes 23006
+EPFLMouseLiverCDHFDRMA0818: cis -logP >= 15 135, genome-wide peak elsewhere 0
+EPFLMouseLiverCDHFDRMA0818: cis probe sets 135, voting genes 133, strain votes 5373
+EPFLADGL1013: cis -logP >= 15 75, genome-wide peak elsewhere 0
+EPFLADGL1013: cis probe sets 75, voting genes 74, strain votes 2590
+EPFL-LISPBXDHeCD0114: cis -logP >= 15 118, genome-wide peak elsewhere 0
+EPFL-LISPBXDHeCD0114: cis probe sets 118, voting genes 117, strain votes 4642
+EPFLBXDprotHFDRPN0214: cis -logP >= 15 0, genome-wide peak elsewhere 0
+EPFLBXDprotHFDRPN0214: cis probe sets 0, voting genes 0, strain votes 0
+UTHSC_BXD_Hip_miRNASeq0214: cis -logP >= 15 0, genome-wide peak elsewhere 0
+UTHSC_BXD_Hip_miRNASeq0214: cis probe sets 0, voting genes 0, strain votes 0
+UTHSC_GutGL_0414: cis -logP >= 15 123, genome-wide peak elsewhere 0
+UTHSC_GutGL_0414: cis probe sets 123, voting genes 119, strain votes 5386
+EPFLETHZBXDprotCD0514: cis -logP >= 15 37, genome-wide peak elsewhere 0
+EPFLETHZBXDprotCD0514: cis probe sets 37, voting genes 37, strain votes 1330
+UTHSC-VGX_MmBXDHepatocytesRMA1014: cis -logP >= 15 8, genome-wide peak elsewhere 0
+UTHSC-VGX_MmBXDHepatocytesRMA1014: cis probe sets 8, voting genes 8, strain votes 200
+DoDCMMRPRetMoGene2_0515: cis -logP >= 15 294, genome-wide peak elsewhere 0
+DoDCMMRPRetMoGene2_0515: cis probe sets 294, voting genes 289, strain votes 14320
+EL_BXDCDHFDScWAT_0216: cis -logP >= 15 152, genome-wide peak elsewhere 0
+EL_BXDCDHFDScWAT_0216: cis probe sets 152, voting genes 144, strain votes 5650
+HZI_LungBXD_RNA-Seq_1116: cis -logP >= 15 14, genome-wide peak elsewhere 0
+HZI_LungBXD_RNA-Seq_1116: cis probe sets 14, voting genes 14, strain votes 574
+UCLA_BXD_Liv_Jan16: cis -logP >= 15 88, genome-wide peak elsewhere 0
+UCLA_BXD_Liv_Jan16: cis probe sets 88, voting genes 88, strain votes 2992
+UCLA_BXD_Aor_Jan16: cis -logP >= 15 86, genome-wide peak elsewhere 0
+UCLA_BXD_Aor_Jan16: cis probe sets 86, voting genes 86, strain votes 3096
+EPFL-LISP_BXD_Col-CD+HFD0917: cis -logP >= 15 187, genome-wide peak elsewhere 0
+EPFL-LISP_BXD_Col-CD+HFD0917: cis probe sets 187, voting genes 184, strain votes 9610
+NIA-AgBXD-Liv_CDHFD-0818: cis -logP >= 15 21, genome-wide peak elsewhere 0
+NIA-AgBXD-Liv_CDHFD-0818: cis probe sets 21, voting genes 21, strain votes 714
+NIA-AgBXD-Liv_CDHFD-rna-seq-0818: cis -logP >= 15 235, genome-wide peak elsewhere 0
+NIA-AgBXD-Liv_CDHFD-rna-seq-0818: cis probe sets 235, voting genes 231, strain votes 11246
+DOD-BXD-PFC-CD-RNA-Seq-1019: cis -logP >= 15 96, genome-wide peak elsewhere 0
+DOD-BXD-PFC-CD-RNA-Seq-1019: cis probe sets 96, voting genes 94, strain votes 2627
+EPFL-ETHZ-BXD-LivProtAvg-CD-HF-1119: cis -logP >= 15 339, genome-wide peak elsewhere 0
+EPFL-ETHZ-BXD-LivProtAvg-CD-HF-1119: cis probe sets 339, voting genes 339, strain votes 17568
+UTHSC-BXD-Harv_Liv_TPM_log2_1019: cis -logP >= 15 377, genome-wide peak elsewhere 0
+UTHSC-BXD-Harv_Liv_TPM_log2_1019: cis probe sets 377, voting genes 365, strain votes 17853
+Riken-Wu_BXD_CDHF_WAdip_0920: cis -logP >= 15 7, genome-wide peak elsewhere 0
+Riken-Wu_BXD_CDHF_WAdip_0920: cis probe sets 7, voting genes 7, strain votes 301
+UTHSC_BXD_MamGland_cpm_0322: cis -logP >= 15 7, genome-wide peak elsewhere 0
+UTHSC_BXD_MamGland_cpm_0322: cis probe sets 7, voting genes 7, strain votes 196
+UTHSC_BXDOldEyeRNAseq_DESeq2-rlog2_0422: cis -logP >= 15 586, genome-wide peak elsewhere 0
+UTHSC_BXDOldEyeRNAseq_DESeq2-rlog2_0422: cis probe sets 586, voting genes 339, strain votes 23997
+CB_M_1004_R: cis -logP >= 15 40, genome-wide peak elsewhere 0
+CB_M_1004_R: cis probe sets 40, voting genes 40, strain votes 1040
+UMCG_0907_Myeloid: cis -logP >= 15 13, genome-wide peak elsewhere 0
+UMCG_0907_Myeloid: cis probe sets 13, voting genes 13, strain votes 312
+UCLA_BXD_CARTILAGE: cis -logP >= 15 0, genome-wide peak elsewhere 0
+UCLA_BXD_CARTILAGE: cis probe sets 0, voting genes 0, strain votes 0
+UCLA_BXDBXH_CARTILAGE_V2: cis -logP >= 15 0, genome-wide peak elsewhere 0
+UCLA_BXDBXH_CARTILAGE_V2: cis probe sets 0, voting genes 0, strain votes 0
+Illum_BXD_PBL_1108: cis -logP >= 15 1, genome-wide peak elsewhere 0
+Illum_BXD_PBL_1108: cis probe sets 1, voting genes 1, strain votes 18
+IoP_SPL_RMA_0509: cis -logP >= 15 9, genome-wide peak elsewhere 0
+IoP_SPL_RMA_0509: cis probe sets 9, voting genes 9, strain votes 207
+B6D2ONCILM_0412: cis -logP >= 15 0, genome-wide peak elsewhere 0
+B6D2ONCILM_0412: cis probe sets 0, voting genes 0, strain votes 0
+HZI_LTCF_0313: cis -logP >= 15 0, genome-wide peak elsewhere 0
+HZI_LTCF_0313: cis probe sets 0, voting genes 0, strain votes 0
+VCU_BXD_Nac_CIE_Air_0416: cis -logP >= 15 2, genome-wide peak elsewhere 0
+VCU_BXD_Nac_CIE_Air_0416: cis probe sets 2, voting genes 1, strain votes 21
+CMMTUBCBXDCerILM0513: cis -logP >= 15 38, genome-wide peak elsewhere 0
+CMMTUBCBXDCerILM0513: cis probe sets 38, voting genes 38, strain votes 674
+UTHSC-Neut-1014: cis -logP >= 15 0, genome-wide peak elsewhere 0
+UTHSC-Neut-1014: cis probe sets 0, voting genes 0, strain votes 0
+CRTD_HipPreCell1214: cis -logP >= 15 3, genome-wide peak elsewhere 0
+CRTD_HipPreCell1214: cis probe sets 3, voting genes 3, strain votes 54
+EPFL_AdiPro0416: cis -logP >= 15 0, genome-wide peak elsewhere 0
+EPFL_AdiPro0416: cis probe sets 0, voting genes 0, strain votes 0
+UTHSC_BXD_MamGlandTOnly_tpmLog2_0124: cis -logP >= 15 6, genome-wide peak elsewhere 0
+UTHSC_BXD_MamGlandTOnly_tpmLog2_0124: cis probe sets 6, voting genes 6, strain votes 156
+JAX_BXD_AD_GSE101144_1124: cis -logP >= 15 1, genome-wide peak elsewhere 0
+JAX_BXD_AD_GSE101144_1124: cis probe sets 1, voting genes 0, strain votes 0
+JAX_BXD_AD_GSE119408_1124: cis -logP >= 15 0, genome-wide peak elsewhere 0
+JAX_BXD_AD_GSE119408_1124: cis probe sets 0, voting genes 0, strain votes 0
+X_LV_G_0106_M: cis -logP >= 15 62, genome-wide peak elsewhere 0
+X_LV_G_0106_M: cis probe sets 62, voting genes 61, strain votes 2318
+X_LV_G_0106_B: cis -logP >= 15 145, genome-wide peak elsewhere 0
+X_LV_G_0106_B: cis probe sets 145, voting genes 143, strain votes 5667
+X_IBR_M_0606_R: cis -logP >= 15 30, genome-wide peak elsewhere 0
+X_IBR_M_0606_R: cis probe sets 30, voting genes 30, strain votes 1170
+X_MA_M2_0806_R: cis -logP >= 15 314, genome-wide peak elsewhere 0
+X_MA_M2_0806_R: cis probe sets 314, voting genes 307, strain votes 15576
+X_VCUEtOH_1206_R: cis -logP >= 15 62, genome-wide peak elsewhere 0
+X_VCUEtOH_1206_R: cis probe sets 62, voting genes 62, strain votes 1669
+X_UMCG_0907_HemaStem: cis -logP >= 15 1, genome-wide peak elsewhere 0
+X_UMCG_0907_HemaStem: cis probe sets 1, voting genes 1, strain votes 22
+X_UMCG_0907_Eryth: cis -logP >= 15 0, genome-wide peak elsewhere 0
+X_UMCG_0907_Eryth: cis probe sets 0, voting genes 0, strain votes 0
+X_UMCG_0907_Pro: cis -logP >= 15 15, genome-wide peak elsewhere 0
+X_UMCG_0907_Pro: cis probe sets 15, voting genes 15, strain votes 345
+X_UTHSC_1107_RankInv: cis -logP >= 15 330, genome-wide peak elsewhere 0
+X_UTHSC_1107_RankInv: cis probe sets 330, voting genes 312, strain votes 15802
+X_HQFNeoc_0208_RankInv: cis -logP >= 15 1117, genome-wide peak elsewhere 0
+X_HQFNeoc_0208_RankInv: cis probe sets 1117, voting genes 1095, strain votes 54593
+X_UCLA_BXDBXH_CARTILAGE: cis -logP >= 15 0, genome-wide peak elsewhere 0
+X_UCLA_BXDBXH_CARTILAGE: cis probe sets 0, voting genes 0, strain votes 0
+X_Eye_M2_0908_R: cis -logP >= 15 1250, genome-wide peak elsewhere 0
+X_Eye_M2_0908_R: cis probe sets 1250, voting genes 1036, strain votes 57656
+X_VCUEtOH_0609_R: cis -logP >= 15 118, genome-wide peak elsewhere 0
+X_VCUEtOH_0609_R: cis probe sets 118, voting genes 117, strain votes 4095
+X_UT_ILM_BXD_hipp_NON_0909: cis -logP >= 15 58, genome-wide peak elsewhere 0
+X_UT_ILM_BXD_hipp_NON_0909: cis probe sets 58, voting genes 58, strain votes 1561
+X_UT_ILM_BXD_hipp_NOS_0909: cis -logP >= 15 67, genome-wide peak elsewhere 0
+X_UT_ILM_BXD_hipp_NOS_0909: cis probe sets 67, voting genes 64, strain votes 1792
+X_UT_ILM_BXD_hipp_RSS_0909: cis -logP >= 15 73, genome-wide peak elsewhere 0
+X_UT_ILM_BXD_hipp_RSS_0909: cis probe sets 73, voting genes 72, strain votes 1944
+X_UT_ILM_BXD_hipp_RSE_0909: cis -logP >= 15 56, genome-wide peak elsewhere 0
+X_UT_ILM_BXD_hipp_RSE_0909: cis probe sets 56, voting genes 55, strain votes 1585
+X_UT_ILM_BXD_hipp_NOE_0909: cis -logP >= 15 142, genome-wide peak elsewhere 0
+X_UT_ILM_BXD_hipp_NOE_0909: cis probe sets 142, voting genes 140, strain votes 4900
+X_Eye_M2_0908_R_NB: cis -logP >= 15 5, genome-wide peak elsewhere 0
+X_Eye_M2_0908_R_NB: cis probe sets 5, voting genes 5, strain votes 80
+X_Eye_M2_0908_R_ND: cis -logP >= 15 711, genome-wide peak elsewhere 0
+X_Eye_M2_0908_R_ND: cis probe sets 711, voting genes 701, strain votes 35286
+X_UTHSC_SPL_RMA_1010: cis -logP >= 15 290, genome-wide peak elsewhere 0
+X_UTHSC_SPL_RMA_1010: cis probe sets 290, voting genes 160, strain votes 8868
+X_Eye_M2_0908_R_MT: cis -logP >= 15 187, genome-wide peak elsewhere 0
+X_Eye_M2_0908_R_MT: cis probe sets 187, voting genes 187, strain votes 7106
+X_Eye_M2_0908_R_WT: cis -logP >= 15 293, genome-wide peak elsewhere 0
+X_Eye_M2_0908_R_WT: cis probe sets 293, voting genes 292, strain votes 8760
+X_HQFNeoc_1210v2_RankInv: cis -logP >= 15 697, genome-wide peak elsewhere 0
+X_HQFNeoc_1210v2_RankInv: cis probe sets 697, voting genes 686, strain votes 33851
+X_UTHSC_SPL_RMA_1210M: cis -logP >= 15 119, genome-wide peak elsewhere 0
+X_UTHSC_SPL_RMA_1210M: cis probe sets 119, voting genes 106, strain votes 5367
+X_UT_ILM_BXD_hipp_NON_1112: cis -logP >= 15 61, genome-wide peak elsewhere 0
+X_UT_ILM_BXD_hipp_NON_1112: cis probe sets 61, voting genes 59, strain votes 1647
+X_UT_ILM_BXD_hipp_NOS_1112: cis -logP >= 15 188, genome-wide peak elsewhere 0
+X_UT_ILM_BXD_hipp_NOS_1112: cis probe sets 188, voting genes 185, strain votes 6105
+X_UT_ILM_BXD_hipp_NOE_1112: cis -logP >= 15 158, genome-wide peak elsewhere 0
+X_UT_ILM_BXD_hipp_NOE_1112: cis probe sets 158, voting genes 155, strain votes 5735
+X_UT_ILM_BXD_hipp_RSS_1112: cis -logP >= 15 145, genome-wide peak elsewhere 0
+X_UT_ILM_BXD_hipp_RSS_1112: cis probe sets 145, voting genes 138, strain votes 4406
+X_UT_ILM_BXD_hipp_RSE_1112: cis -logP >= 15 82, genome-wide peak elsewhere 0
+X_UT_ILM_BXD_hipp_RSE_1112: cis probe sets 82, voting genes 81, strain votes 2754
+X_UTHSC_Str_RankInv_1210: cis -logP >= 15 1125, genome-wide peak elsewhere 0
+X_UTHSC_Str_RankInv_1210: cis probe sets 1125, voting genes 1089, strain votes 56074
+X_VCU_PF_Et_0111_R: cis -logP >= 15 74, genome-wide peak elsewhere 0
+X_VCU_PF_Et_0111_R: cis probe sets 74, voting genes 73, strain votes 1727
+X_VCU_PF_Air_0111_R: cis -logP >= 15 43, genome-wide peak elsewhere 0
+X_VCU_PF_Air_0111_R: cis probe sets 43, voting genes 42, strain votes 919
+X_G2NEI_ILM_Retina_BXD_RI0410: cis -logP >= 15 1370, genome-wide peak elsewhere 0
+X_G2NEI_ILM_Retina_BXD_RI0410: cis probe sets 1370, voting genes 1178, strain votes 70607
+X_GenEx_BXD_liverEt_RMA_M_0211: cis -logP >= 15 239, genome-wide peak elsewhere 0
+X_GenEx_BXD_liverEt_RMA_M_0211: cis probe sets 239, voting genes 239, strain votes 9533
+X_GenEx_BXD_liverSal_RMA_0211: cis -logP >= 15 235, genome-wide peak elsewhere 0
+X_GenEx_BXD_liverSal_RMA_0211: cis probe sets 235, voting genes 233, strain votes 9320
+X_GenEx_BXD_liverSal_RMA_M_0211: cis -logP >= 15 77, genome-wide peak elsewhere 0
+X_GenEx_BXD_liverSal_RMA_M_0211: cis probe sets 77, voting genes 76, strain votes 3040
+X_INIA_AmgCoh_0311: cis -logP >= 15 206, genome-wide peak elsewhere 0
+X_INIA_AmgCoh_0311: cis probe sets 206, voting genes 205, strain votes 9346
+X_G2HEIONCRetILM6_0911: cis -logP >= 15 742, genome-wide peak elsewhere 0
+X_G2HEIONCRetILM6_0911: cis probe sets 742, voting genes 722, strain votes 37224
+X_EPFLMouseMuscleCDRMA1211: cis -logP >= 15 88, genome-wide peak elsewhere 0
+X_EPFLMouseMuscleCDRMA1211: cis probe sets 88, voting genes 87, strain votes 3480
+X_EPFLMouseMuscleHFDRMA1211: cis -logP >= 15 53, genome-wide peak elsewhere 0
+X_EPFLMouseMuscleHFDRMA1211: cis probe sets 53, voting genes 53, strain votes 1855
+X_Eye_M2_0908_WTWT: cis -logP >= 15 159, genome-wide peak elsewhere 0
+X_Eye_M2_0908_WTWT: cis probe sets 159, voting genes 158, strain votes 3782
+X_ONCRetILM6_0412: cis -logP >= 15 744, genome-wide peak elsewhere 0
+X_ONCRetILM6_0412: cis probe sets 744, voting genes 717, strain votes 38919
+X_DBA2J-ONH-1212: cis -logP >= 15 0, genome-wide peak elsewhere 0
+X_DBA2J-ONH-1212: cis probe sets 0, voting genes 0, strain votes 0
+X_VCU_NAc_Et_0113_R: cis -logP >= 15 50, genome-wide peak elsewhere 0
+X_VCU_NAc_Et_0113_R: cis probe sets 50, voting genes 50, strain votes 1185
+X_VCU_NAc_Air_0113_R: cis -logP >= 15 18, genome-wide peak elsewhere 0
+X_VCU_NAc_Air_0113_R: cis probe sets 18, voting genes 16, strain votes 331
+X_UCLA_BXD-on_Femur_0113_RSN: cis -logP >= 15 26, genome-wide peak elsewhere 0
+X_UCLA_BXD-on_Femur_0113_RSN: cis probe sets 26, voting genes 26, strain votes 780
+X_GenEx_BXD_CerebEt_RMA_M_0213: cis -logP >= 15 201, genome-wide peak elsewhere 0
+X_GenEx_BXD_CerebEt_RMA_M_0213: cis probe sets 201, voting genes 196, strain votes 10216
+X_GenEx_BXD_CerebSal_RMA_0213: cis -logP >= 15 484, genome-wide peak elsewhere 0
+X_GenEx_BXD_CerebSal_RMA_0213: cis probe sets 484, voting genes 472, strain votes 24154
+X_GenEx_BXD_CerebSal_RMA_M_0213: cis -logP >= 15 233, genome-wide peak elsewhere 0
+X_GenEx_BXD_CerebSal_RMA_M_0213: cis probe sets 233, voting genes 226, strain votes 11809
+X_INIA_Adrenal_RMA_M_0612: cis -logP >= 15 37, genome-wide peak elsewhere 0
+X_INIA_Adrenal_RMA_M_0612: cis probe sets 37, voting genes 37, strain votes 1554
+X_INIA_Pituitary_RMA_M_0612: cis -logP >= 15 164, genome-wide peak elsewhere 0
+X_INIA_Pituitary_RMA_M_0612: cis probe sets 164, voting genes 161, strain votes 7059
+X_EPFLMouseLiverRMA0413: cis -logP >= 15 136, genome-wide peak elsewhere 0
+X_EPFLMouseLiverRMA0413: cis probe sets 136, voting genes 134, strain votes 5282
+X_EPFLMouseLiverHFDRMA0413: cis -logP >= 15 63, genome-wide peak elsewhere 0
+X_EPFLMouseLiverHFDRMA0413: cis probe sets 63, voting genes 63, strain votes 2389
+X_EPFLMouseLiverCDRMA0413: cis -logP >= 15 59, genome-wide peak elsewhere 0
+X_EPFLMouseLiverCDRMA0413: cis probe sets 59, voting genes 59, strain votes 2301
+X_CMMTUBCBXDG12CerILM0513: cis -logP >= 15 2, genome-wide peak elsewhere 0
+X_CMMTUBCBXDG12CerILM0513: cis probe sets 2, voting genes 1, strain votes 13
+X_CMMTUBCBXDG15CerILM0513: cis -logP >= 15 11, genome-wide peak elsewhere 0
+X_CMMTUBCBXDG15CerILM0513: cis probe sets 11, voting genes 8, strain votes 107
+X_CMMTUBCBXDG18CerILM0513: cis -logP >= 15 21, genome-wide peak elsewhere 0
+X_CMMTUBCBXDG18CerILM0513: cis probe sets 21, voting genes 20, strain votes 275
+X_EPFL-LISPBXDHeHFD0114: cis -logP >= 15 88, genome-wide peak elsewhere 0
+X_EPFL-LISPBXDHeHFD0114: cis probe sets 88, voting genes 87, strain votes 3201
+X_UTHSC_BXD_AgeHipp0515: cis -logP >= 15 282, genome-wide peak elsewhere 0
+X_UTHSC_BXD_AgeHipp0515: cis probe sets 282, voting genes 276, strain votes 14569
+X_UTHSC_SPLs1_RMA_1210: cis -logP >= 15 52, genome-wide peak elsewhere 0
+X_UTHSC_SPLs1_RMA_1210: cis probe sets 52, voting genes 50, strain votes 2552
+X_UTHSC_SPLs2_RMA_1210: cis -logP >= 15 77, genome-wide peak elsewhere 0
+X_UTHSC_SPLs2_RMA_1210: cis probe sets 77, voting genes 73, strain votes 3755
+X_EL_BXDHFDScWAT_0216: cis -logP >= 15 71, genome-wide peak elsewhere 0
+X_EL_BXDHFDScWAT_0216: cis probe sets 71, voting genes 67, strain votes 2309
+X_EL_BXDCDScWAT_0216: cis -logP >= 15 79, genome-wide peak elsewhere 0
+X_EL_BXDCDScWAT_0216: cis probe sets 79, voting genes 76, strain votes 3040
+X_UTHSC_ILM_BXD_hipp_NOEb_0216: cis -logP >= 15 50, genome-wide peak elsewhere 0
+X_UTHSC_ILM_BXD_hipp_NOEb_0216: cis probe sets 50, voting genes 47, strain votes 1123
+X_UTHSC_ILM_BXD_hipp_RSEb_0216: cis -logP >= 15 48, genome-wide peak elsewhere 0
+X_UTHSC_ILM_BXD_hipp_RSEb_0216: cis probe sets 48, voting genes 47, strain votes 1217
+X_UTHSC_ILM_BXD_hipp_RSSb_0216: cis -logP >= 15 15, genome-wide peak elsewhere 0
+X_UTHSC_ILM_BXD_hipp_RSSb_0216: cis probe sets 15, voting genes 14, strain votes 331
+X_DoDTATRCRetBLMoGene2_0316: cis -logP >= 15 372, genome-wide peak elsewhere 0
+X_DoDTATRCRetBLMoGene2_0316: cis probe sets 372, voting genes 362, strain votes 17893
+X_VCU_BXD_PFC_CIE_Air_0416: cis -logP >= 15 0, genome-wide peak elsewhere 0
+X_VCU_BXD_PFC_CIE_Air_0416: cis probe sets 0, voting genes 0, strain votes 0
+X_VCU_BXD_PFC_CIE_Et_0416: cis -logP >= 15 0, genome-wide peak elsewhere 0
+X_VCU_BXD_PFC_CIE_Et_0416: cis probe sets 0, voting genes 0, strain votes 0
+X_VCU_BXD_Nac_CIE_Et_0416: cis -logP >= 15 22, genome-wide peak elsewhere 0
+X_VCU_BXD_Nac_CIE_Et_0416: cis probe sets 22, voting genes 22, strain votes 513
+X_UTHSC_ILM_BXD_hipp_NOSb_0217: cis -logP >= 15 74, genome-wide peak elsewhere 0
+X_UTHSC_ILM_BXD_hipp_NOSb_0217: cis probe sets 74, voting genes 72, strain votes 1795
+X_UTHSC_ILM_BXD_hipp_NOEb_0217: cis -logP >= 15 105, genome-wide peak elsewhere 0
+X_UTHSC_ILM_BXD_hipp_NOEb_0217: cis probe sets 105, voting genes 98, strain votes 2445
+X_UTHSC_ILM_BXD_hipp_RSSb_0217: cis -logP >= 15 64, genome-wide peak elsewhere 0
+X_UTHSC_ILM_BXD_hipp_RSSb_0217: cis probe sets 64, voting genes 60, strain votes 1500
+X_UTHSC_ILM_BXD_hipp_RSEb_0217: cis -logP >= 15 72, genome-wide peak elsewhere 0
+X_UTHSC_ILM_BXD_hipp_RSEb_0217: cis probe sets 72, voting genes 69, strain votes 1725
+X_EPFL-LISP_BXD_Col-CD0917: cis -logP >= 15 80, genome-wide peak elsewhere 0
+X_EPFL-LISP_BXD_Col-CD0917: cis probe sets 80, voting genes 80, strain votes 3952
+X_EPFL-LISP_BXD_Col-HFD0917: cis -logP >= 15 75, genome-wide peak elsewhere 0
+X_EPFL-LISP_BXD_Col-HFD0917: cis probe sets 75, voting genes 74, strain votes 3674
+X_NIA-AgBXD-Liv_HFD-0818: cis -logP >= 15 12, genome-wide peak elsewhere 0
+X_NIA-AgBXD-Liv_HFD-0818: cis probe sets 12, voting genes 12, strain votes 331
+X_NIA-AgBXD-Liv_CD-0818: cis -logP >= 15 8, genome-wide peak elsewhere 0
+X_NIA-AgBXD-Liv_CD-0818: cis probe sets 8, voting genes 8, strain votes 264
+X_EPFLMouseLiverHFDRMA0818: cis -logP >= 15 67, genome-wide peak elsewhere 0
+X_EPFLMouseLiverHFDRMA0818: cis probe sets 67, voting genes 66, strain votes 2503
+X_EPFLMouseLiverCDRMA0818: cis -logP >= 15 57, genome-wide peak elsewhere 0
+X_EPFLMouseLiverCDRMA0818: cis probe sets 57, voting genes 57, strain votes 2223
+X_UTHSC_BXD_MamGland_cpmNtum_0322: cis -logP >= 15 11, genome-wide peak elsewhere 0
+X_UTHSC_BXD_MamGland_cpmNtum_0322: cis probe sets 11, voting genes 10, strain votes 260
+X_UTHSC_BXD_MamGland_tpmLog2_0124: cis -logP >= 15 3, genome-wide peak elsewhere 0
+X_UTHSC_BXD_MamGland_tpmLog2_0124: cis probe sets 3, voting genes 3, strain votes 84
+datasets without votes 17: BR_U_0805_R, BXD_GLA_0911, EPFLBXDprotHFDRPN0214, UTHSC_BXD_Hip_miRNASeq0214, UCLA_BXD_CARTILAGE, UCLA_BXDBXH_CARTILAGE_V2, B6D2ONCILM_0412, HZI_LTCF_0313, UTHSC-Neut-1014, EPFL_AdiPro0416, JAX_BXD_AD_GSE101144_1124, JAX_BXD_AD_GSE119408_1124, X_UMCG_0907_Eryth, X_UCLA_BXDBXH_CARTILAGE, X_DBA2J-ONH-1212, X_VCU_BXD_PFC_CIE_Air_0416, X_VCU_BXD_PFC_CIE_Et_0416
+loci 51973 (strain x locus)
+  GeneNetwork                  loci compared   50341, agree with expression   49093 (0.9752)
+  k-mer, MC v2                 loci compared   46453, agree with expression   45341 (0.9761)

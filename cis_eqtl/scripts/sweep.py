@@ -96,7 +96,8 @@ def rows(cut, VV=None):
 if EACH:
     xs = sorted({v[3] for v in V if v[3].startswith(EACH)})
     base = [v for v in V if not v[3].startswith(EACH)]
-    one = lambda x: rows((LPS[0], SEPS[0]), base + [v for v in V if v[3] == x])
+    def one(x):
+        return rows((LPS[0], SEPS[0]), base + [v for v in V if v[3] == x])
     with mp.get_context("fork").Pool(int(THREADS)) as pool:
         res = [rows((LPS[0], SEPS[0]), base)] + pool.map(one, xs, chunksize=1)
     o = open(f"{OUT}.each.tsv", "w")
