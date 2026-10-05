@@ -10,6 +10,8 @@ Usage: make_gn_v2.py <truth.geno> <proposals.tsv> <hcalls.tsv> <loci.tsv> <dna=d
 """
 import bisect, csv, glob, os, sys
 from collections import defaultdict
+import builtins as _b, gzip as _gz
+open = lambda p, m="r", **k: _gz.open(p, m if "b" in m else m.replace("r", "rt").replace("w", "wt"), **k) if str(p).endswith(".gz") else _b.open(p, m, **k)   # .gz read and written transparently
 G, PROP, HC, LOCI, DNA, FL, OUT, LOG = sys.argv[1:9]
 FL = float(FL)
 lines = open(G).read().split("\n")

@@ -12,6 +12,8 @@ Usage: sweep.py <votes.tsv.gz> <tune=dir:src:method> <holdout=dir:src:method> <e
 """
 import bisect, csv, glob, gzip, itertools, multiprocessing as mp, os, sys
 from collections import defaultdict
+import builtins as _b, gzip as _gz
+open = lambda p, m="r", **k: _gz.open(p, m if "b" in m else m.replace("r", "rt").replace("w", "wt"), **k) if str(p).endswith(".gz") else _b.open(p, m, **k)   # .gz read and written transparently
 VOTES, TUNE, HOLD, EXCL, MERGE, LPS, SEPS, KS, THREADS, OUT = sys.argv[1:11]
 LPS, SEPS, KS = [[float(x) for x in a.split(",")] for a in (LPS, SEPS, KS)]
 EACH = EXCL[5:] if EXCL.startswith("each:") else None           # each:<prefix>: add each prefixed dataset alone to the rest

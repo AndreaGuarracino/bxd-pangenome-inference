@@ -9,6 +9,8 @@ Usage: arbitrate.py <explore.json> <truth.geno> <seg_dir> <src> <method> <seg_la
 """
 import glob, json, os, statistics as st, sys
 from collections import defaultdict
+import builtins as _b, gzip as _gz
+open = lambda p, m="r", **k: _gz.open(p, m if "b" in m else m.replace("r", "rt").replace("w", "wt"), **k) if str(p).endswith(".gz") else _b.open(p, m, **k)   # .gz read and written transparently
 J, GENO, SD, SRC, METH, LAB, MINP, DIFF, OUT = sys.argv[1:10]
 MINP, DIFF = float(MINP), float(DIFF)
 C = json.load(open(J))

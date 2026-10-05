@@ -13,6 +13,8 @@ import gzip, re, subprocess, sys
 from collections import Counter
 from collections import defaultdict
 import numpy as np
+import builtins as _b, gzip as _gz
+open = lambda p, m="r", **k: _gz.open(p, m if "b" in m else m.replace("r", "rt").replace("w", "wt"), **k) if str(p).endswith(".gz") else _b.open(p, m, **k)   # .gz read and written transparently
 
 GFA, TRUTH, TGT, OUT_T, OUT_M, FA_M, FA_T = sys.argv[1:8]
 op = gzip.open if GFA.endswith(".gz") else open

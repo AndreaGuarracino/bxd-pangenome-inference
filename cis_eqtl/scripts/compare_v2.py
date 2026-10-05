@@ -6,6 +6,8 @@ Usage: compare_v2.py <traits.json> <monomorphic.tsv> <label> <name=scan_dir>...
 """
 import csv, json, sys
 from collections import defaultdict
+import builtins as _b, gzip as _gz
+open = lambda p, m="r", **k: _gz.open(p, m if "b" in m else m.replace("r", "rt").replace("w", "wt"), **k) if str(p).endswith(".gz") else _b.open(p, m, **k)   # .gz read and written transparently
 TR, MONO, LAB = sys.argv[1:4]
 V = [x.split("=", 1) for x in sys.argv[4:]]
 T = {t["Name"]: (str(t["Chr"]), t["Mb"]) for t in json.load(open(TR)) if t.get("Mb")}   # as scan.py: no position, no cis test

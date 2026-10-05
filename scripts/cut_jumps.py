@@ -11,6 +11,8 @@ adjacencies, so the loop-closing links disappear and nothing else changes.
 Usage: cut_jumps.py <in.gfa> <out.gfa> [min_jump_bp]
 """
 import sys
+import builtins as _b, gzip as _gz
+open = lambda p, m="r", **k: _gz.open(p, m if "b" in m else m.replace("r", "rt").replace("w", "wt"), **k) if str(p).endswith(".gz") else _b.open(p, m, **k)   # .gz read and written transparently
 
 GIN, GOUT = sys.argv[1:3]
 MINJ = int(sys.argv[3]) if len(sys.argv) > 3 else 1_000_000

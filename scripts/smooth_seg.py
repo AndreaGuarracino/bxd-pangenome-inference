@@ -11,6 +11,8 @@ import csv, os, re, sys
 from collections import Counter
 import numpy as np
 from scipy.special import gammaln
+import builtins as _b, gzip as _gz
+open = lambda p, m="r", **k: _gz.open(p, m if "b" in m else m.replace("r", "rt").replace("w", "wt"), **k) if str(p).endswith(".gz") else _b.open(p, m, **k)   # .gz read and written transparently
 
 TAG, COORDS, OUT = sys.argv[1:4]
 FILES = sys.argv[4:]

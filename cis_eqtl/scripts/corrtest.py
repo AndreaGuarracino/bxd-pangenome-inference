@@ -7,6 +7,8 @@ Usage: corrtest.py <scan_dir> <expr.txt> <traits.json> <best.tsv> <cand.tsv> <mi
 """
 import csv, json, math, os, subprocess, sys, tempfile
 from collections import defaultdict
+import builtins as _b, gzip as _gz
+open = lambda p, m="r", **k: _gz.open(p, m if "b" in m else m.replace("r", "rt").replace("w", "wt"), **k) if str(p).endswith(".gz") else _b.open(p, m, **k)   # .gz read and written transparently
 
 D, EXPR, TRAITS, BEST, CAND, MINP, FL, OUT = sys.argv[1:9]
 MINP, FL = float(MINP), float(FL)

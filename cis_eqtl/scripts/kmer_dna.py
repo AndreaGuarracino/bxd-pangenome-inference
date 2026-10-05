@@ -6,6 +6,8 @@ dna: B if B k-mers > 0.8 seen and D < 0.2, D the reverse, else mixed; none witho
 """
 import bisect, csv, glob, os, sys
 from collections import defaultdict
+import builtins as _b, gzip as _gz
+open = lambda p, m="r", **k: _gz.open(p, m if "b" in m else m.replace("r", "rt").replace("w", "wt"), **k) if str(p).endswith(".gz") else _b.open(p, m, **k)   # .gz read and written transparently
 COORDS, SC, WIN, STR, OUT = sys.argv[1:6]
 strains = [l.strip() for l in open(STR) if l.strip()]
 W = list(csv.DictReader(open(WIN), delimiter="\t"))

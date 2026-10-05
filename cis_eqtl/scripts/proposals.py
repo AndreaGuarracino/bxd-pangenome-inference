@@ -15,6 +15,8 @@ Usage: proposals.py <cand_dir> <dna.tsv> <spl_test_dir> <amg_test_dir|-> <out.ts
 """
 import bisect, csv, glob, os, sys
 from collections import defaultdict
+import builtins as _b, gzip as _gz
+open = lambda p, m="r", **k: _gz.open(p, m if "b" in m else m.replace("r", "rt").replace("w", "wt"), **k) if str(p).endswith(".gz") else _b.open(p, m, **k)   # .gz read and written transparently
 
 CD, DNA, ST, AT, OUT = sys.argv[1:6]
 SRC = [x.split("=", 1)[0] for x in sys.argv[6:]]

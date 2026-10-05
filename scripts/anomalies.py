@@ -9,6 +9,8 @@ Usage: anomalies.py <truth.geno> <dir:src:method> <gn_min> <our_max> <out.json>
 import bisect, glob, json, os, statistics as st, sys
 from collections import defaultdict
 import numpy as np
+import builtins as _b, gzip as _gz
+open = lambda p, m="r", **k: _gz.open(p, m if "b" in m else m.replace("r", "rt").replace("w", "wt"), **k) if str(p).endswith(".gz") else _b.open(p, m, **k)   # .gz read and written transparently
 G, SPEC, GN_MIN, OUR_MAX, OUT = sys.argv[1], sys.argv[2], float(sys.argv[3]), float(sys.argv[4]), sys.argv[5]
 hdr, mk = None, []
 for l in open(G):

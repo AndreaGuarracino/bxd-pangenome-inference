@@ -11,6 +11,8 @@ Usage: gatk_seg.py <sites_dir> <geno.txt> <win_bp> <min_calls> <min_frac> <out_d
 """
 import glob, gzip, os, re, statistics as st, sys
 from collections import defaultdict
+import builtins as _b, gzip as _gz
+open = lambda p, m="r", **k: _gz.open(p, m if "b" in m else m.replace("r", "rt").replace("w", "wt"), **k) if str(p).endswith(".gz") else _b.open(p, m, **k)   # .gz read and written transparently
 SD, G, WIN, MINN, MINF, OD = sys.argv[1], sys.argv[2], int(sys.argv[3]), int(sys.argv[4]), float(sys.argv[5]), sys.argv[6]
 NAME = {}                                         # truth name -> k-mer directory name
 for l in open(sys.argv[7]):

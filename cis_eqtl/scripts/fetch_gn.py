@@ -7,6 +7,8 @@ summary.tsv: samples, BXD strains, strains we sequenced, probe sets, positions; 
 Usage: fetch_gn.py <candidates.json> <out_dir> <strains142.txt> <min_sequenced>
 """
 import csv, json, os, subprocess, sys
+import builtins as _b, gzip as _gz
+open = lambda p, m="r", **k: _gz.open(p, m if "b" in m else m.replace("r", "rt").replace("w", "wt"), **k) if str(p).endswith(".gz") else _b.open(p, m, **k)   # .gz read and written transparently
 CAND, OD, SEQ, MIN = sys.argv[1], sys.argv[2], sys.argv[3], int(sys.argv[4])
 API = "https://genenetwork.org/api/v_pre1"
 seq = {l.strip() for l in open(SEQ)}

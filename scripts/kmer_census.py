@@ -6,6 +6,8 @@ Usage: kmer_census.py --kmers <kmc_dump | cut -c1-K> --fasta <fa[.gz]> -k 29 --o
 """
 import argparse, gzip, sys
 import numpy as np
+import builtins as _b, gzip as _gz
+open = lambda p, m="r", **k: _gz.open(p, m if "b" in m else m.replace("r", "rt").replace("w", "wt"), **k) if str(p).endswith(".gz") else _b.open(p, m, **k)   # .gz read and written transparently
 
 CODE = np.full(256, 255, dtype=np.uint8)
 for b, v in zip(b"ACGT", range(4)):

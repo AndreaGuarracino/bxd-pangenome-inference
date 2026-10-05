@@ -21,3 +21,13 @@ cis_eqtl/corr/*.votes.tsv.gz
 seg_mm10b/
 seg_merge/
 seg_rna_id/
+# plain copies of tables kept as bgzip -l 9 .gz (scripts read both)
+cis_eqtl/best/*.tsv
+cis_eqtl/corr/gn_v2.geno
+cis_eqtl/corr/*.loci.tsv
+cis_eqtl/corr/proposals.tsv
+cis_eqtl/corr/recal_tiles.tsv
+cis_eqtl/corr/tiles_dna142.tsv
+delivery/*/*.geno
+delivery/bxdtyper-v1-mosaic.html
+delivery/bxdtyper-v1-mosaic.cis.json

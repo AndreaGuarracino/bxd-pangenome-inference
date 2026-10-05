@@ -3,6 +3,8 @@
 Usage: entry.py <chr.rs.gfa> <start> <end>
 """
 import sys
+import builtins as _b, gzip as _gz
+open = lambda p, m="r", **k: _gz.open(p, m if "b" in m else m.replace("r", "rt").replace("w", "wt"), **k) if str(p).endswith(".gz") else _b.open(p, m, **k)   # .gz read and written transparently
 g, lo, hi = sys.argv[1], int(sys.argv[2]), int(sys.argv[3])
 L = {}; P = {}
 for l in open(g):

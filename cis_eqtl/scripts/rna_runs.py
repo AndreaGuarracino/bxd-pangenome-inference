@@ -7,6 +7,8 @@ Usage: rna_runs.py <out.tsv> <ena_PRJ.tsv>...
 """
 import csv, os, re, sys
 from collections import Counter
+import builtins as _b, gzip as _gz
+open = lambda p, m="r", **k: _gz.open(p, m if "b" in m else m.replace("r", "rt").replace("w", "wt"), **k) if str(p).endswith(".gz") else _b.open(p, m, **k)   # .gz read and written transparently
 OUT, FILES = sys.argv[1], sys.argv[2:]
 o = open(OUT, "w")
 o.write("project\trun\tstrain\tlayout\tbytes\tfastq_ftp\ttitle\n")

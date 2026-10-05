@@ -5,6 +5,8 @@ Coordinates are kept in kb; GeneNetwork is shown as a method, runs of equal mark
 """
 import bisect, glob, json, os, re, shutil, subprocess, sys
 from collections import defaultdict
+import builtins as _b, gzip as _gz
+open = lambda p, m="r", **k: _gz.open(p, m if "b" in m else m.replace("r", "rt").replace("w", "wt"), **k) if str(p).endswith(".gz") else _b.open(p, m, **k)   # .gz read and written transparently
 
 TRUTH, EPO, TPL, OUT = sys.argv[1:5]
 CIS = [a[4:] for a in sys.argv[5:] if a.startswith("cis=")]

@@ -8,6 +8,8 @@ Usage: seg_identify.py <truth.geno> <seg_dir> <src> <runs.tsv> <out.tsv>
 """
 import bisect, csv, glob, os, re, sys
 from collections import defaultdict
+import builtins as _b, gzip as _gz
+open = lambda p, m="r", **k: _gz.open(p, m if "b" in m else m.replace("r", "rt").replace("w", "wt"), **k) if str(p).endswith(".gz") else _b.open(p, m, **k)   # .gz read and written transparently
 G, SD, SRC, RUNS, OUT = sys.argv[1:6]
 hdr, mk = None, []
 for l in open(G):

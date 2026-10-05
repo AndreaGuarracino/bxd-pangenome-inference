@@ -6,6 +6,8 @@ Usage: report.py <truth.geno> <min_sep_sd used by multi.py>
 """
 import bisect, csv, glob, json, os, re, statistics as st, sys
 from collections import Counter, defaultdict
+import builtins as _b, gzip as _gz
+open = lambda p, m="r", **k: _gz.open(p, m if "b" in m else m.replace("r", "rt").replace("w", "wt"), **k) if str(p).endswith(".gz") else _b.open(p, m, **k)   # .gz read and written transparently
 G, SEP = sys.argv[1], float(sys.argv[2])
 C = "cis_eqtl/corr"
 tsv = lambda p: list(csv.DictReader(open(p), delimiter="\t"))

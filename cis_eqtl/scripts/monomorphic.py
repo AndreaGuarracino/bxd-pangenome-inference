@@ -7,6 +7,8 @@ Usage: monomorphic.py <truth.geno> <low> <min_calls> <merge_mb> <out.tsv> <label
 """
 import bisect, glob, os, sys
 from collections import defaultdict
+import builtins as _b, gzip as _gz
+open = lambda p, m="r", **k: _gz.open(p, m if "b" in m else m.replace("r", "rt").replace("w", "wt"), **k) if str(p).endswith(".gz") else _b.open(p, m, **k)   # .gz read and written transparently
 G, LOW, MINN, MERGE, OUT = sys.argv[1], float(sys.argv[2]), int(sys.argv[3]), float(sys.argv[4]), sys.argv[5]
 SRC = [x.split("=", 1) for x in sys.argv[6:]]
 hdr, mk = None, []

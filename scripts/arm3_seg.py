@@ -8,6 +8,8 @@ Usage: arm3_seg.py <1_genotype.py> <bimbam.gz> <nodes.tsv> <samples.tsv> <out_di
 import importlib, os, sys
 from collections import defaultdict
 import numpy as np, pandas as pd
+import builtins as _b, gzip as _gz
+open = lambda p, m="r", **k: _gz.open(p, m if "b" in m else m.replace("r", "rt").replace("w", "wt"), **k) if str(p).endswith(".gz") else _b.open(p, m, **k)   # .gz read and written transparently
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(sys.argv[1])))
 G = importlib.import_module(os.path.basename(sys.argv[1])[:-3])   # numba cache needs a real import

@@ -6,6 +6,8 @@ Usage: gatk_check.py <loci.tsv> <v2_log.tsv> <ref_label=dir:src:method> <label=d
 """
 import bisect, csv, glob, os, sys
 from collections import Counter, defaultdict
+import builtins as _b, gzip as _gz
+open = lambda p, m="r", **k: _gz.open(p, m if "b" in m else m.replace("r", "rt").replace("w", "wt"), **k) if str(p).endswith(".gz") else _b.open(p, m, **k)   # .gz read and written transparently
 LOCI, V2LOG, GSPEC = sys.argv[1:4]
 SRC = [x.split("=", 1) for x in sys.argv[4:]]
 

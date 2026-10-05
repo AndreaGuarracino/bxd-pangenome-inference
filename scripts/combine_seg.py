@@ -5,6 +5,8 @@ Usage: combine_seg.py <a_src> <a_method> <b_src> <b_method> <seg_dir> <out_dir>
 """
 import glob, os, sys
 from collections import defaultdict
+import builtins as _b, gzip as _gz
+open = lambda p, m="r", **k: _gz.open(p, m if "b" in m else m.replace("r", "rt").replace("w", "wt"), **k) if str(p).endswith(".gz") else _b.open(p, m, **k)   # .gz read and written transparently
 
 AS, AM, BS, BM, SEG, OUT = sys.argv[1:7]
 os.makedirs(OUT, exist_ok=True)

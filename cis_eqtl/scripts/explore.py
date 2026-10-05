@@ -6,6 +6,8 @@ best_dir holds spl_<key>.tsv (probe, -logP, marker, marker Mb); dna_dir/<key> ho
 """
 import bisect, csv, gzip, json, os, sys
 from collections import defaultdict
+import builtins as _b, gzip as _gz
+open = lambda p, m="r", **k: _gz.open(p, m if "b" in m else m.replace("r", "rt").replace("w", "wt"), **k) if str(p).endswith(".gz") else _b.open(p, m, **k)   # .gz read and written transparently
 
 EXPR, TRAITS, REF, BD, DD, TR, TRD, GDNA, FD, MINP, OUT = sys.argv[1:12]
 MINP = float(MINP)

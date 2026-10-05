@@ -11,6 +11,8 @@ Usage: multi.py <truth.geno> <ref=dir:src:method> <min_logp> <sep> <merge_mb> <o
 """
 import bisect, glob, gzip, json, os, statistics as st, sys
 from collections import defaultdict
+import builtins as _b, gzip as _gz
+open = lambda p, m="r", **k: _gz.open(p, m if "b" in m else m.replace("r", "rt").replace("w", "wt"), **k) if str(p).endswith(".gz") else _b.open(p, m, **k)   # .gz read and written transparently
 args = sys.argv[1:]
 cut = args.index("--")
 G, REF, MINP, SEP, MERGE, OUT = args[:6]

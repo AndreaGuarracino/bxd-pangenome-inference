@@ -7,6 +7,8 @@ strains.txt restricts the scan to those strains (GeneNetwork names), so sources 
 """
 import bisect, glob, json, math, os, subprocess, sys
 from collections import defaultdict
+import builtins as _b, gzip as _gz
+open = lambda p, m="r", **k: _gz.open(p, m if "b" in m else m.replace("r", "rt").replace("w", "wt"), **k) if str(p).endswith(".gz") else _b.open(p, m, **k)   # .gz read and written transparently
 
 SRC, MK, EXPR, TRAITS, OUT, MODE = sys.argv[1:7]
 ONLY = None if len(sys.argv) <= 7 or sys.argv[7] == "-" else {l.strip() for l in open(sys.argv[7][1:])} if sys.argv[7].startswith("@") else set(sys.argv[7].split(","))

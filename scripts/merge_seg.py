@@ -6,6 +6,8 @@ Usage: merge_seg.py <rule> <A=dir:src:method> <B=dir:src:method> <out_dir> <out_
 """
 import bisect, csv, glob, os, sys
 from collections import defaultdict
+import builtins as _b, gzip as _gz
+open = lambda p, m="r", **k: _gz.open(p, m if "b" in m else m.replace("r", "rt").replace("w", "wt"), **k) if str(p).endswith(".gz") else _b.open(p, m, **k)   # .gz read and written transparently
 RULE, SA, SB, OD, OS, OM = sys.argv[1:7]
 LOG = sys.argv[7] if len(sys.argv) > 7 else None
 if RULE not in ("consensus", "fill", "inside") or (RULE == "inside") != bool(LOG):

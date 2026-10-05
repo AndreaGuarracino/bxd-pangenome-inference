@@ -8,6 +8,8 @@ of a scan, so the DNA calls the scan used).
 Usage: identify.py <expr.txt> <genotypes> <best.tsv> <logp,...> <min_diff,...> <out.tsv>
 """
 import statistics as st, sys
+import builtins as _b, gzip as _gz
+open = lambda p, m="r", **k: _gz.open(p, m if "b" in m else m.replace("r", "rt").replace("w", "wt"), **k) if str(p).endswith(".gz") else _b.open(p, m, **k)   # .gz read and written transparently
 
 EXPR, GSRC, BEST, PS, DS, OUT = sys.argv[1:7]
 PS = [float(x) for x in PS.split(",")]

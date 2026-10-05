@@ -5,6 +5,8 @@ proposal: B or D when expression sits on that side (< 0.25 or > 0.75) and no seq
 Usage: hcalls.py <explore.json> <min_logp> <min_diff> <out.tsv>
 """
 import json, statistics as st, sys
+import builtins as _b, gzip as _gz
+open = lambda p, m="r", **k: _gz.open(p, m if "b" in m else m.replace("r", "rt").replace("w", "wt"), **k) if str(p).endswith(".gz") else _b.open(p, m, **k)   # .gz read and written transparently
 J, P, DF, OUT = sys.argv[1], float(sys.argv[2]), float(sys.argv[3]), sys.argv[4]
 C = json.load(open(J))
 S, gi = C["samples"], C["sources"].index("GeneNetwork")

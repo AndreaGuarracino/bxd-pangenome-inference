@@ -4,6 +4,8 @@ Usage: fig_region.py <expr.txt> <truth.geno> <traits.json> <best_dir> <seg_root>
 """
 import glob, json, os, statistics as st, sys
 import matplotlib
+import builtins as _b, gzip as _gz
+open = lambda p, m="r", **k: _gz.open(p, m if "b" in m else m.replace("r", "rt").replace("w", "wt"), **k) if str(p).endswith(".gz") else _b.open(p, m, **k)   # .gz read and written transparently
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 

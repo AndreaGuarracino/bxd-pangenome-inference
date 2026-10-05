@@ -11,6 +11,8 @@ Usage: tracts.py <expr.txt> <bimbam_dir> <best.tsv> <traits.json> <min_logp> <mi
 """
 import json, statistics as st, sys
 from collections import defaultdict
+import builtins as _b, gzip as _gz
+open = lambda p, m="r", **k: _gz.open(p, m if "b" in m else m.replace("r", "rt").replace("w", "wt"), **k) if str(p).endswith(".gz") else _b.open(p, m, **k)   # .gz read and written transparently
 
 EXPR, BIM, BEST, TRAITS, P, DF, N, FR, GAP, REC, EXC, OUT = sys.argv[1:13]
 P, DF, N, FR, GAP, REC = float(P), float(DF), int(N), float(FR), float(GAP), int(REC)

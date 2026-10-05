@@ -8,6 +8,8 @@ Usage: rna_calls.py <rna_runs.tsv> <founder.vcf.gz> <counts_dir> <win_bp> <min_r
 """
 import csv, gzip, os, sys
 from collections import defaultdict
+import builtins as _b, gzip as _gz
+open = lambda p, m="r", **k: _gz.open(p, m if "b" in m else m.replace("r", "rt").replace("w", "wt"), **k) if str(p).endswith(".gz") else _b.open(p, m, **k)   # .gz read and written transparently
 RUNS, VCF, CD, WIN, MIN, MAXF, OD = sys.argv[1], sys.argv[2], sys.argv[3], int(sys.argv[4]), int(sys.argv[5]), float(sys.argv[6]), sys.argv[7]
 os.makedirs(OD, exist_ok=True)
 alt = {}

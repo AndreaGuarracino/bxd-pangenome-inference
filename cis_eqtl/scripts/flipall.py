@@ -4,6 +4,8 @@ The 74 flipped copies of the peak marker go to GEMMA as extra SNP rows beside th
 Usage: flipall.py <scan_dir> <expr.txt> <best.tsv> <min_logp> <out.tsv>
 """
 import math, os, subprocess, sys, tempfile
+import builtins as _b, gzip as _gz
+open = lambda p, m="r", **k: _gz.open(p, m if "b" in m else m.replace("r", "rt").replace("w", "wt"), **k) if str(p).endswith(".gz") else _b.open(p, m, **k)   # .gz read and written transparently
 
 D, EXPR, BEST, MIN, OUT = sys.argv[1], sys.argv[2], sys.argv[3], float(sys.argv[4]), sys.argv[5]
 GEMMA = "/lustre/isaac24/proj/UTHSC0007/guarracino/condatools/gemma/0.98.5/bin/gemma"
