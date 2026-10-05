@@ -7,13 +7,15 @@ holdout DNA (BC-BXD, never used to choose). Datasets in EXCLUDE are left out (th
 Independence: per dataset pair, over strain x locus where both vote and the tuning DNA calls B or D (base thresholds),
 observed co-errors (both against DNA) divided by expected (n x error rate A x error rate B).
 Grids are comma lists; combinations run in parallel (THREADS processes).
-Usage: sweep.py <votes.tsv.gz> <tune=dir:src:method> <holdout=dir:src:method> <exclude,list|-> <merge_mb> <logps> <seps> <ks> <threads> <out_prefix>
+each:<prefix> instead of the exclude list adds every dataset with that prefix alone to the others (first cut only).
+Usage: sweep.py <votes.tsv.gz> <tune=dir:src:method> <holdout=dir:src:method> <exclude,list|-|each:prefix> <merge_mb> <logps> <seps> <ks> <threads> <out_prefix>
 """
 import bisect, csv, glob, gzip, itertools, multiprocessing as mp, os, sys
 from collections import defaultdict
 VOTES, TUNE, HOLD, EXCL, MERGE, LPS, SEPS, KS, THREADS, OUT = sys.argv[1:11]
 LPS, SEPS, KS = [[float(x) for x in a.split(",")] for a in (LPS, SEPS, KS)]
-EXCL, MERGE = set(EXCL.split(",")) - {"-"}, float(MERGE) * 1e6
+EACH = EXCL[5:] if EXCL.startswith("each:") else None           # each:<prefix>: add each prefixed dataset alone to the rest
+EXCL, MERGE = (set() if EACH else set(EXCL.split(",")) - {"-"}), float(MERGE) * 1e6
 
 
 def seg_load(spec):
@@ -54,9 +56,9 @@ if not V:
     sys.exit("FATAL: no votes")
 
 
-def loci(lp, sep):
+def loci(lp, sep, VV=None):
     by = defaultdict(list)
-    for v in V:
+    for v in (V if VV is None else VV):
         if v[5] >= lp and v[6] >= sep:
             by[(v[0], v[1])].append(v)
     out = []
@@ -72,9 +74,9 @@ def loci(lp, sep):
     return out
 
 
-def rows(cut):
+def rows(cut, VV=None):
     lp, sep = cut
-    G, out = loci(lp, sep), []
+    G, out = loci(lp, sep, VV), []
     for k in KS:
         n = tn = te = hn = he = 0
         for q, c, g in G:
@@ -91,6 +93,19 @@ def rows(cut):
     return out
 
 
+if EACH:
+    xs = sorted({v[3] for v in V if v[3].startswith(EACH)})
+    base = [v for v in V if not v[3].startswith(EACH)]
+    one = lambda x: rows((LPS[0], SEPS[0]), base + [v for v in V if v[3] == x])
+    with mp.get_context("fork").Pool(int(THREADS)) as pool:
+        res = [rows((LPS[0], SEPS[0]), base)] + pool.map(one, xs, chunksize=1)
+    o = open(f"{OUT}.each.tsv", "w")
+    o.write("added\tmin_logp\tmin_sep_sd\tmin_datasets\tconfident\ttune_compared\ttune_against\ttune_rate\thold_compared\thold_against\thold_rate\n")
+    for x, r in zip(["none"] + xs, res):
+        o.writelines(f"{x}\t{line}" for line in r)
+    o.close()
+    print(f"datasets added one at a time: {len(xs)}", file=sys.stderr)
+    sys.exit(0)
 cuts = [(lp, sep) for lp in LPS for sep in SEPS]
 with mp.get_context("fork").Pool(int(THREADS)) as pool:
     res = pool.map(rows, cuts, chunksize=1)
