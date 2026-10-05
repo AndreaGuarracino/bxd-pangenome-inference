@@ -41,12 +41,12 @@ fq=(*.fastq.gz)
 [ $layout = PAIRED ] && ls *_1.fastq.gz >/dev/null 2>&1 && fq=(*_1.fastq.gz *_2.fastq.gz)
 echo "reads: ${fq[*]}"
 STAR --runThreadN $SLURM_CPUS_PER_TASK --genomeDir $IDX --readFilesCommand zcat --readFilesIn ${fq[@]} \
-  --outSAMtype BAM SortedByCoordinate --limitBAMsortRAM 8000000000 --outSAMattributes NH HI nM --outFileNamePrefix $W/
+  --outSAMtype BAM Unsorted --outSAMattributes NH HI nM --outFileNamePrefix $W/      # STAR's own sort broke SRR12000515 twice
 grep -E "Number of input reads|Uniquely mapped reads %" Log.final.out
-samtools quickcheck Aligned.sortedByCoord.out.bam || { echo "FATAL: $run STAR BAM fails quickcheck, FASTQ kept"; exit 1; }
+samtools sort -@ $SLURM_CPUS_PER_TASK -m 2G -o Aligned.sortedByCoord.out.bam Aligned.out.bam && rm Aligned.out.bam
+samtools index -@ 4 Aligned.sortedByCoord.out.bam || { echo "FATAL: $run BAM cannot be indexed, FASTQ kept"; exit 1; }   # reads every block
 rm -f *.fastq.gz
 cp Log.final.out $OD/$run.star.log
-samtools index -@ 4 Aligned.sortedByCoord.out.bam
 # unique reads only (STAR MAPQ 255)
 bcftools mpileup -f $FA -T $SITES -q 255 -Q 20 -d 100000 -a AD -Ou Aligned.sortedByCoord.out.bam \
   | bcftools query -i 'INFO/DP > 0' -f '%CHROM\t%POS\t%REF\t%ALT[\t%AD]\n' | $BGZIP -l 9 > $OD/$run.counts.tmp.gz
