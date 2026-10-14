@@ -522,7 +522,7 @@ function casesInit() {
       go.push(() => { tabB("cis").click(); labPick(s, d, false); cisCase(s, x); });
       return `<button data-c="${go.length - 1}" data-s="${s}">${s}, ${p.sym}, chr${p.chr} ${p.mb} Mb</button><div class="why">${s} expresses ${p.sym} like a ${call(p.e[q])} strain; GeneNetwork says ${p.g[0][q]}. ${caseWhy(r)}</div>`; }
     const r = lab(s, x); if (!r) { console.error("label case missing", s, x); return ""; }
-    go.push(() => { tabB("cis").click(); cisStrain(s); labPick(s, x, true); });
+    go.push(() => { tabB("cis").click(); cisStrain(s); labPick(s, x, false); });
     return `<button data-c="${go.length - 1}" data-s="${s}">${s} in ${x}</button><div class="why">${caseWhy(r)}</div>`; }).join("")).join("");
   // every case also pins the strain in the Genotypes tab
   box.onclick = e => { const b = e.target.closest("button[data-c]"); if (!b) return; box.querySelectorAll("button").forEach(x => x.setAttribute("aria-pressed", x === b));
@@ -766,13 +766,13 @@ function cisInit() {
     if (!$("chbox").hidden) $("chcalls").innerHTML = "<thead><tr><th>strain</th><th>chr</th><th>Mb</th><th>gene</th><th>-logP</th><th>position</th><th>our sources</th><th>proposal</th></tr></thead><tbody>" +
       C.hcalls.filter(h => st.all || seq[C.samples.indexOf(h.strain)]).map(h => `<tr data-q="${C.samples.indexOf(h.strain)}" data-p="${h.probe}" data-c="${h.chr}"><td>${h.strain}</td><td>${h.chr}</td><td>${(+h.gene_mb).toFixed(3)}</td><td>${h.gene}</td><td>${h.logp}</td><td>${(+h.position).toFixed(2)}</td><td>${h.ours}</td><td>${h.proposal}</td></tr>`).join("") + "</tbody>";
   }
-  function openRow(q, k, c) { st.chr = c in off ? c : ""; $("cchr").value = st.chr; st.q = q; $("cstr").value = q; strain(); idTable(); pickGene(k); $("cardh").scrollIntoView({ behavior: "smooth", block: "start" }); }
+  function openRow(q, k, c, still) { st.chr = c in off ? c : ""; $("cchr").value = st.chr; st.q = q; $("cstr").value = q; strain(); idTable(); pickGene(k); if (!still) $("cardh").scrollIntoView({ behavior: "smooth", block: "start" }); }
   $("cprop").addEventListener("click", e => { const tr = e.target.closest("tr[data-q]"); if (!tr) return;
     const ks = (symK[tr.dataset.g] || []).filter(k => C.probes[k].lp[st.s] != null).sort((a, b) => C.probes[b].lp[st.s] - C.probes[a].lp[st.s]);
     if (!ks.length) { console.error("no probe set for gene", tr.dataset.g); return; } openRow(+tr.dataset.q, ks[0], tr.dataset.c); });
   cisCase = (name, id) => { const q = C.samples.indexOf(name), k = C.probes.findIndex(p => p.id === id); if (q < 0 || k < 0) { console.error("case not found", name, id); return; }
     if (!vis(q) || !visk(k)) { $("call").checked = true; $("call").onchange({ target: $("call") }); }
-    openRow(q, k, C.probes[k].chr); };
+    openRow(q, k, C.probes[k].chr, true); };
   cisStrain = name => { const q = C.samples.indexOf(name); if (q < 0) { console.warn("strain not in the spleen data", name); return; }
     if (!vis(q)) { $("call").checked = true; $("call").onchange({ target: $("call") }); } pickStrain(q, false); };
   $("chcalls").addEventListener("click", e => { const tr = e.target.closest("tr[data-q]"); if (!tr) return; const k = C.probes.findIndex(p => p.id === tr.dataset.p); if (k >= 0) openRow(+tr.dataset.q, k, tr.dataset.c); });
