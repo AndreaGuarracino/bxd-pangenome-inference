@@ -172,7 +172,7 @@ D.arms.forEach(A => A.mism = A.mism.map(L => { let j = 0; return L.map(d => D.mk
 const css = getComputedStyle(document.documentElement);
 const COL = ["B","D","H"].map(k => css.getPropertyValue("--"+k).trim());
 const UNK = css.getPropertyValue("--U").trim(), XC = css.getPropertyValue("--X").trim();
-const INK = css.getPropertyValue("--ink").trim(), INK2 = css.getPropertyValue("--ink2").trim(), LINE = css.getPropertyValue("--line").trim();
+const PANEL = css.getPropertyValue("--panel").trim(), INK = css.getPropertyValue("--ink").trim(), INK2 = css.getPropertyValue("--ink2").trim(), LINE = css.getPropertyValue("--line").trim();
 const GEN = D.chroms.reduce((s, c) => s + c[1], 0);
 const LW = 100, TOP = 22, RH = 5, EPX = 80, EPW = 12;
 const EPK = ["1","1.5","2","3","4","5","6"], EPC = Object.fromEntries(EPK.map((k, i) => [k, ["#d3d0e6","#c3bfdd","#b1acd4","#9e9ac8","#807dba","#6a51a3","#4a1486"][i]]));
@@ -209,7 +209,7 @@ const NAME = {"k-mer, MC": "MC mhaESC", "k-mer, MC v2": "MC mhaESC fixed", "k-me
   "node coverage": "nodes mhaESC", "node coverage v2": "nodes mhaESC fixed", "GATK, alignment": "GATK"};
 const nm = l => NAME[l] || l;   // internal label -> shown name
 const tipOf = t => TIP[t] || TIP[Object.keys(TIP).find(k => t.endsWith(k) || t.startsWith(k))] || "";
-let arm = 0, v0 = 0, v1 = GEN, order = [], hi = -1, drag = null;
+let arm = 0, v0 = 0, v1 = GEN, order = [], hi = -1, drag = null, pin = -1;   // pin: selected strain index
 const cv = document.getElementById("cv"), cx = cv.getContext("2d"), tip = document.getElementById("tip");
 
 function btn(parent, text, on) { const b = document.createElement("button"); b.textContent = text; b.onclick = on; parent.appendChild(b); return b; }
@@ -278,11 +278,13 @@ function draw() {
       cx.fillStyle = XC;
       for (const p of A.mism[i]) if (p >= v0 && p <= v1) cx.fillRect(X(p, W) - 0.75, y, 1.5, RH - 1);
     }
-    if (r === hi) { cx.strokeStyle = INK; cx.lineWidth = 1; cx.strokeRect(x0 - .5, y - .5, x1 - x0 + 1, RH); }
+    if (r === hi || i === pin) { cx.strokeStyle = INK; cx.lineWidth = i === pin ? 2 : 1; cx.strokeRect(x0 - .5, y - .5, x1 - x0 + 1, RH); }
   });
   cx.font = '10px "IBM Plex Mono", monospace'; cx.textBaseline = "middle";
   const step = Math.max(1, Math.ceil(9 / RH));
-  order.forEach((i, r) => { if (r % step === 0 || r === hi) { cx.fillStyle = r === hi ? INK : INK2; cx.fillText(D.strains[i].name, 4, TOP + r * RH + RH / 2); } });
+  order.forEach((i, r) => { if (i !== pin && (r % step === 0 || r === hi)) { cx.fillStyle = r === hi ? INK : INK2; cx.fillText(D.strains[i].name, 4, TOP + r * RH + RH / 2); } });
+  const pr = order.indexOf(pin);
+  if (pr >= 0) { const y = TOP + pr * RH + RH / 2; cx.fillStyle = PANEL; cx.fillRect(0, y - 6, EPX - 2, 12); cx.fillStyle = INK; cx.font = '600 10px "IBM Plex Mono", monospace'; cx.fillText(D.strains[pin].name, 4, y); cx.font = '10px "IBM Plex Mono", monospace'; }
   order.forEach((i, r) => { cx.fillStyle = EPC[D.strains[i].epoch] || "#ffffff"; cx.fillRect(EPX, TOP + r * RH, EPW, RH - 1); });
   order.forEach((i, r) => { if (!A.segs[i].length) { cx.fillStyle = INK2; cx.font = '10px "IBM Plex Sans", sans-serif'; cx.fillText("not genotyped in " + nm(A.label), LW + 6, TOP + r * RH + RH / 2); cx.font = '10px "IBM Plex Mono", monospace'; } });
   cx.textBaseline = "alphabetic"; cx.font = '11px "IBM Plex Mono", monospace';
@@ -305,6 +307,9 @@ function where(g) { for (const c of D.chroms) if (g >= c[2] && g < c[2] + c[1]) 
 cv.addEventListener("mousemove", e => {
   const p = at(e);
   if (drag) { drag.b = p.x; draw(); return; }
+  const onName = p.x < EPX && p.row >= 0 && p.row < order.length;
+  cv.style.cursor = onName ? "pointer" : "";
+  if (onName) { tip.hidden = true; if (hi !== p.row) { hi = p.row; draw(); } return; }
   if (p.row < 0 || p.row >= order.length || p.x < LW) { tip.hidden = true; if (hi !== -1) { hi = -1; draw(); } return; }
   const i = order[p.row], s = D.strains[i], A = D.arms[arm], G = D.arms[D.arms.length - 1];
   if (hi !== p.row) { hi = p.row; draw(); }
@@ -313,7 +318,7 @@ cv.addEventListener("mousemove", e => {
   tip.hidden = false; tip.style.left = Math.min(e.clientX + 14, innerWidth - 300) + "px"; tip.style.top = (e.clientY + 14) + "px";
 });
 cv.addEventListener("mouseleave", () => { tip.hidden = true; hi = -1; drag = null; draw(); });
-cv.addEventListener("mousedown", e => { drag = { a: at(e).x, b: null }; });
+cv.addEventListener("mousedown", e => { const p = at(e); if (p.x < EPX) { if (p.row >= 0 && p.row < order.length) { pin = pin === order[p.row] ? -1 : order[p.row]; draw(); } return; } drag = { a: p.x, b: null }; });
 addEventListener("mouseup", e => {
   if (!drag) return;
   const d = drag; drag = null;
@@ -329,7 +334,7 @@ document.getElementById("dir").onclick = () => { dir = -dir; resort(); };
 document.getElementById("mm").onchange = draw;
 document.getElementById("find").oninput = e => {
   const q = e.target.value.trim().toLowerCase(), r = order.findIndex(i => D.strains[i].name.toLowerCase() === q);
-  hi = r; draw(); if (r >= 0) document.getElementById("wrap").scrollIntoView({ block: "nearest" });
+  hi = r; if (r >= 0) pin = order[r]; draw(); if (r >= 0) document.getElementById("wrap").scrollIntoView({ block: "nearest" });
 };
 addEventListener("resize", draw);
 sync();
@@ -365,7 +370,7 @@ function table() {
 document.getElementById("st").addEventListener("click", e => {
   const th = e.target.closest("th"), tr = e.target.closest("tr[data-i]");
   if (th) { const k = +th.dataset.k; sd = k === sk ? -sd : 1; sk = k; table(); }
-  else if (tr) { hi = order.indexOf(+tr.dataset.i); draw(); document.getElementById("wrap").scrollIntoView({ behavior: "smooth", block: "start" }); }
+  else if (tr) { pin = +tr.dataset.i; hi = order.indexOf(pin); draw(); document.getElementById("wrap").scrollIntoView({ behavior: "smooth", block: "start" }); }
 });
 table();
 (async () => {
