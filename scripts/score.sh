@@ -3,7 +3,7 @@
 # Usage: sbatch --array=... -c 4 --mem=4G score.sh <samples> <kff_dir> <out.tsv, %s = sample> <graph_prefix>...
 # A prefix P needs P.hapl and P.gbz; chains in chrN/ get a chrN_ prefix.
 set -euo pipefail
-VG=/lustre/isaac24/proj/UTHSC0007/guarracino/tools/vg-1.76.1-SUBCHAIN-SCORE/vg
+VG=${VG:-/lustre/isaac24/proj/UTHSC0007/guarracino/tools/vg-1.76.1-SUBCHAIN-SCORE/vg}
 kmc=/lustre/isaac24/proj/UTHSC0007/guarracino/t2t-mouse/vg-haplotypes/kmc
 # B founder: EMIT=REF,B,D and the matching whole-genome k-mer sets (default B = mhaESC)
 EMIT=${EMIT:-mm10,mhaESC,DBA2J} RK=${RK:-$kmc/R.mm10.kff} BK=${BK:-$kmc/B.kff}
