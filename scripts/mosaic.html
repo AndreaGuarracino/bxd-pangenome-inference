@@ -19,6 +19,8 @@ select,input{font:inherit;font-size:13px;border:1px solid var(--line);border-rad
 .legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:12.5px;color:var(--ink2)}
 #cases:not([hidden]){margin:8px 0;display:flex;flex-wrap:wrap;gap:6px;align-items:center}
 #cases button{font-size:12px;text-align:left;line-height:1.3}
+#cases .why{font-size:11.5px;color:var(--ink2);line-height:1.35;margin:0 0 6px 2px}
+#cases .lab{margin-top:6px}
 @media (min-width:1200px){body.hascases{padding-right:262px}#cases:not([hidden]){position:fixed;right:12px;top:64px;width:238px;flex-direction:column;align-items:stretch;flex-wrap:nowrap;max-height:calc(100vh - 80px);overflow:auto;margin:0}}
 .legend .key{width:68px;text-align:right;color:var(--ink);font-weight:600}
 .sw{display:inline-block;width:14px;height:10px;border-radius:2px;margin-right:5px;vertical-align:-1px;border:1px solid rgba(0,0,0,.08)}
@@ -99,7 +101,7 @@ tr.sel{background:#e3ebf5}
 <section id="cis" role="tabpanel" hidden>
 <div id="lbox" hidden>
 <h2 style="margin-top:12px">Sample labels</h2>
-<p class="note">Each expression dataset calls B or D for every sample at its strong cis genes (one vote per gene). Most samples fit their own GeneNetwork strain best. Listed here: the samples that another GeneNetwork strain fits better. When that strain fits almost perfectly, the label is wrong and GeneNetwork is right: its genotype of the real strain matches. Rows: the expression votes, then GeneNetwork for the label, the sequenced DNA of the label (GATK), and GeneNetwork for the strain that fits best. An orange mark under a row: that row disagrees with the expression.</p>
+<p class="note">Each expression sample is genotyped from its strong cis genes (one vote per gene) and compared with every GeneNetwork strain. Listed: samples that another strain fits better than their own label. Orange marks: disagreement with the expression.</p>
 <div class="bar"><label class="lab" for="lpair">Sample</label><select id="lpair"></select></div>
 <p class="note" id="lstats"></p>
 <div class="wrap"><canvas id="lcv"></canvas></div>
@@ -135,6 +137,7 @@ tr.sel{background:#e3ebf5}
 </div>
 <div class="bar" style="margin-top:14px"><span class="lab" id="cnbh" style="text-transform:none;font-size:13px;color:var(--ink);font-weight:600;letter-spacing:0">Around the gene</span><select id="cwin"><option value="0.01">10 kb each side</option><option value="0.1">100 kb each side</option><option value="1">1 Mb each side</option><option value="5">5 Mb each side</option><option value="10" selected>10 Mb each side</option><option value="25">25 Mb each side</option></select><span class="note" style="margin:0">Rows: the selected strain's segments in each source; its expression call and its DNA k-mer call at every cis gene shown; dashed line: the selected gene. Outlined dot: expression disagrees with the selected source.</span></div>
 <div class="wrap"><canvas id="cnb"></canvas></div>
+<details id="cmore"><summary class="lab" style="cursor:pointer;margin-top:16px">More tables: non-segregating regions, proposed corrections, strain, sample identity, tracts</summary>
 <h2 id="cmonoh">Non-segregating regions</h2>
 <p class="note">Regions where the selected source calls the same genotype in at least 95% of strains while GeneNetwork splits them (20-80% D): impossible in a RIL panel, so a systematic error of the source, not of one strain. DNA recalibrated: the strains split into two clusters by their own B-minus-D k-mer score, without GeneNetwork; agreement with GeneNetwork is a check. Expression votes: GeneNetwork-vs-source disagreement runs nearby where the strain's spleen expression sides with one of them. In v2 these regions take the DNA recalibrated call, or U when the DNA cannot resolve them.</p>
 <div class="tbl scroll"><table id="cmono"></table></div>
@@ -153,6 +156,7 @@ tr.sel{background:#e3ebf5}
 <h2>Tracts</h2>
 <p class="note">Runs of at least 3 genes, one direction, gaps of 5 Mb or less, at least 80% disagreeing (-logP 10, gap 0.5, k-mer MC genotypes). DNA: B and D founder k-mers found in the strain's own reads over the tract. "animals differ": DNA matches the genotype, so the spleen animals differ from the sequenced animal there. "complex": tracts in 3 or more strains at the same place.</p>
 <div class="tbl scroll"><table id="ctr"></table></div>
+</details>
 </section>
 <section id="tcorr" role="tabpanel" hidden>
 <h2 style="margin-top:12px">Corrections, one by one</h2>
@@ -446,8 +450,8 @@ function cisOutliers(C, S, s, k, diff) { const p = C.probes[k], g = p.g[s], o = 
 let cisRedraw = () => {}, corrRedraw = () => {};
 // Sample labels: expression votes against GeneNetwork
 let labDraw = () => {}, labPick = null, cisCase = null;
-if (D.lab && D.lab.length) {
-  const $ = id => document.getElementById(id), L = D.lab.slice().sort((x, y) => y.ba - x.ba), cv = $("lcv"), cx = cv.getContext("2d"), hits = [];
+if (D.lab && D.lab.pairs.length) {
+  const $ = id => document.getElementById(id), L = D.lab.pairs.slice().sort((x, y) => y.ba - x.ba), cv = $("lcv"), cx = cv.getContext("2d"), hits = [];
   const offc = Object.fromEntries(D.chroms.map(c => [c[0].slice(3), c[2]])), G = D.arms.find(a => a.label === "GATK, alignment"), GI = { B: 0, D: 1, H: 2 };
   const dna = (s, c, mb) => { const i = D.strains.findIndex(z => z.name === s); if (!G || i < 0) return null; const g = offc[c] + mb * 1000, sg = G.segs[i];
     for (let j = 0; j < sg.length; j += 3) if (sg[j] <= g && g <= sg[j + 1]) return ["B", "D", "H"][sg[j + 2]]; return "U"; };
@@ -501,15 +505,25 @@ else {
 }
 if (t0 === "tgeno") tabB("tgeno").click();
 // Preset cases, right-hand panel
-const CASES = [["Spleen: expression against genotype", [["BXD65b", "10421524", "Found by Rob Williams, call of 2026-10-02"], ["BXD65b", "10360398"], ["BXD69", "10566326"], ["BXD93", "10425321"]]],
-  ["Sample labels: which strain is it?", [["BXD77", "UTHSC-BXD-Harv_Liv_TPM_log2_1019"], ["BXD68", "UTHSC-BXD-Harv_Liv_TPM_log2_1019"], ["BXD36", "DoDCMMRPRetMoGene2_0515"], ["BXD65b", "UTHSC_SPL_RMA_1210"]]]];
+const CASES = [["Rob's case, spleen", [["BXD65b", "10421524", "UTHSC_SPL_RMA_1210"]]],
+  ["Swapped labels", [["BXD77", "UTHSC-BXD-Harv_Liv_TPM_log2_1019"], ["BXD68", "UTHSC-BXD-Harv_Liv_TPM_log2_1019"], ["BXD36", "DoDCMMRPRetMoGene2_0515"]]]];
+// One line of evidence per case; swap when best fits like a typical sample
+function caseWhy(r) {
+  const m = D.lab.median[r.d], base = `Expression fits its label ${r.s} at ${r.own.toFixed(4)} (median sample of this dataset ${m.toFixed(4)})`;
+  return r.ba >= m - 0.1 ? `${base} and GeneNetwork ${r.best} at ${r.ba.toFixed(4)}: the label is wrong, GeneNetwork is right.`
+    : `${base}, and no GeneNetwork strain above ${r.ba.toFixed(4)}: a different mouse, not a GeneNetwork error.`;
+}
 function casesInit() {
   const box = document.getElementById("cases"), go = [];
-  box.innerHTML = CASES.map(([h, L], g) => `<div class="lab">${h}</div>` + L.map(([s, x, t]) => {
-    if (g === 0) { const p = C.probes.find(z => z.id === x); if (!p) { console.error("case probe missing", x); return ""; }
-      go.push(() => { tabB("cis").click(); cisCase(s, x); }); return `<button data-c="${go.length - 1}" title="${t || "Open the spleen explorer on this strain and gene."}">${s}, ${p.sym}, chr${p.chr} ${p.mb} Mb</button>`; }
-    const r = (D.lab || []).find(z => z.s === s && z.d === x); if (!r) { console.error("label case missing", s, x); return ""; }
-    go.push(() => { tabB("cis").click(); labPick(s, x); }); return `<button data-c="${go.length - 1}" title="Expression of the sample labelled ${s} in ${x}, against every GeneNetwork strain.">${s} in ${x}: fits ${r.best} ${r.ba.toFixed(4)}, own ${r.own.toFixed(4)}</button>`; }).join("")).join("");
+  const lab = (s, d) => (D.lab ? D.lab.pairs : []).find(z => z.s === s && z.d === d);
+  box.innerHTML = CASES.map(([h, L], g) => `<div class="lab">${h}</div>` + L.map(([s, x, d]) => {
+    if (g === 0) { const p = C.probes.find(z => z.id === x), r = lab(s, d), q = C.samples.indexOf(s); if (!p || !r || q < 0) { console.error("case missing", s, x, d); return ""; }
+      const call = v => Math.abs(v - p.par[0]) < Math.abs(v - p.par[1]) ? "B" : "D";
+      go.push(() => { tabB("cis").click(); cisCase(s, x); });
+      return `<button data-c="${go.length - 1}">${s}, ${p.sym}, chr${p.chr} ${p.mb} Mb</button><div class="why">${s} expresses ${p.sym} like a ${call(p.e[q])} strain; GeneNetwork says ${p.g[0][q]}. ${caseWhy(r)}</div>`; }
+    const r = lab(s, x); if (!r) { console.error("label case missing", s, x); return ""; }
+    go.push(() => { tabB("cis").click(); labPick(s, x); });
+    return `<button data-c="${go.length - 1}">${s} in ${x}</button><div class="why">${caseWhy(r)}</div>`; }).join("")).join("");
   box.onclick = e => { const b = e.target.closest("button[data-c]"); if (b) go[+b.dataset.c](); };
   box.hidden = false; document.body.classList.add("hascases");
   const m = location.hash.match(/^#case=(\d+)$/); if (m && go[+m[1]]) setTimeout(go[+m[1]], 0);   // link to one case: #case=<n>
