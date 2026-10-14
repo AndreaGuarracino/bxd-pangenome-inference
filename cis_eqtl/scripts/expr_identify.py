@@ -1,6 +1,6 @@
 """Which GeneNetwork strain is each expression sample? Its cis-eQTL B/D votes against every strain.
 
-Per (strain, dataset) with >= 20 votes in the loci file: agreement with each GeneNetwork column at the nearest marker.
+Per (strain, dataset) with >= 20 votes in the loci file: agreement with each GeneNetwork column at the nearest marker, over the votes where that column is B or D.
 Verdict as in seg_identify.py: OK when the label is within 0.002 of best; SWAP when >= 0.05 below best; else UNCLEAR.
 Usage: expr_identify.py <truth.geno> <loci.tsv.gz> <out.tsv> [<out.json>]
 out.json: median own agreement per dataset, and the votes of every pair not OK with GeneNetwork of the label and of the best strain.
@@ -37,7 +37,7 @@ out, js, n, ownd = [], [], defaultdict(int), defaultdict(list)
 for (s, d), L in sorted(V.items()):
     if len(L) < 20:
         continue
-    ag = {j: sum(x[0][j] == x[1] for x in L) / len(L) for j in keep}
+    ag = {j: sum(x[0][j] == x[1] for x in L) / max(1, sum(x[0][j] in "BD" for x in L)) for j in keep}   # over votes the strain calls B or D
     b1, b2 = sorted(ag, key=ag.get, reverse=True)[:2]
     own = ag[cols.index(s)]
     ownd[d].append(own)

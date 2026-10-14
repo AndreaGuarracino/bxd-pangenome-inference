@@ -463,18 +463,21 @@ if (D.lab && D.lab.pairs.length) {
     const r = L[+$("lpair").value], V = r.votes.map(v => [...v, dna(r.s, v[0], v[1])]);
     const ag = k => { const u = V.filter(v => v[k] === "B" || v[k] === "D"); return [u.filter(v => v[k] === v[3]).length, u.length]; };
     const [g1, n1] = ag(4), [g2, n2] = ag(6), [g3, n3] = ag(5);
-    $("lstats").innerHTML = `Sample labelled ${r.s} in ${r.d}: ${V.length} votes. Agrees with GeneNetwork ${r.s} at ${g1} of ${n1}, with the sequenced ${r.s} DNA (GATK) at ${n2 ? `${g2} of ${n2}` : "no vote (not sequenced)"}, with GeneNetwork ${r.best} at ${g3} of ${n3}.`;
+    $("lstats").textContent = `Sample labelled ${r.s} in ${r.d}: ${V.length} genes. Right of each name: the fraction of genes where that row agrees with the expression (row 1).`;
     const rows = [["expression, " + r.s + " label", 3, `What this sample's expression says, one line per gene with a strong cis-eQTL: blue = the gene behaves like in B strains, red = like in D strains.`],
       ["GeneNetwork " + r.s, 4, `GeneNetwork's genotype of ${r.s} at the same genes. Orange below a line: it disagrees with the expression. Many orange marks: the sample does not look like ${r.s}.`],
       ["DNA " + r.s + " (GATK)", 6, `The genotype read from the sequenced DNA of ${r.s}. When it agrees with GeneNetwork and not with the expression, GeneNetwork is right and the sample is not ${r.s}.`],
-      ["GeneNetwork " + r.best, 5, `GeneNetwork's genotype of ${r.best}, the strain that matches this sample best. Few orange marks: the sample is ${r.best}.`]];
-    const W = Math.max(cv.parentElement.clientWidth, 360), dpr = devicePixelRatio || 1, LW = 170, RH = 26, H = 8 + rows.length * RH + 20, x = (c, mb) => LW + (offc[c] + mb * 1000) / GEN * (W - LW - 8);
+      ["GeneNetwork " + r.best, 5, `GeneNetwork's genotype of ${r.best}, the strain that matches this sample best. Few orange marks: the sample is ${r.best}. Agreement: genes where this row and the expression call the same parent, over genes both call.`]];
+    const W = Math.max(cv.parentElement.clientWidth, 360), dpr = devicePixelRatio || 1, LW = 280, RH = 26, H = 8 + rows.length * RH + 20, x = (c, mb) => LW + (offc[c] + mb * 1000) / GEN * (W - LW - 8);
     rowTips = rows.map((z, i) => [8 + i * RH, 8 + (i + 1) * RH, z[2]]); labLW = LW;
     cv.width = W * dpr; cv.height = H * dpr; cv.style.width = W + "px"; cv.style.height = H + "px";
     cx.setTransform(dpr, 0, 0, dpr, 0, 0); cx.clearRect(0, 0, W, H); hits.length = 0; cx.font = '11px "IBM Plex Sans", sans-serif'; cx.textBaseline = "middle";
     D.chroms.forEach((c, i) => { const u = LW + c[2] / GEN * (W - LW - 8), w = c[1] / GEN * (W - LW - 8); if (i % 2) { cx.fillStyle = "rgba(127,127,127,.08)"; cx.fillRect(u, 4, w, H - 22); }
       cx.fillStyle = INK2; cx.fillText(c[0].slice(3), u + w / 2 - 4, H - 8); });
+    const AG = { 4: [g1, n1], 6: [g2, n2], 5: [g3, n3] };
     rows.forEach(([nmR, k], i) => { const y = 8 + i * RH; cx.fillStyle = INK; cx.fillText(nmR, 4, y + 9);
+      const [g, n] = AG[k] || [], t = k === 3 ? "agreement" : n ? `${(g / n).toFixed(4)}  ${g}/${n}` : "no genes";
+      cx.save(); cx.font = '11px "IBM Plex Mono", monospace'; cx.textAlign = "right"; cx.fillStyle = k === 3 ? INK2 : INK; cx.fillText(t, LW - 10, y + 9); cx.restore();
       for (const v of V) { const px = x(v[0], v[1]), g = v[k]; cx.fillStyle = g in GI ? COL[GI[g]] : UNK; cx.fillRect(px - 0.6, y + 2, 1.6, 14);
         if (k !== 3 && (g === "B" || g === "D") && g !== v[3]) { cx.fillStyle = XC; cx.fillRect(px - 1.5, y + 18, 3, 5); } } });
     for (const v of V) hits.push([x(v[0], v[1]), `${v[2]}, chr${v[0]} ${v[1].toFixed(3)} Mb\nexpression says ${v[3]}\nGeneNetwork ${r.s}: ${v[4]}\nDNA ${r.s}: ${v[6] ?? "not sequenced"}\nGeneNetwork ${r.best}: ${v[5]}`]);
