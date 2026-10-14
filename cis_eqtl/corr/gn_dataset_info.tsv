@@ -1,0 +1,188 @@
+id	name	tissue	type	full_name	set	samples	sequenced	kept	votes
+7	HC_U_0304_R	Hematopoietic Cells mRNA	mRNA expression	GNF Stem Cells U74Av2 (Mar04) RMA	main	30	28	yes	60
+10	gn10	Eye mRNA	mRNA expression	Eye M430v2 No Mutant/Mutant (Aug12) RMA	main	59	54	yes	49501
+35	LV_G_0704_A	Liver mRNA	mRNA expression	UNC Agilent G4121A Liver Database (Jul04) AFE v6.1	main	37	32	yes	1224
+46	CB_M_1004_R	Cerebellum mRNA	mRNA expression	SJUT Cerebellum mRNA M430 (Oct04) RMA	main	29	24	no	1040
+56	CB_M_0305_R	Cerebellum mRNA	mRNA expression	SJUT Cerebellum mRNA M430 (Mar05) RMA	main	48	41	yes	10907
+69	SA_M2_0405_RC	Striatum mRNA	mRNA expression	HBP Rosen Striatum M430V2 (Apr05) RMA Clean	main	31	29	yes	4698
+72	GCB_M2_0505_R	Cerebellum mRNA	mRNA expression	GE-INIAAA Cerebellum mRNA M430v2 (May05) RMA	main	40	26	yes	1726
+82	BR_U_0805_R	Brain mRNA	mRNA expression	UTHSC Brain mRNA U74Av2 (Aug05) RMA	main	35	30	yes	0
+102	IBR_M_0106_R	Brain mRNA	mRNA expression	INIA Brain mRNA M430 (Jan06) RMA	main	43	35	yes	3629
+110	HC_M2_0606_R	Hippocampus mRNA	mRNA expression	Hippocampus Consortium M430v2 (Jun06) RMA	main	91	61	yes	47210
+115	MA_M2_0706_R	Kidney mRNA	mRNA expression	Mouse Kidney M430v2 (Jul06) RMA	main	66	49	yes	3962
+122	RTC_1106_R	T Cell (regulatory) mRNA	mRNA expression	HZI Treg M430v2 (Feb11) RMA	main	33	31	yes	1188
+123	BR_M2_1106_R	Brain mRNA	mRNA expression	UCHSC BXD Whole Brain M430 2.0 (Nov06) RMA	main	49	29	yes	690
+135	VCUSal_1206_R	Prefrontal Cortex mRNA	mRNA expression	VCU BXD PFC Sal M430 2.0 (Dec06) RMA	main	29	26	yes	1647
+144	UMCG_0907_Myeloid	Hematopoietic Cells mRNA	mRNA expression	UMCG Myeloid Cells ILM6v1.1 (Apr09) transformed	main	24	23	no	312
+285	UTHSC_Striatum_RankInv_1210	Striatum mRNA	mRNA expression	HQF BXD Striatum ILM6.1 (Dec10v2) RankInv	main	72	51	yes	22599
+155	VCUEtOH_1007_R	Nucleus Accumbens mRNA	mRNA expression	VCU BXD NAc EtOH M430 2.0 (Oct07) RMA	main	37	33	yes	4585
+156	VCUSalo_1007_R	Nucleus Accumbens mRNA	mRNA expression	VCU BXD NAc Sal M430 2.0 (Oct07) RMA	main	36	32	yes	5678
+282	HQFNeoc_1210_RankInv	Neocortex mRNA	mRNA expression	HQF BXD Neocortex ILM6v1.1 (Dec10) RankInv	main	69	48	yes	52810
+280	INIA_Amg_BLA_RMA_1110	Amygdala mRNA	mRNA expression	INIA Amygdala Affy MoGene 1.0 ST (Nov10) RMA	main	58	51	yes	13094
+281	INIA_Hyp_RMA_1110	Hypothalamus mRNA	mRNA expression	INIA Hypothalamus Affy MoGene 1.0 ST (Nov10)	main	50	44	yes	7870
+160	HZI_0408_R	Lung mRNA	mRNA expression	HZI Lung M430v2 (Apr08) RMA	main	57	45	yes	13268
+590	UTHSC_BXD_WB_RNASeqtrim1_1112	Brain mRNA	mRNA expression	UTHSC Mouse BXD Whole Brain RNA Sequence (Nov12) RPKM Trimmed 1.0	main	32	28	yes	84
+178	UCLA_BXD_CARTILAGE	Cartilage mRNA	mRNA expression	UCLA BXD Cartilage	main	14	13	no	0
+208	UCLA_BXDBXH_CARTILAGE_V2	Cartilage mRNA	mRNA expression	UCLA BXD and BXH Cartilage v2	main	26	14	no	0
+216	Illum_BXD_Spl_1108	Spleen mRNA	mRNA expression	UWA Illumina Spleen (Nov08) RSN*	main	29	25	yes	390
+217	Illum_BXD_Thy_1108	Thymus mRNA	mRNA expression	UWA Illumina Thymus (Nov08) RSN*	main	32	28	yes	580
+218	Illum_BXD_PBL_1108	Leucocytes mRNA	mRNA expression	UWA Illumina PBL (Nov08) RSN*	main	20	18	no	18
+227	IoP_SPL_RMA_0509	Spleen mRNA	mRNA expression	IoP Affy MOE 430v2 Spleen (May09) RMA	main	23	21	no	207
+228	VCUSal_0609_R	Ventral Tegmental Area mRNA	mRNA expression	VCU BXD VTA Sal M430 2.0 (Jun09) RMA	main	37	33	yes	3780
+291	UT_ILM_BXD_hipp_5T_1112	Hippocampus mRNA	mRNA expression	UTHSC Hippocampus Illumina v6.1 All Combined (Nov12) RankInv	main	45	41	yes	26671
+307	GenEx_BXD_liverEt_RMA_0211	Liver mRNA	mRNA expression	GenEx BXD EtOH Liver Affy M430 2.0 (Feb11) RMA Both Sexes	main	44	37	yes	11960
+260	UTK_BXDSpl_VST_0110	Spleen mRNA	mRNA expression	UTK Spleen ILM6.1 (Jan10) VST	main	38	37	yes	12464
+267	Illum_Retina_BXD_RankInv0410	Retina mRNA	mRNA expression	HEI Full Retina Illumina V6.2 (Apr10) RankInv	main	80	72	yes	71023
+283	UTHSC_SPL_RMA_1210	Spleen mRNA	mRNA expression	UTHSC Affy MoGene 1.0 ST Spleen (Dec10) RMA	main	103	74	yes	13630
+374	DevNeocortex_ILM6.2P3RInv_1111	unknown, no API record		BIDMC/UTHSC Dev Neocortex P3 ILMv6.2 (Nov11) RankInv	main			download failed	0
+319	RTHC_0211_R	T Cell (helper) mRNA	mRNA expression	HZI Thelp M430v2 (Feb11) RMA	main	31	29	yes	5084
+325	SUH_Liv_RMA_0611	Liver mRNA	mRNA expression	SUH BXD Liver CCl4-treated Affy Mouse Gene 1.0 ST (Jun11) RMA	main	33	28	yes	1290
+388	INIA_Adrenal_RMA_0612	Adrenal Gland mRNA	mRNA expression	INIA Adrenal Affy MoGene 1.0ST (Jun12) RMA	main	53	47	yes	4079
+389	INIA_PG_RMA_0612	Pituitary Gland mRNA	mRNA expression	INIA Pituitary Affy MoGene 1.0ST (Jun12) RMA	main	52	46	yes	13740
+360	BXD_GLA_0911	Eye mRNA	mRNA expression	Howell et al. 2011, DBA/2J Glaucoma Retina  M430 2.0 (Sep11) RMA	main	48	38	yes	0
+373	GSE16780_UCLA_ML0911	Liver mRNA	mRNA expression	GSE16780 UCLA Hybrid MDP Liver Affy HT M430A (Sep11) RMA	main	91	29	yes	3720
+376	DevStriatum_ILM6.2P3RInv_1111	unknown, no API record		BIDMC/UTHSC Dev Striatum P3 ILMv6.2 (Nov11) RankInv	main			download failed	0
+378	EPFLMouseMuscleRMA1211	Muscle mRNA	mRNA expression	EPFL/LISP BXD CD+HFD Muscle Affy Mouse Gene 1.0 ST (Dec11) RMA	main	42	38	yes	6076
+381	VUBXDMouseMidBrainQ0512	Midbrain mRNA	mRNA expression	VU BXD Midbrain Agilent SurePrint G3 Mouse GE (May12) Quantile	main	37	36	yes	80675
+386	B6D2ONCILM_0412	Retina mRNA	mRNA expression	HEI ONC Retina B6D2 (Apr12) RankInv	main	18	17	no	0
+424	HZI_LTCF_0313	Lung mRNA	mRNA expression	HZI Lung Time Course Flu PR8M (Mar13) Schughart*	main	14	12	no	0
+390	STJ_PLN_0912	Popliteal Lymph Node mRNA	mRNA expression	St Jude BXD Popliteal Lymph Node Affy HT MG-430 PM (Sep12) RMA	main	31	27	yes	28
+393	UTHSC_BXD_HArev3_0912	Hippocampus mRNA	mRNA expression	UTHSC BXD Aged Hippocampus rev3 Affy Mouse Gene 1.0 ST (Sep12) RMA	main	67	59	yes	21644
+792	VCU_BXD_Nac_CIE_Air_0416	Nucleus Accumbens mRNA	mRNA expression	VCU BXD NAc CIE Air Masked ComBat M430 2.0 (Apr16) RMA	main	24	21	no	21
+410	UCLA_BXD_Femur_0113_RSN	Bone Femur mRNA	mRNA expression	UCLA GSE27483 BXD Bone Femur ILM Mouse WG-6 v1, v1.1 (Jan13) RSN	main	92	29	yes	780
+415	GenEx_BXD_CerebEt_RMA_0213	Cerebellum mRNA	mRNA expression	GenEx BXD EtOH Cerebellum Affy M430 2.0 (Feb13) RMA Both Sexes	main	57	51	yes	23006
+857	EPFLMouseLiverCDHFDRMA0818	Liver mRNA	mRNA expression	EPFL/LISP BXD CD+HFD Liver Affy Mouse Gene 1.0 ST (Aug18) RMA	main	43	38	yes	5373
+436	CMMTUBCBXDCerILM0513	Cerebellum mRNA	mRNA expression	UBC/CMMT BXD Cerebellum All Ages Combined ILM Mouse WG-6 v2.0 (May13) RankInv	main	20	18	no	674
+469	EPFLADGL1013	Adipose mRNA	mRNA expression	EPFL/LISP BXD CD Brown Adipose Affy Mouse Gene 2.0 ST Gene Level (Oct13) RMA	main	37	34	yes	2590
+485	EPFL-LISPBXDHeCD0114	Heart mRNA	mRNA expression	EPFL/LISP BXD CD Heart Affy Mouse Gene 2.0 ST Gene Level (Jan14) RMA	main	42	38	yes	4642
+489	EPFLBXDprotHFDRPN0214	Liver Proteome	mRNA expression	EPFL/LISP BXD Liver, Soluble Proteins HFD (Feb14) SRM	main	37	33	yes	0
+491	UTHSC_BXD_Hip_miRNASeq0214	Hippocampus microRNA	mRNA expression	UTHSC BXD Hippocampus Ion Torrent microRNA (Feb14) RPKM*	main	45	39	yes	0
+539	UTHSC_GutGL_0414	Gastrointestinal mRNA	mRNA expression	UTHSC Mouse BXD Gastrointestinal Affy MoGene 1.0 ST Gene Level (Apr14) RMA	main	50	44	yes	5386
+540	EPFLETHZBXDprotCD0514	Liver Proteome	mRNA expression	EPFL/ETHZ BXD Liver, Chow Diet (Jun16) Top100 SWATH	main	38	34	yes	1330
+595	UTHSC-Neut-1014	Neutrophils mRNA	mRNA expression	UTHSC Elicited Peritoneal Neutrophils Affy MoGene 2.0 ST (Oct14) RMA	main	16	13	no	0
+700	UTHSC-VGX_MmBXDHepatocytesRMA1014	Liver mRNA	mRNA expression	UT-VGX Hepatocytes Affy Mouse Gene 1.0 ST Gene Level (Oct14) RMA	main	25	25	yes	200
+706	CRTD_HipPreCell1214	Hippocampal Precursor Cells mRNA	mRNA expression	CRTD BXD Hippocampal Precursor Cells ILM MouseWG-6_R13 (Dec14) Quantile	main	20	18	no	54
+709	DoDCMMRPRetMoGene2_0515	Retina mRNA	mRNA expression	DoD Retina Normal Affy MoGene 2.0 ST (May15) RMA Gene Level	main	55	51	yes	14320
+777	EL_BXDCDHFDScWAT_0216	Adipose mRNA	mRNA expression	EPFL/LISP BXD CD+HFD Subcutaneous WAT Affy MTA 1.0 Gene Level (Feb16) RMA	main	42	38	yes	5650
+797	EPFL_AdiPro0416	Adipose Proteome	mRNA expression	EPFL/ETHZ BXD Brown Adipose, Total Tissue Proteome, Chow Diet (Apr16) Light SWATH	main	26	24	no	0
+807	HZI_LungBXD_RNA-Seq_1116	Lung mRNA	mRNA expression	HZI Lung Flu Infected BXD (Nov16) RNA-Seq	main	43	40	yes	574
+818	UCLA_BXD_Liv_Jan16	Liver mRNA	mRNA expression	UCLA BXD Liver Affy M430 2.0 (Jan16) RMA	main	66	33	yes	2992
+819	UCLA_BXD_Aor_Jan16	Heart mRNA	mRNA expression	UCLA BXD Aorta Affy M430 2.0 (Jan16) RMA	main	70	35	yes	3096
+839	EPFL-LISP_BXD_Col-CD+HFD0917	Gastrointestinal mRNA	mRNA expression	EPFL/LISP BXD CD+HFD Gastrointestinal Affy Clariom S GeneLevel Main (Sep17) RMA	main	55	51	yes	9610
+851	NIA-AgBXD-Liv_CDHFD-0818	Liver mRNA	mRNA expression	NIA Aging BXD CD+HFD Liver Affy Clariom S Gene Level (Aug18) RMA	main	38	32	yes	714
+854	NIA-AgBXD-Liv_CDHFD-rna-seq-0818	Liver mRNA	mRNA expression	NIA Aging BXD CD+HFD Liver RNA-Seq (Aug18) RPKM Log2	main	54	48	yes	11246
+883	DOD-BXD-PFC-CD-RNA-Seq-1019	Prefrontal Cortex mRNA	mRNA expression	DOD BXD PFC GWI CD RNA-Seq (Oct19) TPM Log2	main	30	26	yes	2627
+887	EPFL-ETHZ-BXD-LivProtAvg-CD-HF-1119	Liver Proteome	mRNA expression	EPFL/ETHZ BXD Liver Proteome CD+HFD (Nov19)	main	57	51	yes	17568
+1012	UTHSC-BXD-Harv_Liv_TPM_log2_1019	Liver mRNA	mRNA expression	UTHSC BXD Liver RNA-Seq Avg (Oct19) TPM Log2	main	54	48	yes	17853
+1013	Riken-Wu_BXD_CDHF_WAdip_0920	Adipose Proteome	mRNA expression	Riken-Wu BXD CD-HF White Adipose Proteome (Sep20)	main	47	41	yes	301
+1040	UTHSC_BXD_Hip_PostD7CtrlBS_1121	Hippocampus mRNA	mRNA expression	UTHSC BXD Hippocampus Postnatal Day 7 Control Both Sexes Affy Clarion S (Nov21) RMA	main	8	6	no	0
+1047	UTHSC_BXD_MamGland_cpm_0322	Mammary Gland mRNA	mRNA expression	UTHSC BXD Triple Negative Breast Cancer Model RNA-Seq (Mar22) CPM Norm All Samples	main	28	26	yes	196
+1050	UTHSC_BXDOldEyeRNAseq_DESeq2-rlog2_0422	Eye mRNA	mRNA expression	UTHSC BXD Old Aged Eye RNA-Seq (Apr22) DESeq2 rlog2	main	91	83	yes	23997
+1058	UTHSC_BXD_MamGlandTOnly_tpmLog2_0124	Mammary Gland mRNA	mRNA expression	UTHSC BXD Triple Negative Breast Cancer Model RNA-Seq (Jan24) TPM Log2 Tumor Only	main	26	24	no	156
+1071	JAX_BXD_AD_GSE101144_1124	Hippocampus mRNA	mRNA expression	JAX BXD AD Hippocampus GSE101144 (Nov24) RNA-Seq	main	15	12	no	0
+1072	JAX_BXD_AD_GSE119408_1124	Hippocampus mRNA	mRNA expression	JAX BXD AD Hippocampus GSE119408 (Nov24) RNA-Seq	main	22	19	no	0
+20	BR_U_1203_R	unknown, no API record		UTHSC Brain mRNA U74Av2 (Dec03) RMA	extra	0	0	no	0
+40	CB_M_0104_R	unknown, no API record		SJUT Cerebellum mRNA M430 (Jan04) RMA	extra	0	0	no	0
+59	IBR_M_0405_R	unknown, no API record		INIA Brain mRNA M430 (Apr05) RMA	extra	0	0	no	0
+62	SA_M2_0405_R	unknown, no API record		HBP Rosen Striatum M430V2 (Apr05) RMA	extra	0	0	no	0
+96	BR_U_1105_R	unknown, no API record		UTHSC Brain mRNA U74Av2 (Nov05) RMA	extra	0	0	no	0
+103	LV_G_0106_M	Liver mRNA	mRNA expression	UNC Agilent G4121A Liver LOWESS Stanford (Jan06) Males	extra	41	37	yes	0
+105	LV_G_0106_B	Liver mRNA	mRNA expression	UNC Agilent G4121A Liver LOWESS Stanford (Jan06) Both Sexes	extra	43	38	yes	0
+106	BR_U_0304_R	unknown, no API record		UTHSC Brain mRNA U74Av2 (Mar04) RMA	extra	0	0	no	0
+113	IBR_M_0606_R	Brain mRNA	mRNA expression	INIA Brain mRNA M430 (Jun06) RMA	extra	43	35	yes	0
+118	MA_M2_0806_R	Kidney mRNA	mRNA expression	Mouse kidney M430v2 Sex Balanced (Aug06) RMA	extra	66	49	yes	0
+136	VCUEtOH_1206_R	Prefrontal Cortex mRNA	mRNA expression	VCU BXD PFC EtOH M430 2.0 (Dec06) RMA	extra	29	26	yes	0
+145	UMCG_0907_HemaStem	Hematopoietic Cells mRNA	mRNA expression	UMCG Stem Cells ILM6v1.1 (Apr09) transformed	extra	22	21	yes	0
+146	UMCG_0907_Eryth	Hematopoietic Cells mRNA	mRNA expression	UMCG Erythroid Cells ILM6v1.1 (Apr09) transformed	extra	22	21	yes	0
+147	UMCG_0907_Pro	Hematopoietic Cells mRNA	mRNA expression	UMCG Progenitor Cells ILM6v1.1 (Apr09) transformed	extra	23	22	yes	0
+152	UTHSC_1107_RankInv	Striatum mRNA	mRNA expression	HQF BXD Striatum ILM6.1 (Nov07) RankInv	extra	72	51	yes	0
+157	HQFNeoc_0208_RankInv	Neocortex mRNA	mRNA expression	HQF BXD Neocortex ILM6v1.1 (Feb08) RankInv	extra	69	48	yes	0
+204	UCLA_BXDBXH_CARTILAGE	Cartilage mRNA	mRNA expression	UCLA BXD and BXH Cartilage	extra	24	13	yes	0
+207	Eye_M2_0908_R	Eye mRNA	mRNA expression	Eye M430v2 (Sep08) RMA	extra	91	64	yes	0
+229	VCUEtOH_0609_R	Ventral Tegmental Area mRNA	mRNA expression	VCU BXD VTA EtOH M430 2.0 (Jun09) RMA	extra	37	33	yes	0
+242	UT_ILM_BXD_hipp_NON_0909	Hippocampus mRNA	mRNA expression	UTHSC Hippocampus Illumina v6.1 NON (Sep09) RankInv	extra	27	26	yes	0
+243	UT_ILM_BXD_hipp_NOS_0909	Hippocampus mRNA	mRNA expression	UTHSC Hippocampus Illumina v6.1 NOS (Sep09) RankInv	extra	28	26	yes	0
+244	UT_ILM_BXD_hipp_RSS_0909	Hippocampus mRNA	mRNA expression	UTHSC Hippocampus Illumina v6.1 RSS (Sep09) RankInv	extra	27	25	yes	0
+245	UT_ILM_BXD_hipp_RSE_0909	Hippocampus mRNA	mRNA expression	UTHSC Hippocampus Illumina v6.1 RSE (Sep09) RankInv	extra	29	27	yes	0
+246	UT_ILM_BXD_hipp_NOE_0909	Hippocampus mRNA	mRNA expression	UTHSC Hippocampus Illumina v6.1 NOE (Sep09) RankInv	extra	35	34	yes	0
+261	Eye_M2_0908_R_NB	Eye mRNA	mRNA expression	Eye M430v2 Mutant Gpnmb (Sep08) RMA	extra	39	15	yes	0
+262	Eye_M2_0908_R_ND	Eye mRNA	mRNA expression	Eye M430v2 WT Gpnmb (Sep08) RMA	extra	74	48	yes	0
+271	UTHSC_SPL_RMA_1010	Spleen mRNA	mRNA expression	UTHSC Affy MoGene 1.0 ST Spleen (Oct10) RMA	extra	106	75	yes	0
+274	DevNeocortex_ILM6.2P3RInv_1110	unknown, no API record		BIDMC/UTHSC Dev Neocortex P3 ILMv6.2 (Nov10) RankInv	extra			download failed	0
+275	DevNeocortex_ILM6.2P14RInv_1110	unknown, no API record		BIDMC/UTHSC Dev Neocortex P14 ILMv6.2 (Nov10) RankInv	extra			download failed	0
+276	DevStriatum_ILM6.2P3RInv_1110	unknown, no API record		BIDMC/UTHSC Dev Striatum P3 ILMv6.2 (Nov10) RankInv	extra			download failed	0
+277	DevStriatum_ILM6.2P14RInv_1110	unknown, no API record		BIDMC/UTHSC Dev Striatum P14 ILMv6.2 (Nov10) RankInv	extra			download failed	0
+278	Eye_M2_0908_R_MT	Eye mRNA	mRNA expression	Eye M430v2 Mutant Tyrp1 (Sep08) RMA	extra	38	35	yes	0
+279	Eye_M2_0908_R_WT	Eye mRNA	mRNA expression	Eye M430v2 WT Tyrp1 (Sep08) RMA	extra	30	29	yes	0
+284	HQFNeoc_1210v2_RankInv	Neocortex mRNA	mRNA expression	HQF BXD Neocortex ILM6v1.1 (Dec10v2) RankInv	extra	69	48	yes	0
+286	UTHSC_SPL_RMA_1210M	Spleen mRNA	mRNA expression	UTHSC Affy MoGene 1.0 ST Spleen (Dec10) RMA Males	extra	82	61	yes	0
+292	UT_ILM_BXD_hipp_NON_1112	Hippocampus mRNA	mRNA expression	UTHSC Hippocampus Illumina v6.1 NON (Nov12) RankInv	extra	30	27	yes	0
+293	UT_ILM_BXD_hipp_NOS_1112	Hippocampus mRNA	mRNA expression	UTHSC Hippocampus Illumina v6.1 NOS (Nov12) RankInv	extra	35	31	yes	0
+294	UT_ILM_BXD_hipp_NOE_1112	Hippocampus mRNA	mRNA expression	UTHSC Hippocampus Illumina v6.1 NOE (Nov12) RankInv	extra	39	36	yes	0
+295	UT_ILM_BXD_hipp_RSS_1112	Hippocampus mRNA	mRNA expression	UTHSC Hippocampus Illumina v6.1 RSS (Nov12) RankInv	extra	34	30	yes	0
+296	UT_ILM_BXD_hipp_RSE_1112	Hippocampus mRNA	mRNA expression	UTHSC Hippocampus Illumina v6.1 RSE (Nov12) RankInv	extra	35	32	yes	0
+298	UTHSC_Str_RankInv_1210	Striatum mRNA	mRNA expression	HQF BXD Striatum ILM6.1 (Dec10) RankInv	extra	72	51	yes	0
+300	VCU_PF_Et_0111_R	Prefrontal Cortex mRNA	mRNA expression	VCU BXD PFC CIE EtOH M430 2.0 (Jan11) RMA	extra	26	24	yes	0
+301	VCU_PF_Air_0111_R	Prefrontal Cortex mRNA	mRNA expression	VCU BXD PFC CIE Air M430 2.0 (Jan11) RMA	extra	25	22	yes	0
+302	G2NEI_ILM_Retina_BXD_RI0410	Retina mRNA	mRNA expression	HEI Normal Retina Illumina V6.2 (Apr10) RankInv	extra	74	66	yes	0
+308	GenEx_BXD_liverEt_RMA_M_0211	Liver mRNA	mRNA expression	GenEx BXD EtOH Liver Affy M430 2.0 (Feb11) RMA Males	extra	44	37	yes	0
+310	GenEx_BXD_liverSal_RMA_0211	Liver mRNA	mRNA expression	GenEx BXD Sal Liver Affy M430 2.0 (Feb11) RMA Both Sexes	extra	44	37	yes	0
+311	GenEx_BXD_liverSal_RMA_M_0211	Liver mRNA	mRNA expression	GenEx BXD Sal Liver Affy M430 2.0 (Feb11) RMA Males	extra	44	37	yes	0
+323	INIA_AmgCoh_0311	Amygdala mRNA	mRNA expression	INIA Amygdala Cohort Affy MoGene 1.0 ST (Mar11) RMA	extra	50	44	yes	0
+372	G2HEIONCRetILM6_0911	Retina mRNA	mRNA expression	HEI G2 ONC Retina Illumina V6.2 (Sep11) RankInv	extra	57	50	yes	0
+375	DevNeocortex_ILM6.2P14RInv_1111	unknown, no API record		BIDMC/UTHSC Dev Neocortex P14 ILMv6.2 (Nov11) RankInv	extra			download failed	0
+377	DevStriatum_ILM6.2P14RInv_1111	unknown, no API record		BIDMC/UTHSC Dev Striatum P14 ILMv6.2 (Nov11) RankInv	extra			download failed	0
+379	EPFLMouseMuscleCDRMA1211	Muscle mRNA	mRNA expression	EPFL/LISP BXD CD Muscle Affy Mouse Gene 1.0 ST (Dec11) RMA	extra	42	38	yes	0
+380	EPFLMouseMuscleHFDRMA1211	Muscle mRNA	mRNA expression	EPFL/LISP BXD HFD Muscle Affy Mouse Gene 1.0 ST (Dec11) RMA	extra	37	33	yes	0
+382	Eye_M2_0908_WTWT	Eye mRNA	mRNA expression	Eye M430v2 WT WT (Sep08) RMA	extra	24	23	yes	0
+385	ONCRetILM6_0412	Retina mRNA	mRNA expression	HEI ONC Retina Illumina V6.2 (Apr12) RankInv	extra	61	52	yes	0
+400	DBA2J-ONH-1212	Eye mRNA	mRNA expression	Howell et al. 2011, DBA/2J Glaucoma Optic Nerve Head M430 2.0 (Dec12) RMA	extra	48	38	yes	0
+408	VCU_NAc_Et_0113_R	Nucleus Accumbens mRNA	mRNA expression	VCU BXD NAc CIE EtOH M430 2.0 (Jan13) RMA	extra	27	24	yes	0
+409	VCU_NAc_Air_0113_R	Nucleus Accumbens mRNA	mRNA expression	VCU BXD NAc CIE Air M430 2.0 (Jan13) RMA	extra	24	21	yes	0
+414	UCLA_BXD-on_Femur_0113_RSN	Bone Femur mRNA	mRNA expression	UCLA GSE27483 BXD Only Bone Femur ILM Mouse WG-6 v1.1 (Jan13) RSN	extra	32	29	yes	0
+417	GenEx_BXD_CerebEt_RMA_M_0213	Cerebellum mRNA	mRNA expression	GenEx BXD EtOH Cerebellum Affy M430 2.0 (Feb13) RMA Males	extra	57	51	yes	0
+418	GenEx_BXD_CerebSal_RMA_0213	Cerebellum mRNA	mRNA expression	GenEx BXD Sal Cerebellum Affy M430 2.0 (Feb13) RMA Both Sexes	extra	57	51	yes	0
+420	GenEx_BXD_CerebSal_RMA_M_0213	Cerebellum mRNA	mRNA expression	GenEx BXD Sal Cerebellum Affy M430 2.0 (Feb13) RMA Males	extra	57	51	yes	0
+425	INIA_Adrenal_RMA_M_0612	Adrenal Gland mRNA	mRNA expression	INIA Adrenal Affy MoGene 1.0ST (Jun12) RMA Males	extra	46	40	yes	0
+428	INIA_Pituitary_RMA_M_0612	Pituitary Gland mRNA	mRNA expression	INIA Pituitary Affy MoGene 1.0ST (Jun12) RMA Males	extra	49	43	yes	0
+430	EPFLMouseLiverRMA0413	Liver mRNA	mRNA expression	EPFL/LISP BXD CD+HFD Liver Affy Mouse Gene 1.0 ST (Apr13) RMA	extra	42	38	yes	0
+431	EPFLMouseLiverHFDRMA0413	Liver mRNA	mRNA expression	EPFL/LISP BXD HFD Liver Affy Mouse Gene 1.0 ST (Apr13) RMA	extra	40	36	yes	0
+432	EPFLMouseLiverCDRMA0413	Liver mRNA	mRNA expression	EPFL/LISP BXD CD Liver Affy Mouse Gene 1.0 ST (Apr13) RMA	extra	41	37	yes	0
+434	ONCRetMoGene2_0413	unknown, no API record		DoD Retina Normal Affy MoGene 2.0 ST (Oct13) RMA Gene Level	extra	0	0	no	0
+437	CMMTUBCBXDP00CerILM0513	Cerebellum mRNA	mRNA expression	UBC/CMMT BXD P0 Cerebellum ILM Mouse WG-6 v2.0 (May13) RankInv	extra	10	9	no	0
+438	CMMTUBCBXDP03CerILM0513	Cerebellum mRNA	mRNA expression	UBC/CMMT BXD P3 Cerebellum ILM Mouse WG-6 v2.0 (May13) RankInv	extra	10	8	no	0
+439	CMMTUBCBXDP06CerILM0513	Cerebellum mRNA	mRNA expression	UBC/CMMT BXD P6 Cerebellum ILM Mouse WG-6 v2.0 (May13) RankInv	extra	8	7	no	0
+440	CMMTUBCBXDP09CerILM0513	Cerebellum mRNA	mRNA expression	UBC/CMMT BXD P9 Cerebellum ILM Mouse WG-6 v2.0 (May13) RankInv	extra	8	6	no	0
+441	CMMTUBCBXDG12CerILM0513	Cerebellum mRNA	mRNA expression	UBC/CMMT BXD E12 Cerebellum ILM Mouse WG-6 v2.0 (May13) RankInv	extra	14	13	yes	0
+442	CMMTUBCBXDG15CerILM0513	Cerebellum mRNA	mRNA expression	UBC/CMMT BXD E15 Cerebellum ILM Mouse WG-6 v2.0 (May13) RankInv	extra	15	14	yes	0
+443	CMMTUBCBXDG18CerILM0513	Cerebellum mRNA	mRNA expression	UBC/CMMT BXD E18 Cerebellum ILM Mouse WG-6 v2.0 (May13) RankInv	extra	16	15	yes	0
+471	DoDTATRCRetMoGene2_1313	unknown, no API record		DoD Retina Normal Affy MoGene 2.0 ST (Dec13) RMA Gene Level	extra	0	0	no	0
+479	DoDTATRCRetBLMoGene2_1213	unknown, no API record		DoD Retina After Blast Affy MoGene 2.0 ST (Dec13) RMA Gene Level	extra	0	0	no	0
+486	EPFL-LISPBXDHeHFD0114	Heart mRNA	mRNA expression	EPFL/LISP BXD HFD Heart Affy Mouse Gene 2.0 ST Gene Level (Jan14) RMA	extra	39	35	yes	0
+589	UTHSC_BXD_WB_RNASeqtrim1112	unknown, no API record		UTHSC Mouse BXD Whole Brain RNA Sequence (Nov12) RPKM Trimmed 1.0v2	extra	0	0	no	0
+707	DoDTATRCRetMoGene2_0315	unknown, no API record		DoD Retina Normal Affy MoGene 2.0 ST (Mar15) RMA Gene Level	extra	0	0	no	0
+711	UTHSC_BXD_AgeHipp0515	Hippocampus mRNA	mRNA expression	UTHSC BXD Aged Hippocampus Affy MoGene1.0 ST (May15) RMA Gene Level	extra	57	52	yes	0
+773	UTHSC_SPLs1_RMA_1210	Spleen mRNA	mRNA expression	UTHSC Affy MoGene 1.0 ST Spleen (Dec10) RMA Set1	extra	54	53	yes	0
+774	UTHSC_SPLs2_RMA_1210	Spleen mRNA	mRNA expression	UTHSC Affy MoGene 1.0 ST Spleen (Dec10) RMA Set2	extra	54	53	yes	0
+778	EL_BXDHFDScWAT_0216	Adipose mRNA	mRNA expression	EPFL/LISP BXD HFD Subcutaneous WAT Affy MTA 1.0 Gene Level (Feb16) RMA	extra	37	33	yes	0
+779	EL_BXDCDScWAT_0216	Adipose mRNA	mRNA expression	EPFL/LISP BXD CD Subcutaneous WAT Affy MTA 1.0 Gene Level (Feb16) RMA	extra	42	38	yes	0
+780	UTHSC_ILM_BXD_hipp_NOEb_0216	Hippocampus mRNA	mRNA expression	UTHSC BXD Hippocampus ILM v6.1 NOE Balanced (Feb16) RankInv	extra	26	24	yes	0
+781	UTHSC_ILM_BXD_hipp_RSEb_0216	Hippocampus mRNA	mRNA expression	UTHSC BXD Hippocampus ILM v6.1 RSE Balanced (Feb16) RankInv	extra	27	25	yes	0
+782	UTHSC_ILM_BXD_hipp_RSSb_0216	Hippocampus mRNA	mRNA expression	UTHSC BXD Hippocampus ILM v6.1 RSS Balanced (Feb16) RankInv	extra	26	23	yes	0
+785	DoDTATRCRetBLMoGene2_0316	Retina mRNA	mRNA expression	DoD Retina After Blast Affy MoGene 2.0 ST (Mar16) RMA Gene Level	extra	54	51	yes	0
+788	VCU_BXD_PFC_CIE_Air_0416	Prefrontal Cortex mRNA	mRNA expression	VCU BXD PFC CIE Air Masked ComBat M430 2.0 (Apr16) RMA	extra	24	21	yes	0
+790	VCU_BXD_PFC_CIE_Et_0416	Prefrontal Cortex mRNA	mRNA expression	VCU BXD PFC CIE EtOH Masked ComBat M430 2.0 (Apr16) RMA	extra	26	24	yes	0
+794	VCU_BXD_Nac_CIE_Et_0416	Nucleus Accumbens mRNA	mRNA expression	VCU BXD NAc CIE EtOH Masked ComBat M430 2.0 (Apr16) RMA	extra	27	24	yes	0
+814	UTHSC_ILM_BXD_hipp_NOSb_0217	Hippocampus mRNA	mRNA expression	UTHSC BXD Hippocampus ILM v6.1 NOS Balanced (Feb17) RankInv	extra	26	24	yes	0
+815	UTHSC_ILM_BXD_hipp_NOEb_0217	Hippocampus mRNA	mRNA expression	UTHSC BXD Hippocampus ILM v6.1 NOE Balanced (Feb17) RankInv	extra	26	24	yes	0
+816	UTHSC_ILM_BXD_hipp_RSSb_0217	Hippocampus mRNA	mRNA expression	UTHSC BXD Hippocampus ILM v6.1 RSS Balanced (Feb17) RankInv	extra	26	24	yes	0
+817	UTHSC_ILM_BXD_hipp_RSEb_0217	Hippocampus mRNA	mRNA expression	UTHSC BXD Hippocampus ILM v6.1 RSE Balanced (Feb17) RankInv	extra	26	24	yes	0
+840	EPFL-LISP_BXD_Col-CD0917	Gastrointestinal mRNA	mRNA expression	EPFL/LISP BXD CD Gastrointestinal Affy Clariom S GeneLevel Main (Sep17) RMA	extra	52	48	yes	0
+841	EPFL-LISP_BXD_Col-HFD0917	Gastrointestinal mRNA	mRNA expression	EPFL/LISP BXD HFD Gastrointestinal Affy Clariom S GeneLevel Main (Sep17) RMA	extra	53	49	yes	0
+852	NIA-AgBXD-Liv_HFD-0818	Liver mRNA	mRNA expression	NIA Aging BXD HFD Liver Affy Clariom S Gene Level (Aug18) RMA	extra	32	26	yes	0
+853	NIA-AgBXD-Liv_CD-0818	Liver mRNA	mRNA expression	NIA Aging BXD CD Liver Affy Clariom S Gene Level (Aug18) RMA	extra	36	31	yes	0
+858	EPFLMouseLiverHFDRMA0818	Liver mRNA	mRNA expression	EPFL/LISP BXD HFD Liver Affy Mouse Gene 1.0 ST (Aug18) RMA	extra	40	35	yes	0
+859	EPFLMouseLiverCDRMA0818	Liver mRNA	mRNA expression	EPFL/LISP BXD CD Liver Affy Mouse Gene 1.0 ST (Aug18) RMA	extra	41	37	yes	0
+1041	UTHSC_BXD_Hip_PostD7EtohBS_1121	Hippocampus mRNA	mRNA expression	UTHSC BXD Hippocampus Postnatal Day 7 Ethanol Both Sexes Affy Clarion S (Nov21) RMA	extra	8	6	no	0
+1049	UTHSC_BXD_MamGland_cpmNtum_0322	Mammary Gland mRNA	mRNA expression	UTHSC BXD Triple Negative Breast Cancer Model RNA-Seq (Mar22) CPM Norm Tumor Only	extra	26	24	yes	0
+1059	UTHSC_BXD_MamGland_tpmLog2_0124	Mammary Gland mRNA	mRNA expression	UTHSC BXD Triple Negative Breast Cancer Model RNA-Seq (Jan24) TPM Log2 All Samples	extra	28	26	yes	0
