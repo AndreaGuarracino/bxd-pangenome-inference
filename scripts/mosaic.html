@@ -487,7 +487,7 @@ if (D.lab && D.lab.pairs.length) {
       const cc = D.chroms.find(c => c[2] <= (z0 + z1) / 2 && (z0 + z1) / 2 < c[2] + c[1]); if (cc) { cx.fillStyle = INK; cx.fillText(`${cc[0]}, Mb`, LW + 4, H - 7); }
       cx.font = '11px "IBM Plex Sans", sans-serif'; }
     cx.restore();
-    if (selGene && selGene.chr in offc) { const px = x(selGene.chr, +selGene.mb); if (inV(px)) { cx.fillStyle = "rgba(237,161,0,.28)"; cx.fillRect(px - 4, T - 4, 8, rows.length * RH + 2); cx.fillStyle = INK; cx.fillRect(px - 0.5, T - 8, 1, 4);
+    if (selGene && selGene.chr in offc) { const px = x(selGene.chr, +selGene.mb); if (inV(px)) { cx.fillStyle = "rgba(237,161,0,.28)"; cx.fillRect(px - 4, T - 4, 8, rows.length * RH + 2); cx.fillStyle = INK; cx.fillRect(px - 0.5, T - 8, 1, rows.length * RH + 6);
       cx.fillStyle = INK; cx.textAlign = px > W - 160 ? "right" : "left"; cx.fillText(`${selGene.sym}, chr${selGene.chr} ${(+selGene.mb).toFixed(3)} Mb (spleen explorer)`, px + (px > W - 160 ? -6 : 6), 10); cx.textAlign = "left"; } }
     const AG = { 4: [g1, n1], 6: [g2, n2], 5: [g3, n3] }, tw = Math.max(1.6, Math.min(6, PW / (z1 - z0) * 20));
     rows.forEach(([nmR, k], i) => { const y = T + i * RH; cx.fillStyle = INK; cx.fillText(nmR, 4, y + 9);
