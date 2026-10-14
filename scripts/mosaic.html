@@ -17,6 +17,9 @@ select,input{font:inherit;font-size:13px;border:1px solid var(--line);border-rad
 .stats{display:flex;flex-wrap:wrap;gap:6px 22px;font-size:13px;color:var(--ink2);margin-bottom:8px}
 .stats b{color:var(--ink);font-family:"IBM Plex Mono",monospace;font-weight:500;font-variant-numeric:tabular-nums}
 .legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:12.5px;color:var(--ink2)}
+#cases:not([hidden]){margin:8px 0;display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+#cases button{font-size:12px;text-align:left;line-height:1.3}
+@media (min-width:1200px){body.hascases{padding-right:262px}#cases:not([hidden]){position:fixed;right:12px;top:64px;width:238px;flex-direction:column;align-items:stretch;flex-wrap:nowrap;max-height:calc(100vh - 80px);overflow:auto;margin:0}}
 .legend .key{width:68px;text-align:right;color:var(--ink);font-weight:600}
 .sw{display:inline-block;width:14px;height:10px;border-radius:2px;margin-right:5px;vertical-align:-1px;border:1px solid rgba(0,0,0,.08)}
 .wrap{position:relative;background:var(--panel);border:1px solid var(--line);border-radius:6px;overflow-x:auto}
@@ -57,6 +60,7 @@ tr.sel{background:#e3ebf5}
 
 <h1>BXD Founder Mosaics</h1>
 <nav class="tabs" role="tablist"><button role="tab" data-tab="tgeno" aria-selected="true">Genotypes</button><button role="tab" data-tab="cis" aria-selected="false">Genotype errors, cis-eQTL</button><button role="tab" data-tab="tcorr" aria-selected="false">Corrections</button></nav>
+<aside id="cases" hidden></aside>
 <div id="tgeno" role="tabpanel">
 <p class="sub">Rows are strains, x is the mm10 genome. Drag to zoom, double-click to reset. Hover any label for its meaning.</p>
 
@@ -441,7 +445,7 @@ function cisOutliers(C, S, s, k, diff) { const p = C.probes[k], g = p.g[s], o = 
 // core end
 let cisRedraw = () => {}, corrRedraw = () => {};
 // Sample labels: expression votes against GeneNetwork
-let labDraw = () => {};
+let labDraw = () => {}, labPick = null, cisCase = null;
 if (D.lab && D.lab.length) {
   const $ = id => document.getElementById(id), L = D.lab.slice().sort((x, y) => y.ba - x.ba), cv = $("lcv"), cx = cv.getContext("2d"), hits = [];
   const offc = Object.fromEntries(D.chroms.map(c => [c[0].slice(3), c[2]])), G = D.arms.find(a => a.label === "GATK, alignment"), GI = { B: 0, D: 1, H: 2 };
@@ -466,6 +470,7 @@ if (D.lab && D.lab.length) {
         if (k !== 3 && (g === "B" || g === "D") && g !== v[3]) { cx.fillStyle = XC; cx.fillRect(px - 1.5, y + 18, 3, 5); } } });
     for (const v of V) hits.push([x(v[0], v[1]), `${v[2]} chr${v[0]} ${v[1].toFixed(3)} Mb: expression ${v[3]}, GeneNetwork ${r.s} ${v[4]}, DNA ${r.s} ${v[6] ?? "none"}, GeneNetwork ${r.best} ${v[5]}`]);
   };
+  labPick = (s, d) => { const k = L.findIndex(r => r.s === s && r.d === d); if (k < 0) { console.error("label case not found", s, d); return; } $("lpair").value = k; labDraw(); $("lbox").scrollIntoView({ behavior: "smooth", block: "start" }); };
   $("lpair").onchange = labDraw; addEventListener("resize", () => { if (!$("cis").hidden) labDraw(); });
   cv.addEventListener("mousemove", e => { const b = cv.getBoundingClientRect(), mx = e.clientX - b.left; let h = null, d = 4;
     for (const t of hits) if (Math.abs(t[0] - mx) < d) { d = Math.abs(t[0] - mx); h = t; }
@@ -489,11 +494,26 @@ else {
     console.log(`explorer data ${CIS_URL}: ${C.probes.length} probe sets in ${(performance.now() - t1).toFixed(0)} ms`);
     cisInit();
     if (C.corr && C.corr.loci) corrInit(); else tabB("tcorr").hidden = true;
+    casesInit();
     for (const t of ["cis", "tcorr"]) { tabB(t).disabled = false; tabB(t).textContent = tabB(t).dataset.name; }
     if (t0 === "cis" || t0 === "tcorr") tabB(t0).click();
   }).catch(e => { console.error("explorer data failed to load", CIS_URL, e); for (const t of ["cis", "tcorr"]) tabB(t).textContent = tabB(t).dataset.name + " (failed to load)"; });
 }
 if (t0 === "tgeno") tabB("tgeno").click();
+// Preset cases, right-hand panel
+const CASES = [["Spleen: expression against genotype", [["BXD65b", "10421524", "Found by Rob Williams, call of 2026-10-02"], ["BXD65b", "10360398"], ["BXD69", "10566326"], ["BXD93", "10425321"]]],
+  ["Sample labels: which strain is it?", [["BXD77", "UTHSC-BXD-Harv_Liv_TPM_log2_1019"], ["BXD68", "UTHSC-BXD-Harv_Liv_TPM_log2_1019"], ["BXD36", "DoDCMMRPRetMoGene2_0515"], ["BXD65b", "UTHSC_SPL_RMA_1210"]]]];
+function casesInit() {
+  const box = document.getElementById("cases"), go = [];
+  box.innerHTML = CASES.map(([h, L], g) => `<div class="lab">${h}</div>` + L.map(([s, x, t]) => {
+    if (g === 0) { const p = C.probes.find(z => z.id === x); if (!p) { console.error("case probe missing", x); return ""; }
+      go.push(() => { tabB("cis").click(); cisCase(s, x); }); return `<button data-c="${go.length - 1}" title="${t || "Open the spleen explorer on this strain and gene."}">${s}, ${p.sym}, chr${p.chr} ${p.mb} Mb</button>`; }
+    const r = (D.lab || []).find(z => z.s === s && z.d === x); if (!r) { console.error("label case missing", s, x); return ""; }
+    go.push(() => { tabB("cis").click(); labPick(s, x); }); return `<button data-c="${go.length - 1}" title="Expression of the sample labelled ${s} in ${x}, against every GeneNetwork strain.">${s} in ${x}: fits ${r.best} ${r.ba.toFixed(4)}, own ${r.own.toFixed(4)}</button>`; }).join("")).join("");
+  box.onclick = e => { const b = e.target.closest("button[data-c]"); if (b) go[+b.dataset.c](); };
+  box.hidden = false; document.body.classList.add("hascases");
+  const m = location.hash.match(/^#case=(\d+)$/); if (m && go[+m[1]]) setTimeout(go[+m[1]], 0);   // link to one case: #case=<n>
+}
 function cisInit() {
   const $ = id => document.getElementById(id);
   const st = { all: false, s: 1, P: 10, diff: 0.5, chr: "", k: -1, q: -1 };
@@ -734,6 +754,9 @@ function cisInit() {
   $("cprop").addEventListener("click", e => { const tr = e.target.closest("tr[data-q]"); if (!tr) return;
     const ks = (symK[tr.dataset.g] || []).filter(k => C.probes[k].lp[st.s] != null).sort((a, b) => C.probes[b].lp[st.s] - C.probes[a].lp[st.s]);
     if (!ks.length) { console.error("no probe set for gene", tr.dataset.g); return; } openRow(+tr.dataset.q, ks[0], tr.dataset.c); });
+  cisCase = (name, id) => { const q = C.samples.indexOf(name), k = C.probes.findIndex(p => p.id === id); if (q < 0 || k < 0) { console.error("case not found", name, id); return; }
+    if (!vis(q) || !visk(k)) { $("call").checked = true; $("call").onchange({ target: $("call") }); }
+    openRow(q, k, C.probes[k].chr); };
   $("chcalls").addEventListener("click", e => { const tr = e.target.closest("tr[data-q]"); if (!tr) return; const k = C.probes.findIndex(p => p.id === tr.dataset.p); if (k >= 0) openRow(+tr.dataset.q, k, tr.dataset.c); });
   $("cpsup").onchange = props;
   function monoTable() {
