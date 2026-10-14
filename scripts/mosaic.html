@@ -487,14 +487,14 @@ if (D.lab && D.lab.pairs.length) {
       const cc = D.chroms.find(c => c[2] <= (z0 + z1) / 2 && (z0 + z1) / 2 < c[2] + c[1]); if (cc) { cx.fillStyle = INK; cx.fillText(`${cc[0]}, Mb`, LW + 4, H - 7); }
       cx.font = '11px "IBM Plex Sans", sans-serif'; }
     cx.restore();
+    if (selGene && selGene.chr in offc) { const px = x(selGene.chr, +selGene.mb); if (inV(px)) { cx.fillStyle = "rgba(237,161,0,.28)"; cx.fillRect(px - 4, T - 4, 8, rows.length * RH + 2); cx.fillStyle = INK; cx.fillRect(px - 0.5, T - 8, 1, 4);
+      cx.fillStyle = INK; cx.textAlign = px > W - 160 ? "right" : "left"; cx.fillText(`${selGene.sym}, chr${selGene.chr} ${(+selGene.mb).toFixed(3)} Mb (spleen explorer)`, px + (px > W - 160 ? -6 : 6), 10); cx.textAlign = "left"; } }
     const AG = { 4: [g1, n1], 6: [g2, n2], 5: [g3, n3] }, tw = Math.max(1.6, Math.min(6, PW / (z1 - z0) * 20));
     rows.forEach(([nmR, k], i) => { const y = T + i * RH; cx.fillStyle = INK; cx.fillText(nmR, 4, y + 9);
       const [g, n] = AG[k] || [], t = k === 3 ? "agreement" : n ? `${(g / n).toFixed(4)}  ${g}/${n}` : "no genes";
       cx.save(); cx.font = '11px "IBM Plex Mono", monospace'; cx.textAlign = "right"; cx.fillStyle = k === 3 ? INK2 : INK; cx.fillText(t, LW - 10, y + 9); cx.restore();
       for (const v of V) { const px = x(v[0], v[1]), g = v[k]; if (!inV(px)) continue; cx.fillStyle = g in GI ? COL[GI[g]] : UNK; cx.fillRect(px - tw / 2, y + 2, tw, 14);
         if (k !== 3 && (g === "B" || g === "D") && g !== v[3]) { cx.fillStyle = XC; cx.fillRect(px - Math.max(1.5, tw / 2), y + 18, Math.max(3, tw), 5); } } });
-    if (selGene && selGene.chr in offc) { const px = x(selGene.chr, +selGene.mb); if (inV(px)) { cx.fillStyle = "rgba(237,161,0,.28)"; cx.fillRect(px - 4, T - 4, 8, rows.length * RH + 2); cx.fillStyle = INK; cx.fillRect(px - 0.5, T - 4, 1, rows.length * RH + 2);
-      cx.fillStyle = INK; cx.textAlign = px > W - 160 ? "right" : "left"; cx.fillText(`${selGene.sym}, chr${selGene.chr} ${(+selGene.mb).toFixed(3)} Mb (spleen explorer)`, px + (px > W - 160 ? -6 : 6), 10); cx.textAlign = "left"; } }
     for (const v of V) { const px = x(v[0], v[1]); if (inV(px)) hits.push([px, `${v[2]}, chr${v[0]} ${v[1].toFixed(3)} Mb\n${dsTis(r.d)} expression says ${v[3]}\nGeneNetwork ${r.s}: ${v[4]}\nDNA ${r.s}: ${v[6] ?? "not sequenced"}\nGeneNetwork ${r.best}: ${v[5]}`]); }
     if (drag && drag.b != null) { cx.fillStyle = "rgba(34,96,184,.15)"; cx.fillRect(Math.min(drag.a, drag.b), T - 4, Math.abs(drag.b - drag.a), rows.length * RH + 2); }
   };
