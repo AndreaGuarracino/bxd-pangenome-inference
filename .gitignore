@@ -31,3 +31,4 @@ cis_eqtl/corr/tiles_dna142.tsv
 delivery/*/*.geno
 delivery/bxdtyper-v1-mosaic.html
 delivery/bxdtyper-v1-mosaic.cis.json
+seg_mm10b_pggb/
