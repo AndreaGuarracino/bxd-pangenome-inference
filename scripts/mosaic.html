@@ -452,6 +452,7 @@ let cisRedraw = () => {}, corrRedraw = () => {};
 let labDraw = () => {}, labPick = null, cisCase = null, cisStrain = null;
 if (D.lab && D.lab.pairs.length) {
   const $ = id => document.getElementById(id), L = D.lab.pairs.slice().sort((x, y) => y.ba - x.ba), cv = $("lcv"), cx = cv.getContext("2d"), hits = [];
+  let rowTips = [], labLW = 0;
   const offc = Object.fromEntries(D.chroms.map(c => [c[0].slice(3), c[2]])), G = D.arms.find(a => a.label === "GATK, alignment"), GI = { B: 0, D: 1, H: 2 };
   const dna = (s, c, mb) => { const i = D.strains.findIndex(z => z.name === s); if (!G || i < 0) return null; const g = offc[c] + mb * 1000, sg = G.segs[i];
     for (let j = 0; j < sg.length; j += 3) if (sg[j] <= g && g <= sg[j + 1]) return ["B", "D", "H"][sg[j + 2]]; return "U"; };
@@ -463,7 +464,11 @@ if (D.lab && D.lab.pairs.length) {
     const ag = k => { const u = V.filter(v => v[k] === "B" || v[k] === "D"); return [u.filter(v => v[k] === v[3]).length, u.length]; };
     const [g1, n1] = ag(4), [g2, n2] = ag(6), [g3, n3] = ag(5);
     $("lstats").innerHTML = `Sample labelled ${r.s} in ${r.d}: ${V.length} votes. Agrees with GeneNetwork ${r.s} at ${g1} of ${n1}, with the sequenced ${r.s} DNA (GATK) at ${n2 ? `${g2} of ${n2}` : "no vote (not sequenced)"}, with GeneNetwork ${r.best} at ${g3} of ${n3}.`;
-    const rows = [["expression, " + r.s + " label", 3], ["GeneNetwork " + r.s, 4], ["DNA " + r.s + " (GATK)", 6], ["GeneNetwork " + r.best, 5]];
+    const rows = [["expression, " + r.s + " label", 3, `What this sample's expression says, one line per gene with a strong cis-eQTL: blue = the gene behaves like in B strains, red = like in D strains.`],
+      ["GeneNetwork " + r.s, 4, `GeneNetwork's genotype of ${r.s} at the same genes. Orange below a line: it disagrees with the expression. Many orange marks: the sample does not look like ${r.s}.`],
+      ["DNA " + r.s + " (GATK)", 6, `The genotype read from the sequenced DNA of ${r.s}. When it agrees with GeneNetwork and not with the expression, GeneNetwork is right and the sample is not ${r.s}.`],
+      ["GeneNetwork " + r.best, 5, `GeneNetwork's genotype of ${r.best}, the strain that matches this sample best. Few orange marks: the sample is ${r.best}.`]];
+    rowTips = rows.map((z, i) => [8 + i * RH, 8 + (i + 1) * RH, z[2]]); labLW = LW;
     const W = Math.max(cv.parentElement.clientWidth, 360), dpr = devicePixelRatio || 1, LW = 170, RH = 26, H = 8 + rows.length * RH + 20, x = (c, mb) => LW + (offc[c] + mb * 1000) / GEN * (W - LW - 8);
     cv.width = W * dpr; cv.height = H * dpr; cv.style.width = W + "px"; cv.style.height = H + "px";
     cx.setTransform(dpr, 0, 0, dpr, 0, 0); cx.clearRect(0, 0, W, H); hits.length = 0; cx.font = '11px "IBM Plex Sans", sans-serif'; cx.textBaseline = "middle";
@@ -472,14 +477,14 @@ if (D.lab && D.lab.pairs.length) {
     rows.forEach(([nmR, k], i) => { const y = 8 + i * RH; cx.fillStyle = INK; cx.fillText(nmR, 4, y + 9);
       for (const v of V) { const px = x(v[0], v[1]), g = v[k]; cx.fillStyle = g in GI ? COL[GI[g]] : UNK; cx.fillRect(px - 0.6, y + 2, 1.6, 14);
         if (k !== 3 && (g === "B" || g === "D") && g !== v[3]) { cx.fillStyle = XC; cx.fillRect(px - 1.5, y + 18, 3, 5); } } });
-    for (const v of V) hits.push([x(v[0], v[1]), `${v[2]} chr${v[0]} ${v[1].toFixed(3)} Mb: expression ${v[3]}, GeneNetwork ${r.s} ${v[4]}, DNA ${r.s} ${v[6] ?? "none"}, GeneNetwork ${r.best} ${v[5]}`]);
+    for (const v of V) hits.push([x(v[0], v[1]), `${v[2]}, chr${v[0]} ${v[1].toFixed(3)} Mb\nexpression says ${v[3]}\nGeneNetwork ${r.s}: ${v[4]}\nDNA ${r.s}: ${v[6] ?? "not sequenced"}\nGeneNetwork ${r.best}: ${v[5]}`]);
   };
   labPick = (s, d, scroll) => { const k = L.findIndex(r => r.s === s && r.d === d); if (k < 0) { console.error("label case not found", s, d); return; } $("lpair").value = k; labDraw(); if (scroll) $("lbox").scrollIntoView({ behavior: "smooth", block: "start" }); };
   $("lpair").onchange = labDraw; addEventListener("resize", () => { if (!$("cis").hidden) labDraw(); });
-  cv.addEventListener("mousemove", e => { const b = cv.getBoundingClientRect(), mx = e.clientX - b.left; let h = null, d = 4;
-    for (const t of hits) if (Math.abs(t[0] - mx) < d) { d = Math.abs(t[0] - mx); h = t; }
-    if (!h) { tip.hidden = true; return; } tip.textContent = h[1]; tip.hidden = false; tip.style.left = Math.min(e.clientX + 14, innerWidth - 300) + "px"; tip.style.top = (e.clientY + 14) + "px"; });
-  cv.addEventListener("mouseleave", () => { tip.hidden = true; });
+  cv.addEventListener("mousemove", e => { const b = cv.getBoundingClientRect(), mx = e.clientX - b.left, my = e.clientY - b.top; let h = null, d = 4;
+    if (mx < labLW) { const t = rowTips.find(z => my >= z[0] && my < z[1]); h = t ? [0, t[2]] : null; } else for (const t of hits) if (Math.abs(t[0] - mx) < d) { d = Math.abs(t[0] - mx); h = t; }
+    if (!h) { tip.hidden = true; return; } tip.textContent = h[1]; tip.style.whiteSpace = "pre-line"; tip.style.maxWidth = "360px"; tip.hidden = false; tip.style.left = Math.min(e.clientX + 14, innerWidth - 300) + "px"; tip.style.top = (e.clientY + 14) + "px"; });
+  cv.addEventListener("mouseleave", () => { tip.hidden = true; tip.style.whiteSpace = tip.style.maxWidth = ""; });
 }
 document.querySelectorAll(".tabs button").forEach(b => b.onclick = () => {
   document.querySelectorAll(".tabs button").forEach(x => { const on = x === b; x.setAttribute("aria-selected", on); document.getElementById(x.dataset.tab).hidden = !on; });
