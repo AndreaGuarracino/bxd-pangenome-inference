@@ -93,6 +93,13 @@ tr.sel{background:#e3ebf5}
 
 </div>
 <section id="cis" role="tabpanel" hidden>
+<div id="lbox" hidden>
+<h2 style="margin-top:12px">Sample labels</h2>
+<p class="note">Each expression dataset calls B or D for every sample at its strong cis genes (one vote per gene). Most samples fit their own GeneNetwork strain best. Listed here: the samples that another GeneNetwork strain fits better. When that strain fits almost perfectly, the label is wrong and GeneNetwork is right: its genotype of the real strain matches. Rows: the expression votes, then GeneNetwork for the label, the sequenced DNA of the label (GATK), and GeneNetwork for the strain that fits best. An orange mark under a row: that row disagrees with the expression.</p>
+<div class="bar"><label class="lab" for="lpair">Sample</label><select id="lpair"></select></div>
+<p class="note" id="lstats"></p>
+<div class="wrap"><canvas id="lcv"></canvas></div>
+</div>
 <h2 style="margin-top:12px">cis-eQTL explorer, spleen (GN283)</h2>
 <p class="note">Each dot is one gene whose expression maps near itself (cis-eQTL). A strong cis-eQTL reads the genotype off expression: a sample whose expression sits with the other genotype group is an outlier. Click a gene to see its scatter; pick a strain to see where its expression disagrees with its genotype.</p>
 <div class="bar">
@@ -433,10 +440,42 @@ function cisOutliers(C, S, s, k, diff) { const p = C.probes[k], g = p.g[s], o = 
   if (!g) return o; p.e.forEach((_, i) => { const c = cisCall(p, S[k], s, i, diff); if (c && (g[i] === "B" || g[i] === "D") && c !== g[i]) o.push(i); }); return o; }
 // core end
 let cisRedraw = () => {}, corrRedraw = () => {};
+// Sample labels: expression votes against GeneNetwork
+let labDraw = () => {};
+if (D.lab && D.lab.length) {
+  const $ = id => document.getElementById(id), L = D.lab.slice().sort((x, y) => y.ba - x.ba), cv = $("lcv"), cx = cv.getContext("2d"), hits = [];
+  const offc = Object.fromEntries(D.chroms.map(c => [c[0].slice(3), c[2]])), G = D.arms.find(a => a.label === "GATK, alignment"), GI = { B: 0, D: 1, H: 2 };
+  const dna = (s, c, mb) => { const i = D.strains.findIndex(z => z.name === s); if (!G || i < 0) return null; const g = offc[c] + mb * 1000, sg = G.segs[i];
+    for (let j = 0; j < sg.length; j += 3) if (sg[j] <= g && g <= sg[j + 1]) return ["B", "D", "H"][sg[j + 2]]; return "U"; };
+  $("lbox").hidden = false;
+  $("lpair").innerHTML = L.map((r, k) => `<option value="${k}">${r.s}, ${r.d}: fits ${r.best} ${r.ba.toFixed(4)}, own ${r.own.toFixed(4)}</option>`).join("");
+  $("lpair").value = Math.max(0, L.findIndex(r => r.s === "BXD77" && r.d === "UTHSC-BXD-Harv_Liv_TPM_log2_1019"));
+  labDraw = () => {
+    const r = L[+$("lpair").value], V = r.votes.map(v => [...v, dna(r.s, v[0], v[1])]);
+    const ag = k => { const u = V.filter(v => v[k] === "B" || v[k] === "D"); return [u.filter(v => v[k] === v[3]).length, u.length]; };
+    const [g1, n1] = ag(4), [g2, n2] = ag(6), [g3, n3] = ag(5);
+    $("lstats").innerHTML = `Sample labelled ${r.s} in ${r.d}: ${V.length} votes. Agrees with GeneNetwork ${r.s} at ${g1} of ${n1}, with the sequenced ${r.s} DNA (GATK) at ${n2 ? `${g2} of ${n2}` : "no vote (not sequenced)"}, with GeneNetwork ${r.best} at ${g3} of ${n3}.`;
+    const rows = [["expression, " + r.s + " label", 3], ["GeneNetwork " + r.s, 4], ["DNA " + r.s + " (GATK)", 6], ["GeneNetwork " + r.best, 5]];
+    const W = Math.max(cv.parentElement.clientWidth, 360), dpr = devicePixelRatio || 1, LW = 170, RH = 26, H = 8 + rows.length * RH + 20, x = (c, mb) => LW + (offc[c] + mb * 1000) / GEN * (W - LW - 8);
+    cv.width = W * dpr; cv.height = H * dpr; cv.style.width = W + "px"; cv.style.height = H + "px";
+    cx.setTransform(dpr, 0, 0, dpr, 0, 0); cx.clearRect(0, 0, W, H); hits.length = 0; cx.font = '11px "IBM Plex Sans", sans-serif'; cx.textBaseline = "middle";
+    D.chroms.forEach((c, i) => { const u = LW + c[2] / GEN * (W - LW - 8), w = c[1] / GEN * (W - LW - 8); if (i % 2) { cx.fillStyle = "rgba(127,127,127,.08)"; cx.fillRect(u, 4, w, H - 22); }
+      cx.fillStyle = INK2; cx.fillText(c[0].slice(3), u + w / 2 - 4, H - 8); });
+    rows.forEach(([nmR, k], i) => { const y = 8 + i * RH; cx.fillStyle = INK; cx.fillText(nmR, 4, y + 9);
+      for (const v of V) { const px = x(v[0], v[1]), g = v[k]; cx.fillStyle = g in GI ? COL[GI[g]] : UNK; cx.fillRect(px - 0.6, y + 2, 1.6, 14);
+        if (k !== 3 && (g === "B" || g === "D") && g !== v[3]) { cx.fillStyle = XC; cx.fillRect(px - 1.5, y + 18, 3, 5); } } });
+    for (const v of V) hits.push([x(v[0], v[1]), `${v[2]} chr${v[0]} ${v[1].toFixed(3)} Mb: expression ${v[3]}, GeneNetwork ${r.s} ${v[4]}, DNA ${r.s} ${v[6] ?? "none"}, GeneNetwork ${r.best} ${v[5]}`]);
+  };
+  $("lpair").onchange = labDraw; addEventListener("resize", () => { if (!$("cis").hidden) labDraw(); });
+  cv.addEventListener("mousemove", e => { const b = cv.getBoundingClientRect(), mx = e.clientX - b.left; let h = null, d = 4;
+    for (const t of hits) if (Math.abs(t[0] - mx) < d) { d = Math.abs(t[0] - mx); h = t; }
+    if (!h) { tip.hidden = true; return; } tip.textContent = h[1]; tip.hidden = false; tip.style.left = Math.min(e.clientX + 14, innerWidth - 300) + "px"; tip.style.top = (e.clientY + 14) + "px"; });
+  cv.addEventListener("mouseleave", () => { tip.hidden = true; });
+}
 document.querySelectorAll(".tabs button").forEach(b => b.onclick = () => {
   document.querySelectorAll(".tabs button").forEach(x => { const on = x === b; x.setAttribute("aria-selected", on); document.getElementById(x.dataset.tab).hidden = !on; });
   try { localStorage.setItem("bxdtab", b.dataset.tab); } catch (e) { console.warn("tab not stored", e); }
-  if (b.dataset.tab === "tgeno") draw(); else if (b.dataset.tab === "tcorr") corrRedraw(); else cisRedraw();
+  if (b.dataset.tab === "tgeno") draw(); else if (b.dataset.tab === "tcorr") corrRedraw(); else { labDraw(); cisRedraw(); }
 });
 const tabB = t => document.querySelector(`.tabs [data-tab="${t}"]`);
 let t0 = location.hash === "#errors" ? "cis" : location.hash === "#genotypes" ? "tgeno" : location.hash === "#corrections" ? "tcorr" : null;

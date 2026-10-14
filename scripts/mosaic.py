@@ -1,6 +1,6 @@
 """Interactive B/D mosaic page: strains on rows, genome on x, one tab per method.
 
-Usage: mosaic.py <truth.txt> <epochs.txt> <template.html> <out.html> <label|src|method|seg_dir|delivery_prefix>... [cis=<explore.json>] [anom=<anomalies.json>]
+Usage: mosaic.py <truth.txt> <epochs.txt> <template.html> <out.html> <label|src|method|seg_dir|delivery_prefix>... [cis=<explore.json>] [anom=<anomalies.json>] [lab=<expr_identify.json>]
 Coordinates are kept in kb; GeneNetwork is shown as a method, runs of equal markers.
 """
 import bisect, glob, json, os, re, shutil, subprocess, sys
@@ -11,7 +11,8 @@ open = lambda p, m="r", **k: _gz.open(p, m if "b" in m else m.replace("r", "rt")
 TRUTH, EPO, TPL, OUT = sys.argv[1:5]
 CIS = [a[4:] for a in sys.argv[5:] if a.startswith("cis=")]
 ANOM = [a[5:] for a in sys.argv[5:] if a.startswith("anom=")]
-SPECS = [s.split("|") for s in sys.argv[5:] if not s.startswith(("cis=", "anom="))]
+LAB = [a[4:] for a in sys.argv[5:] if a.startswith("lab=")]
+SPECS = [s.split("|") for s in sys.argv[5:] if not s.startswith(("cis=", "anom=", "lab="))]
 FILES = {x[0]: os.path.basename(x[4]) for x in SPECS if len(x) > 4}   # delivery file prefix
 SPECS = [x[:4] for x in SPECS]
 EP = dict(l.split()[:2] for l in open(EPO) if not l.startswith("sample"))
@@ -86,7 +87,7 @@ for s in strains:
             L.append((p, p, v))
 arms.append(("GeneNetwork", gn))
 
-data = dict(chroms=[[c, L // 1000, OFF[c]] for c, L in CH], strains=[], arms=[], anom=json.load(open(ANOM[0])) if ANOM else None)
+data = dict(chroms=[[c, L // 1000, OFF[c]] for c, L in CH], strains=[], arms=[], anom=json.load(open(ANOM[0])) if ANOM else None, lab=json.load(open(LAB[0])) if LAB else None)
 for s in strains:
     n = num(s)
     data["strains"].append(dict(id=s, name="BXD24-Cep290" if "Cep290" in s else s.split("_")[0],
