@@ -505,8 +505,8 @@ else {
 }
 if (t0 === "tgeno") tabB("tgeno").click();
 // Preset cases, right-hand panel
-const CASES = [["Rob's case, spleen", [["BXD65b", "10421524", "UTHSC_SPL_RMA_1210"]]],
-  ["Swapped labels", [["BXD77", "UTHSC-BXD-Harv_Liv_TPM_log2_1019"], ["BXD68", "UTHSC-BXD-Harv_Liv_TPM_log2_1019"], ["BXD36", "DoDCMMRPRetMoGene2_0515"]]]];
+const CASES = [["Sample matches no strain", [["BXD65b", "10421524", "UTHSC_SPL_RMA_1210"]]],
+  ["Sample matches another strain", [["BXD77", "UTHSC-BXD-Harv_Liv_TPM_log2_1019"], ["BXD68", "UTHSC-BXD-Harv_Liv_TPM_log2_1019"], ["BXD36", "DoDCMMRPRetMoGene2_0515"]]]];
 // One line of evidence per case; swap when best fits like a typical sample
 function caseWhy(r) {
   const m = D.lab.median[r.d], base = `Expression fits its label ${r.s} at ${r.own.toFixed(4)} (median sample of this dataset ${m.toFixed(4)})`;
