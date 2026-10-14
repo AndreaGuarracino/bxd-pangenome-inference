@@ -355,11 +355,18 @@ const f4 = x => x == null ? "n/a" : x.toFixed(4), pct = x => (100 * x).toFixed(2
     document.getElementById("anom").innerHTML = "<thead><tr><th>Strain</th><th>Seen</th><th>Reading</th></tr></thead><tbody>" + rows.map(r => `<tr>${r.map(x => `<td>${x}</td>`).join("")}</tr>`).join("") + "</tbody>";
   }
 }
-document.getElementById("sum").innerHTML = "<thead><tr>" + ["method", "SNPs called", "genome called", "agreement", "disagreeing pairs", "breakpoints F2", "breakpoints AI"].map(h => `<th title="${tipOf(h)}">${h}</th>`).join("") + "</tr></thead><tbody>" +
-  arms.map(A => { const g = k => med(D.strains.map((s, i) => s.group === k ? A.brk[i] : null)); const [p, c, o] = A.tot;
-    const gc = A.called.reduce((x, y) => x + y, 0) / A.called.length;
-    return `<tr><td title="${tipOf(A.label)}">${nm(A.label)}</td><td>${pct(c / p)}</td><td>${pct(gc)}</td><td>${(o / c).toFixed(5)}</td><td>${(c - o).toLocaleString("en")}</td><td>${g("F2")}</td><td>${g("AI")}</td></tr>`; }).join("") +
-  `<tr><td>GeneNetwork</td><td></td><td></td><td></td><td></td><td>46</td><td>92</td></tr></tbody>`;
+const SH = ["method", "SNPs called", "genome called", "agreement", "disagreeing pairs", "breakpoints F2", "breakpoints AI"];
+const SR = arms.map(A => { const g = k => med(D.strains.map((s, i) => s.group === k ? A.brk[i] : null)); const [p, c, o] = A.tot;
+  const gc = A.called.reduce((x, y) => x + y, 0) / A.called.length;
+  return [[nm(A.label), c / p, gc, o / c, c - o, g("F2"), g("AI")], `<tr><td title="${tipOf(A.label)}">${nm(A.label)}</td><td>${pct(c / p)}</td><td>${pct(gc)}</td><td>${(o / c).toFixed(5)}</td><td>${(c - o).toLocaleString("en")}</td><td>${g("F2")}</td><td>${g("AI")}</td></tr>`]; });
+let ssk = -1, ssd = 1;
+function sumTable() {
+  const rows = ssk < 0 ? SR : SR.slice().sort((x, y) => ssd * (ssk ? x[0][ssk] - y[0][ssk] : x[0][0].localeCompare(y[0][0])));
+  document.getElementById("sum").innerHTML = "<thead><tr>" + SH.map((h, k) => `<th data-k="${k}" title="${tipOf(h)} Click to sort, again to reverse.">${h}${k === ssk ? (ssd > 0 ? " ↑ asc" : " ↓ desc") : ""}</th>`).join("") + "</tr></thead><tbody>" +
+    rows.map(r => r[1]).join("") + `<tr><td>GeneNetwork</td><td></td><td></td><td></td><td></td><td>46</td><td>92</td></tr></tbody>`;
+}
+sumTable();
+document.getElementById("sum").addEventListener("click", e => { const th = e.target.closest("th"); if (th) { const k = +th.dataset.k; ssd = k === ssk ? -ssd : 1; ssk = k; sumTable(); } });
 let sk = 0, sd = 1;
 const cols = [["strain", i => i], ["epoch", i => parseFloat(D.strains[i].epoch || 9)]].concat(...arms.map((A, a) => [
   [`${nm(A.label)} agreement`, i => A.conc[i] ?? 2], [`${nm(A.label)} breakpoints`, i => A.brk[i]], [`${nm(A.label)} genome called`, i => A.called[i]]]));
