@@ -110,6 +110,7 @@ tr.sel{background:#e3ebf5}
 <details style="margin-top:8px"><summary class="lab" id="ldsn" style="cursor:pointer">Datasets</summary><div class="tbl scroll"><table id="ldst"></table></div></details>
 </div>
 <h2 style="margin-top:12px">cis-eQTL explorer, spleen: UTHSC Affy MoGene 1.0 ST Spleen (Dec10) RMA (GN283)</h2>
+<div id="cnote" class="verdict" hidden></div>
 <p class="note">Each dot is one gene whose expression maps near itself (cis-eQTL). A strong cis-eQTL reads the genotype off expression: a sample whose expression sits with the other genotype group is an outlier. Click a gene to see its scatter; pick a strain to see where its expression disagrees with its genotype.</p>
 <div class="bar">
   <div class="grp" id="csrc"><span class="lab">Genotypes</span></div>
@@ -556,10 +557,11 @@ function casesInit() {
   box.innerHTML = CASES.map(([h, L], g) => `<div class="lab">${h}</div>` + L.map(([s, x, d]) => {
     if (g === 0) { const p = C.probes.find(z => z.id === x), r = lab(s, d), q = C.samples.indexOf(s); if (!p || !r || q < 0) { console.error("case missing", s, x, d); return ""; }
       const call = v => Math.abs(v - p.par[0]) < Math.abs(v - p.par[1]) ? "B" : "D";
-      go.push(() => { tabB("cis").click(); labPick(s, d, false); cisCase(s, x); });
+      go.push(() => { tabB("cis").click(); labPick(s, d, false); cisCase(s, x); document.getElementById("cnote").hidden = true; });
       return `<button data-c="${go.length - 1}" data-s="${s}">${s}, spleen (${d}), ${p.sym}, chr${p.chr} ${p.mb} Mb</button><div class="why">${s} expresses ${p.sym} like a ${call(p.e[q])} strain; GeneNetwork says ${p.g[0][q]}. ${caseWhy(r)}</div>`; }
     const r = lab(s, x); if (!r) { console.error("label case missing", s, x); return ""; }
-    go.push(() => { tabB("cis").click(); cisStrain(s); labPick(s, x, false); });
+    go.push(() => { tabB("cis").click(); cisStrain(null); labPick(s, x, false); const n = document.getElementById("cnote");
+      n.textContent = `The case ${s} is in ${dsTis(x).toLowerCase()} (${x}); this explorer holds only spleen, so it shows nothing of that case. The plot above is the evidence.`; n.hidden = false; });
     return `<button data-c="${go.length - 1}" data-s="${s}">${s}, ${dsTis(x).toLowerCase()} (${x})</button><div class="why">${caseWhy(r)}</div>`; }).join("")).join("");
   // every case also pins the strain in the Genotypes tab
   box.onclick = e => { const b = e.target.closest("button[data-c]"); if (!b) return; box.querySelectorAll("button").forEach(x => x.setAttribute("aria-pressed", x === b));
@@ -810,7 +812,7 @@ function cisInit() {
   cisCase = (name, id) => { const q = C.samples.indexOf(name), k = C.probes.findIndex(p => p.id === id); if (q < 0 || k < 0) { console.error("case not found", name, id); return; }
     if (!vis(q) || !visk(k)) { $("call").checked = true; $("call").onchange({ target: $("call") }); }
     openRow(q, k, C.probes[k].chr, true); };
-  cisStrain = name => { const q = C.samples.indexOf(name); if (q < 0) { console.warn("strain not in the spleen data", name); return; }
+  cisStrain = name => { if (name === null) { pickStrain(-1, false); return; } const q = C.samples.indexOf(name); if (q < 0) { console.warn("strain not in the spleen data", name); return; }
     if (!vis(q)) { $("call").checked = true; $("call").onchange({ target: $("call") }); } pickStrain(q, false); };
   $("chcalls").addEventListener("click", e => { const tr = e.target.closest("tr[data-q]"); if (!tr) return; const k = C.probes.findIndex(p => p.id === tr.dataset.p); if (k >= 0) openRow(+tr.dataset.q, k, tr.dataset.c); });
   $("cpsup").onchange = props;
