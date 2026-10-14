@@ -449,7 +449,7 @@ function cisOutliers(C, S, s, k, diff) { const p = C.probes[k], g = p.g[s], o = 
 // core end
 let cisRedraw = () => {}, corrRedraw = () => {};
 // Sample labels: expression votes against GeneNetwork
-let labDraw = () => {}, labPick = null, cisCase = null;
+let labDraw = () => {}, labPick = null, cisCase = null, cisStrain = null;
 if (D.lab && D.lab.pairs.length) {
   const $ = id => document.getElementById(id), L = D.lab.pairs.slice().sort((x, y) => y.ba - x.ba), cv = $("lcv"), cx = cv.getContext("2d"), hits = [];
   const offc = Object.fromEntries(D.chroms.map(c => [c[0].slice(3), c[2]])), G = D.arms.find(a => a.label === "GATK, alignment"), GI = { B: 0, D: 1, H: 2 };
@@ -474,7 +474,7 @@ if (D.lab && D.lab.pairs.length) {
         if (k !== 3 && (g === "B" || g === "D") && g !== v[3]) { cx.fillStyle = XC; cx.fillRect(px - 1.5, y + 18, 3, 5); } } });
     for (const v of V) hits.push([x(v[0], v[1]), `${v[2]} chr${v[0]} ${v[1].toFixed(3)} Mb: expression ${v[3]}, GeneNetwork ${r.s} ${v[4]}, DNA ${r.s} ${v[6] ?? "none"}, GeneNetwork ${r.best} ${v[5]}`]);
   };
-  labPick = (s, d) => { const k = L.findIndex(r => r.s === s && r.d === d); if (k < 0) { console.error("label case not found", s, d); return; } $("lpair").value = k; labDraw(); $("lbox").scrollIntoView({ behavior: "smooth", block: "start" }); };
+  labPick = (s, d, scroll) => { const k = L.findIndex(r => r.s === s && r.d === d); if (k < 0) { console.error("label case not found", s, d); return; } $("lpair").value = k; labDraw(); if (scroll) $("lbox").scrollIntoView({ behavior: "smooth", block: "start" }); };
   $("lpair").onchange = labDraw; addEventListener("resize", () => { if (!$("cis").hidden) labDraw(); });
   cv.addEventListener("mousemove", e => { const b = cv.getBoundingClientRect(), mx = e.clientX - b.left; let h = null, d = 4;
     for (const t of hits) if (Math.abs(t[0] - mx) < d) { d = Math.abs(t[0] - mx); h = t; }
@@ -519,14 +519,16 @@ function casesInit() {
   box.innerHTML = CASES.map(([h, L], g) => `<div class="lab">${h}</div>` + L.map(([s, x, d]) => {
     if (g === 0) { const p = C.probes.find(z => z.id === x), r = lab(s, d), q = C.samples.indexOf(s); if (!p || !r || q < 0) { console.error("case missing", s, x, d); return ""; }
       const call = v => Math.abs(v - p.par[0]) < Math.abs(v - p.par[1]) ? "B" : "D";
-      go.push(() => { tabB("cis").click(); cisCase(s, x); });
-      return `<button data-c="${go.length - 1}">${s}, ${p.sym}, chr${p.chr} ${p.mb} Mb</button><div class="why">${s} expresses ${p.sym} like a ${call(p.e[q])} strain; GeneNetwork says ${p.g[0][q]}. ${caseWhy(r)}</div>`; }
+      go.push(() => { tabB("cis").click(); labPick(s, d, false); cisCase(s, x); });
+      return `<button data-c="${go.length - 1}" data-s="${s}">${s}, ${p.sym}, chr${p.chr} ${p.mb} Mb</button><div class="why">${s} expresses ${p.sym} like a ${call(p.e[q])} strain; GeneNetwork says ${p.g[0][q]}. ${caseWhy(r)}</div>`; }
     const r = lab(s, x); if (!r) { console.error("label case missing", s, x); return ""; }
-    go.push(() => { tabB("cis").click(); labPick(s, x); });
-    return `<button data-c="${go.length - 1}">${s} in ${x}</button><div class="why">${caseWhy(r)}</div>`; }).join("")).join("");
-  box.onclick = e => { const b = e.target.closest("button[data-c]"); if (b) go[+b.dataset.c](); };
+    go.push(() => { tabB("cis").click(); cisStrain(s); labPick(s, x, true); });
+    return `<button data-c="${go.length - 1}" data-s="${s}">${s} in ${x}</button><div class="why">${caseWhy(r)}</div>`; }).join("")).join("");
+  // every case also pins the strain in the Genotypes tab
+  box.onclick = e => { const b = e.target.closest("button[data-c]"); if (!b) return; box.querySelectorAll("button").forEach(x => x.setAttribute("aria-pressed", x === b));
+    const s = b.dataset.s, i = D.strains.findIndex(z => z.name === s); pin = i; hi = order.indexOf(i); go[+b.dataset.c](); };
   box.hidden = false; document.body.classList.add("hascases");
-  const m = location.hash.match(/^#case=(\d+)$/); if (m && go[+m[1]]) setTimeout(go[+m[1]], 0);   // link to one case: #case=<n>
+  const m = location.hash.match(/^#case=(\d+)$/); if (m && go[+m[1]]) setTimeout(() => box.querySelector(`button[data-c="${m[1]}"]`).click(), 0);   // link to one case: #case=<n>
 }
 function cisInit() {
   const $ = id => document.getElementById(id);
@@ -771,6 +773,8 @@ function cisInit() {
   cisCase = (name, id) => { const q = C.samples.indexOf(name), k = C.probes.findIndex(p => p.id === id); if (q < 0 || k < 0) { console.error("case not found", name, id); return; }
     if (!vis(q) || !visk(k)) { $("call").checked = true; $("call").onchange({ target: $("call") }); }
     openRow(q, k, C.probes[k].chr); };
+  cisStrain = name => { const q = C.samples.indexOf(name); if (q < 0) { console.warn("strain not in the spleen data", name); return; }
+    if (!vis(q)) { $("call").checked = true; $("call").onchange({ target: $("call") }); } pickStrain(q, false); };
   $("chcalls").addEventListener("click", e => { const tr = e.target.closest("tr[data-q]"); if (!tr) return; const k = C.probes.findIndex(p => p.id === tr.dataset.p); if (k >= 0) openRow(+tr.dataset.q, k, tr.dataset.c); });
   $("cpsup").onchange = props;
   function monoTable() {
