@@ -180,18 +180,18 @@ const eleg = document.getElementById("eplegend");
 for (const k of EPK) { const n = D.strains.filter(s => s.epoch === k).length; if (n) eleg.insertAdjacentHTML("beforeend", `<span><i class="sw" style="background:${EPC[k]}"></i>${k} <span style="color:var(--ink2)">(${n})</span></span>`); }
 let clu = {};
 const TIP = {
-  "k-mer, MC": "Each strain's reads are cut into short words (k-mers) and matched to the two parents in the Minigraph-Cactus pangenome. Parent B is the mhaESC assembly, which is not exactly C57BL/6J.",
-  "k-mer, MC v2": "Like k-mer MC mhaESC, but where mhaESC is not like C57BL/6J the strain is called again from its own reads.",
-  "k-mer MC mm10": "Like k-mer MC mhaESC, but parent B is mm10, the C57BL/6J reference genome. Nothing needs fixing.",
-  "k-mer, PGGB": "Each strain's reads are cut into short words (k-mers) and matched to the two parents in the PGGB pangenome. Parent B is the mhaESC assembly, which is not exactly C57BL/6J.",
-  "k-mer, PGGB v2": "Like k-mer PGGB mhaESC, but where mhaESC is not like C57BL/6J the strain is called again from its own reads.",
-  "k-mer PGGB mm10": "Like k-mer PGGB mhaESC, but parent B is mm10, the C57BL/6J reference genome.",
-  "k-mer, MC patched by PGGB": "k-mer MC mhaESC, with the stretches it cannot call filled in by k-mer PGGB mhaESC.",
-  "k-mer, MC patched by PGGB v2": "k-mer MC mhaESC fixed, with the stretches it cannot call filled in by k-mer PGGB mhaESC fixed.",
-  "k-mer, PGGB patched by MC": "k-mer PGGB mhaESC, with the stretches it cannot call filled in by k-mer MC mhaESC.",
-  "k-mer, PGGB patched by MC v2": "k-mer PGGB mhaESC fixed, with the stretches it cannot call filled in by k-mer MC mhaESC fixed.",
+  "k-mer, MC": "k-mers: each strain's reads are cut into short words and matched to the two parents in the Minigraph-Cactus (MC) pangenome. Parent B is the mhaESC assembly, which is not exactly C57BL/6J.",
+  "k-mer, MC v2": "MC mhaESC, but where mhaESC is not like C57BL/6J the strain is called again from its own reads.",
+  "k-mer MC mm10": "k-mers on the MC pangenome, with parent B taken from mm10, the C57BL/6J reference genome. Nothing needs fixing.",
+  "k-mer, PGGB": "k-mers: each strain's reads are cut into short words and matched to the two parents in the PGGB pangenome. Parent B is the mhaESC assembly, which is not exactly C57BL/6J.",
+  "k-mer, PGGB v2": "PGGB mhaESC, but where mhaESC is not like C57BL/6J the strain is called again from its own reads.",
+  "k-mer PGGB mm10": "k-mers on the PGGB pangenome, with parent B taken from mm10, the C57BL/6J reference genome.",
+  "k-mer, MC patched by PGGB": "MC mhaESC, with the stretches it cannot call filled in by PGGB mhaESC.",
+  "k-mer, MC patched by PGGB v2": "MC mhaESC fixed, with the stretches it cannot call filled in by PGGB mhaESC fixed.",
+  "k-mer, PGGB patched by MC": "PGGB mhaESC, with the stretches it cannot call filled in by MC mhaESC.",
+  "k-mer, PGGB patched by MC v2": "PGGB mhaESC fixed, with the stretches it cannot call filled in by MC mhaESC fixed.",
   "node coverage": "Which pieces (nodes) of the pangenome the strain's reads cover: B where it has the B parent's pieces, D where it has the D parent's. Parent B is mhaESC.",
-  "node coverage v2": "Like node coverage mhaESC, but where mhaESC is not like C57BL/6J the strain is called again from its own reads.",
+  "node coverage v2": "nodes mhaESC, but where mhaESC is not like C57BL/6J the strain is called again from its own reads.",
   "GATK, alignment": "Reads lined up on mm10 and variants called with GATK (David Ashbrook's calls of the same reads). B or D at sites where the two parents differ.",
   "GeneNetwork": "The genotypes GeneNetwork uses for mapping. Everything else is compared to them.",
   "SNPs called": "GeneNetwork SNPs where the method says B or D.",
@@ -204,10 +204,9 @@ const TIP = {
   "epoch": "Breeding epoch, 1 oldest.",
   "strain": "GeneNetwork strain name."
 };
-const NAME = {"k-mer, MC": "k-mer MC mhaESC", "k-mer, MC v2": "k-mer MC mhaESC fixed", "k-mer, PGGB": "k-mer PGGB mhaESC", "k-mer, PGGB v2": "k-mer PGGB mhaESC fixed",
-  "k-mer, MC patched by PGGB": "k-mer MC patched by PGGB mhaESC", "k-mer, MC patched by PGGB v2": "k-mer MC patched by PGGB mhaESC fixed",
-  "k-mer, PGGB patched by MC": "k-mer PGGB patched by MC mhaESC", "k-mer, PGGB patched by MC v2": "k-mer PGGB patched by MC mhaESC fixed",
-  "node coverage": "node coverage mhaESC", "node coverage v2": "node coverage mhaESC fixed"};
+const NAME = {"k-mer, MC": "MC mhaESC", "k-mer, MC v2": "MC mhaESC fixed", "k-mer MC mm10": "MC mm10", "k-mer, PGGB": "PGGB mhaESC", "k-mer, PGGB v2": "PGGB mhaESC fixed", "k-mer PGGB mm10": "PGGB mm10",
+  "k-mer, MC patched by PGGB": "MC+PGGB mhaESC", "k-mer, MC patched by PGGB v2": "MC+PGGB mhaESC fixed", "k-mer, PGGB patched by MC": "PGGB+MC mhaESC", "k-mer, PGGB patched by MC v2": "PGGB+MC mhaESC fixed",
+  "node coverage": "nodes mhaESC", "node coverage v2": "nodes mhaESC fixed", "GATK, alignment": "GATK"};
 const nm = l => NAME[l] || l;   // internal label -> shown name
 const tipOf = t => TIP[t] || TIP[Object.keys(TIP).find(k => t.endsWith(k) || t.startsWith(k))] || "";
 let arm = 0, v0 = 0, v1 = GEN, order = [], hi = -1, drag = null;
