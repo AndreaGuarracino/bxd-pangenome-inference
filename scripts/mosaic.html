@@ -29,6 +29,8 @@ select,input{font:inherit;font-size:13px;border:1px solid var(--line);border-rad
 /* one rule for every clickable thing: the hand cursor, after the help cursor of [title] */
 button,select,summary,label[for],input[type=checkbox],th[data-k],th[data-j],.legend [data-g],.legend [data-e],tr[data-i],tr[data-k],tr[data-q],tr[data-p],tr[data-s],[data-c],circle[data-q],svg[data-s]{cursor:pointer!important}
 #llc{cursor:default}
+select.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+select.on option{background:var(--panel);color:var(--ink)}
 .sarr{display:inline-block;width:1.1em;text-align:center}
 .legend .key{width:68px;text-align:right;color:var(--ink);font-weight:600}
 .sw{display:inline-block;width:14px;height:10px;border-radius:2px;margin-right:5px;vertical-align:-1px;border:1px solid rgba(0,0,0,.08)}
@@ -92,10 +94,10 @@ tr.sel{background:#e3ebf5}
 </div>
 <div class="legend" id="eplegend"><span class="key">Epoch:</span></div>
 <div class="wrap" id="wrap"><canvas id="cv"></canvas></div>
-<h2>Methods compared</h2>
-<div class="grp"><input type="checkbox" id="sumall"> <label for="sumall">show all methods</label></div>
+<details><summary class="lab" style="cursor:pointer;margin-top:10px">Methods compared</summary>
 <div class="tbl"><table id="sum"></table></div>
 <ul class="notes" id="sumnotes"></ul>
+</details>
 <details><summary class="lab" style="cursor:pointer;margin-top:16px">Sample anomalies</summary>
 <p class="note" id="anomnote"></p>
 <div class="tbl"><table id="anom"></table></div>
@@ -286,7 +288,7 @@ function cluster(a) {
   return (clu[a] = C[0].leaves);
 }
 function sync() {
-  const gnOn = D.arms[arm].label === "GeneNetwork"; document.getElementById("armgn").setAttribute("aria-pressed", gnOn); if (!gnOn) document.getElementById("armsel").value = arm;
+  const gnOn = D.arms[arm].label === "GeneNetwork"; document.getElementById("armgn").setAttribute("aria-pressed", gnOn); if (!gnOn) document.getElementById("armsel").value = arm; document.getElementById("armsel").classList.toggle("on", !gnOn);
   const A = D.arms[arm], g = k => D.strains.map((s, i) => s.group === k ? A.brk[i] : null);
   const c = A.conc.filter(x => x != null), mm = A.tot[1] - A.tot[2];
   document.getElementById("stats").innerHTML = A.label === "GeneNetwork"
@@ -409,13 +411,11 @@ const SR = arms.map(A => { const g = k => med(D.strains.map((s, i) => s.group ==
   return [[nm(A.label), c / p, gc, o / c, c - o, g("F2"), g("AI")], `<tr><td title="${tipOf(A.label)}">${nm(A.label)}</td><td>${pct(c / p)}</td><td>${pct(gc)}</td><td>${(o / c).toFixed(5)}</td><td>${(c - o).toLocaleString("en")}</td><td>${g("F2")}</td><td>${g("AI")}</td></tr>`]; });
 let ssk = -1, ssd = 1;
 function sumTable() {
-  const keep = r => document.getElementById("sumall").checked || ["MC mm10", "PGGB mm10", "GATK"].includes(r[0][0]);
-  const rows = (ssk < 0 ? SR : SR.slice().sort((x, y) => ssd * (ssk ? x[0][ssk] - y[0][ssk] : x[0][0].localeCompare(y[0][0])))).filter(keep);
+  const rows = (ssk < 0 ? SR : SR.slice().sort((x, y) => ssd * (ssk ? x[0][ssk] - y[0][ssk] : x[0][0].localeCompare(y[0][0]))));
   document.getElementById("sum").innerHTML = "<thead><tr>" + SH.map((h, k) => `<th data-k="${k}" title="${tipOf(h)} Click to sort, again to reverse.">${h}${sarr(k === ssk, ssd)}</th>`).join("") + "</tr></thead><tbody>" +
     rows.map(r => r[1]).join("") + `<tr><td>GeneNetwork</td><td></td><td></td><td></td><td></td><td>46</td><td>92</td></tr></tbody>`;
 }
 sumTable();
-document.getElementById("sumall").onchange = sumTable;
 document.getElementById("sum").addEventListener("click", e => { const th = e.target.closest("th"); if (th) { const k = +th.dataset.k; ssd = k === ssk ? -ssd : 1; ssk = k; sumTable(); } });
 let sk = 0, sd = 1;
 const cols = [["strain", i => i], ["epoch", i => parseFloat(D.strains[i].epoch || 9)]].concat(...arms.map((A, a) => [
