@@ -71,7 +71,7 @@ tr.sel{background:#e3ebf5}
 .tabs button[aria-selected="true"]{background:var(--panel);border-color:var(--line);color:var(--ink);font-weight:600}
 </style>
 
-<nav class="tabs" role="tablist"><button role="tab" data-tab="tgeno" aria-selected="true">Genotypes</button><button role="tab" data-tab="cis" aria-selected="false">Genotype errors, cis-eQTL</button><button role="tab" data-tab="tcorr" aria-selected="false">Corrections</button></nav>
+<nav class="tabs" role="tablist"><button role="tab" data-tab="tgeno" aria-selected="true">Genotypes</button><button role="tab" data-tab="cis" aria-selected="false">Expression check</button><button role="tab" data-tab="tcorr" aria-selected="false">Corrections</button></nav>
 <aside id="cases" hidden></aside>
 <div id="tgeno" role="tabpanel">
 <p class="sub">Each BXD strain descends from two mouse strains, C57BL/6J (B, blue) and DBA/2J (D, red); each piece of its genome comes from one of them. One row per strain, the genome left to right. Drag to zoom, double-click to reset, hover a label for its meaning.</p>
@@ -114,23 +114,22 @@ tr.sel{background:#e3ebf5}
 </div>
 <section id="cis" role="tabpanel" hidden>
 <div id="lbox" hidden>
-<h2 style="margin-top:12px">Sample labels</h2>
-<p class="note">Each expression sample is genotyped from its strong cis genes (one vote per gene) and compared with every GeneNetwork strain. Listed: samples that another strain fits better than their own label. Orange marks: disagreement with the expression.</p>
+<h2 style="margin-top:4px">Sample labels</h2>
+<p class="note">Each expression sample, genotyped from its strong cis genes, is compared with every GeneNetwork strain. Listed: samples that another strain fits better than their own label.</p>
 <div class="bar"><label class="lab" for="lpair">Sample</label><select id="lpair"></select></div>
 <p class="note" id="lds" style="color:var(--ink);font-weight:600"></p>
-<p class="note">Right of each name: the fraction of genes where that row agrees with the expression (row 1). Black line: the gene shown below the plot; click any line with an orange mark to show that gene. Drag on the plot to zoom, double-click to see the whole genome.</p>
-<div class="bar"><button id="lzg">Zoom to the gene, 10 Mb each side</button><button id="lzr">Whole genome</button></div>
+<div class="bar"><span class="note" style="margin:0">Number: share of genes where the row agrees with row 1. Orange: disagrees. Black line: gene shown below; click an orange-marked line to change it. Drag to zoom.</span><button id="lzg">Zoom to the gene</button><button id="lzr">Whole genome</button></div>
 <div class="wrap"><canvas id="lcv"></canvas></div>
 <p class="note" id="llh" style="color:var(--ink);font-weight:600;margin-top:12px"></p>
 <p class="note" id="llv"></p>
 <div class="wrap" style="max-width:720px"><canvas id="llc"></canvas></div>
 <details style="margin-top:8px"><summary class="lab" id="ldsn" style="cursor:pointer">Datasets</summary><div class="tbl scroll"><table id="ldst"></table></div></details>
 </div>
-<h2 style="margin-top:12px">cis-eQTL explorer, spleen: UTHSC Affy MoGene 1.0 ST Spleen (Dec10) RMA (GN283)</h2>
+<h2>Spleen explorer: UTHSC Affy MoGene 1.0 ST Spleen (Dec10) RMA, GN283</h2>
 <div id="cnote" class="verdict" hidden></div>
-<p class="note">Each dot is one gene whose expression maps near itself (cis-eQTL). A strong cis-eQTL reads the genotype off expression: a sample whose expression sits with the other genotype group is an outlier. Click a gene to see its scatter; pick a strain to see where its expression disagrees with its genotype.</p>
+<p class="note">Each dot: a gene whose expression maps near itself (cis-eQTL), height = -logP. Click a gene for its scatter; pick a strain to see where its expression disagrees with its genotype.</p>
 <div class="bar">
-  <div class="grp" id="csrc"><span class="lab">Genotypes</span></div>
+  <div class="grp" id="csrc"><label class="lab" for="csel">Method</label><select id="csel"></select><button id="cgn">GeneNetwork</button></div>
 </div>
 <div class="bar">
   <div class="grp"><label class="lab" for="cminp" title="Genes shown, and genes used for identity and outliers.">Min -logP</label><select id="cminp"><option>5</option><option selected>10</option><option>15</option><option>20</option><option>30</option></select></div>
@@ -139,7 +138,7 @@ tr.sel{background:#e3ebf5}
   <div class="grp"><label class="lab" for="cchr">Chromosome</label><select id="cchr"><option value="">all</option></select></div>
   <div class="grp"><label class="lab" for="cgene">Gene</label><input id="cgene" size="12" list="cgenes" placeholder="Trim12a"><datalist id="cgenes"></datalist></div>
 </div>
-<div class="stats" id="cstats"></div>
+<div class="stats" id="cstats" style="display:none"></div>
 <div class="legend">
   <span><i class="sw" style="background:var(--ink2)"></i>cis-eQTL gene, height = -logP</span>
   <span><i class="sw" style="background:var(--X)"></i>selected strain: expression disagrees with its genotype</span>
@@ -147,11 +146,11 @@ tr.sel{background:#e3ebf5}
 </div>
 <div class="wrap"><canvas id="cmap"></canvas></div>
 <h2 id="cardh">Genotype</h2>
-<p class="note">One genotype: one strain at one gene, seen through every source. Pick the gene in the map; pick the strain here, by clicking any dot in the panels, or a row in the tables below. Everything below, the neighbourhood included, follows the selected strain.</p>
 <div class="bar pick"><label class="lab" for="cstr">Strain</label><select id="cstr"><option value="">none</option></select><button id="cprev" title="Previous strain">&#9664;</button><button id="cnext" title="Next strain">&#9654;</button><span class="lab" style="margin-left:10px">Outliers at this gene</span><span class="grp" id="cout"></span></div>
 <div id="cardv" class="verdict"></div>
 <div class="legend"><span><i class="sw" style="background:var(--B)"></i>B</span><span><i class="sw" style="background:var(--D)"></i>D</span><span><i class="sw" style="background:var(--H)"></i>H</span><span><i class="sw" style="background:#a9adb3"></i>? genotype missing</span><span><i class="sw" style="background:var(--X)"></i>outlier: expression sits with the other group</span><span><i class="sw" style="background:#fff;border:2px solid var(--ink)"></i>selected strain</span><span>dashed: parents C57BL/6J, DBA/2J</span></div>
 <div class="six" id="csix"></div>
+<details><summary class="lab" style="cursor:pointer;margin-top:6px">All methods at this gene</summary><div class="six" id="csixall"></div></details>
 <div class="cgrid">
   <div><div class="lab">This strain at this gene, per source</div><div class="tbl"><table id="cev"></table></div></div>
   <div><div class="lab">DNA, identity, expression</div><div class="tbl"><table id="cdna"></table></div></div>
@@ -644,7 +643,10 @@ function cisInit() {
   let S = null, pool = [], ids = null, dis = new Set(), pts = [], bw = [], bwMed = 0;
   const GC = { B: COL[0], D: COL[1], H: COL[2], "?": "#a9adb3" };
   const off = Object.fromEntries(D.chroms.map(c => [c[0].slice(3), c]));
-  C.sources.forEach((l, i) => { btn($("csrc"), nm(l), () => { st.s = i; recompute(); }).title = tipOf(l); });
+  { const g = C.sources.indexOf("GeneNetwork"), m = C.sources.indexOf("k-mer MC mm10");
+    $("csel").innerHTML = C.sources.map((l, i) => i === g ? "" : `<option value="${i}">${nm(l)}</option>`).join("");
+    $("csel").onchange = () => { st.s = +$("csel").value; recompute(); }; $("cgn").onclick = () => { st.s = g; recompute(); }; $("cgn").title = tipOf("GeneNetwork");
+    if (m >= 0) st.s = m; }
   D.chroms.forEach(c => $("cchr").insertAdjacentHTML("beforeend", `<option>${c[0].slice(3)}</option>`));
   const GN = C.sources.indexOf("GeneNetwork"), OURS = C.sources.map((_, s) => s).filter(s => s !== GN);
   const seq = C.samples.map((_, i) => C.probes.some(p => OURS.some(s => p.g[s] && p.g[s][i] !== "-")));
@@ -659,7 +661,7 @@ function cisInit() {
   function num(n) { return parseInt(n.slice(3)) || 0; }
   const f2 = x => x == null ? "n/a" : x.toFixed(2), f3 = x => x == null ? "n/a" : x.toFixed(3);
   function recompute() {
-    document.querySelectorAll("#csrc button").forEach((b, i) => b.setAttribute("aria-pressed", i === st.s));
+    { const gn = C.sources[st.s] === "GeneNetwork"; $("cgn").setAttribute("aria-pressed", gn); $("csel").classList.toggle("on", !gn); if (!gn) $("csel").value = st.s; }
     S = cisSums(C, st.s); pool = cisPool(C, st.s, st.P).filter(visk); ids = cisIdentity(C, st.s, st.P, st.diff, visk, vis);
     bw = C.samples.map((_, i) => { let n = 0, m = 0; for (const k of pool) { const gr = groups(C.probes[k], st.s, i), e = C.probes[k].e[i]; if (!gr || e == null || Math.abs(gr.mB - gr.mD) < st.diff) continue; m++; const r = (e - gr.mB) / (gr.mD - gr.mB); n += r > 0.25 && r < 0.75; } return [n, m]; });
     bwMed = med(bw.filter(x => x[1]).map(x => x[0] / x[1]));
@@ -787,7 +789,7 @@ function cisInit() {
     if (k < 0) { $("csix").innerHTML = ""; $("cardv").textContent = "Click a gene in the map."; $("cev").innerHTML = $("cdna").innerHTML = ""; nb(); return; }
     const p = C.probes[k];
     $("cardh").textContent = `${p.sym}, chr${p.chr}:${p.mb.toFixed(3)} Mb (probe set ${p.id})` + (q >= 0 ? `, ${sname(q)}` : "");
-    $("csix").innerHTML = C.sources.map((_, s) => panel(s, k, q)).join("");
+    const g0 = C.sources.indexOf("GeneNetwork"); $("csix").innerHTML = [g0, st.s].filter((x, i, a) => a.indexOf(x) === i).map(s => panel(s, k, q)).join(""); $("csixall").innerHTML = C.sources.map((_, s) => panel(s, k, q)).join("");
     const os = {}; C.sources.forEach((_, s) => { if (p.g[s]) for (const i of cisOutliers(C, s === st.s ? S : cisSums(C, s), s, k, st.diff).filter(vis)) (os[i] = os[i] || []).push(s); });
     $("cout").innerHTML = Object.keys(os).length ? Object.entries(os).map(([i, v]) => `<button data-q="${i}" aria-pressed="${+i === q}" title="outlier in ${v.length} of ${C.sources.length} sources: ${v.map(s => C.sources[s]).join(", ")}">${sname(+i)} (${v.length}/${C.sources.length})</button>`).join("") : '<span class="note" style="margin:0">none</span>';
     $("cnbh").textContent = q >= 0 ? `${sname(q)} around ${p.sym}` : "Around the gene";
@@ -810,7 +812,7 @@ function cisInit() {
     $("cdna").innerHTML = "<tbody>" + rows.map(([a, b]) => `<tr><td>${a}</td><td>${b}</td></tr>`).join("") + "</tbody>";
     nb();
   }
-  $("csix").addEventListener("click", e => { const c = e.target.closest("circle[data-q]"), sv = e.target.closest("svg[data-s]");
+  for (const id of ["csix", "csixall"]) $(id).addEventListener("click", e => { const c = e.target.closest("circle[data-q]"), sv = e.target.closest("svg[data-s]");
     if (c) pickStrain(+c.dataset.q, false); else if (sv) { st.s = +sv.dataset.s; recompute(); } });
   $("cev").addEventListener("click", e => { const tr = e.target.closest("tr[data-s]"); if (tr) { st.s = +tr.dataset.s; recompute(); } });
   // neighbourhood: segments per source, expression and DNA calls at cis genes
