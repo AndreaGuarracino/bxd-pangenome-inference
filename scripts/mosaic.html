@@ -31,6 +31,7 @@ button,select,summary,label[for],input[type=checkbox],th[data-k],th[data-j],.leg
 #llc{cursor:default}
 select.on{background:var(--ink);color:#fff;border-color:var(--ink)}
 select.on option{background:var(--panel);color:var(--ink)}
+tbody.ref td{background:var(--bg);border-bottom:6px solid var(--panel);font-weight:600}
 .sarr{display:inline-block;width:1.1em;text-align:center}
 .legend .key{width:68px;text-align:right;color:var(--ink);font-weight:600}
 .sw{display:inline-block;width:14px;height:10px;border-radius:2px;margin-right:5px;vertical-align:-1px;border:1px solid rgba(0,0,0,.08)}
@@ -95,7 +96,6 @@ tr.sel{background:#e3ebf5}
 <div class="legend" id="eplegend"><span class="key">Epoch:</span></div>
 <div class="wrap" id="wrap"><canvas id="cv"></canvas></div>
 <details><summary class="lab" style="cursor:pointer;margin-top:10px">Methods compared</summary>
-<p class="note" id="sumgn"></p>
 <div class="tbl"><table id="sum"></table></div>
 <ul class="notes" id="sumnotes"></ul>
 </details>
@@ -413,10 +413,9 @@ const SR = arms.map(A => { const g = k => med(D.strains.map((s, i) => s.group ==
 let ssk = -1, ssd = 1;
 function sumTable() {
   const rows = (ssk < 0 ? SR : SR.slice().sort((x, y) => ssd * (ssk ? x[0][ssk] - y[0][ssk] : x[0][0].localeCompare(y[0][0]))));
-  document.getElementById("sum").innerHTML = "<thead><tr>" + SH.map((h, k) => `<th data-k="${k}" title="${tipOf(h)} Click to sort, again to reverse.">${h}${sarr(k === ssk, ssd)}</th>`).join("") + "</tr></thead><tbody>" +
-    rows.map(r => r[1]).join("") + "</tbody>";
   const G = D.arms.find(a => a.label === "GeneNetwork"), gm = k => med(D.strains.map((x, i) => x.group === k ? G.brk[i] : null));
-  document.getElementById("sumgn").textContent = `GeneNetwork, the reference every method is compared with: median breakpoints per strain F2 ${gm("F2")}, AI ${gm("AI")}, counted as in the table.`;
+  document.getElementById("sum").innerHTML = "<thead><tr>" + SH.map((h, k) => `<th data-k="${k}" title="${tipOf(h)} Click to sort, again to reverse.">${h}${sarr(k === ssk, ssd)}</th>`).join("") + "</tr></thead>" +
+    `<tbody class="ref"><tr><td title="${tipOf("GeneNetwork")}">GeneNetwork</td><td>reference</td><td></td><td></td><td></td><td>${gm("F2")}</td><td>${gm("AI")}</td></tr></tbody><tbody>` + rows.map(r => r[1]).join("") + "</tbody>";
 }
 sumTable();
 document.getElementById("sum").addEventListener("click", e => { const th = e.target.closest("th"); if (th) { const k = +th.dataset.k; ssd = k === ssk ? -ssd : 1; ssk = k; sumTable(); } });
