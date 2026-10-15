@@ -95,6 +95,7 @@ tr.sel{background:#e3ebf5}
 <div class="legend" id="eplegend"><span class="key">Epoch:</span></div>
 <div class="wrap" id="wrap"><canvas id="cv"></canvas></div>
 <details><summary class="lab" style="cursor:pointer;margin-top:10px">Methods compared</summary>
+<p class="note" id="sumgn"></p>
 <div class="tbl"><table id="sum"></table></div>
 <ul class="notes" id="sumnotes"></ul>
 </details>
@@ -413,7 +414,9 @@ let ssk = -1, ssd = 1;
 function sumTable() {
   const rows = (ssk < 0 ? SR : SR.slice().sort((x, y) => ssd * (ssk ? x[0][ssk] - y[0][ssk] : x[0][0].localeCompare(y[0][0]))));
   document.getElementById("sum").innerHTML = "<thead><tr>" + SH.map((h, k) => `<th data-k="${k}" title="${tipOf(h)} Click to sort, again to reverse.">${h}${sarr(k === ssk, ssd)}</th>`).join("") + "</tr></thead><tbody>" +
-    rows.map(r => r[1]).join("") + `<tr><td>GeneNetwork</td><td></td><td></td><td></td><td></td><td>46</td><td>92</td></tr></tbody>`;
+    rows.map(r => r[1]).join("") + "</tbody>";
+  const G = D.arms.find(a => a.label === "GeneNetwork"), gm = k => med(D.strains.map((x, i) => x.group === k ? G.brk[i] : null));
+  document.getElementById("sumgn").textContent = `GeneNetwork, the reference every method is compared with: median breakpoints per strain F2 ${gm("F2")}, AI ${gm("AI")}, counted as in the table.`;
 }
 sumTable();
 document.getElementById("sum").addEventListener("click", e => { const th = e.target.closest("th"); if (th) { const k = +th.dataset.k; ssd = k === ssk ? -ssd : 1; ssk = k; sumTable(); } });
