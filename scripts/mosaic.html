@@ -209,7 +209,7 @@ const COL = ["B","D","H"].map(k => css.getPropertyValue("--"+k).trim());
 const UNK = css.getPropertyValue("--U").trim(), XC = css.getPropertyValue("--X").trim();
 const PANEL = css.getPropertyValue("--panel").trim(), INK = css.getPropertyValue("--ink").trim(), INK2 = css.getPropertyValue("--ink2").trim(), LINE = css.getPropertyValue("--line").trim();
 const GEN = D.chroms.reduce((s, c) => s + c[1], 0);
-const LW = 100, TOP = 22, RH = 5, EPX = 80, EPW = 12;
+const LW = 100, TOP = 22, RH = 10, EPX = 80, EPW = 12;
 const EPK = ["1","1.5","2","3","4","5","6"], EPC = Object.fromEntries(EPK.map((k, i) => [k, ["#d3d0e6","#c3bfdd","#b1acd4","#9e9ac8","#807dba","#6a51a3","#4a1486"][i]]));
 let gsel = null, esel = null;   // legend filters: one genotype class, one epoch
 const eleg = document.getElementById("eplegend");
