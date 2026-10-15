@@ -209,7 +209,7 @@ const COL = ["B","D","H"].map(k => css.getPropertyValue("--"+k).trim());
 const UNK = css.getPropertyValue("--U").trim(), XC = css.getPropertyValue("--X").trim();
 const PANEL = css.getPropertyValue("--panel").trim(), INK = css.getPropertyValue("--ink").trim(), INK2 = css.getPropertyValue("--ink2").trim(), LINE = css.getPropertyValue("--line").trim();
 const GEN = D.chroms.reduce((s, c) => s + c[1], 0);
-const LW = 100, TOP = 22, RH = 10, EPX = 80, EPW = 12;
+const LW = 100, TOP = 22, RH = 6, EPX = 80, EPW = 12;
 const EPK = ["1","1.5","2","3","4","5","6"], EPC = Object.fromEntries(EPK.map((k, i) => [k, ["#d3d0e6","#c3bfdd","#b1acd4","#9e9ac8","#807dba","#6a51a3","#4a1486"][i]]));
 let gsel = null, esel = null;   // legend filters: one genotype class, one epoch
 const eleg = document.getElementById("eplegend");
@@ -336,7 +336,7 @@ function draw() {
   const pr = order.indexOf(pin);
   if (pr >= 0) { const y = TOP + pr * RH + RH / 2; cx.fillStyle = PANEL; cx.fillRect(0, y - 6, EPX - 2, 12); cx.fillStyle = INK; cx.font = '600 10px "IBM Plex Mono", monospace'; cx.fillText(D.strains[pin].name, 4, y); cx.font = '10px "IBM Plex Mono", monospace'; }
   order.forEach((i, r) => { cx.fillStyle = EPC[D.strains[i].epoch] || "#ffffff"; cx.fillRect(EPX, TOP + r * RH, EPW, RH - 1); });
-  order.forEach((i, r) => { if (!A.segs[i].length) { cx.fillStyle = INK2; cx.font = '10px "IBM Plex Sans", sans-serif'; cx.fillText("not genotyped in " + nm(A.label), LW + 6, TOP + r * RH + RH / 2); cx.font = '10px "IBM Plex Mono", monospace'; } });
+  order.forEach((i, r) => { if (!A.segs[i].length) { cx.fillStyle = INK2; cx.font = `${RH + 1}px "IBM Plex Sans", sans-serif`; cx.fillText("not genotyped in " + nm(A.label), LW + 6, TOP + r * RH + RH / 2); cx.font = '10px "IBM Plex Mono", monospace'; } });
   cx.textBaseline = "alphabetic"; cx.font = '11px "IBM Plex Mono", monospace';
   for (const c of D.chroms) {
     if (c[2] + c[1] < v0 || c[2] > v1) continue;
