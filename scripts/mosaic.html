@@ -4,7 +4,7 @@
 <style>
 :root{--bg:#f7f8fa;--panel:#ffffff;--ink:#1d232b;--ink2:#56606c;--line:#dde1e6;--acc:#2166ac;
 --B:#2166ac;--D:#b2182b;--H:#1baf7a;--X:#eda100;--U:#e8eaee;color-scheme:light}
-body{background:var(--bg);color:var(--ink);font:14px/1.45 "IBM Plex Sans",system-ui,sans-serif;padding-inline:16px;padding-block:14px 24px}
+body{background:var(--bg);color:var(--ink);font:14px/1.45 "IBM Plex Sans",system-ui,sans-serif;padding-inline:16px;padding-block:14px 24px;max-width:1440px;margin:0 auto}
 h1{font-size:19px;font-weight:600;margin:0;text-wrap:balance}
 .sub{color:var(--ink2);margin:2px 0 12px;max-width:72ch}
 .bar{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;margin-bottom:10px}
@@ -23,6 +23,7 @@ select,input{font:inherit;font-size:13px;border:1px solid var(--line);border-rad
 #cases .why{font-size:11.5px;color:var(--ink2);line-height:1.35;margin:0 0 6px 2px}
 #cases .lab{margin-top:6px}
 @media (min-width:1200px){body.hascases{padding-right:262px}#cases:not([hidden]){position:fixed;right:12px;top:64px;width:238px;flex-direction:column;align-items:stretch;flex-wrap:nowrap;max-height:calc(100vh - 80px);overflow:auto;margin:0}}
+.sarr{display:inline-block;width:1.1em;text-align:center}
 .legend .key{width:68px;text-align:right;color:var(--ink);font-weight:600}
 .sw{display:inline-block;width:14px;height:10px;border-radius:2px;margin-right:5px;vertical-align:-1px;border:1px solid rgba(0,0,0,.08)}
 .wrap{position:relative;background:var(--panel);border:1px solid var(--line);border-radius:6px;overflow-x:auto}
@@ -65,7 +66,7 @@ tr.sel{background:#e3ebf5}
 <nav class="tabs" role="tablist"><button role="tab" data-tab="tgeno" aria-selected="true">Genotypes</button><button role="tab" data-tab="cis" aria-selected="false">Genotype errors, cis-eQTL</button><button role="tab" data-tab="tcorr" aria-selected="false">Corrections</button></nav>
 <aside id="cases" hidden></aside>
 <div id="tgeno" role="tabpanel">
-<p class="sub">Each BXD strain descends from two mouse strains, C57BL/6J (B, blue) and DBA/2J (D, red); each piece of its genome comes from one of them. One row per strain, the genome left to right. Orange: GeneNetwork says the other parent. Drag to zoom, double-click to reset, hover a label for its meaning.</p>
+<p class="sub">Each BXD strain descends from two mouse strains, C57BL/6J (B, blue) and DBA/2J (D, red); each piece of its genome comes from one of them. One row per strain, the genome left to right. Drag to zoom, double-click to reset, hover a label for its meaning.</p>
 
 <div class="bar">
   <div class="grp" id="arms"><label class="lab" for="armsel">Method</label><select id="armsel"></select><button id="armgn">GeneNetwork</button></div>
@@ -241,6 +242,8 @@ const tipOf = t => TIP[t] || TIP[Object.keys(TIP).find(k => t.endsWith(k) || t.s
 let arm = 0, v0 = 0, v1 = GEN, order = [], hi = -1, drag = null, pin = -1;   // pin: selected strain index
 const cv = document.getElementById("cv"), cx = cv.getContext("2d"), tip = document.getElementById("tip");
 
+// sort arrow in a fixed-width slot, so headers never move
+const sarr = (on, d) => `<span class="sarr">${on ? (d > 0 ? "↑" : "↓") : ""}</span>`;
 function btn(parent, text, on) { const b = document.createElement("button"); b.textContent = text; b.onclick = on; parent.appendChild(b); return b; }
 // one method from a list, GeneNetwork always one click away
 { const sel = document.getElementById("armsel"), gi = D.arms.findIndex(a => a.label === "GeneNetwork");
@@ -295,6 +298,8 @@ function zoom(a, b) { v0 = Math.max(0, a); v1 = Math.min(GEN, b); if (v1 - v0 < 
 function X(g, W) { return LW + (g - v0) / (v1 - v0) * (W - LW - 8); }
 
 function draw() {
+  // the chromosome button of the current view looks pressed
+  document.querySelectorAll("#chrs button").forEach((b, i) => { const c = D.chroms[i - 1]; b.setAttribute("aria-pressed", i === 0 ? v0 === 0 && v1 === GEN : !!c && v0 === c[2] && v1 === c[2] + c[1]); });
   const W = Math.max(document.getElementById("wrap").clientWidth, 360), H = TOP + order.length * RH + 4, dpr = devicePixelRatio || 1;
   cv.width = W * dpr; cv.height = H * dpr; cv.style.width = W + "px"; cv.style.height = H + "px";
   cx.setTransform(dpr, 0, 0, dpr, 0, 0); cx.clearRect(0, 0, W, H);
@@ -394,7 +399,7 @@ let ssk = -1, ssd = 1;
 function sumTable() {
   const keep = r => document.getElementById("sumall").checked || ["MC mm10", "PGGB mm10", "GATK"].includes(r[0][0]);
   const rows = (ssk < 0 ? SR : SR.slice().sort((x, y) => ssd * (ssk ? x[0][ssk] - y[0][ssk] : x[0][0].localeCompare(y[0][0])))).filter(keep);
-  document.getElementById("sum").innerHTML = "<thead><tr>" + SH.map((h, k) => `<th data-k="${k}" title="${tipOf(h)} Click to sort, again to reverse.">${h}${k === ssk ? (ssd > 0 ? " ↑ asc" : " ↓ desc") : ""}</th>`).join("") + "</tr></thead><tbody>" +
+  document.getElementById("sum").innerHTML = "<thead><tr>" + SH.map((h, k) => `<th data-k="${k}" title="${tipOf(h)} Click to sort, again to reverse.">${h}${sarr(k === ssk, ssd)}</th>`).join("") + "</tr></thead><tbody>" +
     rows.map(r => r[1]).join("") + `<tr><td>GeneNetwork</td><td></td><td></td><td></td><td></td><td>46</td><td>92</td></tr></tbody>`;
 }
 sumTable();
@@ -405,7 +410,7 @@ const cols = [["strain", i => i], ["epoch", i => parseFloat(D.strains[i].epoch |
   [`${nm(A.label)} agreement`, i => A.conc[i] ?? 2], [`${nm(A.label)} breakpoints`, i => A.brk[i]], [`${nm(A.label)} genome called`, i => A.called[i]]]));
 function table() {
   const idx = D.strains.map((_, i) => i).sort((x, y) => sd * (cols[sk][1](x) - cols[sk][1](y)));
-  document.getElementById("st").innerHTML = "<thead><tr>" + cols.map((c, k) => `<th data-k="${k}" title="${tipOf(c[0].replace(/^.*? (agreement|breakpoints|genome called)$/, "$1"))} Click to sort, again to reverse.">${c[0]}${k === sk ? (sd > 0 ? " ↑ asc" : " ↓ desc") : ""}</th>`).join("") + "</tr></thead><tbody>" +
+  document.getElementById("st").innerHTML = "<thead><tr>" + cols.map((c, k) => `<th data-k="${k}" title="${tipOf(c[0].replace(/^.*? (agreement|breakpoints|genome called)$/, "$1"))} Click to sort, again to reverse.">${c[0]}${sarr(k === sk, sd)}</th>`).join("") + "</tr></thead><tbody>" +
     idx.map(i => `<tr data-i="${i}"><td>${D.strains[i].name}</td><td>${D.strains[i].epoch || ""}</td>` + arms.map(A =>
       `<td class="${A.conc[i] != null && A.conc[i] < 0.95 ? "bad" : ""}">${f4(A.conc[i])}</td><td>${A.brk[i]}</td><td>${pct(A.called[i])}</td>`).join("") + "</tr>").join("") + "</tbody>";
 }
@@ -665,7 +670,7 @@ function cisInit() {
   function idTable() {
     const cols = [["sample", r => num(C.samples[r.q]) + r.q / 1e3], ["genes called", r => r.called], ["own agreement", r => r.frac ?? 2], ["own genes", r => r.m], ["best other strain", r => r.best], ["its agreement", r => r.bfrac], ["between groups", r => bw[r.q][1] ? bw[r.q][0] / bw[r.q][1] : 2]];
     const k = isk === 9 ? 2 : isk, rows = ids.slice().sort((a, b) => isd * (cols[k][1](a) - cols[k][1](b)));
-    $("cid").innerHTML = "<thead><tr>" + cols.map((c, j) => `<th data-j="${j}">${c[0]}${j === k ? (isd > 0 ? " ↑" : " ↓") : ""}</th>`).join("") + "</tr></thead><tbody>" +
+    $("cid").innerHTML = "<thead><tr>" + cols.map((c, j) => `<th data-j="${j}">${c[0]}${sarr(j === k, isd)}</th>`).join("") + "</tr></thead><tbody>" +
       rows.filter(r => vis(r.q)).map(r => `<tr data-q="${r.q}" class="${r.q === st.q ? "sel" : ""}"><td>${C.samples[r.q]}</td><td>${r.called}</td><td class="${r.frac != null && r.frac < 0.7 ? "bad" : ""}">${f3(r.frac)}</td><td>${r.m}</td><td>${r.best >= 0 ? C.samples[r.best] : ""}</td><td>${f3(r.bfrac)}</td><td>${bw[r.q][1] ? (bw[r.q][0] / bw[r.q][1]).toFixed(3) : "n/a"}</td></tr>`).join("") + "</tbody>";
   }
   $("cid").addEventListener("click", e => { const th = e.target.closest("th"), tr = e.target.closest("tr[data-q]");
