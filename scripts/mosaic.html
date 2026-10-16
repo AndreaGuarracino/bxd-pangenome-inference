@@ -25,10 +25,10 @@ select,input{font:inherit;font-size:13px;border:1px solid var(--line);border-rad
 @media (min-width:1200px){body.hascases{padding-right:262px}#cases:not([hidden]){position:fixed;right:8px;top:36px;width:238px;flex-direction:column;align-items:stretch;flex-wrap:nowrap;max-height:calc(100vh - 80px);overflow:auto;margin:0}}
 #wrap,#wraps{width:calc(100vw - 32px);margin-left:calc(50% - 50vw + 16px)}
 #wraps{margin-bottom:6px}   /* genotype map: full window width */
-.legend [data-g],.legend [data-e]{cursor:pointer;padding:1px 5px;border-radius:4px;border:1px solid transparent}
+.legend [data-g],.legend [data-e],.legend [data-lg]{cursor:pointer;padding:1px 5px;border-radius:4px;border:1px solid transparent}
 .legend .on{border-color:var(--ink);color:var(--ink)}
 /* one rule for every clickable thing: the hand cursor, after the help cursor of [title] */
-button,select,summary,label[for],input[type=checkbox],th[data-k],th[data-j],.legend [data-g],.legend [data-e],tr[data-i],tr[data-k],tr[data-q],tr[data-p],tr[data-s],[data-c],circle[data-q],svg[data-s]{cursor:pointer!important}
+button,select,summary,label[for],input[type=checkbox],th[data-k],th[data-j],.legend [data-g],.legend [data-e],.legend [data-lg],tr[data-i],tr[data-k],tr[data-q],tr[data-p],tr[data-s],[data-c],circle[data-q],svg[data-s]{cursor:pointer!important}
 #llc{cursor:default}
 select.on{background:var(--ink);color:#fff;border-color:var(--ink)}
 select.on option{background:var(--panel);color:var(--ink)}
@@ -121,7 +121,9 @@ tr.sel{background:#e3ebf5}
 <p class="note">Each expression sample, genotyped from its strong cis genes, is compared with every GeneNetwork strain. Listed: samples that another strain fits better than their own label.</p>
 <div class="bar"><label class="lab" for="lpair">Sample</label><select id="lpair"></select></div>
 <p class="note" id="lds" style="color:var(--ink);font-weight:600"></p>
-<div class="bar"><span class="note" style="margin:0">Number: share of genes where the row agrees with row 1. Orange: disagrees. Black line: gene shown below; click an orange-marked line to change it. Drag to zoom.</span><button id="lzg">Zoom to the gene</button><button id="lzr">Whole genome</button></div>
+<div class="bar"><div class="grp chr" id="lchrs"><span class="lab">Chromosome</span></div><button id="lzg">Zoom to the gene</button></div>
+<div class="legend" id="lleg"><span class="key">Genotype:</span><span data-lg="B"><i class="sw" style="background:var(--B)"></i>B, C57BL/6J</span><span data-lg="D"><i class="sw" style="background:var(--D)"></i>D, DBA/2J</span><span data-lg="H"><i class="sw" style="background:var(--H)"></i>H, heterozygous</span><span data-lg="U"><i class="sw" style="background:var(--U)"></i>unknown</span><span data-lg="X"><i class="sw" style="background:var(--X)"></i>disagrees with the expression (row 1)</span></div>
+<p class="note" style="margin:2px 0;max-width:none">Number: share of genes where the row agrees with row 1. Black line: gene shown below; click an orange-marked line to change it. Drag to zoom, double-click to reset.</p>
 <div class="wrap"><canvas id="lcv"></canvas></div>
 <p class="note" id="llh" style="color:var(--ink);font-weight:600;margin-top:12px"></p>
 <p class="note" id="llv"></p>
@@ -535,7 +537,7 @@ let labDraw = () => {}, labPick = null, labGene = () => {}, cisCase = null, cisS
 const dsTis = d => D.ds && D.ds[d] ? D.ds[d][1].replace(/ mRNA$/, "") : "?", dsLong = d => D.ds && D.ds[d] ? `${D.ds[d][1]}: ${D.ds[d][2]} (GeneNetwork ${d}, GN${D.ds[d][0]})` : d;
 if (D.lab && D.lab.pairs.length) {
   const $ = id => document.getElementById(id), L = D.lab.pairs.slice().sort((x, y) => y.ba - x.ba), cv = $("lcv"), cx = cv.getContext("2d"), hits = [];
-  let rowTips = [], labLW = 0, z0 = 0, z1 = GEN, geo = null, drag = null, loc = null, cur = null;   // z0, z1: view in genome kb; loc: gene shown below
+  let lsel = null, rowTips = [], labLW = 0, z0 = 0, z1 = GEN, geo = null, drag = null, loc = null, cur = null;   // z0, z1: view in genome kb; loc: gene shown below
   const segAt = (lab, s, c, mb) => { const A = D.arms.find(a => a.label === lab), i = D.strains.findIndex(z => z.name === s); if (!A || i < 0) return null; const g = offc[c] + mb * 1000, sg = A.segs[i];
     for (let j = 0; j < sg.length; j += 3) if (sg[j] <= g && g <= sg[j + 1]) return ["B", "D", "H"][sg[j + 2]]; return "U"; };
   const genesOf = r => (D.loci && D.loci[r.d] ? D.loci[r.d].genes.filter(x => x[0] === r.s) : []);
@@ -565,9 +567,9 @@ if (D.lab && D.lab.pairs.length) {
     cx.setTransform(dpr, 0, 0, dpr, 0, 0); cx.clearRect(0, 0, W, H); hits.length = 0; cx.font = '11px "IBM Plex Sans", sans-serif'; cx.textBaseline = "middle";
     cx.save(); cx.beginPath(); cx.rect(LW, 0, PW, H); cx.clip();
     D.chroms.forEach((c, i) => { const u = gx(c[2]), w = gx(c[2] + c[1]) - u; if (i % 2) { cx.fillStyle = "rgba(127,127,127,.08)"; cx.fillRect(u, 4, w, H - 22); }
-      if (w > 14 && z1 - z0 >= 60000) { cx.fillStyle = INK2; cx.fillText(c[0].slice(3), Math.max(u, LW) + Math.min(w, W - 8 - Math.max(u, LW)) / 2 - 4, H - 8); } });
-    if (z1 - z0 < 60000) {   // zoomed: Mb ticks inside each chromosome
-      const step = [0.5, 1, 2, 5, 10].find(s => (z1 - z0) / 1000 / s <= 12) || 20; cx.fillStyle = INK2; cx.font = '10px "IBM Plex Mono", monospace';
+      if (w > 14 && z1 - z0 >= 200000) { cx.fillStyle = INK2; cx.fillText(c[0].slice(3), Math.max(u, LW) + Math.min(w, W - 8 - Math.max(u, LW)) / 2 - 4, H - 8); } });
+    if (z1 - z0 < 200000) {   // one chromosome or less: Mb ticks
+      const step = [0.5, 1, 2, 5, 10, 20].find(s => (z1 - z0) / 1000 / s <= 14) || 50; cx.fillStyle = INK2; cx.font = '10px "IBM Plex Mono", monospace';
       for (const c of D.chroms) for (let m = 0; m * 1000 <= c[1]; m += step) { const px = gx(c[2] + m * 1000); if (inV(px)) { cx.fillRect(px, H - 18, 1, 4); if (px > LW + 70) cx.fillText(String(m), px - 3 * String(m).length, H - 7); } }
       const cc = D.chroms.find(c => c[2] <= (z0 + z1) / 2 && (z0 + z1) / 2 < c[2] + c[1]); if (cc) { cx.fillStyle = INK; cx.fillText(`${cc[0]}, Mb`, LW + 4, H - 7); }
       cx.font = '11px "IBM Plex Sans", sans-serif'; }
@@ -578,8 +580,10 @@ if (D.lab && D.lab.pairs.length) {
     rows.forEach(([nmR, k], i) => { const y = T + i * RH; cx.fillStyle = INK; cx.fillText(nmR, 4, y + 9);
       const [g, n] = AG[k] || [], t = k === 3 ? "agreement" : n ? `${(g / n).toFixed(4)}  ${g}/${n}` : "no genes";
       cx.save(); cx.font = '11px "IBM Plex Mono", monospace'; cx.textAlign = "right"; cx.fillStyle = k === 3 ? INK2 : INK; cx.fillText(t, LW - 10, y + 9); cx.restore();
-      for (const v of V) { const px = x(v[0], v[1]), g = v[k]; if (!inV(px)) continue; cx.fillStyle = g in GI ? COL[GI[g]] : UNK; cx.fillRect(px - tw / 2, y + 2, tw, 14);
-        if (k !== 3 && (g === "B" || g === "D") && g !== v[3]) { cx.fillStyle = XC; cx.fillRect(px - Math.max(1.5, tw / 2), y + 18, Math.max(3, tw), 5); } } });
+      for (const v of V) { const px = x(v[0], v[1]), g = v[k] in GI ? v[k] : "U"; if (!inV(px)) continue; const on = lsel === null || lsel === g;
+        cx.fillStyle = on && lsel !== "X" ? (g === "U" ? (lsel === "U" ? "#6b7280" : UNK) : COL[GI[g]]) : "#eef0f3"; cx.fillRect(px - tw / 2, y + 2, tw, 14);
+        if ((lsel === null || lsel === "X") && k !== 3 && (g === "B" || g === "D") && g !== v[3]) { cx.fillStyle = XC; cx.fillRect(px - Math.max(1.5, tw / 2), y + 18, Math.max(3, tw), 5); } } });
+    document.querySelectorAll("#lchrs button").forEach((b, i) => { const c = D.chroms[i - 1]; b.setAttribute("aria-pressed", i === 0 ? z0 === 0 && z1 === GEN : !!c && z0 === c[2] && z1 === c[2] + c[1]); });
     for (const v of V) { const px = x(v[0], v[1]); if (inV(px)) hits.push([px, `${v[2]}, chr${v[0]} ${v[1].toFixed(3)} Mb\n${dsTis(r.d)} expression says ${v[3]}\nGeneNetwork ${r.s}: ${v[4]}\nDNA ${r.s}: ${v[6] ?? "not sequenced"}\nGeneNetwork ${r.best}: ${v[5]}`, v]); }
     locDraw(r);
     if (drag && drag.b != null) { cx.fillStyle = "rgba(34,96,184,.15)"; cx.fillRect(Math.min(drag.a, drag.b), T - 4, Math.abs(drag.b - drag.a), rows.length * RH + 2); }
@@ -608,7 +612,10 @@ if (D.lab && D.lab.pairs.length) {
   }
   const zoomTo = (a, b) => { z0 = Math.max(0, a); z1 = Math.min(GEN, b); if (z1 - z0 < 200) { const m = (z0 + z1) / 2; z0 = m - 100; z1 = m + 100; } labDraw(); };
   $("lzg").onclick = () => { if (!loc || !(loc[2] in offc)) return; const g = offc[loc[2]] + loc[3] * 1000; zoomTo(g - 10000, g + 10000); };
-  $("lzr").onclick = () => zoomTo(0, GEN);
+  btn($("lchrs"), "all", () => zoomTo(0, GEN)); D.chroms.forEach(c => btn($("lchrs"), c[0].slice(3), () => zoomTo(c[2], c[2] + c[1])));
+  // legend filter: one class only, again to show all
+  $("lleg").addEventListener("click", e => { const t = e.target.closest("[data-lg]"); if (!t) return; lsel = lsel === t.dataset.lg ? null : t.dataset.lg;
+    $("lleg").querySelectorAll("[data-lg]").forEach(x => x.classList.toggle("on", x.dataset.lg === lsel)); labDraw(); });
   labPick = (s, d, scroll, g) => { const k = L.findIndex(r => r.s === s && r.d === d); if (k < 0) { console.error("label case not found", s, d); return; } $("lpair").value = k; cur = L[k]; loc = pickLoc(L[k], g); z0 = 0; z1 = GEN; labDraw(); if (scroll) $("lbox").scrollIntoView({ behavior: "smooth", block: "start" }); };
   $("lpair").onchange = () => { z0 = 0; z1 = GEN; labDraw(); }; addEventListener("resize", () => { if (!$("cis").hidden) labDraw(); });
   labGene = g => { if (cur && cur.d === "UTHSC_SPL_RMA_1210") { const f = genesOf(cur).find(x => x[1] === g); if (f) { loc = f; labDraw(); } } };
