@@ -33,7 +33,7 @@ for r in csv.DictReader(open(LOCI), delimiter="\t"):
             d, g, c = e.split(":")
             mb = float(g.split("@")[1])
             V[(r["strain"], d)].append((near(r["chr"], mb), c, r["chr"], mb, g.split("@")[0]))
-out, js, n, ownd = [], [], defaultdict(int), defaultdict(list)
+out, js, n, ownd, allp = [], [], defaultdict(int), defaultdict(list), defaultdict(list)
 for (s, d), L in sorted(V.items()):
     if len(L) < 20:
         continue
@@ -44,6 +44,7 @@ for (s, d), L in sorted(V.items()):
     v = "OK" if ag[b1] - own <= 0.002 else "SWAP" if ag[b1] - own >= 0.05 else "UNCLEAR"
     n[v] += 1
     out.append([s, d, len(L), cols[b1], f"{ag[b1]:.4f}", cols[b2], f"{ag[b2]:.4f}", f"{own:.4f}", v])
+    allp[s].append([d, round(own, 4), cols[b1], round(ag[b1], 4), v, " ".join(f"{x[2]}:{x[3]:.3f}{x[1]}{x[0][cols.index(s)]}" for x in sorted(L, key=lambda x: (x[2], x[3])))])
     if v != "OK":
         js.append(dict(s=s, d=d, best=cols[b1], ba=round(ag[b1], 4), own=round(own, 4), v=v, votes=[[x[2], round(x[3], 3), x[4], x[1], x[0][cols.index(s)], x[0][b1]] for x in sorted(L, key=lambda x: (x[2], x[3]))]))
 with open(OUT, "w") as f:
@@ -55,8 +56,12 @@ if tot == 0 or n["OK"] < 0.9 * tot:
     sys.exit(f"FATAL: {n['OK']} of {tot} pairs match their own label, expected >= 90%")
 if JS:
     med = {d: round(sorted(v)[len(v) // 2], 4) for d, v in ownd.items()}
-    json.dump(dict(median=med, pairs=js), open(JS, "w"), separators=(",", ":"))
-    print(f"wrote {JS}: {len(js)} pairs, {sum(len(j['votes']) for j in js)} votes")
+    sus = {j["s"] for j in js}   # every dataset of each suspect strain
+    alls = {k: sorted(allp[k], key=lambda z: z[1]) for k in sorted(sus)}
+    if any(sum(z[4] != "OK" for z in alls[k]) != sum(j["s"] == k for j in js) for k in alls):
+        sys.exit("FATAL: per-strain view lost a pair that is not OK")
+    json.dump(dict(median=med, pairs=js, all=alls), open(JS, "w"), separators=(",", ":"))
+    print(f"wrote {JS}: {len(js)} pairs, {sum(len(j['votes']) for j in js)} votes; {len(alls)} suspect strains, {sum(map(len, alls.values()))} strain x dataset pairs")
 for o in out:
     if o[-1] == "SWAP":
         print("\t".join(map(str, o)))

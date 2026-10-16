@@ -98,7 +98,7 @@ tr.sel{background:#e3ebf5}
   <span data-g="X"><i class="sw" style="background:var(--X)"></i>GeneNetwork marker that disagrees</span>
 </div>
 <div class="legend" id="eplegend"><span class="key">Epoch:</span></div>
-<p class="note" id="svh" style="margin:2px 0;max-width:none">Pick a strain in "One strain, all methods", or click a strain name, to see every method on it here.</p>
+<p class="note" id="svh" style="margin:2px 0;max-width:none;display:none"></p>
 <div class="wrap" id="wraps" hidden><canvas id="cvs"></canvas></div>
 <div class="wrap" id="wrap"><canvas id="cv"></canvas></div>
 <details><summary class="lab" style="cursor:pointer;margin-top:10px">Methods compared</summary>
@@ -132,6 +132,9 @@ tr.sel{background:#e3ebf5}
 <p class="note" id="llh" style="color:var(--ink);font-weight:600;margin-top:12px"></p>
 <p class="note" id="llv"></p>
 <div class="wrap" style="max-width:720px"><canvas id="llc"></canvas></div>
+<p class="note" id="lah" style="color:var(--ink);font-weight:600;margin-top:12px;max-width:none"></p>
+<p class="note" style="margin:2px 0;max-width:none">One row per experiment with this sample, worst fit to its label first: what its expression says gene by gene; orange below = GeneNetwork of the label says the other parent. Number: share of genes that fit the label. Click a row to open it above.</p>
+<div class="wrap"><canvas id="lac"></canvas></div>
 <details style="margin-top:8px"><summary class="lab" id="ldsn" style="cursor:pointer">Datasets</summary><div class="tbl scroll"><table id="ldst"></table></div></details>
 </div>
 <details id="spx"><summary class="lab" style="cursor:pointer;margin-top:8px">Spleen explorer: UTHSC Affy MoGene 1.0 ST Spleen (Dec10) RMA, GN283, every method</summary>
@@ -375,7 +378,8 @@ function fitText(c, t, w) { if (c.measureText(t).width <= w) return t; while (t.
 function drawStrain() {
   const box = document.getElementById("wraps"), h = document.getElementById("svh");
   document.getElementById("onestr").value = pin; document.getElementById("onestr").classList.toggle("on", pin >= 0);
-  if (pin < 0) { box.hidden = true; h.textContent = "Pick a strain in \"One strain, all methods\", or click a strain name, to see every method on it here."; return; }
+  h.style.display = pin < 0 ? "none" : "";
+  if (pin < 0) { box.hidden = true; return; }
   box.hidden = false; h.textContent = `${D.strains[pin].name}, every method in this window. Click a method name to show it in the map below; pick "none" to close.`;
   const W = Math.max(box.clientWidth, 360), L = sArms(), H = 16 + L.length * SRH, dpr = devicePixelRatio || 1, xs = g => SLW + (g - v0) / (v1 - v0) * (W - SLW - 8);
   cvs.width = W * dpr; cvs.height = H * dpr; cvs.style.width = W + "px"; cvs.style.height = H + "px";
@@ -594,7 +598,7 @@ if (D.lab && D.lab.pairs.length) {
         if ((lsel === null || lsel === "X") && k !== 3 && (g === "B" || g === "D") && g !== v[3]) { cx.fillStyle = XC; cx.fillRect(px - Math.max(1.5, tw / 2), y + 18, Math.max(3, tw), 5); } } });
     document.querySelectorAll("#lchrs button").forEach((b, i) => { const c = D.chroms[i - 1]; b.setAttribute("aria-pressed", i === 0 ? z0 === 0 && z1 === GEN : !!c && z0 === c[2] && z1 === c[2] + c[1]); });
     for (const v of V) { const px = x(v[0], v[1]); if (inV(px)) hits.push([px, `${v[2]}, chr${v[0]} ${v[1].toFixed(3)} Mb\n${dsTis(r.d)} expression says ${v[3]}\nGeneNetwork ${r.s}: ${v[4]}\nDNA ${r.s}: ${v[6] ?? "not sequenced"}\nGeneNetwork ${r.best}: ${v[5]}`, v]); }
-    locDraw(r); mhDraw(r);
+    locDraw(r); mhDraw(r); allDraw(r);
     if (drag && drag.b != null) { cx.fillStyle = "rgba(34,96,184,.15)"; cx.fillRect(Math.min(drag.a, drag.b), T - 4, Math.abs(drag.b - drag.a), rows.length * RH + 2); }
   };
   const lc = $("llc"), lx = lc.getContext("2d");
@@ -656,6 +660,34 @@ if (D.lab && D.lab.pairs.length) {
   labPick = (s, d, scroll, g) => { const k = L.findIndex(r => r.s === s && r.d === d); if (k < 0) { console.error("label case not found", s, d); return; } $("lexp").value = L[k].d; fillPairs(L[k].d); $("lpair").value = k; cur = L[k]; loc = pickLoc(L[k], g); z0 = 0; z1 = GEN; labDraw(); if (scroll) $("lbox").scrollIntoView({ behavior: "smooth", block: "start" }); };
   $("lpair").onchange = () => { z0 = 0; z1 = GEN; labDraw(); }; addEventListener("resize", () => { if (!$("cis").hidden) labDraw(); });
   labGene = g => { if (cur && cur.d === "UTHSC_SPL_RMA_1210") { const f = genesOf(cur).find(x => x[1] === g); if (f) { loc = f; labDraw(); } } };
+  // one sample, every experiment
+  const ac = $("lac"), ax = ac.getContext("2d"), AP = {}; let arows = [];
+  const allOf = s => AP[s] || (AP[s] = (D.lab.all || {})[s].map(([d, own, best, ba, v, t]) => ({ d, own, best, ba, v, V: t.split(" ").map(z => { const i = z.indexOf(":"); return [z.slice(0, i), +z.slice(i + 1, -2), z.at(-2), z.at(-1)]; }) })));
+  function allDraw(r) {
+    if (!D.lab.all || !D.lab.all[r.s]) { $("lah").textContent = ""; ac.style.display = "none"; return; } ac.style.display = "";
+    const P = allOf(r.s), bad = P.filter(q => q.v !== "OK").length;
+    $("lah").textContent = `${r.s} in every experiment: ${P.length} experiments, ${bad} where the sample does not fit its label`;
+    const W = Math.max(ac.parentElement.clientWidth, 360), LW = 280, NW = 150, RH = 18, T = 4, H = T + P.length * RH + 18, PW = W - LW - 8, dpr = devicePixelRatio || 1;
+    const x = (c, mb) => LW + (offc[c] + mb * 1000 - z0) / (z1 - z0) * PW, tw = Math.max(1.2, Math.min(5, PW / (z1 - z0) * 20));
+    ac.width = W * dpr; ac.height = H * dpr; ac.style.width = W + "px"; ac.style.height = H + "px"; ax.setTransform(dpr, 0, 0, dpr, 0, 0); ax.clearRect(0, 0, W, H);
+    ax.textBaseline = "middle"; arows = [];
+    D.chroms.forEach((c, i) => { const u = Math.max(x(c[0].slice(3), 0), LW), w = Math.min(x(c[0].slice(3), c[1] / 1000), W - 8) - u; if (w <= 0) return;
+      if (i % 2) { ax.fillStyle = "rgba(127,127,127,.08)"; ax.fillRect(u, T, w, P.length * RH); } if (w > 14) { ax.fillStyle = INK2; ax.font = '10px "IBM Plex Mono", monospace'; ax.fillText(c[0].slice(3), u + w / 2 - 4, H - 7); } });
+    P.forEach((q, i) => { const y = T + i * RH, me = q.d === r.d;
+      if (me) { ax.fillStyle = "rgba(237,161,0,.18)"; ax.fillRect(0, y, W, RH); }
+      ax.font = (me ? "600 " : "") + '11px "IBM Plex Sans", sans-serif'; ax.fillStyle = INK; ax.fillText(fitText(ax, `${dsTis(q.d)}: ${q.d}`, LW - NW - 8), 4, y + RH / 2);
+      ax.font = '11px "IBM Plex Mono", monospace'; ax.textAlign = "right"; ax.fillStyle = q.v === "OK" ? INK2 : XC; ax.fillText(q.v === "OK" ? q.own.toFixed(4) : `${q.own.toFixed(4)} fits ${q.best}`, LW - 10, y + RH / 2); ax.textAlign = "left";
+      for (const v of q.V) { const px = x(v[0], v[1]); if (px < LW || px > W - 8) continue; const g = v[2] in GI ? v[2] : "U", on = lsel === null || lsel === g;
+        ax.fillStyle = on && lsel !== "X" ? COL[GI[g]] || UNK : "#eef0f3"; ax.fillRect(px - tw / 2, y + 2, tw, RH - 8);
+        if ((lsel === null || lsel === "X") && (v[3] === "B" || v[3] === "D") && v[3] !== v[2]) { ax.fillStyle = XC; ax.fillRect(px - Math.max(1.2, tw / 2), y + RH - 5, Math.max(2.4, tw), 4); } }
+      arows.push([y, y + RH, q]); });
+  }
+  const arow = e => { const my = e.clientY - ac.getBoundingClientRect().top, t = arows.find(z => my >= z[0] && my < z[1]); return t && t[2]; };
+  ac.addEventListener("mousemove", e => { const q = arow(e); ac.style.cursor = q && q.v !== "OK" ? "pointer" : "default"; if (!q) { tip.hidden = true; return; }
+    tip.textContent = `${dsLong(q.d)}\n${q.V.length} genes vote; fit to the label ${cur.s}: ${q.own.toFixed(4)} (median sample ${D.lab.median[q.d].toFixed(4)})\nbest strain ${q.best} ${q.ba.toFixed(4)}: ${q.v}${q.v === "OK" ? "" : ", click to open it above"}`;
+    tip.style.whiteSpace = "pre-line"; tip.style.maxWidth = "420px"; tip.hidden = false; tip.style.left = Math.min(e.clientX + 14, innerWidth - 430) + "px"; tip.style.top = (e.clientY + 14) + "px"; });
+  ac.addEventListener("mouseleave", () => { tip.hidden = true; tip.style.whiteSpace = tip.style.maxWidth = ""; });
+  ac.addEventListener("click", e => { const q = arow(e); if (q && q.v !== "OK") { const y = scrollY; labPick(cur.s, q.d, false); scrollTo(0, y); } });
   const toG = px => z0 + (px - geo.LW) / geo.PW * (z1 - z0);
   cv.addEventListener("mousedown", e => { const mx = e.clientX - cv.getBoundingClientRect().left; if (geo && mx > geo.LW) drag = { a: mx, b: null }; });
   addEventListener("mouseup", e => { if (!drag) return; const d = drag; drag = null; if (d.b != null && Math.abs(d.b - d.a) > 4) { zoomTo(toG(Math.min(d.a, d.b)), toG(Math.max(d.a, d.b))); return; }
