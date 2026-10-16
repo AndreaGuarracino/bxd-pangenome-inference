@@ -370,11 +370,12 @@ function drawStrain() {
   for (const c of D.chroms) { const a = Math.max(c[2], v0), b = Math.min(c[2] + c[1], v1); if (b > a && xs(b) - xs(a) > 14) { cxs.fillStyle = INK2; cxs.fillText(c[0].slice(3), (xs(a) + xs(b)) / 2 - 4, 7); } }
   L.forEach((a, r) => { const A = D.arms[a], sg = A.segs[pin], y = 14 + r * SRH;
     cxs.fillStyle = a === arm ? INK : INK2; cxs.font = (a === arm ? "600 " : "") + '10px "IBM Plex Mono", monospace'; cxs.fillText(nm(A.label), 4, y + SRH / 2);
-    cxs.fillStyle = UNK; cxs.fillRect(SLW, y, W - SLW - 8, SRH - 2);
+    const FADE = "#eef0f3", gx = gsel === null || gsel === "X" ? null : gsel === "U" ? "U" : +gsel;   // same legend filter as the map
+    cxs.fillStyle = gx === "U" ? "#6b7280" : gsel === null ? UNK : FADE; cxs.fillRect(SLW, y, W - SLW - 8, SRH - 2);
     if (!sg.length) { cxs.fillStyle = INK2; cxs.fillText("not genotyped", SLW + 6, y + SRH / 2); return; }
     for (let k = 0; k < sg.length; k += 3) { if (sg[k + 1] < v0 || sg[k] > v1) continue; const u = Math.max(SLW, xs(sg[k])), w = Math.min(W - 8, xs(sg[k + 1] + 1));
-      cxs.fillStyle = COL[sg[k + 2]]; cxs.fillRect(u, y, Math.max(w - u, 0.6), SRH - 2); }
-    if (A.label !== "GeneNetwork" && document.getElementById("mm").checked) { cxs.fillStyle = XC; for (const p of A.mism[pin]) if (p >= v0 && p <= v1) cxs.fillRect(xs(p) - 0.75, y, 1.5, SRH - 2); } });
+      cxs.fillStyle = gsel === null ? COL[sg[k + 2]] : sg[k + 2] === gx ? COL[gx] : FADE; cxs.fillRect(u, y, Math.max(w - u, sg[k + 2] === gx ? 1.5 : 0.6), SRH - 2); }
+    if (A.label !== "GeneNetwork" && ((document.getElementById("mm").checked && gsel === null) || gsel === "X")) { cxs.fillStyle = XC; for (const p of A.mism[pin]) if (p >= v0 && p <= v1) cxs.fillRect(xs(p) - 0.75, y, 1.5, SRH - 2); } });
   cxs.strokeStyle = "#ffffff"; cxs.lineWidth = 1.5;
   for (const c of D.chroms) if (c[2] > v0 && c[2] < v1) { cxs.beginPath(); cxs.moveTo(xs(c[2]), 0); cxs.lineTo(xs(c[2]), H); cxs.stroke(); }
 }
