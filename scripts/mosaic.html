@@ -23,7 +23,8 @@ select,input{font:inherit;font-size:13px;border:1px solid var(--line);border-rad
 #cases .why{font-size:11.5px;color:var(--ink2);line-height:1.35;margin:0 0 6px 2px}
 #cases .lab{margin-top:6px}
 @media (min-width:1200px){body.hascases{padding-right:262px}#cases:not([hidden]){position:fixed;right:8px;top:36px;width:238px;flex-direction:column;align-items:stretch;flex-wrap:nowrap;max-height:calc(100vh - 80px);overflow:auto;margin:0}}
-#wrap{width:calc(100vw - 32px);margin-left:calc(50% - 50vw + 16px)}   /* genotype map: full window width */
+#wrap,#wraps{width:calc(100vw - 32px);margin-left:calc(50% - 50vw + 16px)}
+#wraps{margin-bottom:6px}   /* genotype map: full window width */
 .legend [data-g],.legend [data-e]{cursor:pointer;padding:1px 5px;border-radius:4px;border:1px solid transparent}
 .legend .on{border-color:var(--ink);color:var(--ink)}
 /* one rule for every clickable thing: the hand cursor, after the help cursor of [title] */
@@ -94,6 +95,8 @@ tr.sel{background:#e3ebf5}
   <span data-g="X"><i class="sw" style="background:var(--X)"></i>GeneNetwork marker that disagrees</span>
 </div>
 <div class="legend" id="eplegend"><span class="key">Epoch:</span></div>
+<p class="note" id="svh" style="margin:2px 0;max-width:none">Click a strain name to compare every method on that strain here.</p>
+<div class="wrap" id="wraps" hidden><canvas id="cvs"></canvas></div>
 <div class="wrap" id="wrap"><canvas id="cv"></canvas></div>
 <details><summary class="lab" style="cursor:pointer;margin-top:10px">Methods compared</summary>
 <ul class="notes" id="sumnotes" style="margin:4px 0"></ul>
@@ -349,7 +352,36 @@ function draw() {
   }
   if (v1 - v0 < GEN) { cx.fillStyle = INK2; cx.fillText(`${(v0 / 1000).toFixed(1)}-${(v1 / 1000).toFixed(1)} Mb genome coordinate`, W - 250, 15); }
   if (drag && drag.b != null) { cx.fillStyle = "rgba(33,102,172,.12)"; cx.fillRect(Math.min(drag.a, drag.b), TOP, Math.abs(drag.b - drag.a), H - TOP); }
+  drawStrain();
 }
+// one strain, every method, same window as the map
+const cvs = document.getElementById("cvs"), cxs = cvs.getContext("2d"), SRH = 12, SLW = 150;
+const sArms = () => [D.arms.findIndex(a => a.label === "GeneNetwork")].concat(D.arms.map((_, a) => a).filter(a => D.arms[a].label !== "GeneNetwork"));
+function drawStrain() {
+  const box = document.getElementById("wraps"), h = document.getElementById("svh");
+  if (pin < 0) { box.hidden = true; h.textContent = "Click a strain name to compare every method on that strain here."; return; }
+  box.hidden = false; h.textContent = `${D.strains[pin].name}, every method in this window. Click a method name to show it in the map below; click the strain name again to close.`;
+  const W = Math.max(box.clientWidth, 360), L = sArms(), H = 4 + L.length * SRH, dpr = devicePixelRatio || 1, xs = g => SLW + (g - v0) / (v1 - v0) * (W - SLW - 8);
+  cvs.width = W * dpr; cvs.height = H * dpr; cvs.style.width = W + "px"; cvs.style.height = H + "px";
+  cxs.setTransform(dpr, 0, 0, dpr, 0, 0); cxs.clearRect(0, 0, W, H); cxs.font = '10px "IBM Plex Mono", monospace'; cxs.textBaseline = "middle";
+  L.forEach((a, r) => { const A = D.arms[a], sg = A.segs[pin], y = 2 + r * SRH;
+    cxs.fillStyle = a === arm ? INK : INK2; cxs.font = (a === arm ? "600 " : "") + '10px "IBM Plex Mono", monospace'; cxs.fillText(nm(A.label), 4, y + SRH / 2);
+    cxs.fillStyle = UNK; cxs.fillRect(SLW, y, W - SLW - 8, SRH - 2);
+    if (!sg.length) { cxs.fillStyle = INK2; cxs.fillText("not genotyped", SLW + 6, y + SRH / 2); return; }
+    for (let k = 0; k < sg.length; k += 3) { if (sg[k + 1] < v0 || sg[k] > v1) continue; const u = Math.max(SLW, xs(sg[k])), w = Math.min(W - 8, xs(sg[k + 1] + 1));
+      cxs.fillStyle = COL[sg[k + 2]]; cxs.fillRect(u, y, Math.max(w - u, 0.6), SRH - 2); }
+    if (A.label !== "GeneNetwork" && document.getElementById("mm").checked) { cxs.fillStyle = XC; for (const p of A.mism[pin]) if (p >= v0 && p <= v1) cxs.fillRect(xs(p) - 0.75, y, 1.5, SRH - 2); } });
+  cxs.strokeStyle = "#ffffff"; cxs.lineWidth = 1.5;
+  for (const c of D.chroms) if (c[2] > v0 && c[2] < v1) { cxs.beginPath(); cxs.moveTo(xs(c[2]), 0); cxs.lineTo(xs(c[2]), H); cxs.stroke(); }
+}
+cvs.addEventListener("click", e => { const b = cvs.getBoundingClientRect(), r = Math.floor((e.clientY - b.top - 2) / SRH), L = sArms();
+  if (e.clientX - b.left < SLW && r >= 0 && r < L.length) { arm = L[r]; sync(); } });
+cvs.addEventListener("mousemove", e => { const b = cvs.getBoundingClientRect(), mx = e.clientX - b.left, r = Math.floor((e.clientY - b.top - 2) / SRH), L = sArms();
+  cvs.style.cursor = mx < SLW && r >= 0 && r < L.length ? "pointer" : "default";
+  if (pin < 0 || r < 0 || r >= L.length || mx < SLW) { tip.hidden = true; return; }
+  const W = b.width, g = v0 + (mx - SLW) / (W - SLW - 8) * (v1 - v0), A = D.arms[L[r]];
+  tip.textContent = `${D.strains[pin].name}, ${nm(A.label)}\n${where(g)}: ${A.segs[pin].length ? callAt(A.segs[pin], g) : "not genotyped"}`; tip.hidden = false; tip.style.left = Math.min(e.clientX + 14, innerWidth - 300) + "px"; tip.style.top = (e.clientY + 14) + "px"; });
+cvs.addEventListener("mouseleave", () => { tip.hidden = true; });
 function at(e) {
   const r = cv.getBoundingClientRect(), W = r.width, x = e.clientX - r.left, y = e.clientY - r.top;
   const row = Math.floor((y - TOP) / RH), g = v0 + (x - LW) / (W - LW - 8) * (v1 - v0);
