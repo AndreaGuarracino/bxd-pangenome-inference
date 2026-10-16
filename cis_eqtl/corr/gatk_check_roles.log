@@ -1,11 +1,11 @@
-== confident column: 48085 loci
-  genenetwork    compared  47408, errors  937 (0.0198); without BXD65b 793 (0.0167)
-  k-mer, MC v2   compared  43829, errors  840 (0.0192); without BXD65b 696 (0.0159)
-  GATK           compared  40282, errors  719 (0.0178); without BXD65b 592 (0.0147)
-  k-mer, MC v1   compared  43741, errors  989 (0.0226); without BXD65b 845
-  k-mer, MC v2   compared  43829, errors  840 (0.0192); without BXD65b 696
-  k-mer, MC mm10 compared  44140, errors  845 (0.0191); without BXD65b 700
-  GeneNetwork, MC v2, GATK (True = agrees with expression): (True, True, True) 38095, (True, True, 'U') 4678, (True, 'U', '-') 2255, (True, 'U', True) 1200, (False, False, False) 677, (True, 'U', 'U') 224, ('-', 'U', '-') 157, ('-', 'U', True) 113, (False, False, 'U') 83, (False, True, True) 80, ('H', 'U', 'H') 74, (False, 'U', '-') 69, ('X', True, True) 65, ('H', False, 'H') 45, ('-', 'U', 'H') 37, ('H', True, 'H') 35, ('X', 'U', 'U') 30, ('X', True, 'U') 23, ('H', 'U', '-') 23, ('-', 'U', 'U') 14, ('-', 'U', False) 13, (False, 'U', False) 12, (True, False, 'U') 9, ('H', 'U', 'U') 9, ('X', False, False) 8, ('X', False, 'U') 7, (False, True, 'U') 7, ('X', 'U', True) 7, (False, 'U', 'U') 6, (True, False, False) 6, ('X', 'U', '-') 6, ('H', False, 'U') 4, (True, 'U', False) 3, ('H', True, True) 3, ('H', True, 'U') 2, (False, 'U', 'H') 1, (False, True, 'H') 1, (True, 'U', 'H') 1, (False, False, 'H') 1, ('X', 'U', 'H') 1, ('U', 'U', '-') 1
+== confident column: 48482 loci
+  genenetwork    compared  47765, errors  967 (0.0202); without BXD65b 829 (0.0174)
+  k-mer, MC v2   compared  44130, errors  869 (0.0197); without BXD65b 732 (0.0166)
+  GATK           compared  40193, errors  743 (0.0185); without BXD65b 622 (0.0155)
+  k-mer, MC v1   compared  44053, errors 1038 (0.0236); without BXD65b 901
+  k-mer, MC v2   compared  44130, errors  869 (0.0197); without BXD65b 732
+  k-mer, MC mm10 compared  44454, errors  875 (0.0197); without BXD65b 736
+  GeneNetwork, MC v2, GATK (True = agrees with expression): (True, True, True) 37973, (True, True, 'U') 5070, (True, 'U', '-') 2295, (True, 'U', True) 1212, (False, False, False) 698, (True, 'U', 'U') 229, ('-', 'U', '-') 193, ('-', 'U', True) 113, (False, False, 'U') 88, (False, True, True) 79, ('H', 'U', 'H') 74, (False, 'U', '-') 72, ('X', True, True) 63, ('H', False, 'H') 45, ('-', 'U', 'H') 37, ('H', True, 'H') 35, ('X', True, 'U') 28, ('X', 'U', 'U') 28, ('H', 'U', '-') 24, (False, 'U', False) 14, ('-', 'U', 'U') 14, ('-', 'U', False) 13, (True, False, 'U') 9, ('H', 'U', 'U') 9, ('X', False, False) 8, ('X', False, 'U') 8, (False, True, 'U') 7, (False, 'U', 'U') 6, (True, False, False) 6, ('X', 'U', '-') 6, ('X', 'U', True) 5, ('H', False, 'U') 4, (True, 'U', False) 3, ('H', True, True) 3, ('X', False, True) 2, ('H', True, 'U') 2, (False, 'U', 'H') 1, (False, True, 'H') 1, (True, 'U', 'H') 1, (False, False, 'H') 1, ('X', 'U', 'H') 1, ('X', 'U', False) 1, ('U', 'U', '-') 1
 == every 100 kb in GATK B/D segments, strains in all sources 142
   k-mer, MC v1   outside v2 changes: compared  1644934, agree 0.99945, uncalled  13830 | inside: compared  34608, agree 0.7959, uncalled 11596
   k-mer, MC v2   outside v2 changes: compared  1644934, agree 0.99945, uncalled  13830 | inside: compared  36285, agree 0.9979, uncalled  9919
