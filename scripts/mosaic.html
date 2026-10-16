@@ -84,7 +84,7 @@ tr.sel{background:#e3ebf5}
   <div class="grp"><input type="checkbox" id="mm" checked> <label for="mm">mark disagreement with GeneNetwork</label></div>
   <div class="grp"><label class="lab" for="find">Strain</label><input id="find" size="9" placeholder="BXD21"></div>
 </div>
-<div class="bar"><div class="grp chr" id="chrs"><span class="lab">Chromosome</span></div></div>
+<div class="bar"><div class="grp chr" id="chrs"><span class="lab">Chromosome</span></div><div class="grp"><label class="lab" for="onestr">One strain, all methods</label><select id="onestr"></select></div></div>
 <div class="stats" id="stats" style="display:none"></div>
 <div class="legend">
   <span class="key">Genotype:</span>
@@ -95,7 +95,7 @@ tr.sel{background:#e3ebf5}
   <span data-g="X"><i class="sw" style="background:var(--X)"></i>GeneNetwork marker that disagrees</span>
 </div>
 <div class="legend" id="eplegend"><span class="key">Epoch:</span></div>
-<p class="note" id="svh" style="margin:2px 0;max-width:none">Click a strain name to compare every method on that strain here.</p>
+<p class="note" id="svh" style="margin:2px 0;max-width:none">Pick a strain in "One strain, all methods", or click a strain name, to see every method on it here.</p>
 <div class="wrap" id="wraps" hidden><canvas id="cvs"></canvas></div>
 <div class="wrap" id="wrap"><canvas id="cv"></canvas></div>
 <details><summary class="lab" style="cursor:pointer;margin-top:10px">Methods compared</summary>
@@ -357,14 +357,18 @@ function draw() {
 // one strain, every method, same window as the map
 const cvs = document.getElementById("cvs"), cxs = cvs.getContext("2d"), SRH = 12, SLW = 150;
 const sArms = () => [D.arms.findIndex(a => a.label === "GeneNetwork")].concat(D.arms.map((_, a) => a).filter(a => D.arms[a].label !== "GeneNetwork"));
+{ const o = document.getElementById("onestr"); o.innerHTML = '<option value="-1">none</option>' + D.strains.map((x, i) => `<option value="${i}">${x.name}</option>`).join("");
+  o.onchange = () => { pin = +o.value; hi = order.indexOf(pin); draw(); }; }
 function drawStrain() {
   const box = document.getElementById("wraps"), h = document.getElementById("svh");
-  if (pin < 0) { box.hidden = true; h.textContent = "Click a strain name to compare every method on that strain here."; return; }
-  box.hidden = false; h.textContent = `${D.strains[pin].name}, every method in this window. Click a method name to show it in the map below; click the strain name again to close.`;
-  const W = Math.max(box.clientWidth, 360), L = sArms(), H = 4 + L.length * SRH, dpr = devicePixelRatio || 1, xs = g => SLW + (g - v0) / (v1 - v0) * (W - SLW - 8);
+  document.getElementById("onestr").value = pin; document.getElementById("onestr").classList.toggle("on", pin >= 0);
+  if (pin < 0) { box.hidden = true; h.textContent = "Pick a strain in \"One strain, all methods\", or click a strain name, to see every method on it here."; return; }
+  box.hidden = false; h.textContent = `${D.strains[pin].name}, every method in this window. Click a method name to show it in the map below; pick "none" to close.`;
+  const W = Math.max(box.clientWidth, 360), L = sArms(), H = 16 + L.length * SRH, dpr = devicePixelRatio || 1, xs = g => SLW + (g - v0) / (v1 - v0) * (W - SLW - 8);
   cvs.width = W * dpr; cvs.height = H * dpr; cvs.style.width = W + "px"; cvs.style.height = H + "px";
   cxs.setTransform(dpr, 0, 0, dpr, 0, 0); cxs.clearRect(0, 0, W, H); cxs.font = '10px "IBM Plex Mono", monospace'; cxs.textBaseline = "middle";
-  L.forEach((a, r) => { const A = D.arms[a], sg = A.segs[pin], y = 2 + r * SRH;
+  for (const c of D.chroms) { const a = Math.max(c[2], v0), b = Math.min(c[2] + c[1], v1); if (b > a && xs(b) - xs(a) > 14) { cxs.fillStyle = INK2; cxs.fillText(c[0].slice(3), (xs(a) + xs(b)) / 2 - 4, 7); } }
+  L.forEach((a, r) => { const A = D.arms[a], sg = A.segs[pin], y = 14 + r * SRH;
     cxs.fillStyle = a === arm ? INK : INK2; cxs.font = (a === arm ? "600 " : "") + '10px "IBM Plex Mono", monospace'; cxs.fillText(nm(A.label), 4, y + SRH / 2);
     cxs.fillStyle = UNK; cxs.fillRect(SLW, y, W - SLW - 8, SRH - 2);
     if (!sg.length) { cxs.fillStyle = INK2; cxs.fillText("not genotyped", SLW + 6, y + SRH / 2); return; }
@@ -374,9 +378,9 @@ function drawStrain() {
   cxs.strokeStyle = "#ffffff"; cxs.lineWidth = 1.5;
   for (const c of D.chroms) if (c[2] > v0 && c[2] < v1) { cxs.beginPath(); cxs.moveTo(xs(c[2]), 0); cxs.lineTo(xs(c[2]), H); cxs.stroke(); }
 }
-cvs.addEventListener("click", e => { const b = cvs.getBoundingClientRect(), r = Math.floor((e.clientY - b.top - 2) / SRH), L = sArms();
+cvs.addEventListener("click", e => { const b = cvs.getBoundingClientRect(), r = Math.floor((e.clientY - b.top - 14) / SRH), L = sArms();
   if (e.clientX - b.left < SLW && r >= 0 && r < L.length) { arm = L[r]; sync(); } });
-cvs.addEventListener("mousemove", e => { const b = cvs.getBoundingClientRect(), mx = e.clientX - b.left, r = Math.floor((e.clientY - b.top - 2) / SRH), L = sArms();
+cvs.addEventListener("mousemove", e => { const b = cvs.getBoundingClientRect(), mx = e.clientX - b.left, r = Math.floor((e.clientY - b.top - 14) / SRH), L = sArms();
   cvs.style.cursor = mx < SLW && r >= 0 && r < L.length ? "pointer" : "default";
   if (pin < 0 || r < 0 || r >= L.length || mx < SLW) { tip.hidden = true; return; }
   const W = b.width, g = v0 + (mx - SLW) / (W - SLW - 8) * (v1 - v0), A = D.arms[L[r]];
