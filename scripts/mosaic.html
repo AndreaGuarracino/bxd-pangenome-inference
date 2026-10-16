@@ -834,10 +834,11 @@ function casesInit() {
       attr: x.calls.length ? `data-r="${(D.ids || []).indexOf(x)}"` : "", tag: "div", why: t + ". " + w + (x.calls.length ? "" : " No calls for this run in the page.") + (xs(x) >= 0 ? ` Strength: ${xs(x)} markers net for ${x.best} over the label.` : "") }); }
   const VER = ["label wrong", "matches no strain", "unclear", "other name, not an error"], SRC = ["GeneNetwork expression", ...new Set(I.map(z => z[0].src))];
   const VC = ["#c0392b", "#e08a00", "#9aa1ab", "#2166ac"], SC = ["#1b9e77", "#2166ac", "#7b3294", "#b8860b"];   // bar colours: verdict, source
+  const TC = ["#1d232b", "#7d8590", "#d3d7dc", "#ffffff"];   // right bar: strength
   const bar = (z, by) => by === "ver" ? SC[SRC.indexOf(z.src)] : VC[VER.indexOf(z.ver)];
-  const one = (z, lab, by) => `<button ${z.tag === "button" ? "" : 'class="cid" '}${z.attr} title="${q(z.why)}" style="border-left:4px solid ${bar(z, by)}">${lab}</button>`;   // one look for every case
+  const one = (z, lab, by) => `<button ${z.tag === "button" ? "" : 'class="cid" '}${z.attr} title="${q(z.why)}" style="border-left:5px solid ${bar(z, by)};border-right:5px solid ${TC[TR.indexOf(z.tn)]}">${lab}</button>`;   // one look for every case
   const ord = (a, b) => TR.indexOf(a.tn) - TR.indexOf(b.tn) || b.st - a.st;
-  const key = (L, C) => `<div class="tier" style="margin:0 0 4px">Colour: ` + L.map((t, i) => `<span style="white-space:nowrap"><i class="sw" style="background:${C[i]}"></i>${t}</span>`).join(" ") + "</div>";
+  const key = (L, C) => `<div class="tier" style="margin:0 0 4px">` + L.map((t, i) => `<span style="white-space:nowrap"><i class="sw" style="background:${C[i]}"></i>${t}</span>`).join(" ") + "</div>";
   function render(mode) {
     let h = "";
     if (mode === "sample") {   // one header per strain, strongest strain first; colour = verdict
@@ -857,7 +858,8 @@ function casesInit() {
     try { localStorage.setItem("bxdcases", mode); } catch (e) { console.warn("case grouping not stored", e); }
   }
   box.innerHTML = `<button id="ctog" title="Show or hide the cases">Cases ▸</button><div class="bar" id="cmode" style="margin:2px 0"><span class="lab">Group by</span><button data-m="type">verdict</button><button data-m="source">source</button><button data-m="sample">sample</button></div>
-    <div class="tier" style="margin:0 0 4px;line-height:1.35">Strength: sites that favour the found strain over the label (genes for expression, markers for reads and DNA; no match: genes below a typical sample of the dataset). <b>strong</b> ${GT[0]}+ genes or ${MT[0].toLocaleString("en")}+ markers; <b>medium</b> ${GT[1]}+ genes or ${MT[1]}+ markers; <b>weak</b> fewer; <b>label has no GeneNetwork column</b>: not measured. Hover a case for its numbers.</div><div id="clist"></div>`;
+    <div class="tier" style="margin:0 0 4px;line-height:1.35">`
+    + [[`strong, ${GT[0]}+ genes or ${MT[0].toLocaleString("en")}+ markers favour the found strain over the label`], [`medium, ${GT[1]}+ genes or ${MT[1]}+ markers`], ["weak, fewer"], ["not measured: the label has no GeneNetwork column"]].map(([t], i) => `<span style="white-space:nowrap"><i class="sw" style="background:${TC[i]}"></i>${t}</span>`).join(" ") + `</div><div id="clist"></div>`;
   let m0 = "type"; try { m0 = localStorage.getItem("bxdcases") || "type"; } catch (e) { console.warn("case grouping not read", e); }
   render(m0);
   document.getElementById("cmode").onclick = e => { const b = e.target.closest("button[data-m]"); if (b) { e.stopPropagation(); render(b.dataset.m); } };
