@@ -1,0 +1,128 @@
+<title>BXD Label Corrections</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;600&family=IBM+Plex+Mono:wght@400;500&family=Source+Serif+4:opsz,wght@8..60,600&display=swap">
+<style>
+/* one column of action tables, each section addressed to whoever fixes it */
+:root{--bg:#f6f7f9;--panel:#ffffff;--ink:#1c232c;--ink2:#56606c;--line:#dce1e7;--acc:#2166ac;--strong:#1c232c;--medium:#7d8590;--weak:#d3d7dc;--warn:#b5410f;
+  --f-head:"Source Serif 4",Georgia,serif;--f-body:"IBM Plex Sans",system-ui,sans-serif;--f-mono:"IBM Plex Mono",ui-monospace,monospace}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#14181d;--panel:#1c2229;--ink:#e6e9ed;--ink2:#9aa3ad;--line:#2e3640;--acc:#6ea8e8;--strong:#e6e9ed;--medium:#8a929c;--weak:#3a424c;--warn:#f08a5d;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#14181d;--panel:#1c2229;--ink:#e6e9ed;--ink2:#9aa3ad;--line:#2e3640;--acc:#6ea8e8;--strong:#e6e9ed;--medium:#8a929c;--weak:#3a424c;--warn:#f08a5d;color-scheme:dark}
+body{background:var(--bg);color:var(--ink);font:15px/1.5 var(--f-body);padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:20px 48px}
+main{max-width:1060px;margin:0 auto;display:flex;flex-direction:column;gap:28px}
+h1{font:600 clamp(24px,3.4vw,32px)/1.2 var(--f-head);margin:0;text-wrap:balance}
+h2{font:600 21px/1.3 var(--f-head);margin:0;text-wrap:balance}
+.lede{max-width:72ch;margin:6px 0 0;color:var(--ink2)}
+.lede b{color:var(--ink)}
+section{display:flex;flex-direction:column;gap:10px}
+.to{font:500 12px/1 var(--f-mono);letter-spacing:.06em;text-transform:uppercase;color:var(--acc)}
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
+.note{color:var(--ink2);font-size:14px;max-width:80ch;margin:0}
+button{font:500 13px var(--f-body);color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:6px 12px;cursor:pointer}
+button:hover{border-color:var(--acc)}
+button:focus-visible,a:focus-visible,summary:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+a{color:var(--acc)}
+.tw{overflow-x:auto;background:var(--panel);border:1px solid var(--line);border-radius:8px}
+table{border-collapse:collapse;width:100%;font-size:14px;font-variant-numeric:tabular-nums}
+th{font:500 11.5px var(--f-mono);letter-spacing:.04em;text-transform:uppercase;color:var(--ink2);text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:6px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+tr:last-child td{border-bottom:0}
+td.n,th.n{text-align:right}
+td.mono{font-family:var(--f-mono);font-size:13px}
+tr.grp td{background:var(--bg);font-weight:600;padding-top:10px}
+tr.grp td span{font-weight:400;color:var(--ink2)}
+.pill{display:inline-block;font:500 11.5px/1 var(--f-mono);padding:4px 7px;border-radius:999px;white-space:nowrap}
+.p-strong{background:var(--strong);color:var(--bg)}.p-medium{background:var(--medium);color:var(--bg)}.p-weak,.p-not{background:var(--weak);color:var(--ink)}
+.call{border-left:4px solid var(--warn);background:var(--panel);padding:10px 14px;border-radius:0 8px 8px 0;max-width:80ch}
+details>summary{cursor:pointer;color:var(--ink2);font-size:14px}
+details[open]>summary{margin-bottom:8px}
+.keys{display:flex;flex-wrap:wrap;gap:12px;font-size:13px;color:var(--ink2)}
+footer{color:var(--ink2);font-size:13px;max-width:80ch;border-top:1px solid var(--line);padding-top:14px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+<main>
+<header>
+<h1>BXD sample labels and GeneNetwork genotypes to correct</h1>
+<p class="lede" id="lede"></p>
+<div class="keys" id="keys" style="margin-top:10px"></div>
+</header>
+
+<section id="s-expr">
+<div class="to">For Rob Williams and the GeneNetwork team</div>
+<div class="bar"><h2>Expression datasets: samples that are not the strain on their label</h2><button id="dl-expr">Download CSV</button></div>
+<p class="note" id="n-expr"></p>
+<div class="tw"><table id="t-expr"></table></div>
+<details><summary id="v-expr-s"></summary><div class="tw"><table id="t-expr-weak"></table></div></details>
+</section>
+
+<section id="s-geno">
+<div class="to">For Rob Williams and the GeneNetwork team</div>
+<div class="bar"><h2>Genotype file BXD_current_rev050423.txt</h2><button id="dl-geno">Download changes (TSV)</button></div>
+<div class="call" id="c194"></div>
+<p class="note" id="n-geno"></p>
+<div class="tw"><table id="t-geno"></table></div>
+</section>
+
+<section id="s-seq">
+<div class="to">For David Ashbrook</div>
+<div class="bar"><h2>Sequenced samples: labels that do not match the DNA</h2><button id="dl-seq">Download CSV</button></div>
+<p class="note" id="n-seq"></p>
+<div class="tw"><table id="t-seq"></table></div>
+</section>
+
+<footer id="foot"></footer>
+</main>
+<script>
+const D = /*DATA*/null;
+const $ = id => document.getElementById(id), esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+const n = x => x == null ? "" : Number(x).toLocaleString("en"), f4 = x => x == null ? "" : x.toFixed(4);
+const pill = t => `<span class="pill p-${t === "not measured" ? "not" : t}">${t}</span>`;
+const TO = { strong: 0, medium: 1, weak: 2, "not measured": 3 };
+const T = D.tiers;
+$("lede").innerHTML = `We checked every BXD sample in ${D.checked} GeneNetwork expression datasets (${n(D.pairs)} strain-dataset pairs), in BC-BXD whole genomes, in our 10x libraries and in public RNA-seq, against the GeneNetwork genotypes. Each row below is one correction to make. <b>Strength</b> counts the genes (expression) or markers (DNA, RNA-seq) that favour the strain we found over the label; strong rows are clear-cut. Evidence for every row: <a href="${esc(D.url)}" target="_blank" rel="noopener">the BXD genotype page</a>, Expression check tab, Cases.`;
+$("keys").innerHTML = [["strong", `${T.genes[0]}+ genes or ${n(T.markers[0])}+ markers`], ["medium", `${T.genes[1]}+ genes or ${T.markers[1]}+ markers`], ["weak", "fewer, or too close to call"], ["not measured", "two strains tie"]].map(([t, w]) => `<span>${pill(t)} ${w}</span>`).join("");
+
+// expression: one group per dataset, strong and medium first
+const E = D.expr.slice().sort((a, b) => a.tissue.localeCompare(b.tissue) || a.dataset.localeCompare(b.dataset) || TO[a.tier] - TO[b.tier] || b.strength - a.strength);
+const sure = E.filter(r => r.tier !== "weak"), weak = E.filter(r => r.tier === "weak");
+function exprTable(L) {
+  let h = `<thead><tr><th>Sample label</th><th>Finding</th><th>Strength</th><th class="n">Genes</th><th class="n">Fit to label</th><th class="n">Fit to found strain</th></tr></thead><tbody>`, last = "";
+  for (const r of L) { if (r.dataset !== last) { last = r.dataset; h += `<tr class="grp"><td colspan="6">${esc(r.tissue)}: ${esc(r.dataset)} <span>(${r.gn}, ${esc(r.full)})</span></td></tr>`; }
+    h += `<tr><td>${esc(r.sample)}</td><td>${esc(r.finding)}</td><td>${pill(r.tier)} <span class="mono">${n(r.strength)}</span></td><td class="n">${n(r.genes)}</td><td class="n">${f4(r.own)}</td><td class="n">${r.kind === "no match" ? "" : f4(r.best_agree)}</td></tr>`; }
+  return h + "</tbody>";
+}
+$("t-expr").innerHTML = exprTable(sure); $("t-expr-weak").innerHTML = exprTable(weak);
+$("v-expr-s").textContent = `To verify: ${weak.length} weak or unclear rows (most are BXD65 against BXD65b, two sublines with near-identical genotypes)`;
+$("n-expr").textContent = `${sure.length} samples in ${new Set(sure.map(r => r.dataset)).size} datasets. "Is BXD75": the expression fits GeneNetwork BXD75 as well as a typical sample fits its own label, so the label is wrong and GeneNetwork's genotype is right. "Matches no GeneNetwork strain": a different animal, not a genotype error. Fit: share of genes where the sample agrees with that GeneNetwork column.`;
+
+// genotype file
+const b = D.b194;
+$("c194").innerHTML = `<b>BXD194 column.</b> It equals the BXD87 column (${f4(b.agree)} over ${n(b.over)} markers), while the DNA of BXD194 (our 10x reads, GATK) matches it at ${f4(b.own)}. We read this as one error, the BXD87 genotypes stored under BXD194, rather than ${n(b.markers)} separate marker changes.`;
+const G = D.geno, gm = G.reduce((s, r) => s + r.markers, 0);
+$("n-geno").textContent = `${n(gm)} other markers in ${G.length} regions. A marker changes only when expression and our aligned DNA (GATK, at the marker itself) both call the other parent. Evidence: spleen = the UTHSC spleen dataset; loci = expression across all datasets; H = a heterozygous call that DNA calls homozygous.`;
+$("t-geno").innerHTML = `<thead><tr><th>Strain</th><th>Chr</th><th>Region (Mb, mm10)</th><th class="n">Markers</th><th>Change</th><th>Evidence</th><th>Genes</th></tr></thead><tbody>` +
+  G.map(r => `<tr><td>${esc(r.strain)}</td><td>${esc(r.chr)}</td><td class="mono">${r.start_mb.toFixed(2)}${r.markers > 1 ? "-" + r.end_mb.toFixed(2) : ""}</td><td class="n">${r.markers}</td><td>${esc(r.change)}</td><td>${esc(r.evidence)}</td><td>${esc(r.genes)}</td></tr>`).join("") + "</tbody>";
+
+// sequenced samples, by source
+const S = D.seq.slice().sort((a, b) => TO[a.tier] - TO[b.tier] || (b.strength ?? -1) - (a.strength ?? -1));
+const srcs = [...new Set(D.seq.map(r => r.source))];
+$("n-seq").textContent = `${S.length} samples. Each sample's reads against every GeneNetwork column at ${n(Math.min(...S.map(r => r.markers)))} to ${n(Math.max(...S.map(r => r.markers)))} markers. Public RNA-seq runs are other labs' submissions; we list them for the record.`;
+$("t-seq").innerHTML = `<thead><tr><th>Sample</th><th>Specimen or title</th><th>Label</th><th>Finding</th><th>Strength</th><th class="n">Fit to label</th><th class="n">Fit to found strain</th></tr></thead><tbody>` +
+  srcs.map(src => `<tr class="grp"><td colspan="7">${esc(src)} <span>(${esc(S.find(r => r.source === src).owner)})</span></td></tr>` + S.filter(r => r.source === src).map(r =>
+    `<tr><td class="mono">${esc(r.project && !src.startsWith("BC-BXD") && !src.startsWith("Our") ? r.project + " " : "")}${esc(r.run)}</td><td>${esc(r.specimen)}</td><td>${esc(r.label)}</td><td>${esc(r.finding)}</td><td>${pill(r.tier)} <span class="mono">${r.strength == null ? "" : n(r.strength)}</span></td><td class="n">${f4(r.own)}</td><td class="n">${f4(r.best_agree)}</td></tr>`).join("")).join("") + "</tbody>";
+
+$("foot").textContent = "Method: a strong cis-eQTL lets a sample's expression read its genotype gene by gene (B or D by the nearer group mean, groups set by sequenced DNA); a sample is compared with every GeneNetwork column over these calls. Reads are counted at B/D founder SNPs in 1 Mb windows and compared the same way. GeneNetwork genotype changes need expression and aligned DNA to agree at the marker.";
+
+// downloads: CSV built from the same rows
+const csv = (cols, rows) => [cols.join(",")].concat(rows.map(r => cols.map(c => { const v = r[c] ?? ""; return /[",\n]/.test(String(v)) ? `"${String(v).replace(/"/g, '""')}"` : v; }).join(","))).join("\n") + "\n";
+const files = {
+  "dl-expr": ["bxd-expression-sample-labels.csv", () => csv(["dataset", "gn", "tissue", "sample", "finding", "tier", "strength", "genes", "own", "best", "best_agree", "median"], E)],
+  "dl-geno": ["genenetwork-genotype-changes.tsv", () => ["strain\tchr\tmarker\tmb\tfrom\tto\treason"].concat(D.log.map(r => [r.strain, r.chr, r.marker, r.mb, r.from, r.to, r.reason].join("\t"))).join("\n") + "\n"],
+  "dl-seq": ["bxd-sequenced-sample-labels.csv", () => csv(["source", "project", "run", "specimen", "label", "finding", "tier", "strength", "markers", "own", "best", "best_agree"], S)] };
+(async () => {
+  let dl = null; try { dl = await window.claude?.use?.("downloads"); } catch (e) { console.warn("downloads unavailable", e); }
+  for (const [id, [name, make]] of Object.entries(files)) {
+    if (!dl) { $(id).hidden = true; continue; }
+    $(id).onclick = async () => { try { await dl.save({ filename: name, data: make() }); } catch (e) { if (e && e.code !== "declined") console.warn("download failed", e); } };
+  }
+})();
+</script>
