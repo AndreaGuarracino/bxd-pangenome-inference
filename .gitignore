@@ -36,3 +36,4 @@ seg_mm10b_pggb/
 # page and its data: rebuilt by scripts/mosaic.py, published as the artifact
 delivery/bxdtyper-v1-mosaic.html.gz
 delivery/bxdtyper-v1-mosaic.cis.json.gz
+cis_eqtl/corr/roles.loci.tsv.gz

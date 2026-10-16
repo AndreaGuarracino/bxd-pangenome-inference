@@ -1,0 +1,1 @@
+{"anchor": [15.0, 3.0], "confirm": [8.0, 2.0], "veto": [25.0, 3.0], "merge_mb": 1.0, "min_datasets": 2, "min_vote": [7.0, 1.0], "datasets": 76, "excluded": ["GN1051"], "candidates": 60909, "loci": 50936, "confident": 39702, "checks": {"GATK": [33567, 333], "BC-BXD": [2843, 17]}}

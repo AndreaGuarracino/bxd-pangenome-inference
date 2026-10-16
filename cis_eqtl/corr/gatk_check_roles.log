@@ -1,0 +1,20 @@
+== >= 2 experiments agree, none against: 39702 loci
+  genenetwork    compared  39577, errors  404 (0.0102); without BXD65b 281 (0.0071)
+  k-mer, MC v2   compared  36795, errors  389 (0.0106); without BXD65b 267 (0.0073)
+  GATK           compared  33530, errors  333 (0.0099); without BXD65b 225 (0.0067)
+  k-mer, MC v1   compared  36742, errors  520 (0.0142); without BXD65b 399
+  k-mer, MC v2   compared  36795, errors  389 (0.0106); without BXD65b 267
+  k-mer, MC mm10 compared  37072, errors  396 (0.0107); without BXD65b 272
+  GeneNetwork, MC v2, GATK (True = agrees with expression): (True, True, True) 31988, (True, True, 'U') 4345, (True, 'U', '-') 1466, (True, 'U', True) 1153, (False, False, False) 311, (True, 'U', 'U') 211, (False, False, 'U') 51, ('X', True, True) 44, ('X', True, 'U') 19, (False, 'U', '-') 18, (False, 'U', False) 13, ('X', 'U', 'U') 12, ('H', 'U', 'H') 10, (True, False, 'U') 7, ('H', False, 'H') 7, ('H', 'U', '-') 6, (False, 'U', 'U') 5, ('X', False, 'U') 5, ('X', False, False) 5, (False, True, True) 4, ('X', 'U', True) 4, (True, 'U', False) 3, ('H', True, 'H') 3, ('H', 'U', 'U') 3, ('X', False, True) 2, ('H', False, 'U') 1, ('X', 'U', '-') 1, (False, 'U', True) 1, (False, True, 'U') 1, ('H', True, 'U') 1, ('H', True, True) 1, ('X', 'U', False) 1
+== >= 3 experiments agree, none against: 37043 loci
+  genenetwork    compared  36940, errors  280 (0.0076); without BXD65b 167 (0.0045)
+  k-mer, MC v2   compared  34678, errors  279 (0.0080); without BXD65b 167 (0.0048)
+  GATK           compared  31597, errors  229 (0.0072); without BXD65b 129 (0.0041)
+  k-mer, MC v1   compared  34630, errors  398 (0.0115); without BXD65b 287
+  k-mer, MC v2   compared  34678, errors  279 (0.0080); without BXD65b 167
+  k-mer, MC mm10 compared  34949, errors  286 (0.0082); without BXD65b 172
+  GeneNetwork, MC v2, GATK (True = agrees with expression): (True, True, True) 30200, (True, True, 'U') 4138, (True, 'U', True) 1120, (True, 'U', '-') 985, (False, False, False) 212, (True, 'U', 'U') 208, (False, False, 'U') 42, ('X', True, True) 37, ('X', True, 'U') 15, ('X', 'U', 'U') 11, (False, 'U', False) 10, (True, False, 'U') 7, ('H', 'U', 'H') 7, ('H', False, 'H') 6, (False, 'U', '-') 5, (False, 'U', 'U') 5, ('X', False, 'U') 5, (False, True, True) 4, ('X', 'U', True) 4, ('X', False, False) 4, ('H', True, 'H') 3, ('H', 'U', 'U') 3, ('X', False, True) 2, (True, 'U', False) 2, ('H', 'U', '-') 2, ('H', False, 'U') 1, ('X', 'U', '-') 1, (False, 'U', True) 1, (False, True, 'U') 1, ('H', True, 'U') 1, ('X', 'U', False) 1
+== every 100 kb in GATK B/D segments, strains in all sources 142
+  k-mer, MC v1   outside v2 changes: compared  1644934, agree 0.99945, uncalled  13830 | inside: compared  34608, agree 0.7959, uncalled 11596
+  k-mer, MC v2   outside v2 changes: compared  1644934, agree 0.99945, uncalled  13830 | inside: compared  36285, agree 0.9979, uncalled  9919
+  k-mer, MC mm10 outside v2 changes: compared  1657451, agree 0.99996, uncalled   1313 | inside: compared  46065, agree 1.0000, uncalled   139
