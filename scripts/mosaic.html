@@ -18,14 +18,16 @@ select,input{font:inherit;font-size:13px;border:1px solid var(--line);border-rad
 .stats{display:flex;flex-wrap:wrap;gap:6px 22px;font-size:13px;color:var(--ink2);margin-bottom:8px}
 .stats b{color:var(--ink);font-family:"IBM Plex Mono",monospace;font-weight:500;font-variant-numeric:tabular-nums}
 .legend{display:flex;flex-wrap:wrap;gap:3px 12px;font-size:12.5px;color:var(--ink2)}
-#cases:not([hidden]){position:fixed;right:8px;top:4px;z-index:4;display:flex;flex-direction:column;align-items:stretch;gap:4px;width:238px;max-height:calc(100vh - 12px);overflow:auto;background:var(--bg)}
+#cases:not([hidden]){position:fixed;right:8px;top:4px;z-index:4;display:flex;flex-direction:column;align-items:stretch;gap:2px;width:330px;max-height:calc(100vh - 12px);overflow:auto;background:var(--bg)}
 #cases:not(.open) > :not(#ctog){display:none}
 #cases:not(.open){width:auto}
 #ctog{font-weight:600}
-#cases button{font-size:12px;text-align:left;line-height:1.3}
+#cases button{font-size:12px;text-align:left;line-height:1.25;padding:2px 6px}
 #cases .why{font-size:11.5px;color:var(--ink2);line-height:1.35;margin:0 0 6px 2px}
 #cases .lab{margin-top:6px}
-#cases .cid{font-size:12px;line-height:1.3}
+#cases .cg{display:grid;grid-template-columns:1fr 1fr;gap:2px}
+#cases .cg > *{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+#cases .cid{font-size:12px;line-height:1.25;padding:2px 6px;border:1px solid var(--line);border-radius:4px}
 body.hascases.casesopen{padding-right:262px}
 #wrap,#wraps{width:calc(100vw - 32px);margin-left:calc(50% - 50vw + 16px)}
 #wraps{margin-bottom:6px}   /* genotype map: full window width */
@@ -785,18 +787,19 @@ function casesInit() {
   const box = document.getElementById("cases"), go = [], P = D.lab ? D.lab.pairs.slice() : [];
   const kind = r => r.v === "UNCLEAR" ? 2 : r.ba >= D.lab.median[r.d] - 0.1 ? 0 : 1;
   P.sort((a, b) => kind(a) - kind(b) || a.s.localeCompare(b.s, "en", { numeric: true }) || (D.lab.median[b.d] - b.own) - (D.lab.median[a.d] - a.own));
-  const btn = (s, t, why) => `<button data-c="${go.length - 1}" data-s="${s}">${t}</button><div class="why">${why}</div>`;
+  const q = t => t.replace(/"/g, "&quot;"), btn = (s, t, why) => `<button data-c="${go.length - 1}" data-s="${s}" title="${q(why)}">${t}</button>`;   // description on hover
   let h = `<button id="ctog" title="Show or hide the cases">Cases ▸</button>`;
   ["Expression: label wrong", "Expression: matches no strain", "Expression: unclear"].forEach((t, g) => { const L = P.filter(r => kind(r) === g); if (!L.length) return;
-    h += `<div class="lab">${t} (${L.length})</div>` + L.map(r => {
+    h += `<div class="lab">${t} (${L.length})</div><div class="cg">` + L.map(r => {
       const sp = r.d === "UTHSC_SPL_RMA_1210" && C.probes.find(z => z.sym === "Ifi202b");   // spleen: also open the explorer at a gene
       go.push(() => { tabB("cis").click(); cisStrain(null); labPick(r.s, r.d, false); if (sp && C.samples.includes(r.s)) cisCase(r.s, sp.id); const n = document.getElementById("cnote");
         n.textContent = sp ? "" : `This case is in ${dsTis(r.d).toLowerCase()} (${r.d}); the spleen explorer below shows nothing of it. The plots above are the evidence.`; n.hidden = !!sp; });
-      return btn(r.s, caseTitle(r), caseWhy(r) + ` Dataset: ${r.d}.`); }).join(""); });
+      const tl = `${r.s} ${kind(r) === 0 ? "→ " + r.best : kind(r) === 1 ? "no match" : "unclear"}, ${dsTis(r.d).toLowerCase()}`;
+      return btn(r.s, tl, `${caseTitle(r)}. ${caseWhy(r)} Dataset: ${r.d}.`); }).join("") + "</div>"; });
   // reads and DNA: text only, no expression to show
   const I = (D.ids || []).map(x => [x, idCase(x)]).filter(z => z[1]);
   for (const src of [...new Set(I.map(z => z[0].src))]) { const L = I.filter(z => z[0].src === src);
-    h += `<div class="lab">${src} (${L.length})</div>` + L.map(([x, [t, w]]) => `<div class="cid"><b>${t}</b><div class="why">${w}</div></div>`).join(""); }
+    h += `<div class="lab">${src} (${L.length})</div><div class="cg">` + L.map(([x, [t, w]]) => `<div class="cid" title="${q(t + ". " + w)}">${t.replace(" is really ", " → ").replace(" is the old name of ", " = ").replace(" matches no strain", " no match")}</div>`).join("") + "</div>"; }
   box.innerHTML = h;
   // every case also pins the strain in the Genotypes tab
   box.onclick = e => { const b = e.target.closest("button[data-c]"); if (!b) return; box.querySelectorAll("button").forEach(x => x.setAttribute("aria-pressed", x === b));
