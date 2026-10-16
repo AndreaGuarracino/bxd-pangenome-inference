@@ -1,6 +1,6 @@
 """Expression of every strain at the genes where a mislabelled sample disagrees with its label, for the page's locus plot.
 
-For each pair in expr_identify.json, the votes where GeneNetwork of the label disagrees with the expression call: probe set,
+For each pair in expr_identify.json (suspect pairs, and every dataset of the suspect strains), the votes where GeneNetwork of the label disagrees with the expression call: probe set,
 cis -logP and group separation from multi.py's votes file, and the dataset's expression of every BXD strain at that probe set.
 Check: the call recomputed from the values (nearer of the B and D means of the other strains, groups from the votes file's
 strains) must equal the stored call in >= 90% of the stored genes.
@@ -15,10 +15,17 @@ LAB, VOTES, INFO, MAIN, EXTRA, OUT = sys.argv[1:7]
 J = json.load(open(LAB))
 info = {r["name"]: r for r in csv.DictReader(open(INFO), delimiter="\t")}
 want = defaultdict(set)   # dataset -> (strain, gene, chr, mb)
-for p in J["pairs"]:
-    for c, mb, g, call, gl, gb in p["votes"]:
+def votes(t):   # chr:Mb:call, label, best, gene
+    for z in t.split("|"):
+        i = z.index(":"); j = z.index(":", i + 1); x = z[j + 1:]
+        yield z[:i], float(z[i + 1:j]), x[3:], x[0], x[1], x[2]
+
+
+P = [(p["s"], p["d"], p["votes"]) for p in J["pairs"]] + [(s, d, list(votes(t))) for s, L in J.get("all", {}).items() for d, *_, t in L]
+for s, d, V in P:   # suspect pairs, and every dataset of the suspect strains
+    for c, mb, g, call, gl, gb in V:
         if gl in "BD" and gl != call:
-            want[p["d"]].add((p["s"], g, c, mb))
+            want[d].add((s, g, c, mb))
 # probe, -logP, separation and every strain's call per (dataset, gene, chr, mb)
 hit, calls = {}, defaultdict(dict)
 for r in csv.DictReader(open(VOTES), delimiter="\t"):
