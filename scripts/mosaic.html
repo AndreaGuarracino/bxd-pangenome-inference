@@ -688,7 +688,10 @@ if (!CIS_URL) { tabB("cis").hidden = tabB("tcorr").hidden = true; }
 else {
   for (const t of ["cis", "tcorr"]) { tabB(t).disabled = true; tabB(t).dataset.name = tabB(t).textContent; tabB(t).textContent += " (loading)"; }
   const t1 = performance.now();
-  fetch(CIS_URL).then(r => { if (!r.ok) throw new Error(`HTTP ${r.status}`); return r.json(); }).then(c => {
+  // explorer data: up to 3 tries, 2 s apart, so a dropped download does not leave the tabs dead
+  const get = n => fetch(CIS_URL, { cache: "no-store" }).then(r => { if (!r.ok) throw new Error(`HTTP ${r.status}`); return r.json(); })
+    .catch(e => { console.warn(`explorer data try ${4 - n} of 3 failed`, e); if (n > 1) return new Promise(ok => setTimeout(ok, 2000)).then(() => get(n - 1)); throw e; });
+  get(3).then(c => {
     C = c;
     console.log(`explorer data ${CIS_URL}: ${C.probes.length} probe sets in ${(performance.now() - t1).toFixed(0)} ms`);
     cisInit();
@@ -696,7 +699,7 @@ else {
     casesInit();
     for (const t of ["cis", "tcorr"]) { tabB(t).disabled = false; tabB(t).textContent = tabB(t).dataset.name; }
     if (t0 === "cis" || t0 === "tcorr") tabB(t0).click();
-  }).catch(e => { console.error("explorer data failed to load", CIS_URL, e); for (const t of ["cis", "tcorr"]) tabB(t).textContent = tabB(t).dataset.name + " (failed to load)"; });
+  }).catch(e => { console.error("explorer data failed to load", CIS_URL, e); for (const t of ["cis", "tcorr"]) { tabB(t).textContent = tabB(t).dataset.name + " (failed to load, reload the page)"; tabB(t).title = String(e); } });
 }
 if (t0 === "tgeno") tabB("tgeno").click();
 // Preset cases, right-hand panel
