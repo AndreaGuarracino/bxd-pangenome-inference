@@ -41,12 +41,16 @@ log = open(f"{C}/multi_t15.log").read()
 minp = re.search(r"cis -logP >= ([0-9.]+)", log).group(1)
 nds = len(set(re.findall(r"^(\S+): cis probe sets", log, re.M)))
 silent = int(re.search(r"datasets without votes (\d+)", log).group(1))
-R = tsv(f"{C}/multi_t15.loci.tsv.gz")
+R = tsv(f"{C}/roles.loci.tsv.gz")
 ds = lambda r, x: {e.split(":")[0] for e in r["evidence"].split(",") if e.endswith(":" + x)}
-conf = [r for r in R if r["call"] in "BD" and len(ds(r, r["call"])) >= 2 and not ds(r, "D" if r["call"] == "B" else "B")]
-SW = tsv(f"{C}/sweep_fine.thresholds.tsv")
-row = lambda lp, sd, k: next(r for r in SW if float(r["min_logp"]) == lp and float(r["min_sep_sd"]) == sd and float(r["min_datasets"]) == k)
-ch, old = row(float(minp), SEP, 2), row(10, 2, 2)
+conf = [r for r in R if r["confident"] == "1"]
+RU = json.load(open(f"{C}/roles.rule.json"))
+SW = tsv(f"{C}/sweep_roles.roles.tsv.gz")
+row = lambda an, cf, vt, k: next(r for r in SW if [float(r["anchor_logp"]), float(r["anchor_sd"])] == an and [float(r["confirm_logp"]), float(r["confirm_sd"])] == cf
+                                  and [float(r["veto_logp"]), float(r["veto_sd"])] == vt and float(r["min_datasets"]) == k)
+ch, old = row(RU["anchor"], RU["confirm"], RU["veto"], RU["min_datasets"]), row([15, 3], [15, 3], [15, 3], 2)
+if int(ch["confident"]) != RU["confident"]:
+    sys.exit(f"FATAL: sweep row {ch['confident']} loci, loci file {RU['confident']}")
 SRC = [("GeneNetwork", "genenetwork"), ("k-mer MC v1", "k-mer, MC"), ("k-mer MC v2", "k-mer, MC v2"), ("k-mer PGGB v1", "k-mer, PGGB"),
        ("k-mer PGGB v2", "k-mer, PGGB v2"), ("node coverage v1", "node coverage"), ("node coverage v2", "node coverage v2")]
 err = {}
@@ -54,10 +58,10 @@ for lab, col in SRC:
     cmp_ = [r for r in conf if r[col] in ("B", "D")]
     e = [r for r in cmp_ if r[col] != r["call"]]
     err[lab] = (len(cmp_), len(e), sum(r["strain"] != "BXD65b" for r in e))
-gk = open(f"{C}/gatk_check_t15.log").read()
+gk = open(f"{C}/gatk_check_roles.log").read()
 g_n, g_e, g_e65 = map(int, re.search(r"GATK\s+compared\s+(\d+), errors\s+(\d+) \([0-9.]+\); without BXD65b (\d+)", gk).groups())
 g_all3 = int(re.search(r"\(False, False, False\) (\d+)", gk).group(1))
-bk = open(f"{C}/bcbxd_check_t15.log").read()
+bk = open(f"{C}/bcbxd_check_roles.log").read()
 b_n, b_e = map(int, re.search(r"BC-BXD\s+compared\s+(\d+), errors\s+(\d+)", bk).groups())
 # GeneNetwork vs v2 on confident loci, judged by GATK
 GATK = seg_load("seg_gatk", "gatk", "gatk_w100k")
@@ -74,6 +78,7 @@ runs = defaultdict(list)
 for x in L:
     runs[(x["strain"], x["chr"], x["from"], x["to"], x["reason"])].append(float(x["mb"]))
 kinds = Counter(x["reason"].split(",")[0] for x in L)
+n194 = sum(x["strain"] == "BXD194" for x in L)   # one error: the whole column, not markers
 A = json.load(open("delivery/anomalies.json"))
 dup = [p for p in A["gn_pairs"] if "BXD194" in p[:2]]
 # v1 to v2 against GeneNetwork markers, k-mer MC
@@ -115,13 +120,13 @@ w = o.append
 w("## Summary\n")
 w(f"Strong cis-eQTLs read each strain's genotype off its expression. {nds} GeneNetwork expression datasets, one per study, give {n_(len(conf))} confident strain-locus calls; aligned DNA (GATK on the same libraries, and {nb_str} strains of independent animals) checks them.\n")
 ge, me = err["GeneNetwork"], err["k-mer MC v2"]
-w(f"1. GeneNetwork's genotypes disagree with expression at {pct(ge[1], ge[0])} of confident loci ({ge[1]} of {n_(ge[0])}); {ge[1] - ge[2]} of these are BXD65b. We propose {len(L)} marker changes, each confirmed by expression and by aligned DNA, and flag the BXD194 column, which equals BXD87 ({dup[0][2]} over {n_(dup[0][3])} markers)." if dup else "")
+w(f"1. GeneNetwork's genotypes disagree with expression at {pct(ge[1], ge[0])} of confident loci ({ge[1]} of {n_(ge[0])}); {ge[1] - ge[2]} of these are BXD65b. We propose {len(L) - n194} marker changes, each confirmed by expression and by aligned DNA, and flag the BXD194 column as one error ({n194} markers would change), which equals BXD87 ({dup[0][2]} over {n_(dup[0][3])} markers)." if dup else "")
 w(f"2. Our sequence-based genotypes (v2) disagree with expression at {pct(me[1], me[0])} ({me[1]} of {n_(me[0])}), down from {pct(err['k-mer MC v1'][1], err['k-mer MC v1'][0])} in v1. Aligned DNA disagrees at {pct(g_e, g_n)} ({g_e} of {n_(g_n)}; {g_e - g_e65} are BXD65b); in {g_all3} of the {g_e} GeneNetwork and v2 disagree too, so the expression animals differ from the sequenced animal there.")
 w(f"3. v2 and GeneNetwork disagree on {len(gv)} confident loci: expression sides with GeneNetwork in {sum(x[4] == x[5] for x in gv)} and with v2 in {sum(x[4] == x[6] for x in gv)}.\n")
 w("## GeneNetwork genotypes: proposed changes\n")
-w(f"{len(L)} markers of BXD_current_rev050423.txt change, only where aligned DNA (GATK) calls the new genotype at the marker: {kinds.get('spleen', 0)} from spleen proposals, {kinds.get('loci', 0)} from confident loci across all datasets, {kinds.get('H', 0)} H calls made homozygous.\n")
+w(f"{len(L) - n194} markers of BXD_current_rev050423.txt change, only where aligned DNA (GATK) calls the new genotype at the marker: {kinds.get('spleen', 0)} from spleen proposals, {kinds.get('loci', 0) - n194} from confident loci across all datasets, {kinds.get('H', 0)} H calls made homozygous. BXD194 is listed apart: its {n194} changes are one error, the column itself.\n")
 w("| Strain | Region (mm10) | Markers | Change | Evidence |\n| --- | --- | --- | --- | --- |")
-for (q, c, a, b, why), mbs in sorted(runs.items(), key=lambda x: -len(x[1])):
+for (q, c, a, b, why), mbs in sorted(((k, v) for k, v in runs.items() if k[0] != "BXD194"), key=lambda x: -len(x[1])):
     rg = f"chr{c} {min(mbs):.2f} Mb" if len(mbs) == 1 else f"chr{c} {min(mbs):.2f}-{max(mbs):.2f} Mb"
     w(f"| {q} | {rg} | {len(mbs)} | {a} to {b} | {why} |")
 w("")
@@ -167,8 +172,8 @@ if b128:
 w("## Method\n")
 w(f"1. Data: every public BXD expression dataset on GeneNetwork, one per study (ProbeFreezeId), with at least 12 sequenced strains: {nds} datasets, {silent} without votes. Two datasets of one study confirm each other's colony differences and are never counted as two.")
 w(f"2. Cis-eQTL: GEMMA 0.98.5, LOCO kinship, likelihood-ratio test; a gene votes when its best -logP within 1 Mb is at least {minp} and its GeneNetwork genome-wide peak lies within 5 Mb.")
-w(f"3. Vote: a strain is called B or D by the nearer of the B and D group means (v2 genotypes, the strain left out) when the means lie at least {float(ch['min_sep_sd']):g} pooled sd apart; votes within 1 Mb pool per strain.")
-w(f"4. Confident locus: at least 2 datasets agree and none disagrees. Cuts chosen over 2,890 combinations as the most loci with GATK disagreement below 0.5%; at -logP 10, 2 sd: {n_(int(old['confident']))} loci, GATK {pct(int(old['tune_against']), int(old['tune_compared']))}; chosen: {n_(int(ch['confident']))} loci, GATK {pct(int(ch['tune_against']), int(ch['tune_compared']))}, BC-BXD (never used to choose) {pct(int(ch['hold_against']), int(ch['hold_compared']))}.\n")
+w(f"3. Vote: a strain is called B or D by the nearer of the B and D group means (v2 genotypes, the strain left out); every vote has -logP {RU['min_vote'][0]:g} or more and means {RU['min_vote'][1]:g} pooled sd or more apart; votes within {RU['merge_mb']:g} Mb pool per strain into {n_(RU['candidates'])} candidate loci.")
+w(f"4. Confident locus: starts at a vote with -logP {RU['anchor'][0]:g} and {RU['anchor'][1]:g} sd; needs {RU['min_datasets']} or more datasets voting the same parent within {RU['merge_mb']:g} Mb (votes of -logP {RU['confirm'][0]:g} and {RU['confirm'][1]:g} sd count); one opposite vote of -logP {RU['veto'][0]:g} and {RU['veto'][1]:g} sd blocks it. Chosen by the user over {n_(len(SW))} combinations for the most loci; the rule with every cut at 15, 3 sd and 2 datasets keeps {n_(int(old['confident']))} loci, GATK {pct(int(old['tune_against']), int(old['tune_compared']))}; chosen: {n_(int(ch['confident']))} loci ({pct(int(ch['confident']), RU['candidates'])} of candidates), GATK {pct(int(ch['tune_against']), int(ch['tune_compared']))}, BC-BXD (never used to choose) {pct(int(ch['hold_against']), int(ch['hold_compared']))}.\n")
 w("## Open items\n")
 w("- [ ] Rob: confirm the BXD194 column and whether GeneNetwork takes the marker changes.")
 w("- [ ] Rob: tell us where the animals in the table of expression samples came from.")

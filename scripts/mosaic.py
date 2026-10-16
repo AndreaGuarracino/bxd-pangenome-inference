@@ -1,6 +1,6 @@
 """Interactive B/D mosaic page: strains on rows, genome on x, one tab per method.
 
-Usage: mosaic.py <truth.txt> <epochs.txt> <template.html> <out.html> <label|src|method|seg_dir|delivery_prefix>... [cis=<explore.json>] [anom=<anomalies.json>] [lab=<expr_identify.json>] [ds=<gn_dataset_info.tsv>] [loci=<case_loci.json.gz>] [mh=<manhattan.json.gz>] [rule=<roles.rule.json>] [ids=<label>|<identify.tsv>|<runs.tsv>|<windows.tsv.gz or seg_dir:src:method>]...
+Usage: mosaic.py <truth.txt> <epochs.txt> <template.html> <out.html> <label|src|method|seg_dir|delivery_prefix>... [cis=<explore.json>] [anom=<anomalies.json>] [lab=<expr_identify.json>] [ds=<gn_dataset_info.tsv>] [loci=<case_loci.json.gz>] [mh=<manhattan.json.gz>] [rule=<roles.rule.json>] [ids=<label>|<identify.tsv>|<runs.tsv>|<windows.tsv.gz or seg_dir:src:method>]... [dna=<label>|<windows.tsv.gz>]
 Coordinates are kept in kb; GeneNetwork is shown as a method, runs of equal markers.
 """
 import csv, bisect, glob, json, os, re, shutil, subprocess, sys
@@ -17,6 +17,7 @@ LOCI = [a[5:] for a in sys.argv[5:] if a.startswith("loci=")]
 MH = [a[3:] for a in sys.argv[5:] if a.startswith("mh=")]
 RULE = [a[5:] for a in sys.argv[5:] if a.startswith("rule=")]
 IDS = [a[4:].split("|") for a in sys.argv[5:] if a.startswith("ids=")]
+DNA = [a[4:].split("|") for a in sys.argv[5:] if a.startswith("dna=")]
 
 
 def ids_calls(spec, runs):   # B/D/H calls per run: windows table, or one segment file per run
@@ -51,7 +52,7 @@ def ids_load(lab, idf, runf, calls):   # identity rows not OK, with project, spe
     if any(not x["calls"] for x in out):   # listed, shown as text only
         print(f"WARNING: {lab}: runs without calls in {calls}: {[x['run'] for x in out if not x['calls']]}", file=sys.stderr)
     return out
-SPECS = [s.split("|") for s in sys.argv[5:] if not s.startswith(("cis=", "anom=", "lab=", "ds=", "loci=", "mh=", "rule=", "ids="))]
+SPECS = [s.split("|") for s in sys.argv[5:] if not s.startswith(("cis=", "anom=", "lab=", "ds=", "loci=", "mh=", "rule=", "ids=", "dna="))]
 FILES = {x[0]: os.path.basename(x[4]) for x in SPECS if len(x) > 4}   # delivery file prefix
 SPECS = [x[:4] for x in SPECS]
 EP = dict(l.split()[:2] for l in open(EPO) if not l.startswith("sample"))
@@ -126,15 +127,22 @@ for s in strains:
             L.append((p, p, v))
 arms.append(("GeneNetwork", gn))
 
-data = dict(chroms=[[c, L // 1000, OFF[c]] for c, L in CH], strains=[], arms=[], anom=json.load(open(ANOM[0])) if ANOM else None, lab=json.load(open(LAB[0])) if LAB else None,
+data = dict(dnalab=DNA[0][0] if DNA else None, chroms=[[c, L // 1000, OFF[c]] for c, L in CH], strains=[], arms=[], anom=json.load(open(ANOM[0])) if ANOM else None, lab=json.load(open(LAB[0])) if LAB else None,
             ds={r["name"]: [r["id"], r["tissue"], r["full_name"], r["set"], r["samples"] or "0", r["sequenced"] or "0", r["kept"], int(r["votes"])] for r in csv.DictReader(open(DS[0]), delimiter="\t")} if DS else None,
             loci=json.load(open(LOCI[0])) if LOCI else None, mh=json.load(open(MH[0])) if MH else None, rule=json.load(open(RULE[0])) if RULE else None, ids=[x for a in IDS for x in ids_load(*a)])
 for s in strains:
     n = num(s)
     data["strains"].append(dict(id=s, name="BXD24-Cep290" if "Cep290" in s else s.split("_")[0],
                                 group="AI" if any(a <= n <= b for a, b in AI) else "F2", epoch=EP.get(s)))
+# independent DNA (other animals): B/D windows per strain
+DW = defaultdict(list)
+if DNA:
+    for r in csv.DictReader(open(DNA[0][1]), delimiter="\t"):
+        if r["call"] in ("B", "D"):
+            DW[r["strain"]].append((r["chr"], (int(r["start"]) + int(r["end"])) // 2, r["call"]))
+    print(f"{DNA[0][0]}: B/D windows {sum(map(len, DW.values()))} in {len(DW)} strains", file=sys.stderr)
 for lab, seg in arms:
-    A = dict(label=lab, segs=[], mism=[], conc=[], brk=[], called=[], tot=[0, 0, 0], files=FILES.get(lab))
+    A = dict(label=lab, segs=[], mism=[], conc=[], brk=[], called=[], tot=[0, 0, 0], files=FILES.get(lab), dna=[0, 0])
     for s in strains:
         flat, mm, ok, n, brk, bp, pairs = [], [], 0, 0, 0, 0, 0
         for c in OFF:
@@ -162,9 +170,17 @@ for lab, seg in arms:
         A["conc"].append(round(ok / n, 4) if n else None)
         A["called"].append(round(bp / 2_633_776_672, 4))
         A["tot"] = [A["tot"][0] + pairs, A["tot"][1] + n, A["tot"][2] + ok]
+        W = DW.get(s.split("_")[0], []) if "Cep290" not in s else []
+        for c, p, t in W:   # a window counts where the method calls B or D at its middle
+            L = seg[s].get(c, [])
+            k = bisect.bisect_right([x[0] for x in L], p) - 1
+            if k >= 0 and L[k][1] >= p and L[k][2] in ("B", "D"):
+                A["dna"][0] += 1; A["dna"][1] += L[k][2] == t
     data["arms"].append(A)
     print(f"{lab}: {len(strains)} strains, {sum(len(x) for x in A['segs']) // 3} segments, "
-          f"{sum(len(x) for x in A['mism'])} disagreements", file=sys.stderr)
+          f"{sum(len(x) for x in A['mism'])} disagreements" + (f"; {DNA[0][0]} {A['dna'][1]} of {A['dna'][0]}" if DNA else ""), file=sys.stderr)
+    if DNA and A["dna"][0] == 0:
+        sys.exit(f"FATAL: {lab}: no {DNA[0][0]} window compared")
 
 for A in data["arms"]:
     if len(A["segs"]) != len(strains) or not any(A["segs"]):

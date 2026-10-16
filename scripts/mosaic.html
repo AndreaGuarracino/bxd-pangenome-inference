@@ -262,6 +262,8 @@ const TIP = {
   "GeneNetwork": "The genotypes GeneNetwork uses for mapping. Everything else is compared to them.",
   "SNPs called": "GeneNetwork SNPs where the method says B or D.",
   "genome called": "Genome inside a B or D segment, mean over strains.",
+  "BC-BXD agreement": "Other animals, other sequencing (BC-BXD whole genomes, 2023), never used to choose a method: share of their 1 Mb B/D windows where this method calls the same parent at the window middle.",
+  "quality": "genome called x BC-BXD agreement x min(1, GeneNetwork breakpoints / method breakpoints, F2 + AI medians): how much of the genome the method calls, right by DNA of other animals, without more breakpoints than GeneNetwork. 1 is everything called, right, and no extra breakpoints.",
   "agreement": "Called SNPs that match GeneNetwork.",
   "disagreeing pairs": "SNP-strain pairs that differ from GeneNetwork (amber).",
   "breakpoints F2": "Median B/D switches, F2-derived strains. Expected 46.",
@@ -471,16 +473,19 @@ const f4 = x => x == null ? "n/a" : x.toFixed(4), pct = x => (100 * x).toFixed(2
     document.getElementById("anom").innerHTML = "<thead><tr><th>Strain</th><th>Seen</th><th>Reading</th></tr></thead><tbody>" + rows.map(r => `<tr>${r.map(x => `<td>${x}</td>`).join("")}</tr>`).join("") + "</tbody>";
   }
 }
-const SH = ["method", "SNPs called", "genome called", "agreement", "disagreeing pairs", "breakpoints F2", "breakpoints AI"];
+const GA = D.arms.find(a => a.label === "GeneNetwork"), gbr = k => med(D.strains.map((x, i) => x.group === k ? GA.brk[i] : null)), GBR = gbr("F2") + gbr("AI");   // GeneNetwork breakpoints, F2 + AI medians
+const DL = D.dnalab, dq = A => A.dna && A.dna[0] ? A.dna[1] / A.dna[0] : null, gcOf = A => A.called.reduce((x, y) => x + y, 0) / A.called.length;
+const SH = ["method", "SNPs called", "genome called", "agreement", "disagreeing pairs", "breakpoints F2", "breakpoints AI"].concat(DL ? [`${DL} agreement`, "quality"] : []);
 const SR = arms.map(A => { const g = k => med(D.strains.map((s, i) => s.group === k ? A.brk[i] : null)); const [p, c, o] = A.tot;
-  const gc = A.called.reduce((x, y) => x + y, 0) / A.called.length;
-  return [[nm(A.label), c / p, gc, o / c, c - o, g("F2"), g("AI")], `<tr><td title="${tipOf(A.label)}">${nm(A.label)}</td><td>${pct(c / p)}</td><td>${pct(gc)}</td><td>${(o / c).toFixed(5)}</td><td>${(c - o).toLocaleString("en")}</td><td>${g("F2")}</td><td>${g("AI")}</td></tr>`]; });
+  const gc = gcOf(A), b = dq(A), qu = b == null ? null : gc * b * Math.min(1, GBR / (g("F2") + g("AI")));
+  return [[nm(A.label), c / p, gc, o / c, c - o, g("F2"), g("AI"), b, qu], `<tr><td title="${tipOf(A.label)}">${nm(A.label)}</td><td>${pct(c / p)}</td><td>${pct(gc)}</td><td>${(o / c).toFixed(5)}</td><td>${(c - o).toLocaleString("en")}</td><td>${g("F2")}</td><td>${g("AI")}</td>`
+    + (DL ? `<td title="${A.dna[1].toLocaleString("en")} of ${A.dna[0].toLocaleString("en")} windows">${f4(b)}</td><td>${f4(qu)}</td>` : "") + "</tr>"]; });
 let ssk = -1, ssd = 1;
 function sumTable() {
   const rows = (ssk < 0 ? SR : SR.slice().sort((x, y) => ssd * (ssk ? x[0][ssk] - y[0][ssk] : x[0][0].localeCompare(y[0][0]))));
   const G = D.arms.find(a => a.label === "GeneNetwork"), gm = k => med(D.strains.map((x, i) => x.group === k ? G.brk[i] : null));
   document.getElementById("sum").innerHTML = "<thead><tr>" + SH.map((h, k) => `<th data-k="${k}" title="${tipOf(h)} Click to sort, again to reverse.">${h}${sarr(k === ssk, ssd)}</th>`).join("") + "</tr></thead>" +
-    `<tbody class="ref"><tr><td title="${tipOf("GeneNetwork")}">GeneNetwork</td><td>reference</td><td></td><td></td><td></td><td>${gm("F2")}</td><td>${gm("AI")}</td></tr></tbody><tbody>` + rows.map(r => r[1]).join("") + "</tbody>";
+    `<tbody class="ref"><tr><td title="${tipOf("GeneNetwork")}">GeneNetwork</td><td>reference</td><td>${pct(gcOf(G))}</td><td></td><td></td><td>${gm("F2")}</td><td>${gm("AI")}</td>` + (DL ? `<td title="${G.dna[1].toLocaleString("en")} of ${G.dna[0].toLocaleString("en")} windows">${f4(dq(G))}</td><td>${f4(gcOf(G) * dq(G))}</td>` : "") + `</tr></tbody><tbody>` + rows.map(r => r[1]).join("") + "</tbody>";
 }
 sumTable();
 document.getElementById("sum").addEventListener("click", e => { const th = e.target.closest("th"); if (th) { const k = +th.dataset.k; ssd = k === ssk ? -ssd : 1; ssk = k; sumTable(); } });
