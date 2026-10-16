@@ -806,7 +806,7 @@ function idCase(x) {
   if (x.v === "UNCLEAR") return [`${x.label}: unclear`, `${at}: fits ${x.best} at ${x.ba.toFixed(4)} and its label at ${x.own.toFixed(4)}, too close to call, ${n}.`];
   if (FOUNDER.has(x.label)) return null;   // founder controls: no GeneNetwork column by design
   if (x.ba >= 0.97) return x.label.startsWith("BXD") ? [`${x.label} is the old name of ${x.best}`, `${at}: fits GeneNetwork ${x.best} at ${x.ba.toFixed(4)}; ${x.label} has no GeneNetwork column. Not an error.`]
-    : [`${x.label} is really ${x.best}`, `${at}: labelled ${x.label}, fits GeneNetwork ${x.best} at ${x.ba.toFixed(4)}, ${n}.`];
+    : [`${x.label} is really ${x.ba - x.sa < 0.002 ? x.best + " or " + x.second : x.best}`, `${at}: labelled ${x.label}, fits GeneNetwork ${x.best} at ${x.ba.toFixed(4)} and ${x.second} at ${x.sa.toFixed(4)}, ${n}.`];   // a tie names both
   if (!x.label.startsWith("BXD") && x.ba < 0.7) return [`${x.label} is not a BXD`, `${at}: no GeneNetwork strain above ${x.ba.toFixed(4)}, ${n}.`];
   return null;   // new BXD lines without a GeneNetwork column
 }
@@ -827,16 +827,19 @@ function casesInit() {
     const what = `${kind(r) === 0 ? "→ " + r.best : kind(r) === 1 ? "no match" : "unclear"}, ${dsTis(r.d).toLowerCase()}`;
     items.push({ s: r.s, ver: ["label wrong", "matches no strain", "unclear"][kind(r)], src: "GeneNetwork expression", tn: tier(sup(r), GT), st: sup(r), unit: "genes", short: `${r.s} ${what}`, mine: `${what.split(",")[0]} · GeneNetwork expression, ${dsTis(r.d).toLowerCase()}, ${r.d}`, attr: `data-c="${go.length - 1}" data-s="${r.s}"`, tag: "button",
       why: `${caseTitle(r)}. ${caseWhy(r)} Strength: ${sup(r)} genes net for ${kind(r) === 1 ? "a typical sample" : r.best} over the label. Dataset: ${r.d}.` }); }
-  const xs = x => x.own == null ? -1 : Math.round(x.n * (x.ba - x.own));   // net markers; none for strains without a GeneNetwork column
+  // net markers: found strain over the label; label without a GeneNetwork column: over the second strain, or below a typical sample
+  const xs = x => Math.round(x.n * (x.own != null ? x.ba - x.own : x.ba >= 0.97 ? x.ba - x.sa : x.med - x.ba));
+  const xw = x => x.own == null && x.ba >= 0.97 && x.ba - x.sa < 0.002 ? `not measured, ${x.best} and ${x.second} tie (${x.ba.toFixed(4)}, ${x.sa.toFixed(4)})` : x.own != null ? `${xs(x)} markers net for ${x.best} over the label` : x.ba >= 0.97 ? `${xs(x)} markers net for ${x.best} over the second strain ${x.second} (${x.sa.toFixed(4)}); the label has no GeneNetwork column`
+    : `${xs(x)} markers below a typical sample of this source (${x.med.toFixed(4)}); the label has no GeneNetwork column`;
   const I = (D.ids || []).map(x => [x, idCase(x)]).filter(z => z[1]);
   for (const [x, [t, w]] of I) { const sh = t.replace(" is really ", " → ").replace(" is the old name of ", " = ").replace(" matches no strain", " no match");
-    items.push({ s: x.label, ver: / is really /.test(t) ? "label wrong" : / unclear/.test(t) ? "unclear" : / old name /.test(t) ? "other name, not an error" : "matches no strain", src: x.src, tn: xs(x) < 0 ? TR[3] : tier(xs(x), MT), st: xs(x), unit: "markers", short: sh, mine: `${sh.slice(x.label.length + 1)} · ${x.src}, ${x.project && !x.src.startsWith(x.project) ? x.project + " " : ""}${x.run}${x.title && x.title !== x.run ? " (" + x.title + ")" : ""}`,
-      attr: x.calls.length ? `data-r="${(D.ids || []).indexOf(x)}"` : "", tag: "div", why: t + ". " + w + (x.calls.length ? "" : " No calls for this run in the page.") + (xs(x) >= 0 ? ` Strength: ${xs(x)} markers net for ${x.best} over the label.` : "") }); }
+    items.push({ s: x.label, ver: / is really /.test(t) ? "label wrong" : / unclear/.test(t) ? "unclear" : / old name /.test(t) ? "other name, not an error" : "matches no strain", src: x.src, tn: x.own == null ? TR[3] : tier(xs(x), MT), bt: x.own == null && x.ba >= 0.97 && x.ba - x.sa < 0.002 ? TR[3] : tier(xs(x), MT), st: xs(x), unit: "markers", short: sh, mine: `${sh.slice(x.label.length + 1)} · ${x.src}, ${x.project && !x.src.startsWith(x.project) ? x.project + " " : ""}${x.run}${x.title && x.title !== x.run ? " (" + x.title + ")" : ""}`,
+      attr: x.calls.length ? `data-r="${(D.ids || []).indexOf(x)}"` : "", tag: "div", why: t + ". " + w + (x.calls.length ? "" : " No calls for this run in the page.") + ` Strength: ${xw(x)}.` }); }
   const VER = ["label wrong", "matches no strain", "unclear", "other name, not an error"], SRC = ["GeneNetwork expression", ...new Set(I.map(z => z[0].src))];
   const VC = ["#c0392b", "#e08a00", "#9aa1ab", "#2166ac"], SC = ["#1b9e77", "#2166ac", "#7b3294", "#b8860b"];   // bar colours: verdict, source
   const TC = ["#1d232b", "#7d8590", "#d3d7dc", "#ffffff"];   // right bar: strength
   const bar = (z, by) => by === "ver" ? SC[SRC.indexOf(z.src)] : VC[VER.indexOf(z.ver)];
-  const one = (z, lab, by) => `<button ${z.tag === "button" ? "" : 'class="cid" '}${z.attr} title="${q(z.why)}" style="border-left:5px solid ${bar(z, by)};border-right:5px solid ${TC[TR.indexOf(z.tn)]}">${lab}</button>`;   // one look for every case
+  const one = (z, lab, by) => `<button ${z.tag === "button" ? "" : 'class="cid" '}${z.attr} title="${q(z.why)}" style="border-left:5px solid ${bar(z, by)};border-right:5px solid ${TC[TR.indexOf(z.bt || z.tn)]}">${lab}</button>`;   // one look for every case
   const ord = (a, b) => TR.indexOf(a.tn) - TR.indexOf(b.tn) || b.st - a.st;
   const key = (L, C) => `<div class="tier" style="margin:0 0 4px">` + L.map((t, i) => `<span style="white-space:nowrap"><i class="sw" style="background:${C[i]}"></i>${t}</span>`).join(" ") + "</div>";
   function render(mode) {
@@ -859,7 +862,7 @@ function casesInit() {
   }
   box.innerHTML = `<button id="ctog" title="Show or hide the cases">Cases ▸</button><div class="bar" id="cmode" style="margin:2px 0"><span class="lab">Group by</span><button data-m="type">verdict</button><button data-m="source">source</button><button data-m="sample">sample</button></div>
     <div class="tier" style="margin:0 0 4px;line-height:1.35">`
-    + [[`strong, ${GT[0]}+ genes or ${MT[0].toLocaleString("en")}+ markers favour the found strain over the label`], [`medium, ${GT[1]}+ genes or ${MT[1]}+ markers`], ["weak, fewer"], ["not measured: the label has no GeneNetwork column"]].map(([t], i) => `<span style="white-space:nowrap"><i class="sw" style="background:${TC[i]}"></i>${t}</span>`).join(" ") + `</div><div id="clist"></div>`;
+    + [[`strong, ${GT[0]}+ genes or ${MT[0].toLocaleString("en")}+ markers favour the found strain over the label`], [`medium, ${GT[1]}+ genes or ${MT[1]}+ markers`], ["weak, fewer"], ["not measured: two strains tie"]].map(([t], i) => `<span style="white-space:nowrap"><i class="sw" style="background:${TC[i]}"></i>${t}</span>`).join(" ") + `. Label without a GeneNetwork column (own subgroup): same scale, markers for the found strain over the second strain, or below a typical sample.</div><div id="clist"></div>`;
   let m0 = "type"; try { m0 = localStorage.getItem("bxdcases") || "type"; } catch (e) { console.warn("case grouping not read", e); }
   render(m0);
   document.getElementById("cmode").onclick = e => { const b = e.target.closest("button[data-m]"); if (b) { e.stopPropagation(); render(b.dataset.m); } };

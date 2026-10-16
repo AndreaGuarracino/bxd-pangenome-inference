@@ -40,10 +40,14 @@ def ids_load(lab, idf, runf, calls):   # identity rows not OK, with project, spe
     out = [dict(src=lab, run=r["sample"], project=R.get(r["sample"], {}).get("project", ""), title=R.get(r["sample"], {}).get("title", ""), label=r["title_strain"],
                 n=int(r["markers"]), best=r["best"], ba=float(r["best_agree"]), second=r["second"], sa=float(r["second_agree"]),
                 own=float(r["expected_agree"]) if r["expected_agree"] else None, v=r["verdict"]) for r in csv.DictReader(open(idf), delimiter="\t") if r["verdict"] != "OK"]
+    ok = sorted(float(r["expected_agree"]) for r in csv.DictReader(open(idf), delimiter="\t") if r["verdict"] == "OK")
+    med = ok[len(ok) // 2]   # a typical sample of this source against its own label
+    for x in out:
+        x["med"] = med
     K = ids_calls(calls, {x["run"] for x in out})
     for x in out:
         x["calls"] = K.get(x["run"], [])
-    print(f"{lab}: identity rows not OK {len(out)}, with a run record {sum(bool(x['project']) for x in out)}, with calls {sum(bool(x['calls']) for x in out)}", file=sys.stderr)
+    print(f"{lab}: median own agreement of {len(ok)} OK samples {med:.4f}; identity rows not OK {len(out)}, with a run record {sum(bool(x['project']) for x in out)}, with calls {sum(bool(x['calls']) for x in out)}", file=sys.stderr)
     if any(not x["calls"] for x in out):   # listed, shown as text only
         print(f"WARNING: {lab}: runs without calls in {calls}: {[x['run'] for x in out if not x['calls']]}", file=sys.stderr)
     return out
