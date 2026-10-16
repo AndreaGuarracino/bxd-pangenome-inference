@@ -26,6 +26,7 @@ select,input{font:inherit;font-size:13px;border:1px solid var(--line);border-rad
 #cases .why{font-size:11.5px;color:var(--ink2);line-height:1.35;margin:0 0 6px 2px}
 #cases .lab{margin-top:6px}
 #cases .cg{display:grid;grid-template-columns:1fr 1fr;gap:2px}
+#cases .cg1{grid-template-columns:1fr}
 #cases .cg > *{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
 #cases .tier{font-size:11px;color:var(--ink2);margin:2px 0 0 2px}
 #cases .cid[data-r]{cursor:pointer}
@@ -820,23 +821,41 @@ function casesInit() {
   const sup = r => Math.round(r.votes.length * (kind(r) === 1 ? D.lab.median[r.d] - r.own : r.ba - r.own));
   P.sort((a, b) => kind(a) - kind(b) || sup(b) - sup(a));
   const q = t => t.replace(/"/g, "&quot;"), btn = (s, t, why) => `<button data-c="${go.length - 1}" data-s="${s}" title="${q(why)}">${t}</button>`;   // description on hover
-  let h = `<button id="ctog" title="Show or hide the cases">Cases ▸</button>`;
-  ["Expression: label wrong", "Expression: matches no strain", "Expression: unclear"].forEach((t, g) => { const L = P.filter(r => kind(r) === g); if (!L.length) return;
-    h += `<div class="lab">${t} (${L.length})</div>` + TIERS.map(([tn, gg]) => { const LL = L.filter(r => tier(sup(r), gg) === tn); return !LL.length ? "" : `<div class="tier">${tn} (${LL.length})${tn === "weak" ? "" : `, ${tn === "strong" ? gg[0] : gg[1]}+ genes`}</div><div class="cg">` + LL.map(r => {
-      const sp = r.d === "UTHSC_SPL_RMA_1210" && C.probes.find(z => z.sym === "Ifi202b");   // spleen: also open the explorer at a gene
-      go.push(() => { tabB("cis").click(); cisStrain(null); labPick(r.s, r.d, false); if (sp && C.samples.includes(r.s)) cisCase(r.s, sp.id); const n = document.getElementById("cnote");
-        n.textContent = sp ? "" : `This case is in ${dsTis(r.d).toLowerCase()} (${r.d}); the spleen explorer below shows nothing of it. The plots above are the evidence.`; n.hidden = !!sp; });
-      const tl = `${r.s} ${kind(r) === 0 ? "→ " + r.best : kind(r) === 1 ? "no match" : "unclear"}, ${dsTis(r.d).toLowerCase()}`;
-      return btn(r.s, tl, `${caseTitle(r)}. ${caseWhy(r)} Strength: ${sup(r)} genes net for ${kind(r) === 1 ? "a typical sample" : r.best} over the label. Dataset: ${r.d}.`); }).join("") + "</div>"; }).join(""); });
-  // reads and DNA: text only, no expression to show
+  // every case as one item; drawn by type or by sample
+  const G3 = ["Expression: label wrong", "Expression: matches no strain", "Expression: unclear"], TR = ["strong", "medium", "weak", "label has no GeneNetwork column"], items = [];
+  for (const r of P) {
+    const sp = r.d === "UTHSC_SPL_RMA_1210" && C.probes.find(z => z.sym === "Ifi202b");   // spleen: also open the explorer at a gene
+    go.push(() => { tabB("cis").click(); cisStrain(null); labPick(r.s, r.d, false); if (sp && C.samples.includes(r.s)) cisCase(r.s, sp.id); const n = document.getElementById("cnote");
+      n.textContent = sp ? "" : `This case is in ${dsTis(r.d).toLowerCase()} (${r.d}); the spleen explorer below shows nothing of it. The plots above are the evidence.`; n.hidden = !!sp; });
+    const what = `${kind(r) === 0 ? "→ " + r.best : kind(r) === 1 ? "no match" : "unclear"}, ${dsTis(r.d).toLowerCase()}`;
+    items.push({ s: r.s, grp: G3[kind(r)], tn: tier(sup(r), [50, 10]), st: sup(r), unit: "genes", short: `${r.s} ${what}`, mine: `expression ${what}`.replace("expression ", "expr. "), attr: `data-c="${go.length - 1}" data-s="${r.s}"`, tag: "button",
+      why: `${caseTitle(r)}. ${caseWhy(r)} Strength: ${sup(r)} genes net for ${kind(r) === 1 ? "a typical sample" : r.best} over the label. Dataset: ${r.d}.` }); }
   const xs = x => x.own == null ? -1 : Math.round(x.n * (x.ba - x.own));   // net markers; none for strains without a GeneNetwork column
-  const I = (D.ids || []).map(x => [x, idCase(x)]).filter(z => z[1]).sort((a, b) => xs(b[0]) - xs(a[0]));
-  for (const src of [...new Set(I.map(z => z[0].src))]) { const L = I.filter(z => z[0].src === src);
-    h += `<div class="lab">${src} (${L.length})</div>` + [...TIERS, ["label has no GeneNetwork column"]].map(([tn, gg]) => { const LL = L.filter(([x]) => xs(x) < 0 ? !gg : gg && tier(xs(x), [1000, 100]) === tn); return !LL.length ? "" : `<div class="tier">${tn} (${LL.length})${gg && tn !== "weak" ? `, ${tn === "strong" ? 1000 : 100}+ markers` : ""}</div><div class="cg">` + LL.map(([x, [t, w]]) => `<div class="cid"${x.calls.length ? ` data-r="${(D.ids || []).indexOf(x)}"` : ""} title="${q(t + ". " + w + (x.calls.length ? "" : " No calls for this run in the page.") + (xs(x) >= 0 ? ` Strength: ${xs(x)} markers net for ${x.best} over the label.` : ""))}">${t.replace(" is really ", " → ").replace(" is the old name of ", " = ").replace(" matches no strain", " no match")}</div>`).join("") + "</div>"; }).join(""); }
-  box.innerHTML = h;
+  const I = (D.ids || []).map(x => [x, idCase(x)]).filter(z => z[1]);
+  for (const [x, [t, w]] of I) { const sh = t.replace(" is really ", " → ").replace(" is the old name of ", " = ").replace(" matches no strain", " no match");
+    items.push({ s: x.label, grp: x.src, tn: xs(x) < 0 ? TR[3] : tier(xs(x), [1000, 100]), st: xs(x), unit: "markers", short: sh, mine: `${x.src.split(" ")[0]}: ${sh.slice(x.label.length + 1)}`,
+      attr: x.calls.length ? `data-r="${(D.ids || []).indexOf(x)}"` : "", tag: "div", why: t + ". " + w + (x.calls.length ? "" : " No calls for this run in the page.") + (xs(x) >= 0 ? ` Strength: ${xs(x)} markers net for ${x.best} over the label.` : "") }); }
+  const one = (z, lab) => z.tag === "button" ? `<button ${z.attr} title="${q(z.why)}">${lab}</button>` : `<div class="cid" ${z.attr} title="${q(z.why)}">${lab}</div>`;
+  const ord = (a, b) => TR.indexOf(a.tn) - TR.indexOf(b.tn) || b.st - a.st;
+  function render(mode) {
+    let h = "";
+    if (mode === "sample") {   // one header per strain, strongest strain first
+      const S = [...new Set(items.map(z => z.s))].map(s => [s, items.filter(z => z.s === s).sort(ord)]).sort((a, b) => ord(a[1][0], b[1][0]) || b[1].length - a[1].length);
+      for (const [s, L] of S) h += `<div class="lab" style="text-transform:none">${s} (${L.length})</div><div class="cg cg1">` + L.map(z => one(z, `${z.tn === TR[3] ? "no column" : z.tn}: ${z.mine}`)).join("") + "</div>";
+    } else for (const g of [...G3, ...new Set(I.map(z => z[0].src))]) { const L = items.filter(z => z.grp === g); if (!L.length) continue;
+      h += `<div class="lab">${g} (${L.length})</div>` + TR.map(tn => { const LL = L.filter(z => z.tn === tn).sort(ord); if (!LL.length) return ""; const u = LL[0].unit, k = u === "genes" ? [50, 10] : [1000, 100];
+        return `<div class="tier">${tn} (${LL.length})${tn === "strong" ? `, ${k[0]}+ ${u}` : tn === "medium" ? `, ${k[1]}+ ${u}` : ""}</div><div class="cg">` + LL.map(z => one(z, z.short)).join("") + "</div>"; }).join(""); }
+    document.getElementById("clist").innerHTML = h;
+    document.querySelectorAll("#cmode button").forEach(b => b.setAttribute("aria-pressed", b.dataset.m === mode));
+    try { localStorage.setItem("bxdcases", mode); } catch (e) { console.warn("case grouping not stored", e); }
+  }
+  box.innerHTML = `<button id="ctog" title="Show or hide the cases">Cases ▸</button><div class="bar" id="cmode" style="margin:2px 0"><span class="lab">Group by</span><button data-m="type">type</button><button data-m="sample">sample</button></div><div id="clist"></div>`;
+  let m0 = "type"; try { m0 = localStorage.getItem("bxdcases") || "type"; } catch (e) { console.warn("case grouping not read", e); }
+  render(m0);
+  document.getElementById("cmode").onclick = e => { const b = e.target.closest("button[data-m]"); if (b) { e.stopPropagation(); render(b.dataset.m); } };
   // every case also pins the strain in the Genotypes tab
-  box.onclick = e => { const rr = e.target.closest(".cid[data-r]"); if (rr) { box.querySelectorAll("button,.cid").forEach(z => z.setAttribute("aria-pressed", z === rr)); readPick(D.ids[+rr.dataset.r]); document.getElementById("rbox").scrollIntoView({ block: "nearest" }); return; }
-    const b = e.target.closest("button[data-c]"); if (!b) return; box.querySelectorAll("button").forEach(x => x.setAttribute("aria-pressed", x === b));
+  box.onclick = e => { const rr = e.target.closest(".cid[data-r]"); if (rr) { box.querySelectorAll("#clist button, #clist .cid").forEach(z => z.setAttribute("aria-pressed", z === rr)); readPick(D.ids[+rr.dataset.r]); document.getElementById("rbox").scrollIntoView({ block: "nearest" }); return; }
+    const b = e.target.closest("button[data-c]"); if (!b) return; box.querySelectorAll("#clist button, #clist .cid").forEach(x => x.setAttribute("aria-pressed", x === b));
     const s = b.dataset.s, i = D.strains.findIndex(z => z.name === s); pin = i; hi = order.indexOf(i); go[+b.dataset.c](); };
   const tog = document.getElementById("ctog"), setOpen = o => { box.classList.toggle("open", o); document.body.classList.toggle("casesopen", o); tog.textContent = o ? "Cases ▾ hide" : "Cases ▸"; tog.setAttribute("aria-pressed", o); };
   tog.onclick = e => { e.stopPropagation(); setOpen(!box.classList.contains("open")); }; setOpen(false);
