@@ -6,7 +6,7 @@
 --B:#2166ac;--D:#b2182b;--H:#1baf7a;--X:#eda100;--U:#e8eaee;color-scheme:light}
 body{background:var(--bg);color:var(--ink);font:14px/1.45 "IBM Plex Sans",system-ui,sans-serif;padding-inline:12px;padding-block:4px 12px;max-width:1440px;margin:0 auto}
 h1{font-size:19px;font-weight:600;margin:0;text-wrap:balance}
-.sub{color:var(--ink2);margin:2px 0 6px;max-width:160ch}
+.sub{color:var(--ink2);margin:2px 0 6px}
 .bar{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;margin-bottom:5px}
 .grp{display:flex;flex-wrap:wrap;gap:4px;align-items:center}
 .lab{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--ink2);margin-right:4px}
@@ -42,7 +42,8 @@ tbody.ref td{background:var(--bg);border-bottom:6px solid var(--panel);font-weig
 .wrap{position:relative;background:var(--panel);border:1px solid var(--line);border-radius:6px;overflow-x:auto}
 canvas{display:block;cursor:crosshair}
 #tip{position:fixed;pointer-events:none;background:var(--ink);color:#fff;font:12px/1.4 "IBM Plex Mono",monospace;padding:6px 8px;border-radius:4px;white-space:pre;z-index:5}
-.note{font-size:12.5px;color:var(--ink2);margin-top:4px;max-width:80ch}
+.note{font-size:12.5px;color:var(--ink2);margin-top:4px}
+.one{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 [title]:not([title=""]){text-decoration:underline dotted;text-underline-offset:3px;cursor:help}
 button[title]:not([title=""]){text-decoration:none}
 h2{font-size:15px;font-weight:600;margin:14px 0 5px}
@@ -55,7 +56,7 @@ td{font-family:"IBM Plex Mono",monospace}
 tbody tr:hover{background:#eef2f7}
 .bad{color:var(--D);font-weight:500}
 .scroll{max-height:420px;overflow:auto}
-.notes{max-width:80ch;margin:0;padding-left:18px;color:var(--ink)}
+.notes{margin:0;padding-left:18px;color:var(--ink)}
 .notes li{margin-bottom:4px}
 .dl{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 .dl span{font-size:12.5px;color:var(--ink2)}
@@ -66,7 +67,7 @@ tbody tr:hover{background:#eef2f7}
 .six svg.on{border:2px solid var(--ink)}
 .six text{font:11px "IBM Plex Sans",sans-serif;fill:var(--ink2)}
 .six .nm{font:10.5px "IBM Plex Mono",monospace;fill:var(--ink)}
-.verdict{font-size:14px;margin:4px 0 8px;padding:8px 12px;border-left:4px solid var(--ink2);background:var(--panel);max-width:110ch}
+.verdict{font-size:14px;margin:4px 0 8px;padding:8px 12px;border-left:4px solid var(--ink2);background:var(--panel)}
 @media (max-width:860px){.cgrid{grid-template-columns:minmax(0,1fr)}}
 tr.sel{background:#e3ebf5}
 #cdna td{white-space:normal}
@@ -125,15 +126,15 @@ tr.sel{background:#e3ebf5}
 <p class="note" style="margin:2px 0;max-width:none">Every cis gene of every experiment, height = -logP. Used to read genotypes (dark): -logP 15 or more (dashed line), B and D groups 3 sd or more apart, in a locus that 2 experiments agree on. The chosen experiment is drawn on top.</p>
 <div class="wrap"><canvas id="mhc"></canvas></div>
 <div class="bar" style="margin-top:6px"><label class="lab" for="lexp">Experiment</label><select id="lexp"></select><label class="lab" for="lpair">Sample</label><select id="lpair"></select></div>
-<p class="note" id="lds" style="color:var(--ink);font-weight:600;max-width:none"></p>
+<p class="note one" id="lds" style="color:var(--ink);font-weight:600;max-width:none"></p>
 <div class="legend" id="lleg"><span class="key">Genotype:</span><span data-lg="B"><i class="sw" style="background:var(--B)"></i>B, C57BL/6J</span><span data-lg="D"><i class="sw" style="background:var(--D)"></i>D, DBA/2J</span><span data-lg="H"><i class="sw" style="background:var(--H)"></i>H, heterozygous</span><span data-lg="U"><i class="sw" style="background:var(--U)"></i>unknown</span><span data-lg="X"><i class="sw" style="background:var(--X)"></i>disagrees with the expression (row 1)</span></div>
 <p class="note" style="margin:2px 0;max-width:none">Number: share of genes where the row agrees with row 1. Black line: gene shown below; click an orange-marked line to change it. Drag to zoom, double-click to reset.</p>
 <div class="wrap"><canvas id="lcv"></canvas></div>
-<p class="note" id="llh" style="color:var(--ink);font-weight:600;margin-top:12px"></p>
-<p class="note" id="llv"></p>
+<p class="note one" id="llh" style="color:var(--ink);font-weight:600;margin-top:12px"></p>
+<p class="note" id="llv" style="min-height:3.7em"></p>
 <div class="wrap" style="max-width:720px"><canvas id="llc"></canvas></div>
-<p class="note" id="lah" style="color:var(--ink);font-weight:600;margin-top:12px;max-width:none"></p>
-<p class="note" style="margin:2px 0;max-width:none">One row per experiment with this sample, worst fit to its label first: what its expression says gene by gene; orange below = GeneNetwork of the label says the other parent. Number: share of genes that fit the label. Click a row to open it above.</p>
+<p class="note one" id="lah" style="color:var(--ink);font-weight:600;margin-top:12px;max-width:none"></p>
+<p class="note" style="margin:2px 0;max-width:none">One row per experiment with this sample, worst fit to its label first: what its expression says gene by gene; orange below = GeneNetwork of the label says the other parent. Numbers: genes read, and the share that fit the label. Click a row to open it above.</p>
 <div class="wrap"><canvas id="lac"></canvas></div>
 <details style="margin-top:8px"><summary class="lab" id="ldsn" style="cursor:pointer">Datasets</summary><div class="tbl scroll"><table id="ldst"></table></div></details>
 </div>
@@ -599,13 +600,15 @@ if (D.lab && D.lab.pairs.length) {
     document.querySelectorAll("#lchrs button").forEach((b, i) => { const c = D.chroms[i - 1]; b.setAttribute("aria-pressed", i === 0 ? z0 === 0 && z1 === GEN : !!c && z0 === c[2] && z1 === c[2] + c[1]); });
     for (const v of V) { const px = x(v[0], v[1]); if (inV(px)) hits.push([px, `${v[2]}, chr${v[0]} ${v[1].toFixed(3)} Mb\n${dsTis(r.d)} expression says ${v[3]}\nGeneNetwork ${r.s}: ${v[4]}\nDNA ${r.s}: ${v[6] ?? "not sequenced"}\nGeneNetwork ${r.best}: ${v[5]}`, v]); }
     locDraw(r); mhDraw(r); allDraw(r);
+    for (const id of ["lds", "llh", "lah"]) $(id).title = $(id).textContent;   // one line each, full text on hover
     if (drag && drag.b != null) { cx.fillStyle = "rgba(34,96,184,.15)"; cx.fillRect(Math.min(drag.a, drag.b), T - 4, Math.abs(drag.b - drag.a), rows.length * RH + 2); }
   };
   const lc = $("llc"), lx = lc.getContext("2d");
   function locDraw(r) {
     const W = Math.min(Math.max(lc.parentElement.clientWidth, 360), 720), H = 300, dpr = devicePixelRatio || 1;
     lc.width = W * dpr; lc.height = H * dpr; lc.style.width = W + "px"; lc.style.height = H + "px"; lx.setTransform(dpr, 0, 0, dpr, 0, 0); lx.clearRect(0, 0, W, H);
-    if (!loc) { $("llh").textContent = "No gene data for this sample."; $("llv").textContent = ""; return; }
+    if (!loc) { $("llh").textContent = r.v === "OK" ? "The sample fits its label here: no gene to show." : "No gene data for this sample."; $("llv").textContent = "";
+      lx.fillStyle = INK2; lx.font = '12px "IBM Plex Sans", sans-serif'; lx.textAlign = "center"; lx.fillText(r.v === "OK" ? `${r.s} fits its label here (${r.own.toFixed(4)}): no gene to show` : "No gene data", W / 2, H / 2); lx.textAlign = "left"; return; }
     const [s, g, c, mb, probe, lp] = loc, X = D.loci[r.d], val = X.values[probe], v = r.votes.find(z => z[0] === c && z[1] === mb && z[2] === g) || [];
     $("llh").textContent = `${g}, chr${c} ${mb.toFixed(3)} Mb (probe set ${probe}, cis -logP ${lp}): ${dsTis(r.d).toLowerCase()} expression, ${r.d}`;
     $("llv").textContent = `The sample labelled ${s} (orange ring) expresses ${g} like a ${v[3]} strain. GeneNetwork says ${s} is ${v[4]} and ${r.best} (black ring) is ${v[5]} here. Dots: the strains of this dataset, placed by their own DNA genotype at this gene (MC mhaESC fixed).`;
@@ -632,7 +635,9 @@ if (D.lab && D.lab.pairs.length) {
     mx2.font = '10px "IBM Plex Mono", monospace'; mx2.textBaseline = "middle"; mx2.fillStyle = INK2;
     for (const t of [15, 30, 45, 60]) { mx2.fillText(t === CAP ? "60+" : String(t), LW - 30, y(t)); }
     mx2.fillText("-logP", LW - 72, y(52));
-    mx2.fillStyle = INK; mx2.font = '11px "IBM Plex Sans", sans-serif'; mx2.fillText("all experiments", 4, y(45)); mx2.fillStyle = INK2; mx2.fillText(`${dsTis(r.d)}: ${r.d}`.slice(0, 40), 4, y(25));
+    mx2.fillStyle = INK; mx2.font = '11px "IBM Plex Sans", sans-serif'; mx2.fillText("all experiments", 4, y(45)); mx2.fillStyle = INK2; mx2.fillText(fitText(mx2, `${dsTis(r.d)}: ${r.d}`, LW - 80), 4, y(25));
+    { const A = Object.values(D.mh).flat(), M = D.mh[r.d] || [];   // sites: cis genes, and those used for the barcodes
+      mx2.fillText(`${A.length} cis genes, ${A.filter(p => p[4]).length} used`, 4, y(45) + 13); mx2.fillText(`${M.length} cis genes, ${M.filter(p => p[4]).length} used`, 4, y(25) + 13); }
     D.chroms.forEach((c, i) => { const u = gx(c[0].slice(3), 0), w = gx(c[0].slice(3), c[1] / 1000) - u; if (i % 2 && u + w > LW && u < W - 8) { mx2.fillStyle = "rgba(127,127,127,.07)"; mx2.fillRect(Math.max(u, LW), T, Math.min(w, W - 8 - Math.max(u, LW)), H - T - 14); } });
     mx2.save(); mx2.beginPath(); mx2.rect(LW, 0, PW, H); mx2.clip();
     for (const [d, P] of Object.entries(D.mh)) { if (d === r.d) continue; for (const p of P) { const px = gx(p[0], p[1]); if (px < LW || px > W - 8) continue; mx2.fillStyle = p[4] ? "#a9bbd6" : "#e1e5ea"; mx2.fillRect(px - 0.5, y(p[2]) - 0.5, 1.2, 1.2); } }
@@ -662,12 +667,12 @@ if (D.lab && D.lab.pairs.length) {
   labGene = g => { if (cur && cur.d === "UTHSC_SPL_RMA_1210") { const f = genesOf(cur).find(x => x[1] === g); if (f) { loc = f; labDraw(); } } };
   // one sample, every experiment
   const ac = $("lac"), ax = ac.getContext("2d"), AP = {}; let arows = [];
-  const allOf = s => AP[s] || (AP[s] = (D.lab.all || {})[s].map(([d, own, best, ba, v, t]) => ({ d, own, best, ba, v, V: t.split(" ").map(z => { const i = z.indexOf(":"); return [z.slice(0, i), +z.slice(i + 1, -2), z.at(-2), z.at(-1)]; }) })));
+  const allOf = s => AP[s] || (AP[s] = (D.lab.all || {})[s].map(([d, own, best, ba, v, t]) => ({ d, own, best, ba, v, V: t.split("|").map(z => { const i = z.indexOf(":"), j = z.indexOf(":", i + 1), c = z.slice(0, i), mb = z.slice(i + 1, j), x = z.slice(j + 1); return [c, +mb, x[0], x[1], x[2], x.slice(3)]; }) })));
   function allDraw(r) {
     if (!D.lab.all || !D.lab.all[r.s]) { $("lah").textContent = ""; ac.style.display = "none"; return; } ac.style.display = "";
     const P = allOf(r.s), bad = P.filter(q => q.v !== "OK").length;
-    $("lah").textContent = `${r.s} in every experiment: ${P.length} experiments, ${bad} where the sample does not fit its label`;
-    const W = Math.max(ac.parentElement.clientWidth, 360), LW = 280, NW = 150, RH = 18, T = 4, H = T + P.length * RH + 18, PW = W - LW - 8, dpr = devicePixelRatio || 1;
+    { const n = P.map(q => q.V.length); $("lah").textContent = `${r.s} in every experiment: ${P.length} experiments, ${bad} where the sample does not fit its label; ${Math.min(...n)} to ${Math.max(...n)} genes per experiment, ${n.reduce((a, b) => a + b, 0)} in all`; }
+    const W = Math.max(ac.parentElement.clientWidth, 360), LW = Math.min(520, Math.max(280, W * 0.36)), NW = 190, RH = 18, T = 4, H = T + P.length * RH + 18, PW = W - LW - 8, dpr = devicePixelRatio || 1;
     const x = (c, mb) => LW + (offc[c] + mb * 1000 - z0) / (z1 - z0) * PW, tw = Math.max(1.2, Math.min(5, PW / (z1 - z0) * 20));
     ac.width = W * dpr; ac.height = H * dpr; ac.style.width = W + "px"; ac.style.height = H + "px"; ax.setTransform(dpr, 0, 0, dpr, 0, 0); ax.clearRect(0, 0, W, H);
     ax.textBaseline = "middle"; arows = [];
@@ -676,18 +681,22 @@ if (D.lab && D.lab.pairs.length) {
     P.forEach((q, i) => { const y = T + i * RH, me = q.d === r.d;
       if (me) { ax.fillStyle = "rgba(237,161,0,.18)"; ax.fillRect(0, y, W, RH); }
       ax.font = (me ? "600 " : "") + '11px "IBM Plex Sans", sans-serif'; ax.fillStyle = INK; ax.fillText(fitText(ax, `${dsTis(q.d)}: ${q.d}`, LW - NW - 8), 4, y + RH / 2);
-      ax.font = '11px "IBM Plex Mono", monospace'; ax.textAlign = "right"; ax.fillStyle = q.v === "OK" ? INK2 : XC; ax.fillText(q.v === "OK" ? q.own.toFixed(4) : `${q.own.toFixed(4)} fits ${q.best}`, LW - 10, y + RH / 2); ax.textAlign = "left";
+      ax.font = '11px "IBM Plex Mono", monospace'; ax.textAlign = "right"; ax.fillStyle = q.v === "OK" ? INK2 : XC; ax.fillText(`${q.V.length} genes  ${q.own.toFixed(4)}${q.v === "OK" ? "" : " fits " + q.best}`, LW - 10, y + RH / 2); ax.textAlign = "left";
       for (const v of q.V) { const px = x(v[0], v[1]); if (px < LW || px > W - 8) continue; const g = v[2] in GI ? v[2] : "U", on = lsel === null || lsel === g;
         ax.fillStyle = on && lsel !== "X" ? COL[GI[g]] || UNK : "#eef0f3"; ax.fillRect(px - tw / 2, y + 2, tw, RH - 8);
         if ((lsel === null || lsel === "X") && (v[3] === "B" || v[3] === "D") && v[3] !== v[2]) { ax.fillStyle = XC; ax.fillRect(px - Math.max(1.2, tw / 2), y + RH - 5, Math.max(2.4, tw), 4); } }
       arows.push([y, y + RH, q]); });
   }
   const arow = e => { const my = e.clientY - ac.getBoundingClientRect().top, t = arows.find(z => my >= z[0] && my < z[1]); return t && t[2]; };
-  ac.addEventListener("mousemove", e => { const q = arow(e); ac.style.cursor = q && q.v !== "OK" ? "pointer" : "default"; if (!q) { tip.hidden = true; return; }
-    tip.textContent = `${dsLong(q.d)}\n${q.V.length} genes vote; fit to the label ${cur.s}: ${q.own.toFixed(4)} (median sample ${D.lab.median[q.d].toFixed(4)})\nbest strain ${q.best} ${q.ba.toFixed(4)}: ${q.v}${q.v === "OK" ? "" : ", click to open it above"}`;
+  ac.addEventListener("mousemove", e => { const q = arow(e); ac.style.cursor = q ? "pointer" : "default"; if (!q) { tip.hidden = true; return; }
+    tip.textContent = `${dsLong(q.d)}\n${q.V.length} genes vote; fit to the label ${cur.s}: ${q.own.toFixed(4)} (median sample ${D.lab.median[q.d].toFixed(4)})\nbest strain ${q.best} ${q.ba.toFixed(4)}: ${q.v}; click to open it above`;
     tip.style.whiteSpace = "pre-line"; tip.style.maxWidth = "420px"; tip.hidden = false; tip.style.left = Math.min(e.clientX + 14, innerWidth - 430) + "px"; tip.style.top = (e.clientY + 14) + "px"; });
   ac.addEventListener("mouseleave", () => { tip.hidden = true; tip.style.whiteSpace = tip.style.maxWidth = ""; });
-  ac.addEventListener("click", e => { const q = arow(e); if (q && q.v !== "OK") { const y = scrollY; labPick(cur.s, q.d, false); scrollTo(0, y); } });
+  // a fitting sample: add it to the menus from its votes
+  ac.addEventListener("click", e => { const q = arow(e), s = cur && cur.s; if (!q) return; const y = scrollY;
+    if (!L.some(r => r.s === s && r.d === q.d)) { L.push({ s, d: q.d, best: q.best, ba: q.ba, own: q.own, v: q.v, votes: q.V.map(v => [v[0], v[1], v[5], v[2], v[3], v[4]]) });
+      if (!EX.includes(q.d)) { EX.push(q.d); $("lexp").insertAdjacentHTML("beforeend", `<option value="${q.d}">${dsTis(q.d)}: ${q.d} (fits its labels)</option>`); } }
+    labPick(s, q.d, false); scrollTo(0, y); });
   const toG = px => z0 + (px - geo.LW) / geo.PW * (z1 - z0);
   cv.addEventListener("mousedown", e => { const mx = e.clientX - cv.getBoundingClientRect().left; if (geo && mx > geo.LW) drag = { a: mx, b: null }; });
   addEventListener("mouseup", e => { if (!drag) return; const d = drag; drag = null; if (d.b != null && Math.abs(d.b - d.a) > 4) { zoomTo(toG(Math.min(d.a, d.b)), toG(Math.max(d.a, d.b))); return; }
