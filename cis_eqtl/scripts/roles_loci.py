@@ -1,18 +1,19 @@
 """Loci file (multi.py format) from a votes file, with separate anchor, confirm and veto cuts (as sweep.py roles).
 
 Anchor votes (near peak, -logP and sd >= anchor cut) of one strain within MERGE Mb form a locus. Evidence = anchor votes, plus votes
->= confirm cut with an anchor call, plus opposite votes >= veto cut, all within MERGE Mb of the locus. Downstream rule (>= 2 datasets
-with the call, none against) then reads confident exactly when >= 2 datasets confirm, no veto, one parent only.
+>= confirm cut with an anchor call, plus opposite votes >= veto cut, all within MERGE Mb of the locus. Column confident: >= min_datasets
+confirm, no veto, one parent only; the evidence-only rule (>= 2 datasets with the call, none against) equals it when min_datasets is 2.
 Checks: @label=dir:src:method sources are not columns; confident loci are scored against them. Writes <out>.rule.json for the page:
 cuts, candidate loci (every vote), confident loci, datasets, and each check.
-Usage: roles_loci.py <votes.tsv.gz> <exclude,list|-> <merge_mb> <anchor lp,sd> <confirm lp,sd> <veto lp,sd> <truth.geno> <out.loci.tsv> <label=dir:src:method>... [@label=dir:src:method]...
+Usage: roles_loci.py <votes.tsv.gz> <exclude,list|-> <merge_mb> <anchor lp,sd> <confirm lp,sd> <veto lp,sd> <min_datasets> <truth.geno> <out.loci.tsv> <label=dir:src:method>... [@label=dir:src:method]...
 """
 import bisect, glob, gzip, json, os, sys
 from collections import defaultdict
 
-VOTES, EXCL, MERGE, AN, CF, VT, G, OUT = sys.argv[1:9]
-SRC = [a.split("=", 1) for a in sys.argv[9:] if a[0] != "@"]
-CHK = [a[1:].split("=", 1) for a in sys.argv[9:] if a[0] == "@"]
+VOTES, EXCL, MERGE, AN, CF, VT, K, G, OUT = sys.argv[1:10]
+K = int(K)
+SRC = [a.split("=", 1) for a in sys.argv[10:] if a[0] != "@"]
+CHK = [a[1:].split("=", 1) for a in sys.argv[10:] if a[0] == "@"]
 EXCL, MERGE = set(EXCL.split(",")) - {"-"}, float(MERGE) * 1e6
 AN, CF, VT = ([float(x) for x in a.split(",")] for a in (AN, CF, VT))
 
@@ -74,7 +75,7 @@ print(f"strain x chr {len(V)}, votes {sum(map(len, V.values()))}, excluded {sort
 ok = lambda v, cut: v[4] >= cut[0] and v[5] >= cut[1]
 n = conf = cand = 0
 with open(OUT, "w") as o:
-    o.write("strain\tchr\tstart_mb\tend_mb\tdatasets\tgenes\tvotes_B\tvotes_D\tcall\tgenenetwork\t" + "\t".join(l for l, _ in srcs) + "\tevidence\n")
+    o.write("strain\tchr\tstart_mb\tend_mb\tdatasets\tgenes\tvotes_B\tvotes_D\tcall\tgenenetwork\t" + "\t".join(l for l, _ in srcs) + "\tevidence\tconfident\n")
     for (q, c), L in sorted(V.items()):
         L.sort()
         P = [v[0] for v in L]
@@ -90,7 +91,7 @@ with open(OUT, "w") as o:
             A = {v[3] for v in g}
             cf = {x: {v for v in W if v[3] == x and ok(v, CF)} for x in A}
             vt = {x: {v for v in W if v[3] != x and ok(v, VT)} for x in A}
-            win = [x for x in A if not vt[x] and len({v[1] for v in cf[x]}) >= 2]
+            win = [x for x in A if not vt[x] and len({v[1] for v in cf[x]}) >= K]
             # confident: winner's votes only; else every vote that decided
             E = sorted(cf[win[0]]) if len(win) == 1 else sorted(set(g).union(*cf.values(), *vt.values()))
             nb, nd = sum(v[3] == "B" for v in E), sum(v[3] == "D" for v in E)
@@ -99,16 +100,18 @@ with open(OUT, "w") as o:
             mid = (a + b) // 2
             sc = [seg_at(S, q, c, mid) for _, S in srcs]
             ev = ",".join(f"{v[1]}:{v[2]}@{v[0] / 1e6:.3f}:{v[3]}" for v in E)
-            o.write(f"{q}\t{c}\t{a / 1e6:.3f}\t{b / 1e6:.3f}\t{len({v[1] for v in E})}\t{len({v[2] for v in E})}\t{nb}\t{nd}\t{call}\t{gn_at(q, c, mid)}\t" + "\t".join(sc) + f"\t{ev}\n")
+            o.write(f"{q}\t{c}\t{a / 1e6:.3f}\t{b / 1e6:.3f}\t{len({v[1] for v in E})}\t{len({v[2] for v in E})}\t{nb}\t{nd}\t{call}\t{gn_at(q, c, mid)}\t" + "\t".join(sc) + f"\t{ev}\t{int(len(win) == 1)}\n")
             n += 1
             dB, dD = {v[1] for v in E if v[3] == "B"}, {v[1] for v in E if v[3] == "D"}
-            if (len(dB) >= 2 and not dD) or (len(dD) >= 2 and not dB):
+            if (len(win) == 1) != ((len(dB) >= K and not dD) or (len(dD) >= K and not dB)):
+                sys.exit(f"FATAL: {q} chr{c} {a}: confident column disagrees with its evidence")
+            if len(win) == 1:
                 conf += 1
                 for _, S, k in chks:
                     x = seg_at(S, q, c, mid)
                     if x in ("B", "D"):
                         k[0] += 1; k[1] += x != call
-print(f"loci (strain x locus) {n}, confident (>= 2 datasets, none against) {conf}", file=sys.stderr)
+print(f"loci (strain x locus) {n}, confident (>= {K} datasets, none against) {conf}", file=sys.stderr)
 if n == 0 or conf == 0 or cand < n:
     sys.exit(f"FATAL: loci {n}, confident {conf}, candidates {cand}")
 nds = len({v[1] for L in V.values() for v in L})
@@ -116,5 +119,5 @@ minv = [min(v[4] for L in V.values() for v in L), min(v[5] for L in V.values() f
 for lab, _, (m, e) in chks:
     print(f"  {lab}: compared {m}, against {e} ({e / max(m, 1):.4f})", file=sys.stderr)
 print(f"candidate loci (every vote, -logP >= {minv[0]:.2f}, >= {minv[1]:.2f} sd) {cand}; datasets {nds}", file=sys.stderr)
-json.dump(dict(anchor=AN, confirm=CF, veto=VT, merge_mb=MERGE / 1e6, min_datasets=2, min_vote=[round(x, 2) for x in minv], datasets=nds, excluded=sorted(EXCL),
+json.dump(dict(anchor=AN, confirm=CF, veto=VT, merge_mb=MERGE / 1e6, min_datasets=K, min_vote=[round(x, 2) for x in minv], datasets=nds, excluded=sorted(EXCL),
                candidates=cand, loci=n, confident=conf, checks={lab: k for lab, _, k in chks}), open(OUT.replace(".loci.tsv", "") + ".rule.json", "w"))

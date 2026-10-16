@@ -11,6 +11,8 @@ open = lambda p, m="r", **k: _gz.open(p, m if "b" in m else m.replace("r", "rt")
 
 VOTES, LOCI, OUT = sys.argv[1:4]
 def conf(r):
+    if "confident" in r:
+        return r["confident"] == "1"
     ev = [e.rsplit(":", 1) for e in r["evidence"].split(",")]
     return r["call"] in ("B", "D") and len({e[0].split(":")[0] for e in ev if e[1] == r["call"]}) >= 2 and all(e[1] == r["call"] for e in ev)
 

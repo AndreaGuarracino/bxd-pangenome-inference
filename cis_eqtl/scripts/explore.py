@@ -227,7 +227,7 @@ if "multi" in OPT:
             if r["k-mer, MC v2"] in ("B", "D"):
                 anom[(r["strain"], d)][0] += c != r["k-mer, MC v2"]; anom[(r["strain"], d)][1] += 1
         a, b = float(r["start_mb"]), float(r["end_mb"])
-        conf = r["call"] in ("B", "D") and len({d for d, _, c in ev if c == r["call"]}) >= 2 and not any(c != r["call"] for _, _, c in ev)
+        conf = r["confident"] == "1" if "confident" in r else r["call"] in ("B", "D") and len({d for d, _, c in ev if c == r["call"]}) >= 2 and not any(c != r["call"] for _, _, c in ev)
         dis = conf and r["genenetwork"] in ("B", "D") and r["k-mer, MC v2"] in ("B", "D") and r["genenetwork"] != r["k-mer, MC v2"]
         if dis or any(c == r["chr"] and lo <= b and hi >= a for c, lo, hi in win.get(r["strain"], [])):
             loci.append([r["strain"], r["chr"], a, b, r["call"], r["genenetwork"], r["k-mer, MC v2"], int(conf), int(dis),

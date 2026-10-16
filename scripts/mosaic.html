@@ -567,7 +567,7 @@ if (D.lab && D.lab.pairs.length) {
       `Vote: the strains of the dataset split into B and D by their own DNA at the gene (k-mer MC v2), 5 or more per group, the voting sample left out; the sample votes for the nearer group mean. Every vote has ${c(R.min_vote)}.`,
       `Candidate loci: votes of one strain within ${R.merge_mb} Mb pooled: ${R.candidates.toLocaleString("en")}.`,
       `A locus starts at a vote with ${c(R.anchor)}.`,
-      `It is confirmed by votes for the same parent within ${R.merge_mb} Mb with ${c(R.confirm)}, from ${R.min_datasets} or more experiments.`,
+      `It needs ${R.min_datasets} or more experiments voting for the same parent within ${R.merge_mb} Mb, the starting vote included; other votes count when they have ${c(R.confirm)}.`,
       `It is blocked by one vote for the other parent within ${R.merge_mb} Mb with ${c(R.veto)}.`,
       `Kept: ${pc(R.confident, R.candidates)} candidate loci. Against the DNA: ` + Object.entries(R.checks).map(([k, [n, e]]) => `${k} ${e} of ${n.toLocaleString("en")} (${(e / n).toFixed(4)})`).join(", ") + ".",
       `GeneNetwork changes: a kept locus where GeneNetwork says the other parent, applied only where GATK calls the new genotype (Corrections tab).`,

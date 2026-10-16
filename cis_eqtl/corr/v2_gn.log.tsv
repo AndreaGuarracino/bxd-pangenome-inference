@@ -41,33 +41,271 @@ BXD36	6	rsm10000003230	47.780361	H	B	H, Pdia4
 BXD71	6	rsm10000003230	47.780361	H	B	H, Pdia4
 BXD56	7	rsm10000004224	4.460715	H	B	H, Lilra6
 BXD64	7	rsm10000004224	4.460715	H	D	H, Lilra6
-BXD16	17	rs33265377	43.031155	B	D	loci, 22 datasets, A430077H15Rik Adgrf4 Cd2ap Cyp39a1 Dscr1l1
-BXD16	17	rs33507317	43.098144	B	D	loci, 22 datasets, A430077H15Rik Adgrf4 Cd2ap Cyp39a1 Dscr1l1
-BXD16	17	rs3709304	43.423166	B	D	loci, 22 datasets, A430077H15Rik Adgrf4 Cd2ap Cyp39a1 Dscr1l1
-BXD16	17	rs33064984	43.558775	B	D	loci, 22 datasets, A430077H15Rik Adgrf4 Cd2ap Cyp39a1 Dscr1l1
-BXD16	17	rs3656008	43.62919	B	D	loci, 22 datasets, A430077H15Rik Adgrf4 Cd2ap Cyp39a1 Dscr1l1
-BXD16	17	rs51150134	43.863031	B	D	loci, 22 datasets, A430077H15Rik Adgrf4 Cd2ap Cyp39a1 Dscr1l1
-BXD16	17	UNC170405594	43.950335	B	D	loci, 22 datasets, A430077H15Rik Adgrf4 Cd2ap Cyp39a1 Dscr1l1
-BXD16	17	rs50514845	44.062196	B	D	loci, 22 datasets, A430077H15Rik Adgrf4 Cd2ap Cyp39a1 Dscr1l1
-BXD16	17	rs13482998	44.087916	B	D	loci, 22 datasets, A430077H15Rik Adgrf4 Cd2ap Cyp39a1 Dscr1l1
-BXD18	17	rs33265377	43.031155	B	D	loci, 19 datasets, A430077H15Rik Adgrf4 Cyp39a1 Dscr1l1 Enpp4
-BXD18	17	rs33507317	43.098144	B	D	loci, 19 datasets, A430077H15Rik Adgrf4 Cyp39a1 Dscr1l1 Enpp4
-BXD18	17	rs3709304	43.423166	B	D	loci, 19 datasets, A430077H15Rik Adgrf4 Cyp39a1 Dscr1l1 Enpp4
-BXD18	17	rs33064984	43.558775	B	D	loci, 19 datasets, A430077H15Rik Adgrf4 Cyp39a1 Dscr1l1 Enpp4
-BXD18	17	rs3656008	43.62919	B	D	loci, 19 datasets, A430077H15Rik Adgrf4 Cyp39a1 Dscr1l1 Enpp4
-BXD18	17	rs51150134	43.863031	B	D	loci, 19 datasets, A430077H15Rik Adgrf4 Cyp39a1 Dscr1l1 Enpp4
-BXD18	17	UNC170405594	43.950335	B	D	loci, 19 datasets, A430077H15Rik Adgrf4 Cyp39a1 Dscr1l1 Enpp4
-BXD18	17	rs50514845	44.062196	B	D	loci, 19 datasets, A430077H15Rik Adgrf4 Cyp39a1 Dscr1l1 Enpp4
-BXD18	17	rs13482998	44.087916	B	D	loci, 19 datasets, A430077H15Rik Adgrf4 Cyp39a1 Dscr1l1 Enpp4
-BXD28	13	rsm10000010350	80.986716	D	B	loci, 5 datasets, 9330111N05Rik AgG3MoGE_A_55_P1997184 Arrdc3
-BXD28	13	rsm10000010037	80.996261	D	B	loci, 5 datasets, 9330111N05Rik AgG3MoGE_A_55_P1997184 Arrdc3
-BXD29	14	rsm10000011480	105.8052	B	D	loci, 6 datasets, AgG3MoGE_A_30_P01018838 AgG3MoGE_A_30_P01019964 AgG3MoGE_A_30_P01028010 Rbm26 Spry2
-BXD34	2	rs13476419	33.449967	B	D	loci, 9 datasets, 2610528K11Rik AgG3MoGE_A_55_P2391055 Mapkap1 Mvb12b Zbtb43
-BXD49	2	rsm10000001244	52.655599	D	B	loci, 7 datasets, Affy_TC0200000823.mm.1 Arl5a Fnbp3 Nmi Tnfaip6
-BXD49	2	rsm10000001245	52.682282	D	B	loci, 7 datasets, Affy_TC0200000823.mm.1 Arl5a Fnbp3 Nmi Tnfaip6
-BXD49	2	rsm10000001421	66.303017	D	B	loci, 6 datasets, Cobll1 Csrnp3 Gm13629 Scn3a Scn9a
-BXD55	5	rsm10000002400	52.890763	D	B	loci, 10 datasets, Lgi2 Pi4k2b Zcchc4
-BXD62	14	rs30828567	61.213013	D	B	loci, 13 datasets, 6330409N04Rik Arl11 Clld6 Dleu2 Ebpl
-BXD65b	7	rsm10000004229	3.283353	B	D	loci, 12 datasets, 3300002P13Rik BC018462 CAAA01093181.1 Cacng7 D630041G03Rik
-BXD87	13	rsm10000009869	59.512037	B	D	loci, 12 datasets, Affy_10339559 Golm1 Mak10 Naa35
-BXD89	13	rsm10000010033	80.886418	D	B	loci, 2 datasets, Arrdc3
+BXD13	12	rs29208183	108.630638	D	B	loci, 12 datasets, 1810056I18Rik Eml1 Hhipl1 Slc25a29 Slc25a47
+BXD13	12	rs29132258	108.87892	D	B	loci, 12 datasets, 1810056I18Rik Eml1 Hhipl1 Slc25a29 Slc25a47
+BXD15	2	rs27680502	181.00898	B	D	loci, 15 datasets, 2810410D24Rik Arfrp1 BC006779 BC051628 Chrna4
+BXD15	4	rsm10000002185	107.480946	D	B	loci, 16 datasets, 2810475A17Rik 6330404A07Rik Acot11 AgG3MoGE_A_30_P01023767 Gm1027
+BXD16	17	rs33265377	43.031155	B	D	loci, 19 datasets, A430077H15Rik Adgrf4 Cyp39a1 Dscr1l1 Enpp4
+BXD16	17	rs33507317	43.098144	B	D	loci, 19 datasets, A430077H15Rik Adgrf4 Cyp39a1 Dscr1l1 Enpp4
+BXD16	17	rs3709304	43.423166	B	D	loci, 19 datasets, A430077H15Rik Adgrf4 Cyp39a1 Dscr1l1 Enpp4
+BXD16	17	rs33064984	43.558775	B	D	loci, 19 datasets, A430077H15Rik Adgrf4 Cyp39a1 Dscr1l1 Enpp4
+BXD16	17	rs3656008	43.62919	B	D	loci, 19 datasets, A430077H15Rik Adgrf4 Cyp39a1 Dscr1l1 Enpp4
+BXD16	17	rs51150134	43.863031	B	D	loci, 19 datasets, A430077H15Rik Adgrf4 Cyp39a1 Dscr1l1 Enpp4
+BXD16	17	UNC170405594	43.950335	B	D	loci, 19 datasets, A430077H15Rik Adgrf4 Cyp39a1 Dscr1l1 Enpp4
+BXD16	17	rs50514845	44.062196	B	D	loci, 19 datasets, A430077H15Rik Adgrf4 Cyp39a1 Dscr1l1 Enpp4
+BXD16	17	rs13482998	44.087916	B	D	loci, 19 datasets, A430077H15Rik Adgrf4 Cyp39a1 Dscr1l1 Enpp4
+BXD18	17	rs33265377	43.031155	B	D	loci, 15 datasets, A430077H15Rik Adgrf4 Cyp39a1 Dscr1l1 Enpp4
+BXD18	17	rs33507317	43.098144	B	D	loci, 15 datasets, A430077H15Rik Adgrf4 Cyp39a1 Dscr1l1 Enpp4
+BXD18	17	rs3709304	43.423166	B	D	loci, 15 datasets, A430077H15Rik Adgrf4 Cyp39a1 Dscr1l1 Enpp4
+BXD18	17	rs33064984	43.558775	B	D	loci, 15 datasets, A430077H15Rik Adgrf4 Cyp39a1 Dscr1l1 Enpp4
+BXD18	17	rs3656008	43.62919	B	D	loci, 15 datasets, A430077H15Rik Adgrf4 Cyp39a1 Dscr1l1 Enpp4
+BXD18	17	rs51150134	43.863031	B	D	loci, 15 datasets, A430077H15Rik Adgrf4 Cyp39a1 Dscr1l1 Enpp4
+BXD18	17	UNC170405594	43.950335	B	D	loci, 15 datasets, A430077H15Rik Adgrf4 Cyp39a1 Dscr1l1 Enpp4
+BXD18	17	rs50514845	44.062196	B	D	loci, 15 datasets, A430077H15Rik Adgrf4 Cyp39a1 Dscr1l1 Enpp4
+BXD18	17	rs13482998	44.087916	B	D	loci, 15 datasets, A430077H15Rik Adgrf4 Cyp39a1 Dscr1l1 Enpp4
+BXD194	1	rs31726356	58.376427	D	B	loci, 1 datasets, Aox2 Aox3 C2cd6 Ppil3 Tmem237
+BXD194	1	rsm10000000104	58.376961	D	B	loci, 1 datasets, Aox2 Aox3 C2cd6 Ppil3 Tmem237
+BXD194	1	rs31876473	58.402372	D	B	loci, 1 datasets, Aox2 Aox3 C2cd6 Ppil3 Tmem237
+BXD194	1	rs6325108	58.586827	D	B	loci, 1 datasets, Aox2 Aox3 C2cd6 Ppil3 Tmem237
+BXD194	1	rsm10000000113	65.130059	D	B	loci, 1 datasets, Cryge D630023F18Rik Idh1
+BXD194	1	rsm10000000569	65.15796	D	B	loci, 1 datasets, Cryge D630023F18Rik Idh1
+BXD194	1	rsm10000000683	135.169232	D	B	loci, 1 datasets, Ascl5 Igfn1 Nav1 Rabif Shisa4
+BXD194	1	rsm10000000684	135.169472	D	B	loci, 1 datasets, Ascl5 Igfn1 Nav1 Rabif Shisa4
+BXD194	1	rsm10000000685	135.169481	D	B	loci, 1 datasets, Ascl5 Igfn1 Nav1 Rabif Shisa4
+BXD194	1	rsm10000000284	135.169523	D	B	loci, 1 datasets, Ascl5 Igfn1 Nav1 Rabif Shisa4
+BXD194	1	rsm10000000285	135.169636	D	B	loci, 1 datasets, Ascl5 Igfn1 Nav1 Rabif Shisa4
+BXD194	1	rsm10000000686	135.169663	D	B	loci, 1 datasets, Ascl5 Igfn1 Nav1 Rabif Shisa4
+BXD194	1	rs49289788	135.170068	D	B	loci, 1 datasets, Ascl5 Igfn1 Nav1 Rabif Shisa4
+BXD194	1	rsm10000000286	135.315209	D	B	loci, 1 datasets, Ascl5 Igfn1 Nav1 Rabif Shisa4
+BXD194	1	rs252083450	164.430377	D	B	loci, 1 datasets, Creg1 Kifap3 Sft2d2 Slc19a2
+BXD194	1	rs32249444	164.441012	D	B	loci, 1 datasets, Creg1 Kifap3 Sft2d2 Slc19a2
+BXD194	1	rsm10000000383	164.443741	D	B	loci, 1 datasets, Creg1 Kifap3 Sft2d2 Slc19a2
+BXD194	1	rsm10000000384	164.443834	D	B	loci, 1 datasets, Creg1 Kifap3 Sft2d2 Slc19a2
+BXD194	1	rsm10000000385	164.443915	D	B	loci, 1 datasets, Creg1 Kifap3 Sft2d2 Slc19a2
+BXD194	1	rsm10000000386	164.444153	D	B	loci, 1 datasets, Creg1 Kifap3 Sft2d2 Slc19a2
+BXD194	1	rs51211918	164.476452	D	B	loci, 1 datasets, Creg1 Kifap3 Sft2d2 Slc19a2
+BXD194	1	rs33755574	164.84725	D	B	loci, 1 datasets, Creg1 Kifap3 Sft2d2 Slc19a2
+BXD194	1	rs31837891	164.8589	D	B	loci, 1 datasets, Creg1 Kifap3 Sft2d2 Slc19a2
+BXD194	1	rsm10000000753	164.90197	D	B	loci, 1 datasets, Creg1 Kifap3 Sft2d2 Slc19a2
+BXD194	1	rsm10000000388	164.90207	D	B	loci, 1 datasets, Creg1 Kifap3 Sft2d2 Slc19a2
+BXD194	1	rs252005115	164.902237	D	B	loci, 1 datasets, Creg1 Kifap3 Sft2d2 Slc19a2
+BXD194	1	rs31557390	171.193042	B	D	loci, 1 datasets, Alyref2 Atp1a4 Copa Ncstn Pcp4l1
+BXD194	1	rsm10000000420	171.657298	B	D	loci, 1 datasets, Alyref2 Atp1a4 Copa Ncstn Pcp4l1
+BXD194	1	rs3722740	171.749117	B	D	loci, 1 datasets, Alyref2 Atp1a4 Copa Ncstn Pcp4l1
+BXD194	1	rsm10000000421	172.128951	B	D	loci, 1 datasets, Alyref2 Atp1a4 Copa Ncstn Pcp4l1
+BXD194	1	rs3705274	172.174127	B	D	loci, 1 datasets, Alyref2 Atp1a4 Copa Ncstn Pcp4l1
+BXD194	1	rs31218323	172.175373	B	D	loci, 1 datasets, Alyref2 Atp1a4 Copa Ncstn Pcp4l1
+BXD194	1	rs47959443	172.211153	B	D	loci, 1 datasets, Alyref2 Atp1a4 Copa Ncstn Pcp4l1
+BXD194	1	rsm10000000771	172.212041	B	D	loci, 1 datasets, Alyref2 Atp1a4 Copa Ncstn Pcp4l1
+BXD194	1	rsm10000000422	172.212187	B	D	loci, 1 datasets, Alyref2 Atp1a4 Copa Ncstn Pcp4l1
+BXD194	1	rsm10000000826	191.206416	B	D	loci, 1 datasets, Flvcr1 Ints7 Tatdn3
+BXD194	1	rsm10000000497	191.235231	B	D	loci, 1 datasets, Flvcr1 Ints7 Tatdn3
+BXD194	1	rs6210519	191.333382	B	D	loci, 1 datasets, Flvcr1 Ints7 Tatdn3
+BXD194	11	rsm10000008356	71.061308	B	D	loci, 1 datasets, 6330403K07Rik Asgr1 Mgl2 Nlrp1b
+BXD194	11	rsm10000008408	72.398144	B	D	loci, 1 datasets, Cyb5d2 Haspin Itgae P2rx5 Slc13a5
+BXD194	11	rsm10000008409	72.398183	B	D	loci, 1 datasets, Cyb5d2 Haspin Itgae P2rx5 Slc13a5
+BXD194	11	rsm10000008410	72.39819	B	D	loci, 1 datasets, Cyb5d2 Haspin Itgae P2rx5 Slc13a5
+BXD194	11	rsm10000008411	72.398236	B	D	loci, 1 datasets, Cyb5d2 Haspin Itgae P2rx5 Slc13a5
+BXD194	11	rsm10000008412	72.398286	B	D	loci, 1 datasets, Cyb5d2 Haspin Itgae P2rx5 Slc13a5
+BXD194	11	rs26900719	72.479338	B	D	loci, 1 datasets, Cyb5d2 Haspin Itgae P2rx5 Slc13a5
+BXD194	11	rsm10000008413	72.493524	B	D	loci, 1 datasets, Cyb5d2 Haspin Itgae P2rx5 Slc13a5
+BXD194	11	rsm10000008414	72.493674	B	D	loci, 1 datasets, Cyb5d2 Haspin Itgae P2rx5 Slc13a5
+BXD194	11	rs29458696	72.494723	B	D	loci, 1 datasets, Cyb5d2 Haspin Itgae P2rx5 Slc13a5
+BXD194	11	rsm10000008415	72.512584	B	D	loci, 1 datasets, Cyb5d2 Haspin Itgae P2rx5 Slc13a5
+BXD194	11	rsm10000008416	72.512648	B	D	loci, 1 datasets, Cyb5d2 Haspin Itgae P2rx5 Slc13a5
+BXD194	11	rsm10000008417	72.51888	B	D	loci, 1 datasets, Cyb5d2 Haspin Itgae P2rx5 Slc13a5
+BXD194	11	rs29397042	72.67082	B	D	loci, 1 datasets, Cyb5d2 Haspin Itgae P2rx5 Slc13a5
+BXD194	11	rs6217738	72.672817	B	D	loci, 1 datasets, Cyb5d2 Haspin Itgae P2rx5 Slc13a5
+BXD194	11	rsm10000008418	72.727607	B	D	loci, 1 datasets, Cyb5d2 Haspin Itgae P2rx5 Slc13a5
+BXD194	11	rsm10000008419	72.744392	B	D	loci, 1 datasets, Cyb5d2 Haspin Itgae P2rx5 Slc13a5
+BXD194	11	rsm10000008420	72.744421	B	D	loci, 1 datasets, Cyb5d2 Haspin Itgae P2rx5 Slc13a5
+BXD194	11	rsm10000008421	72.754864	B	D	loci, 1 datasets, Cyb5d2 Haspin Itgae P2rx5 Slc13a5
+BXD194	11	rsm10000008422	72.762136	B	D	loci, 1 datasets, Cyb5d2 Haspin Itgae P2rx5 Slc13a5
+BXD194	11	rsm10000008423	72.882227	B	D	loci, 1 datasets, Cyb5d2 Haspin Itgae P2rx5 Slc13a5
+BXD194	11	rsm10000008424	72.882354	B	D	loci, 1 datasets, Cyb5d2 Haspin Itgae P2rx5 Slc13a5
+BXD194	11	rsm10000008425	72.936306	B	D	loci, 1 datasets, Cyb5d2 Haspin Itgae P2rx5 Slc13a5
+BXD194	11	rsm10000008426	72.936759	B	D	loci, 1 datasets, Cyb5d2 Haspin Itgae P2rx5 Slc13a5
+BXD194	11	rsm10000008427	72.951999	B	D	loci, 1 datasets, Cyb5d2 Haspin Itgae P2rx5 Slc13a5
+BXD194	11	rsm10000008428	72.953325	B	D	loci, 1 datasets, Cyb5d2 Haspin Itgae P2rx5 Slc13a5
+BXD194	11	rsm10000008429	72.955377	B	D	loci, 1 datasets, Cyb5d2 Haspin Itgae P2rx5 Slc13a5
+BXD194	11	rsm10000008430	73.089739	B	D	loci, 1 datasets, Cyb5d2 Haspin Itgae P2rx5 Slc13a5
+BXD194	11	rsm10000008431	73.089851	B	D	loci, 1 datasets, Cyb5d2 Haspin Itgae P2rx5 Slc13a5
+BXD194	11	rsm10000008432	73.089912	B	D	loci, 1 datasets, Cyb5d2 Haspin Itgae P2rx5 Slc13a5
+BXD194	11	rsm10000008433	73.100729	B	D	loci, 1 datasets, Cyb5d2 Haspin Itgae P2rx5 Slc13a5
+BXD194	11	rsm10000008434	73.101168	B	D	loci, 1 datasets, Cyb5d2 Haspin Itgae P2rx5 Slc13a5
+BXD194	11	rsm10000008435	73.107142	B	D	loci, 1 datasets, Cyb5d2 Haspin Itgae P2rx5 Slc13a5
+BXD194	11	rsm10000008436	73.107165	B	D	loci, 1 datasets, Cyb5d2 Haspin Itgae P2rx5 Slc13a5
+BXD194	11	rsm10000008437	73.107166	B	D	loci, 1 datasets, Cyb5d2 Haspin Itgae P2rx5 Slc13a5
+BXD194	11	rsm10000008438	73.107428	B	D	loci, 1 datasets, Cyb5d2 Haspin Itgae P2rx5 Slc13a5
+BXD194	11	rsm10000008439	73.143164	B	D	loci, 1 datasets, Cyb5d2 Haspin Itgae P2rx5 Slc13a5
+BXD194	11	rsm10000008494	84.281647	D	B	loci, 1 datasets, Acaca Mmp28 Myo19
+BXD194	11	rsm10000008495	84.306047	D	B	loci, 1 datasets, Acaca Mmp28 Myo19
+BXD194	11	rsm10000008496	84.419715	D	B	loci, 1 datasets, Acaca Mmp28 Myo19
+BXD194	11	rsm10000008497	84.564948	D	B	loci, 1 datasets, Acaca Mmp28 Myo19
+BXD194	11	rsm10000008498	84.684548	D	B	loci, 1 datasets, Acaca Mmp28 Myo19
+BXD194	11	rsm10000008499	84.699322	D	B	loci, 1 datasets, Acaca Mmp28 Myo19
+BXD194	11	rsm10000008500	84.69939	D	B	loci, 1 datasets, Acaca Mmp28 Myo19
+BXD194	11	rsm10000008501	84.702823	D	B	loci, 1 datasets, Acaca Mmp28 Myo19
+BXD194	11	rsm10000008502	84.715946	D	B	loci, 1 datasets, Acaca Mmp28 Myo19
+BXD194	11	rsm10000008503	84.744728	D	B	loci, 1 datasets, Acaca Mmp28 Myo19
+BXD194	11	rsm10000008504	84.748517	D	B	loci, 1 datasets, Acaca Mmp28 Myo19
+BXD194	11	rsm10000008505	84.74989	D	B	loci, 1 datasets, Acaca Mmp28 Myo19
+BXD194	11	rsm10000008506	84.755374	D	B	loci, 1 datasets, Acaca Mmp28 Myo19
+BXD194	11	rsm10000008507	84.817658	D	B	loci, 1 datasets, Acaca Mmp28 Myo19
+BXD194	11	rsm10000008508	84.859462	D	B	loci, 1 datasets, Acaca Mmp28 Myo19
+BXD194	11	rsm10000008509	84.869925	D	B	loci, 1 datasets, Acaca Mmp28 Myo19
+BXD194	11	rsm10000008510	84.872238	D	B	loci, 1 datasets, Acaca Mmp28 Myo19
+BXD194	11	rsm10000008511	84.872297	D	B	loci, 1 datasets, Acaca Mmp28 Myo19
+BXD194	13	rsm10000009971	67.423164	D	B	loci, 1 datasets, Gm10037 Mtrr Rsl1 Zfp455 Zfp457
+BXD194	13	rsm10000009972	67.428076	D	B	loci, 1 datasets, Gm10037 Mtrr Rsl1 Zfp455 Zfp457
+BXD194	13	rsm10000009973	67.428111	D	B	loci, 1 datasets, Gm10037 Mtrr Rsl1 Zfp455 Zfp457
+BXD194	13	rsm10000009974	67.430587	D	B	loci, 1 datasets, Gm10037 Mtrr Rsl1 Zfp455 Zfp457
+BXD194	13	rsm10000009975	67.436864	D	B	loci, 1 datasets, Gm10037 Mtrr Rsl1 Zfp455 Zfp457
+BXD194	13	rsm10000009976	67.469072	D	B	loci, 1 datasets, Gm10037 Mtrr Rsl1 Zfp455 Zfp457
+BXD194	13	rsm10000009977	67.469373	D	B	loci, 1 datasets, Gm10037 Mtrr Rsl1 Zfp455 Zfp457
+BXD194	13	rs51286184	67.49724	D	B	loci, 1 datasets, Gm10037 Mtrr Rsl1 Zfp455 Zfp457
+BXD194	13	rsm10000009978	67.538207	D	B	loci, 1 datasets, Gm10037 Mtrr Rsl1 Zfp455 Zfp457
+BXD194	13	rsm10000009979	67.609325	D	B	loci, 1 datasets, Gm10037 Mtrr Rsl1 Zfp455 Zfp457
+BXD194	13	rsm10000009980	67.609618	D	B	loci, 1 datasets, Gm10037 Mtrr Rsl1 Zfp455 Zfp457
+BXD194	13	rsm10000009981	67.706687	D	B	loci, 1 datasets, Gm10037 Mtrr Rsl1 Zfp455 Zfp457
+BXD194	13	rsm10000009982	67.70669	D	B	loci, 1 datasets, Gm10037 Mtrr Rsl1 Zfp455 Zfp457
+BXD194	13	rsm10000009983	67.706895	D	B	loci, 1 datasets, Gm10037 Mtrr Rsl1 Zfp455 Zfp457
+BXD194	13	rsm10000009984	67.778516	D	B	loci, 1 datasets, Gm10037 Mtrr Rsl1 Zfp455 Zfp457
+BXD194	15	rsm10000012033	79.375092	B	D	loci, 1 datasets, Card10 Pla2g6 Rpl3 Tmem184b Tomm22
+BXD194	15	rsm10000012421	79.509313	B	D	loci, 1 datasets, Card10 Pla2g6 Rpl3 Tmem184b Tomm22
+BXD194	15	rsm10000012034	79.510512	B	D	loci, 1 datasets, Card10 Pla2g6 Rpl3 Tmem184b Tomm22
+BXD194	15	rs46815278	79.51812	B	D	loci, 1 datasets, Card10 Pla2g6 Rpl3 Tmem184b Tomm22
+BXD194	15	rsm10000012422	79.54317	B	D	loci, 1 datasets, Card10 Pla2g6 Rpl3 Tmem184b Tomm22
+BXD194	15	rsm10000012423	79.549213	B	D	loci, 1 datasets, Card10 Pla2g6 Rpl3 Tmem184b Tomm22
+BXD194	15	rsm10000012035	79.554109	B	D	loci, 1 datasets, Card10 Pla2g6 Rpl3 Tmem184b Tomm22
+BXD194	15	rsm10000012424	79.689876	B	D	loci, 1 datasets, Card10 Pla2g6 Rpl3 Tmem184b Tomm22
+BXD194	15	rsm10000012425	79.692281	B	D	loci, 1 datasets, Card10 Pla2g6 Rpl3 Tmem184b Tomm22
+BXD194	15	rsm10000012072	84.187778	B	D	loci, 1 datasets, Arhgap8 Fam118a Gm29666 Pkdrej Pnpla3
+BXD194	15	rs31753779	84.248407	B	D	loci, 1 datasets, Arhgap8 Fam118a Gm29666 Pkdrej Pnpla3
+BXD194	15	rsm10000012073	84.774759	B	D	loci, 1 datasets, Arhgap8 Fam118a Gm29666 Pkdrej Pnpla3
+BXD194	15	rsm10000012074	84.775458	B	D	loci, 1 datasets, Arhgap8 Fam118a Gm29666 Pkdrej Pnpla3
+BXD194	15	rsm10000012075	84.779691	B	D	loci, 1 datasets, Arhgap8 Fam118a Gm29666 Pkdrej Pnpla3
+BXD194	15	rsm10000012076	84.789253	B	D	loci, 1 datasets, Arhgap8 Fam118a Gm29666 Pkdrej Pnpla3
+BXD194	15	rsm10000012077	84.789328	B	D	loci, 1 datasets, Arhgap8 Fam118a Gm29666 Pkdrej Pnpla3
+BXD194	15	rsm10000012078	84.881315	B	D	loci, 1 datasets, Arhgap8 Fam118a Gm29666 Pkdrej Pnpla3
+BXD194	15	rsm10000012079	84.890376	B	D	loci, 1 datasets, Arhgap8 Fam118a Gm29666 Pkdrej Pnpla3
+BXD194	15	rsm10000012080	85.003249	B	D	loci, 1 datasets, Arhgap8 Fam118a Gm29666 Pkdrej Pnpla3
+BXD194	15	rsm10000012081	85.017896	B	D	loci, 1 datasets, Arhgap8 Fam118a Gm29666 Pkdrej Pnpla3
+BXD194	15	rsm10000012082	85.185499	B	D	loci, 1 datasets, Arhgap8 Fam118a Gm29666 Pkdrej Pnpla3
+BXD194	15	rsm10000012083	85.1862	B	D	loci, 1 datasets, Arhgap8 Fam118a Gm29666 Pkdrej Pnpla3
+BXD194	15	rsm10000012084	85.186252	B	D	loci, 1 datasets, Arhgap8 Fam118a Gm29666 Pkdrej Pnpla3
+BXD194	15	rsm10000012085	85.314561	B	D	loci, 1 datasets, Arhgap8 Fam118a Gm29666 Pkdrej Pnpla3
+BXD194	15	rsm10000012086	85.405207	B	D	loci, 1 datasets, Arhgap8 Fam118a Gm29666 Pkdrej Pnpla3
+BXD194	15	rs31886928	85.427091	B	D	loci, 1 datasets, Arhgap8 Fam118a Gm29666 Pkdrej Pnpla3
+BXD194	15	rsm10000012087	85.462119	B	D	loci, 1 datasets, Arhgap8 Fam118a Gm29666 Pkdrej Pnpla3
+BXD194	15	rsm10000012088	85.470133	B	D	loci, 1 datasets, Arhgap8 Fam118a Gm29666 Pkdrej Pnpla3
+BXD194	15	rsm10000012089	85.481171	B	D	loci, 1 datasets, Arhgap8 Fam118a Gm29666 Pkdrej Pnpla3
+BXD194	15	rsm10000012090	85.481185	B	D	loci, 1 datasets, Arhgap8 Fam118a Gm29666 Pkdrej Pnpla3
+BXD194	15	rsm10000012091	85.481297	B	D	loci, 1 datasets, Arhgap8 Fam118a Gm29666 Pkdrej Pnpla3
+BXD194	15	rsm10000012092	85.537058	B	D	loci, 1 datasets, Arhgap8 Fam118a Gm29666 Pkdrej Pnpla3
+BXD194	15	rs31825821	85.612969	B	D	loci, 1 datasets, Arhgap8 Fam118a Gm29666 Pkdrej Pnpla3
+BXD194	15	rs13482686	85.627997	B	D	loci, 1 datasets, Arhgap8 Fam118a Gm29666 Pkdrej Pnpla3
+BXD194	15	rsm10000012093	85.629496	B	D	loci, 1 datasets, Arhgap8 Fam118a Gm29666 Pkdrej Pnpla3
+BXD194	15	rsm10000012094	85.629545	B	D	loci, 1 datasets, Arhgap8 Fam118a Gm29666 Pkdrej Pnpla3
+BXD194	15	rsm10000012095	85.631432	B	D	loci, 1 datasets, Arhgap8 Fam118a Gm29666 Pkdrej Pnpla3
+BXD194	15	rsm10000012096	85.65677	B	D	loci, 1 datasets, Arhgap8 Fam118a Gm29666 Pkdrej Pnpla3
+BXD194	15	rs32492172	85.705717	B	D	loci, 1 datasets, Arhgap8 Fam118a Gm29666 Pkdrej Pnpla3
+BXD194	15	rsm10000012097	85.706459	B	D	loci, 1 datasets, Arhgap8 Fam118a Gm29666 Pkdrej Pnpla3
+BXD194	15	rsm10000012098	85.706788	B	D	loci, 1 datasets, Arhgap8 Fam118a Gm29666 Pkdrej Pnpla3
+BXD194	15	rsm10000012099	85.711662	B	D	loci, 1 datasets, Arhgap8 Fam118a Gm29666 Pkdrej Pnpla3
+BXD194	15	rsm10000012100	85.713328	B	D	loci, 1 datasets, Arhgap8 Fam118a Gm29666 Pkdrej Pnpla3
+BXD194	15	rsm10000012101	85.713517	B	D	loci, 1 datasets, Arhgap8 Fam118a Gm29666 Pkdrej Pnpla3
+BXD194	15	rsm10000012102	85.75204	B	D	loci, 1 datasets, Arhgap8 Fam118a Gm29666 Pkdrej Pnpla3
+BXD194	15	rsm10000012103	85.752147	B	D	loci, 1 datasets, Arhgap8 Fam118a Gm29666 Pkdrej Pnpla3
+BXD194	15	rsm10000012104	85.753831	B	D	loci, 1 datasets, Arhgap8 Fam118a Gm29666 Pkdrej Pnpla3
+BXD194	15	rsm10000012105	85.754237	B	D	loci, 1 datasets, Arhgap8 Fam118a Gm29666 Pkdrej Pnpla3
+BXD194	15	rsm10000012106	85.822516	B	D	loci, 1 datasets, Arhgap8 Fam118a Gm29666 Pkdrej Pnpla3
+BXD194	3	rsm10000001725	121.2562	D	B	loci, 1 datasets, Alg14 Rwdd3
+BXD194	3	rsm10000001730	122.449113	D	B	loci, 1 datasets, Bcar3 Fabp2 Pde5a
+BXD194	3	rs46047885	122.540316	D	B	loci, 1 datasets, Bcar3 Fabp2 Pde5a
+BXD194	3	rsm10000001731	122.61721	D	B	loci, 1 datasets, Bcar3 Fabp2 Pde5a
+BXD194	3	rsm10000001732	122.718929	D	B	loci, 1 datasets, Bcar3 Fabp2 Pde5a
+BXD194	4	rsm10000002047	129.532437	B	D	loci, 1 datasets, Ccdc28b Dcdc2b Hdac1 Spocd1
+BXD194	4	UNC8210955	129.560806	B	D	loci, 1 datasets, Ccdc28b Dcdc2b Hdac1 Spocd1
+BXD194	4	rs3023009	129.572172	B	D	loci, 1 datasets, Ccdc28b Dcdc2b Hdac1 Spocd1
+BXD194	4	rsm10000002048	129.585853	B	D	loci, 1 datasets, Ccdc28b Dcdc2b Hdac1 Spocd1
+BXD194	4	rs27597234	144.746543	B	D	loci, 1 datasets, Gm13078 Gm13084 Gm13178 Gm13212 Gm438
+BXD194	4	rsm10000002087	144.901571	B	D	loci, 1 datasets, Gm13078 Gm13084 Gm13178 Gm13212 Gm438
+BXD194	4	rs221225962	144.912885	B	D	loci, 1 datasets, Gm13078 Gm13084 Gm13178 Gm13212 Gm438
+BXD194	4	rs27616924	144.941814	B	D	loci, 1 datasets, Gm13078 Gm13084 Gm13178 Gm13212 Gm438
+BXD194	4	rs46339509	145.301445	B	D	loci, 1 datasets, Gm13078 Gm13084 Gm13178 Gm13212 Gm438
+BXD194	4	rsm10000002088	145.425365	B	D	loci, 1 datasets, Gm13078 Gm13084 Gm13178 Gm13212 Gm438
+BXD194	4	ICR1509	147.848696	B	D	loci, 1 datasets, Agtrap Clcn6 Draxin Fbxo44 Miip
+BXD194	5	rsm10000002275	24.366648	B	D	loci, 1 datasets, Abcb8 Galnt11 Nos3 Nub1 Wdr86
+BXD194	5	rsm10000002276	24.367053	B	D	loci, 1 datasets, Abcb8 Galnt11 Nos3 Nub1 Wdr86
+BXD194	5	rs32019398	24.369518	B	D	loci, 1 datasets, Abcb8 Galnt11 Nos3 Nub1 Wdr86
+BXD194	5	rs32017704	24.371012	B	D	loci, 1 datasets, Abcb8 Galnt11 Nos3 Nub1 Wdr86
+BXD194	5	rsm10000002277	24.39651	B	D	loci, 1 datasets, Abcb8 Galnt11 Nos3 Nub1 Wdr86
+BXD194	5	rsm10000002278	24.426005	B	D	loci, 1 datasets, Abcb8 Galnt11 Nos3 Nub1 Wdr86
+BXD194	7	UNC070814219	97.791574	D	B	loci, 1 datasets, Aqp11 Ints4 Myo7a Omp
+BXD194	7	rsm10000005127	104.35547	D	B	loci, 1 datasets, Hbb-bh2 Trim12a Trim30d Trim34a Trim34b
+BXD194	8	rsm10000005572	83.450266	D	B	loci, 1 datasets, Gcdh Hook2 Mri1 Ptger1 Scoc
+BXD194	8	rsm10000005573	83.451514	D	B	loci, 1 datasets, Gcdh Hook2 Mri1 Ptger1 Scoc
+BXD194	8	rsm10000005574	83.497468	D	B	loci, 1 datasets, Gcdh Hook2 Mri1 Ptger1 Scoc
+BXD194	8	rsm10000005575	83.504393	D	B	loci, 1 datasets, Gcdh Hook2 Mri1 Ptger1 Scoc
+BXD194	8	rsm10000005576	83.530736	D	B	loci, 1 datasets, Gcdh Hook2 Mri1 Ptger1 Scoc
+BXD194	8	rsm10000005577	83.565697	D	B	loci, 1 datasets, Gcdh Hook2 Mri1 Ptger1 Scoc
+BXD194	8	rsm10000005578	83.565774	D	B	loci, 1 datasets, Gcdh Hook2 Mri1 Ptger1 Scoc
+BXD194	8	rsm10000005579	83.589742	D	B	loci, 1 datasets, Gcdh Hook2 Mri1 Ptger1 Scoc
+BXD194	8	rsm10000005580	83.641428	D	B	loci, 1 datasets, Gcdh Hook2 Mri1 Ptger1 Scoc
+BXD194	8	rsm10000005581	83.754595	D	B	loci, 1 datasets, Gcdh Hook2 Mri1 Ptger1 Scoc
+BXD194	8	rsm10000005582	83.755191	D	B	loci, 1 datasets, Gcdh Hook2 Mri1 Ptger1 Scoc
+BXD194	8	rsm10000005583	83.787321	D	B	loci, 1 datasets, Gcdh Hook2 Mri1 Ptger1 Scoc
+BXD194	8	rs33012635	83.811403	D	B	loci, 1 datasets, Gcdh Hook2 Mri1 Ptger1 Scoc
+BXD194	8	rsm10000005584	83.834495	D	B	loci, 1 datasets, Gcdh Hook2 Mri1 Ptger1 Scoc
+BXD194	8	rsm10000005585	83.836757	D	B	loci, 1 datasets, Gcdh Hook2 Mri1 Ptger1 Scoc
+BXD194	8	rsm10000005586	83.853345	D	B	loci, 1 datasets, Gcdh Hook2 Mri1 Ptger1 Scoc
+BXD194	8	rsm10000005587	83.989329	D	B	loci, 1 datasets, Gcdh Hook2 Mri1 Ptger1 Scoc
+BXD194	8	rsm10000005588	84.017023	D	B	loci, 1 datasets, Gcdh Hook2 Mri1 Ptger1 Scoc
+BXD194	8	rsm10000005589	84.019705	D	B	loci, 1 datasets, Gcdh Hook2 Mri1 Ptger1 Scoc
+BXD194	8	rs33557862	84.026497	D	B	loci, 1 datasets, Gcdh Hook2 Mri1 Ptger1 Scoc
+BXD194	8	rsm10000005590	84.033659	D	B	loci, 1 datasets, Gcdh Hook2 Mri1 Ptger1 Scoc
+BXD194	8	rsm10000005591	84.060098	D	B	loci, 1 datasets, Gcdh Hook2 Mri1 Ptger1 Scoc
+BXD194	8	rsm10000005592	84.11867	D	B	loci, 1 datasets, Gcdh Hook2 Mri1 Ptger1 Scoc
+BXD194	8	rsm10000005593	84.138274	D	B	loci, 1 datasets, Gcdh Hook2 Mri1 Ptger1 Scoc
+BXD194	8	rsm10000005594	84.177828	D	B	loci, 1 datasets, Gcdh Hook2 Mri1 Ptger1 Scoc
+BXD194	8	rsm10000005595	84.210401	D	B	loci, 1 datasets, Gcdh Hook2 Mri1 Ptger1 Scoc
+BXD194	8	rsm10000005596	84.239342	D	B	loci, 1 datasets, Gcdh Hook2 Mri1 Ptger1 Scoc
+BXD194	8	rs47845133	92.867215	D	B	loci, 1 datasets, Capns2 Ces1a Lpcat2
+BXD194	8	rs49023453	92.869517	D	B	loci, 1 datasets, Capns2 Ces1a Lpcat2
+BXD194	9	rsm10000006699	106.010979	D	B	loci, 1 datasets, Abhd14a Abhd14b Acy1 Aste1 Col6a4
+BXD194	9	rs45992945	106.017681	D	B	loci, 1 datasets, Abhd14a Abhd14b Acy1 Aste1 Col6a4
+BXD194	9	rs212048732	106.020642	D	B	loci, 1 datasets, Abhd14a Abhd14b Acy1 Aste1 Col6a4
+BXD194	9	rsm10000006700	106.021954	D	B	loci, 1 datasets, Abhd14a Abhd14b Acy1 Aste1 Col6a4
+BXD194	9	rsm10000006701	106.025098	D	B	loci, 1 datasets, Abhd14a Abhd14b Acy1 Aste1 Col6a4
+BXD194	9	rs3696793	106.03374	D	B	loci, 1 datasets, Abhd14a Abhd14b Acy1 Aste1 Col6a4
+BXD194	9	rs3657415	106.081355	D	B	loci, 1 datasets, Abhd14a Abhd14b Acy1 Aste1 Col6a4
+BXD194	9	rsm10000006702	106.086133	D	B	loci, 1 datasets, Abhd14a Abhd14b Acy1 Aste1 Col6a4
+BXD194	9	rsm10000006703	106.095445	D	B	loci, 1 datasets, Abhd14a Abhd14b Acy1 Aste1 Col6a4
+BXD194	9	rsm10000006704	106.099734	D	B	loci, 1 datasets, Abhd14a Abhd14b Acy1 Aste1 Col6a4
+BXD194	9	rsm10000006705	106.113782	D	B	loci, 1 datasets, Abhd14a Abhd14b Acy1 Aste1 Col6a4
+BXD194	9	rsm10000006706	106.114424	D	B	loci, 1 datasets, Abhd14a Abhd14b Acy1 Aste1 Col6a4
+BXD194	9	rsm10000006707	106.131216	D	B	loci, 1 datasets, Abhd14a Abhd14b Acy1 Aste1 Col6a4
+BXD194	9	rsm10000006708	106.136128	D	B	loci, 1 datasets, Abhd14a Abhd14b Acy1 Aste1 Col6a4
+BXD194	9	rsm10000006709	106.136275	D	B	loci, 1 datasets, Abhd14a Abhd14b Acy1 Aste1 Col6a4
+BXD194	9	rsm10000006710	106.140609	D	B	loci, 1 datasets, Abhd14a Abhd14b Acy1 Aste1 Col6a4
+BXD194	9	rsm10000006711	106.159022	D	B	loci, 1 datasets, Abhd14a Abhd14b Acy1 Aste1 Col6a4
+BXD194	9	rsm10000006712	106.217464	D	B	loci, 1 datasets, Abhd14a Abhd14b Acy1 Aste1 Col6a4
+BXD194	9	rsm10000006713	106.229402	D	B	loci, 1 datasets, Abhd14a Abhd14b Acy1 Aste1 Col6a4
+BXD194	9	rsm10000006714	106.241331	D	B	loci, 1 datasets, Abhd14a Abhd14b Acy1 Aste1 Col6a4
+BXD194	9	rsm10000006715	106.431583	D	B	loci, 1 datasets, Abhd14a Abhd14b Acy1 Aste1 Col6a4
+BXD194	9	rsm10000006716	106.434491	D	B	loci, 1 datasets, Abhd14a Abhd14b Acy1 Aste1 Col6a4
+BXD194	9	rsm10000006717	106.441835	D	B	loci, 1 datasets, Abhd14a Abhd14b Acy1 Aste1 Col6a4
+BXD194	9	rsm10000006718	106.442422	D	B	loci, 1 datasets, Abhd14a Abhd14b Acy1 Aste1 Col6a4
+BXD194	9	rsm10000006719	106.445396	D	B	loci, 1 datasets, Abhd14a Abhd14b Acy1 Aste1 Col6a4
+BXD194	9	rsm10000006720	106.466168	D	B	loci, 1 datasets, Abhd14a Abhd14b Acy1 Aste1 Col6a4
+BXD194	9	rsm10000006721	106.466748	D	B	loci, 1 datasets, Abhd14a Abhd14b Acy1 Aste1 Col6a4
+BXD194	9	rsm10000006722	106.492273	D	B	loci, 1 datasets, Abhd14a Abhd14b Acy1 Aste1 Col6a4
+BXD2	15	rsm10000012160	90.873313	B	D	loci, 11 datasets, AgG3MoGE_A_30_P01018947 Cpne8 Glt8d3 Prickle1 Syt10
+BXD29	14	rsm10000011480	105.8052	B	D	loci, 5 datasets, AgG3MoGE_A_30_P01018838 Rbm26 Spry2
+BXD34	2	rs13476419	33.449967	B	D	loci, 8 datasets, 2610528K11Rik AgG3MoGE_A_55_P2391055 Mapkap1 Mvb12b Zbtb43
+BXD5	4	rsm10000002122	154.910896	D	B	loci, 21 datasets, 1500011L16Rik 2310042D19Rik 2410006F04Rik 2410006F12Rik 2610204G22Rik
+BXD5	4	rsm10000002123	154.914078	D	B	loci, 21 datasets, 1500011L16Rik 2310042D19Rik 2410006F04Rik 2410006F12Rik 2610204G22Rik
+BXD62	14	rs30828567	61.213013	D	B	loci, 9 datasets, 6330409N04Rik Arl11 Clld6 Ebpl Kcnrg
+BXD65b	7	rsm10000004229	3.283353	B	D	loci, 12 datasets, 3300002P13Rik BC018462 CAAA01093181.1 Cacng7 Eps8l1
+BXD73b	4	rsm10000002122	154.910896	B	D	loci, 18 datasets, 2610204G22Rik 9430015G10Rik Ankrd65 Aurkaip1 B3galt6

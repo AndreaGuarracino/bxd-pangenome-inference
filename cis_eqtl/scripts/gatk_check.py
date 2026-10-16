@@ -43,9 +43,9 @@ G = seg_load(gs)
 srcs = {lab: seg_load(spec) for lab, spec in SRC}
 R = list(csv.DictReader(open(LOCI), delimiter="\t"))
 ds = lambda r, c: {e.split(":")[0] for e in r["evidence"].split(",") if e.endswith(":" + c)}
-for K in (2, 3):
-    C = [r for r in R if r["call"] in "BD" and len(ds(r, r["call"])) >= K and not ds(r, "D" if r["call"] == "B" else "B")]
-    print(f"== >= {K} experiments agree, none against: {len(C)} loci")
+for K in ((0,) if "confident" in R[0] else (2, 3)):   # 0: the loci file's own confident column
+    C = [r for r in R if r["confident"] == "1"] if K == 0 else [r for r in R if r["call"] in "BD" and len(ds(r, r["call"])) >= K and not ds(r, "D" if r["call"] == "B" else "B")]
+    print(f"== {'confident column' if K == 0 else f'>= {K} experiments agree, none against'}: {len(C)} loci")
     T = Counter()
     for lab in ("genenetwork", "k-mer, MC v2", GL):
         n = e = e65 = 0

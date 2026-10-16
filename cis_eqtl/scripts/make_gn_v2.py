@@ -73,7 +73,8 @@ for h in csv.DictReader(open(HC), delimiter="\t"):
 ds = lambda r, x: {e.split(":")[0] for e in r["evidence"].split(",") if e.endswith(":" + x)}
 for r in csv.DictReader(open(LOCI), delimiter="\t"):
     old = "D" if r["call"] == "B" else "B"
-    if r["call"] in ("B", "D") and r["genenetwork"] == old and len(ds(r, r["call"])) >= 2 and not ds(r, old):
+    ok = r["confident"] == "1" if "confident" in r else len(ds(r, r["call"])) >= 2 and not ds(r, old)   # roles loci carry their own column
+    if r["call"] in ("B", "D") and r["genenetwork"] == old and ok:
         genes = sorted({e.split(":")[1].split("@")[0] for e in r["evidence"].split(",")})
         change(r["strain"], r["chr"], float(r["start_mb"]), float(r["end_mb"]), old, r["call"], f"loci, {len(ds(r, r['call']))} datasets, {' '.join(genes[:5])}")
 log.close()
