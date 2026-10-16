@@ -27,6 +27,7 @@ select,input{font:inherit;font-size:13px;border:1px solid var(--line);border-rad
 #cases .lab{margin-top:6px}
 #cases .cg{display:grid;grid-template-columns:1fr 1fr;gap:2px}
 #cases .cg > *{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+#cases .tier{font-size:11px;color:var(--ink2);margin:2px 0 0 2px}
 #cases .cid{font-size:12px;line-height:1.25;padding:2px 6px;border:1px solid var(--line);border-radius:4px}
 body.hascases.casesopen{padding-right:262px}
 #wrap,#wraps{width:calc(100vw - 32px);margin-left:calc(50% - 50vw + 16px)}
@@ -786,20 +787,24 @@ function idCase(x) {
 function casesInit() {
   const box = document.getElementById("cases"), go = [], P = D.lab ? D.lab.pairs.slice() : [];
   const kind = r => r.v === "UNCLEAR" ? 2 : r.ba >= D.lab.median[r.d] - 0.1 ? 0 : 1;
-  P.sort((a, b) => kind(a) - kind(b) || a.s.localeCompare(b.s, "en", { numeric: true }) || (D.lab.median[b.d] - b.own) - (D.lab.median[a.d] - a.own));
+  const TIERS = [["strong", [50, 10]], ["medium", [50, 10]], ["weak", [50, 10]]], tier = (v, g) => v >= g[0] ? "strong" : v >= g[1] ? "medium" : "weak";   // genes or markers net
+  // strength: net sites for the found strain over the label; no match: sites below a typical sample
+  const sup = r => Math.round(r.votes.length * (kind(r) === 1 ? D.lab.median[r.d] - r.own : r.ba - r.own));
+  P.sort((a, b) => kind(a) - kind(b) || sup(b) - sup(a));
   const q = t => t.replace(/"/g, "&quot;"), btn = (s, t, why) => `<button data-c="${go.length - 1}" data-s="${s}" title="${q(why)}">${t}</button>`;   // description on hover
   let h = `<button id="ctog" title="Show or hide the cases">Cases ▸</button>`;
   ["Expression: label wrong", "Expression: matches no strain", "Expression: unclear"].forEach((t, g) => { const L = P.filter(r => kind(r) === g); if (!L.length) return;
-    h += `<div class="lab">${t} (${L.length})</div><div class="cg">` + L.map(r => {
+    h += `<div class="lab">${t} (${L.length})</div>` + TIERS.map(([tn, gg]) => { const LL = L.filter(r => tier(sup(r), gg) === tn); return !LL.length ? "" : `<div class="tier">${tn} (${LL.length})${tn === "weak" ? "" : `, ${tn === "strong" ? gg[0] : gg[1]}+ genes`}</div><div class="cg">` + LL.map(r => {
       const sp = r.d === "UTHSC_SPL_RMA_1210" && C.probes.find(z => z.sym === "Ifi202b");   // spleen: also open the explorer at a gene
       go.push(() => { tabB("cis").click(); cisStrain(null); labPick(r.s, r.d, false); if (sp && C.samples.includes(r.s)) cisCase(r.s, sp.id); const n = document.getElementById("cnote");
         n.textContent = sp ? "" : `This case is in ${dsTis(r.d).toLowerCase()} (${r.d}); the spleen explorer below shows nothing of it. The plots above are the evidence.`; n.hidden = !!sp; });
       const tl = `${r.s} ${kind(r) === 0 ? "→ " + r.best : kind(r) === 1 ? "no match" : "unclear"}, ${dsTis(r.d).toLowerCase()}`;
-      return btn(r.s, tl, `${caseTitle(r)}. ${caseWhy(r)} Dataset: ${r.d}.`); }).join("") + "</div>"; });
+      return btn(r.s, tl, `${caseTitle(r)}. ${caseWhy(r)} Strength: ${sup(r)} genes net for ${kind(r) === 1 ? "a typical sample" : r.best} over the label. Dataset: ${r.d}.`); }).join("") + "</div>"; }).join(""); });
   // reads and DNA: text only, no expression to show
-  const I = (D.ids || []).map(x => [x, idCase(x)]).filter(z => z[1]);
+  const xs = x => x.own == null ? -1 : Math.round(x.n * (x.ba - x.own));   // net markers; none for strains without a GeneNetwork column
+  const I = (D.ids || []).map(x => [x, idCase(x)]).filter(z => z[1]).sort((a, b) => xs(b[0]) - xs(a[0]));
   for (const src of [...new Set(I.map(z => z[0].src))]) { const L = I.filter(z => z[0].src === src);
-    h += `<div class="lab">${src} (${L.length})</div><div class="cg">` + L.map(([x, [t, w]]) => `<div class="cid" title="${q(t + ". " + w)}">${t.replace(" is really ", " → ").replace(" is the old name of ", " = ").replace(" matches no strain", " no match")}</div>`).join("") + "</div>"; }
+    h += `<div class="lab">${src} (${L.length})</div>` + [...TIERS, ["label has no GeneNetwork column"]].map(([tn, gg]) => { const LL = L.filter(([x]) => xs(x) < 0 ? !gg : gg && tier(xs(x), [1000, 100]) === tn); return !LL.length ? "" : `<div class="tier">${tn} (${LL.length})${gg && tn !== "weak" ? `, ${tn === "strong" ? 1000 : 100}+ markers` : ""}</div><div class="cg">` + LL.map(([x, [t, w]]) => `<div class="cid" title="${q(t + ". " + w + (xs(x) >= 0 ? ` Strength: ${xs(x)} markers net for ${x.best} over the label.` : ""))}">${t.replace(" is really ", " → ").replace(" is the old name of ", " = ").replace(" matches no strain", " no match")}</div>`).join("") + "</div>"; }).join(""); }
   box.innerHTML = h;
   // every case also pins the strain in the Genotypes tab
   box.onclick = e => { const b = e.target.closest("button[data-c]"); if (!b) return; box.querySelectorAll("button").forEach(x => x.setAttribute("aria-pressed", x === b));
