@@ -355,10 +355,16 @@ function draw() {
   drawStrain();
 }
 // one strain, every method, same window as the map
-const cvs = document.getElementById("cvs"), cxs = cvs.getContext("2d"), SRH = 12, SLW = 150;
-const sArms = () => [D.arms.findIndex(a => a.label === "GeneNetwork")].concat(D.arms.map((_, a) => a).filter(a => D.arms[a].label !== "GeneNetwork"));
+const cvs = document.getElementById("cvs"), cxs = cvs.getContext("2d"), SRH = 12, SLW = LW;   // same left margin as the map
+// methods follow the Order menu: strain name = method name; GeneNetwork stays on top
+const sArms = () => { const g = D.arms.findIndex(a => a.label === "GeneNetwork"), k = document.getElementById("sort").value, o = D.arms.map((_, a) => a).filter(a => a !== g);
+  const key = { num: a => nm(D.arms[a].label), conc: a => D.arms[a].conc[pin] ?? 2, brk: a => D.arms[a].brk[pin] }[k];
+  if (key) o.sort((x, y) => { const p = key(x), q = key(y); return dir * (typeof p === "string" ? p.localeCompare(q) : p - q); });
+  return [g].concat(o); };
 { const o = document.getElementById("onestr"); o.innerHTML = '<option value="-1">none</option>' + D.strains.map((x, i) => `<option value="${i}">${x.name}</option>`).join("");
   o.onchange = () => { pin = +o.value; hi = order.indexOf(pin); draw(); }; }
+// cut a label to a width, with an ellipsis
+function fitText(c, t, w) { if (c.measureText(t).width <= w) return t; while (t.length > 1 && c.measureText(t + "…").width > w) t = t.slice(0, -1); return t + "…"; }
 function drawStrain() {
   const box = document.getElementById("wraps"), h = document.getElementById("svh");
   document.getElementById("onestr").value = pin; document.getElementById("onestr").classList.toggle("on", pin >= 0);
@@ -369,7 +375,7 @@ function drawStrain() {
   cxs.setTransform(dpr, 0, 0, dpr, 0, 0); cxs.clearRect(0, 0, W, H); cxs.font = '10px "IBM Plex Mono", monospace'; cxs.textBaseline = "middle";
   for (const c of D.chroms) { const a = Math.max(c[2], v0), b = Math.min(c[2] + c[1], v1); if (b > a && xs(b) - xs(a) > 14) { cxs.fillStyle = INK2; cxs.fillText(c[0].slice(3), (xs(a) + xs(b)) / 2 - 4, 7); } }
   L.forEach((a, r) => { const A = D.arms[a], sg = A.segs[pin], y = 14 + r * SRH;
-    cxs.fillStyle = a === arm ? INK : INK2; cxs.font = (a === arm ? "600 " : "") + '10px "IBM Plex Mono", monospace'; cxs.fillText(nm(A.label), 4, y + SRH / 2);
+    cxs.fillStyle = a === arm ? INK : INK2; cxs.font = (a === arm ? "600 " : "") + '10px "IBM Plex Mono", monospace'; cxs.fillText(fitText(cxs, nm(A.label), SLW - 8), 4, y + SRH / 2);
     const FADE = "#eef0f3", gx = gsel === null || gsel === "X" ? null : gsel === "U" ? "U" : +gsel;   // same legend filter as the map
     cxs.fillStyle = gx === "U" ? "#6b7280" : gsel === null ? UNK : FADE; cxs.fillRect(SLW, y, W - SLW - 8, SRH - 2);
     if (!sg.length) { cxs.fillStyle = INK2; cxs.fillText("not genotyped", SLW + 6, y + SRH / 2); return; }
@@ -383,6 +389,7 @@ cvs.addEventListener("click", e => { const b = cvs.getBoundingClientRect(), r = 
   if (e.clientX - b.left < SLW && r >= 0 && r < L.length) { arm = L[r]; sync(); } });
 cvs.addEventListener("mousemove", e => { const b = cvs.getBoundingClientRect(), mx = e.clientX - b.left, r = Math.floor((e.clientY - b.top - 14) / SRH), L = sArms();
   cvs.style.cursor = mx < SLW && r >= 0 && r < L.length ? "pointer" : "default";
+  if (pin >= 0 && r >= 0 && r < L.length && mx < SLW) { tip.textContent = `${nm(D.arms[L[r]].label)}: click to show it in the map`; tip.hidden = false; tip.style.left = Math.min(e.clientX + 14, innerWidth - 300) + "px"; tip.style.top = (e.clientY + 14) + "px"; return; }
   if (pin < 0 || r < 0 || r >= L.length || mx < SLW) { tip.hidden = true; return; }
   const W = b.width, g = v0 + (mx - SLW) / (W - SLW - 8) * (v1 - v0), A = D.arms[L[r]];
   tip.textContent = `${D.strains[pin].name}, ${nm(A.label)}\n${where(g)}: ${A.segs[pin].length ? callAt(A.segs[pin], g) : "not genotyped"}`; tip.hidden = false; tip.style.left = Math.min(e.clientX + 14, innerWidth - 300) + "px"; tip.style.top = (e.clientY + 14) + "px"; });
