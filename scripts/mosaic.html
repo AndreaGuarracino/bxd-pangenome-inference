@@ -28,6 +28,8 @@ select,input{font:inherit;font-size:13px;border:1px solid var(--line);border-rad
 #cases .cg{display:grid;grid-template-columns:1fr 1fr;gap:2px}
 #cases .cg > *{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
 #cases .tier{font-size:11px;color:var(--ink2);margin:2px 0 0 2px}
+#cases .cid[data-r]{cursor:pointer}
+#cases .cid[aria-pressed=true]{background:var(--ink);color:var(--bg)}
 #cases .cid{font-size:12px;line-height:1.25;padding:2px 6px;border:1px solid var(--line);border-radius:4px}
 body.hascases.casesopen{padding-right:456px}
 #wrap,#wraps{width:calc(100vw - 32px);margin-left:calc(50% - 50vw + 16px)}
@@ -127,6 +129,10 @@ tr.sel{background:#e3ebf5}
 <div id="lbox" hidden>
 <p class="sub">At a strong cis-eQTL, B and D strains express a gene at different levels, so a sample's expression reads its genotype gene by gene; a sample whose genotype read this way does not match its label is mislabelled.</p>
 <div class="bar"><div class="grp chr" id="lchrs"><span class="lab">Chromosome</span></div><button id="lzg">Zoom to the gene</button></div>
+<div id="rbox" hidden style="margin:4px 0 8px;padding:6px 8px;border:1px solid var(--line);border-radius:6px;background:var(--panel)">
+<div class="bar"><span class="note one" id="rbh" style="color:var(--ink);font-weight:600;margin:0;flex:1"></span><button id="rbx" title="Close this case">close</button></div>
+<p class="note" style="margin:2px 0">Row 1: the genotype read from this run's reads, one block per window; orange below a block: GeneNetwork of the label says the other parent there. Number: share of windows where the row agrees with row 1.</p>
+<div class="wrap"><canvas id="rcv"></canvas></div></div>
 <details id="lrule" style="margin:2px 0"><summary class="lab" style="cursor:pointer">Filters: how a gene votes and when a locus counts</summary><ol class="notes" id="lrul"></ol></details>
 <p class="note" id="lmhn" style="margin:2px 0"></p>
 <div class="wrap"><canvas id="mhc"></canvas></div>
@@ -547,7 +553,7 @@ function cisOutliers(C, S, s, k, diff) { const p = C.probes[k], g = p.g[s], o = 
 // core end
 let cisRedraw = () => {}, corrRedraw = () => {}, casesShow = () => {};
 // Sample labels: expression votes against GeneNetwork
-let labDraw = () => {}, labPick = null, labGene = () => {}, cisCase = null, cisStrain = null, selGene = null;   // selGene: gene picked in the spleen explorer
+let labDraw = () => {}, labPick = null, readPick = null, labGene = () => {}, cisCase = null, cisStrain = null, selGene = null;   // selGene: gene picked in the spleen explorer
 // dataset label: tissue, GeneNetwork name and id
 const dsTis = d => D.ds && D.ds[d] ? D.ds[d][1].replace(/ mRNA$/, "") : "?", dsLong = d => D.ds && D.ds[d] ? `${D.ds[d][1]}: ${D.ds[d][2]} (GeneNetwork ${d}, GN${D.ds[d][0]})` : d;
 if (D.lab && D.lab.pairs.length) {
@@ -716,6 +722,28 @@ if (D.lab && D.lab.pairs.length) {
     if (!L.some(r => r.s === s && r.d === q.d)) { L.push({ s, d: q.d, best: q.best, ba: q.ba, own: q.own, v: q.v, votes: q.V.map(v => [v[0], v[1], v[5], v[2], v[3], v[4]]) });
       if (!EX.includes(q.d)) { EX.push(q.d); $("lexp").insertAdjacentHTML("beforeend", `<option value="${q.d}">${dsTis(q.d)}: ${q.d} (fits its labels)</option>`); } }
     labPick(s, q.d, false); scrollTo(0, y); });
+  // a read or DNA case: its calls against GeneNetwork of the label and of the best strain
+  const rc = $("rcv"), rx = rc.getContext("2d"); let rcur = null;
+  function readDraw() {
+    const x = rcur; if (!x) return;
+    const gn = D.arms.find(a => a.label === "GeneNetwork"), si = s => D.strains.findIndex(z => z.name === s);
+    const at = (s, c, kb) => { const i = si(s); if (!gn || i < 0) return null; const g = offc[c] + kb, sg = gn.segs[i]; for (let j = 0; j < sg.length; j += 3) if (sg[j] <= g && g <= sg[j + 1]) return ["B", "D", "H"][sg[j + 2]]; return "U"; };
+    const W = Math.max(rc.parentElement.clientWidth, 360), LW = 280, RH = 24, T = 6, rows = [[`Reads of ${x.run}, "${x.label}"`, null], ["GeneNetwork " + x.label, x.label], ["GeneNetwork " + x.best, x.best]];
+    const H = T + rows.length * RH + 16, PW = W - LW - 8, dpr = devicePixelRatio || 1, gx = g => LW + g / GEN * PW;
+    rc.width = W * dpr; rc.height = H * dpr; rc.style.width = W + "px"; rc.style.height = H + "px"; rx.setTransform(dpr, 0, 0, dpr, 0, 0); rx.clearRect(0, 0, W, H);
+    rx.textBaseline = "middle"; rx.font = '11px "IBM Plex Sans", sans-serif';
+    D.chroms.forEach((c, i) => { const u = gx(c[2]), w = gx(c[2] + c[1]) - u; if (i % 2) { rx.fillStyle = "rgba(127,127,127,.08)"; rx.fillRect(u, T, w, rows.length * RH); } if (w > 14) { rx.fillStyle = INK2; rx.fillText(c[0].slice(3), u + w / 2 - 4, H - 7); } });
+    const V = x.calls.filter(v => v[0] in offc).map(v => { const m = (v[1] + v[2]) / 2; return [v, "BDH"[v[3]], at(x.label, v[0], m), at(x.best, v[0], m)]; });
+    rows.forEach(([nm, s], r) => { const y = T + r * RH, k = r + 1; rx.fillStyle = INK; rx.fillText(fitText(rx, nm, LW - 120), 4, y + 9);
+      const u = V.filter(z => (z[k] === "B" || z[k] === "D") && (z[1] === "B" || z[1] === "D")), ag = u.filter(z => z[k] === z[1]).length;
+      rx.save(); rx.font = '11px "IBM Plex Mono", monospace'; rx.textAlign = "right"; rx.fillText(r === 0 ? `${V.length} windows` : s && si(s) < 0 ? "no column" : `${u.length ? (ag / u.length).toFixed(4) : "-"}  ${ag}/${u.length}`, LW - 10, y + 9); rx.restore();
+      for (const z of V) { const v = z[0], a = gx(offc[v[0]] + v[1]), b = Math.max(gx(offc[v[0]] + v[2]), a + 1), g = z[k];
+        if (g == null || g === "U") continue; rx.fillStyle = COL[GI[g]]; rx.fillRect(a, y + 2, b - a, 14);
+        if (r > 0 && (g === "B" || g === "D") && (z[1] === "B" || z[1] === "D") && g !== z[1]) { rx.fillStyle = XC; rx.fillRect(a, y + 18, Math.max(b - a, 2), 4); } } });
+  }
+  readPick = x => { rcur = x; $("rbox").hidden = false; $("rbh").textContent = `${x.src}: ${x.run}${x.title && x.title !== x.run ? " (" + x.title + ")" : ""}, labelled ${x.label}; best GeneNetwork strain ${x.best} at ${x.ba.toFixed(4)}${x.own != null ? `, its label at ${x.own.toFixed(4)}` : ""}; ${x.n.toLocaleString("en")} markers`; $("rbh").title = $("rbh").textContent; readDraw(); };
+  $("rbx").onclick = () => { rcur = null; $("rbox").hidden = true; };
+  addEventListener("resize", () => { if (rcur && !$("cis").hidden) readDraw(); });
   const toG = px => z0 + (px - geo.LW) / geo.PW * (z1 - z0);
   cv.addEventListener("mousedown", e => { const mx = e.clientX - cv.getBoundingClientRect().left; if (geo && mx > geo.LW) drag = { a: mx, b: null }; });
   addEventListener("mouseup", e => { if (!drag) return; const d = drag; drag = null; if (d.b != null && Math.abs(d.b - d.a) > 4) { zoomTo(toG(Math.min(d.a, d.b)), toG(Math.max(d.a, d.b))); return; }
@@ -804,10 +832,11 @@ function casesInit() {
   const xs = x => x.own == null ? -1 : Math.round(x.n * (x.ba - x.own));   // net markers; none for strains without a GeneNetwork column
   const I = (D.ids || []).map(x => [x, idCase(x)]).filter(z => z[1]).sort((a, b) => xs(b[0]) - xs(a[0]));
   for (const src of [...new Set(I.map(z => z[0].src))]) { const L = I.filter(z => z[0].src === src);
-    h += `<div class="lab">${src} (${L.length})</div>` + [...TIERS, ["label has no GeneNetwork column"]].map(([tn, gg]) => { const LL = L.filter(([x]) => xs(x) < 0 ? !gg : gg && tier(xs(x), [1000, 100]) === tn); return !LL.length ? "" : `<div class="tier">${tn} (${LL.length})${gg && tn !== "weak" ? `, ${tn === "strong" ? 1000 : 100}+ markers` : ""}</div><div class="cg">` + LL.map(([x, [t, w]]) => `<div class="cid" title="${q(t + ". " + w + (xs(x) >= 0 ? ` Strength: ${xs(x)} markers net for ${x.best} over the label.` : ""))}">${t.replace(" is really ", " → ").replace(" is the old name of ", " = ").replace(" matches no strain", " no match")}</div>`).join("") + "</div>"; }).join(""); }
+    h += `<div class="lab">${src} (${L.length})</div>` + [...TIERS, ["label has no GeneNetwork column"]].map(([tn, gg]) => { const LL = L.filter(([x]) => xs(x) < 0 ? !gg : gg && tier(xs(x), [1000, 100]) === tn); return !LL.length ? "" : `<div class="tier">${tn} (${LL.length})${gg && tn !== "weak" ? `, ${tn === "strong" ? 1000 : 100}+ markers` : ""}</div><div class="cg">` + LL.map(([x, [t, w]]) => `<div class="cid"${x.calls.length ? ` data-r="${(D.ids || []).indexOf(x)}"` : ""} title="${q(t + ". " + w + (x.calls.length ? "" : " No calls for this run in the page.") + (xs(x) >= 0 ? ` Strength: ${xs(x)} markers net for ${x.best} over the label.` : ""))}">${t.replace(" is really ", " → ").replace(" is the old name of ", " = ").replace(" matches no strain", " no match")}</div>`).join("") + "</div>"; }).join(""); }
   box.innerHTML = h;
   // every case also pins the strain in the Genotypes tab
-  box.onclick = e => { const b = e.target.closest("button[data-c]"); if (!b) return; box.querySelectorAll("button").forEach(x => x.setAttribute("aria-pressed", x === b));
+  box.onclick = e => { const rr = e.target.closest(".cid[data-r]"); if (rr) { box.querySelectorAll("button,.cid").forEach(z => z.setAttribute("aria-pressed", z === rr)); readPick(D.ids[+rr.dataset.r]); document.getElementById("rbox").scrollIntoView({ block: "nearest" }); return; }
+    const b = e.target.closest("button[data-c]"); if (!b) return; box.querySelectorAll("button").forEach(x => x.setAttribute("aria-pressed", x === b));
     const s = b.dataset.s, i = D.strains.findIndex(z => z.name === s); pin = i; hi = order.indexOf(i); go[+b.dataset.c](); };
   const tog = document.getElementById("ctog"), setOpen = o => { box.classList.toggle("open", o); document.body.classList.toggle("casesopen", o); tog.textContent = o ? "Cases ▾ hide" : "Cases ▸"; tog.setAttribute("aria-pressed", o); };
   tog.onclick = e => { e.stopPropagation(); setOpen(!box.classList.contains("open")); }; setOpen(false);
