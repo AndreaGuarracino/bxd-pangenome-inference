@@ -29,9 +29,6 @@ select,input{font:inherit;font-size:13px;border:1px solid var(--line);border-rad
 #cases .cg1{grid-template-columns:1fr}
 #cases .cg > *{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
 #cases .tier{font-size:11px;color:var(--ink2);margin:2px 0 0 2px}
-#cases .cid[data-r]{cursor:pointer}
-#cases .cid[aria-pressed=true]{background:var(--ink);color:var(--bg)}
-#cases .cid{font-size:12px;line-height:1.25;padding:2px 6px;border:1px solid var(--line);border-radius:4px}
 body.hascases.casesopen{padding-right:456px}
 #wrap,#wraps{width:calc(100vw - 32px);margin-left:calc(50% - 50vw + 16px)}
 #wraps{margin-bottom:6px}   /* genotype map: full window width */
@@ -828,14 +825,14 @@ function casesInit() {
     go.push(() => { tabB("cis").click(); cisStrain(null); labPick(r.s, r.d, false); if (sp && C.samples.includes(r.s)) cisCase(r.s, sp.id); const n = document.getElementById("cnote");
       n.textContent = sp ? "" : `This case is in ${dsTis(r.d).toLowerCase()} (${r.d}); the spleen explorer below shows nothing of it. The plots above are the evidence.`; n.hidden = !!sp; });
     const what = `${kind(r) === 0 ? "→ " + r.best : kind(r) === 1 ? "no match" : "unclear"}, ${dsTis(r.d).toLowerCase()}`;
-    items.push({ s: r.s, grp: G3[kind(r)], tn: tier(sup(r), [50, 10]), st: sup(r), unit: "genes", short: `${r.s} ${what}`, mine: `expression ${what}`.replace("expression ", "expr. "), attr: `data-c="${go.length - 1}" data-s="${r.s}"`, tag: "button",
+    items.push({ s: r.s, grp: G3[kind(r)], tn: tier(sup(r), [50, 10]), st: sup(r), unit: "genes", short: `${r.s} ${what}`, mine: `${what.split(",")[0]} · GeneNetwork expression, ${dsTis(r.d).toLowerCase()}, ${r.d}`, attr: `data-c="${go.length - 1}" data-s="${r.s}"`, tag: "button",
       why: `${caseTitle(r)}. ${caseWhy(r)} Strength: ${sup(r)} genes net for ${kind(r) === 1 ? "a typical sample" : r.best} over the label. Dataset: ${r.d}.` }); }
   const xs = x => x.own == null ? -1 : Math.round(x.n * (x.ba - x.own));   // net markers; none for strains without a GeneNetwork column
   const I = (D.ids || []).map(x => [x, idCase(x)]).filter(z => z[1]);
   for (const [x, [t, w]] of I) { const sh = t.replace(" is really ", " → ").replace(" is the old name of ", " = ").replace(" matches no strain", " no match");
-    items.push({ s: x.label, grp: x.src, tn: xs(x) < 0 ? TR[3] : tier(xs(x), [1000, 100]), st: xs(x), unit: "markers", short: sh, mine: `${x.src.split(" ")[0]}: ${sh.slice(x.label.length + 1)}`,
+    items.push({ s: x.label, grp: x.src, tn: xs(x) < 0 ? TR[3] : tier(xs(x), [1000, 100]), st: xs(x), unit: "markers", short: sh, mine: `${sh.slice(x.label.length + 1)} · ${x.src}, ${x.project && !x.src.startsWith(x.project) ? x.project + " " : ""}${x.run}${x.title && x.title !== x.run ? " (" + x.title + ")" : ""}`,
       attr: x.calls.length ? `data-r="${(D.ids || []).indexOf(x)}"` : "", tag: "div", why: t + ". " + w + (x.calls.length ? "" : " No calls for this run in the page.") + (xs(x) >= 0 ? ` Strength: ${xs(x)} markers net for ${x.best} over the label.` : "") }); }
-  const one = (z, lab) => z.tag === "button" ? `<button ${z.attr} title="${q(z.why)}">${lab}</button>` : `<div class="cid" ${z.attr} title="${q(z.why)}">${lab}</div>`;
+  const one = (z, lab) => `<button ${z.tag === "button" ? "" : 'class="cid" '}${z.attr} title="${q(z.why)}">${lab}</button>`;   // one look for every case
   const ord = (a, b) => TR.indexOf(a.tn) - TR.indexOf(b.tn) || b.st - a.st;
   function render(mode) {
     let h = "";
