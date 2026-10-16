@@ -8,9 +8,9 @@ Independence: per dataset pair, over strain x locus where both vote and the tuni
 observed co-errors (both against DNA) divided by expected (n x error rate A x error rate B).
 Grids are comma lists; combinations run in parallel (THREADS processes).
 each:<prefix> instead of the exclude list adds every dataset with that prefix alone to the others (first cut only).
-Tiers (optional <weak_logps> <weak_seps>): loci from strong votes (logps, seps); weak votes (>= weak cut, below strong)
-within MERGE Mb of a locus can confirm it (count as agreeing datasets) but never veto; only strong votes veto. -> <out>.tier.tsv
-Usage: sweep.py <votes.tsv.gz> <tune=dir:src:method> <holdout=dir:src:method> <exclude,list|-|each:prefix> <merge_mb> <logps> <seps> <ks> <threads> <out_prefix> [<weak_logps> <weak_seps>]
+Roles (optional <confirm_logps> <confirm_seps> <veto_logps> <veto_seps>): anchor votes (logps, seps) form loci; within MERGE Mb,
+votes >= confirm cut count as agreeing datasets, opposite votes >= veto cut block. Share of candidate loci (any vote). -> <out>.roles.tsv
+Usage: sweep.py <votes.tsv.gz> <tune=dir:src:method> <holdout=dir:src:method> <exclude,list|-|each:prefix> <merge_mb> <logps> <seps> <ks> <threads> <out_prefix> [<confirm_logps> <confirm_seps> <veto_logps> <veto_seps>]
 """
 import bisect, csv, glob, gzip, itertools, multiprocessing as mp, os, sys
 from collections import defaultdict
@@ -18,7 +18,7 @@ import builtins as _b, gzip as _gz
 open = lambda p, m="r", **k: _gz.open(p, m if "b" in m else m.replace("r", "rt").replace("w", "wt"), **k) if str(p).endswith(".gz") else _b.open(p, m, **k)   # .gz read and written transparently
 VOTES, TUNE, HOLD, EXCL, MERGE, LPS, SEPS, KS, THREADS, OUT = sys.argv[1:11]
 LPS, SEPS, KS = [[float(x) for x in a.split(",")] for a in (LPS, SEPS, KS)]
-WLPS, WSEPS = ([float(x) for x in a.split(",")] for a in sys.argv[11:13]) if len(sys.argv) > 12 else (None, None)
+CF, VT = ([[float(x) for x in a.split(",")] for a in sys.argv[k:k + 2]] for k in (11, 13)) if len(sys.argv) > 14 else (None, None)
 EACH = EXCL[5:] if EXCL.startswith("each:") else None           # each:<prefix>: add each prefixed dataset alone to the rest
 EXCL, MERGE = (set() if EACH else set(EXCL.split(",")) - {"-"}), float(MERGE) * 1e6
 
@@ -112,54 +112,60 @@ if EACH:
     o.close()
     print(f"datasets added one at a time: {len(xs)}", file=sys.stderr)
     sys.exit(0)
-# tiers: weak votes confirm, only strong ones veto
-if WLPS:
+# roles: anchor (logps, seps) forms loci; confirm and veto cuts apply within MERGE Mb of a locus
+if CF:
     PC = defaultdict(list)
     for v in V:
         PC[(v[0], v[1])].append(v)
     PP = {k: [v[2] for v in L] for k, L in PC.items()}
-
-    def tier(cut):
-        lp, sep, wlp, wsep = cut
-        G, out = loci(lp, sep), []
-        for k in KS:
-            n = tn = te = hn = he = nw = 0
-            for q, c, g in G:
-                dB, dD = {v[3] for v in g if v[4] == "B"}, {v[3] for v in g if v[4] == "D"}
-                if dB and dD:
-                    continue
-                call, ds = ("B", dB) if dB else ("D", dD)
-                P, L = PP[(q, c)], PC[(q, c)]
-                i, j = bisect.bisect_left(P, g[0][2] - MERGE), bisect.bisect_right(P, g[-1][2] + MERGE)
-                w = {v[3] for v in L[i:j] if v[4] == call and v[5] >= wlp and v[6] >= wsep} - ds
-                if len(ds) + len(w) < k:
-                    continue
-                n, nw = n + 1, nw + (len(ds) < k)
-                mid = (g[0][2] + g[-1][2]) // 2
-                t, h = seg_at(T, q, c, mid), seg_at(H, q, c, mid)
-                if t in ("B", "D"):
-                    tn, te = tn + 1, te + (t != call)
-                if h in ("B", "D"):
-                    hn, he = hn + 1, he + (h != call)
-            out.append(f"{lp:g}\t{sep:g}\t{wlp:g}\t{wsep:g}\t{k:g}\t{n}\t{nw}\t{tn}\t{te}\t{te / max(tn, 1):.4f}\t{hn}\t{he}\t{he / max(hn, 1):.4f}\n")
+    def roles(cut):
+        lp, sep, cl0, cs0 = cut
+        RC = [(cl0, cs0, vl, vs) for vl in VT[0] for vs in VT[1]]
+        out, acc = [], defaultdict(lambda: [0] * 5)
+        for q, c, g in loci(lp, sep):
+            P, L = PP[(q, c)], PC[(q, c)]
+            W = L[bisect.bisect_left(P, g[0][2] - MERGE):bisect.bisect_right(P, g[-1][2] + MERGE)]
+            A = {v[4] for v in g}
+            mid = (g[0][2] + g[-1][2]) // 2
+            t, h = seg_at(T, q, c, mid), seg_at(H, q, c, mid)
+            for cl, cs, vl, vs in RC:
+                ok = {call: len({v[3] for v in W if v[4] == call and v[5] >= cl and v[6] >= cs}) for call in A
+                      if not any(v[4] != call and v[5] >= vl and v[6] >= vs for v in W)}
+                for k in KS:
+                    win = [x for x, nd in ok.items() if nd >= k]
+                    if len(win) == 1:   # both parents passing: ambiguous, not called
+                        call = win[0]
+                        a = acc[(cl, cs, vl, vs, k)]
+                        a[0] += 1
+                        if t in ("B", "D"):
+                            a[1] += 1; a[2] += t != call
+                        if h in ("B", "D"):
+                            a[3] += 1; a[4] += h != call
+        for (cl, cs, vl, vs, k), a in sorted(acc.items()):
+            out.append(f"{lp:g}\t{sep:g}\t{cl:g}\t{cs:g}\t{vl:g}\t{vs:g}\t{k:g}\t{a[0]}\t{a[0] / TOTAL:.4f}\t{a[1]}\t{a[2]}\t{a[2] / max(a[1], 1):.4f}\t{a[3]}\t{a[4]}\t{a[4] / max(a[3], 1):.4f}\n")
         return out
 
-    cuts = [(lp, sep, wlp, wsep) for lp in LPS for sep in SEPS for wlp in WLPS for wsep in WSEPS if wlp <= lp and wsep <= sep]
+    TOTAL = len(loci(min(v[5] for v in V), min(v[6] for v in V)))   # candidates: every locus with any vote
+    print(f"candidate loci (any vote, -logP >= {min(v[5] for v in V):.2f}, >= {min(v[6] for v in V):.2f} sd): {TOTAL}", file=sys.stderr)
+    cuts = [(lp, sep, cl, cs) for lp in LPS for sep in SEPS for cl in CF[0] for cs in CF[1] if cl <= lp and cs <= sep]
+    print(f"tasks (anchor x confirm) {len(cuts)}, veto cuts each {len(VT[0]) * len(VT[1])}", file=sys.stderr)
     with mp.get_context("fork").Pool(int(THREADS)) as pool:
-        res = pool.map(tier, cuts, chunksize=1)
-    # known answer: weak cut = strong cut is the plain rule
+        res = pool.map(roles, cuts, chunksize=1)
+    # known answer: anchor = confirm = veto is the plain rule
     ref = {tuple(r.split("\t")[:3]): r.split("\t")[3] for r in rows((LPS[0], SEPS[0]))}
-    eq = [r for rr in res for r in rr if r.split("\t")[0] == f"{LPS[0]:g}" and r.split("\t")[1] == f"{SEPS[0]:g}" and r.split("\t")[2] == f"{LPS[0]:g}" and r.split("\t")[3] == f"{SEPS[0]:g}"]
-    for r in eq:
-        f = r.split("\t")
-        if ref[(f[0], f[1], f[4])] != f[5]:
-            sys.exit(f"FATAL: tier with weak = strong gives {f[5]} loci, plain rule {ref[(f[0], f[1], f[4])]} ({f[0]}, {f[1]}, k {f[4]})")
-    print(f"known answer: weak = strong equals the plain rule in {len(eq)} rows", file=sys.stderr)
-    with open(f"{OUT}.tier.tsv", "w") as o:
-        o.write("min_logp\tmin_sep_sd\tweak_logp\tweak_sep_sd\tmin_datasets\tconfident\tweak_confirmed\ttune_compared\ttune_against\ttune_rate\thold_compared\thold_against\thold_rate\n")
+    eq = [r.split("\t") for rr in res for r in rr]
+    eq = [f for f in eq if f[0] == f[2] == f[4] == f"{LPS[0]:g}" and f[1] == f[3] == f[5] == f"{SEPS[0]:g}"]
+    if not eq:
+        sys.exit("FATAL: no row with anchor = confirm = veto, add the first anchor cut to the confirm and veto grids")
+    for f in eq:
+        if ref[(f[0], f[1], f[6])] != f[7]:
+            sys.exit(f"FATAL: roles rule gives {f[7]} loci, plain rule {ref[(f[0], f[1], f[6])]} ({f[0]}, {f[1]} sd, k {f[6]})")
+    print(f"known answer: anchor = confirm = veto equals the plain rule in {len(eq)} rows", file=sys.stderr)
+    with open(f"{OUT}.roles.tsv", "w") as o:
+        o.write("anchor_logp\tanchor_sd\tconfirm_logp\tconfirm_sd\tveto_logp\tveto_sd\tmin_datasets\tconfident\tof_candidates\ttune_compared\ttune_against\ttune_rate\thold_compared\thold_against\thold_rate\n")
         for r in res:
             o.writelines(r)
-    print(f"tier combinations {len(cuts) * len(KS)}", file=sys.stderr)
+    print(f"role combinations {sum(map(len, res))}", file=sys.stderr)
     sys.exit(0)
 cuts = [(lp, sep) for lp in LPS for sep in SEPS]
 with mp.get_context("fork").Pool(int(THREADS)) as pool:

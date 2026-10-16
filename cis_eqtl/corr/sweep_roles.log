@@ -1,0 +1,28 @@
+votes near peak 2719311, datasets 76, excluded ['GN1051']
+candidate loci (any vote, -logP >= 7.00, >= 1.00 sd): 60909
+tasks (anchor x confirm) 360, veto cuts each 32
+known answer: anchor = confirm = veto equals the plain rule in 3 rows
+role combinations 34560
+	Command being timed: "python3 scripts/sweep.py corr/multi_sweep.votes.tsv.gz tune=../seg_gatk:gatk:gatk_w100k hold=../seg_bcbxd:rna:rna_w1000k GN1051 1 15,10,12,17,20,25 3,2,4 2,3,4 16 corr/sweep_roles 7,8,10,12,15,20,25 1,1.5,2,3,4 7,10,12,15,20,25,30,40 1,2,3,4"
+	User time (seconds): 7658.62
+	System time (seconds): 44.33
+	Percent of CPU this job got: 1390%
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 9:14.07
+	Average shared text size (kbytes): 0
+	Average unshared data size (kbytes): 0
+	Average stack size (kbytes): 0
+	Average total size (kbytes): 0
+	Maximum resident set size (kbytes): 1160020
+	Average resident set size (kbytes): 0
+	Major (requiring I/O) page faults: 0
+	Minor (reclaiming a frame) page faults: 4187796
+	Voluntary context switches: 1116
+	Involuntary context switches: 1479842
+	Swaps: 0
+	File system inputs: 8
+	File system outputs: 4080
+	Socket messages sent: 0
+	Socket messages received: 0
+	Signals delivered: 0
+	Page size (bytes): 4096
+	Exit status: 0
