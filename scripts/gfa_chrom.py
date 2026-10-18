@@ -8,7 +8,7 @@ import gzip, re, sys
 from collections import Counter
 
 GFA, REF, CHR, OUT = sys.argv[1:5]
-nodes = lambda w: re.findall(r"[<>]([^<>]+)", w)
+nodes = lambda w: re.findall(r"[<>]([^<>]+)", w.rstrip("\n"))   # last node without the newline
 ref = None
 with gzip.open(GFA, "rt") as f:                      # pass 1: the reference walk
     for l in f:
