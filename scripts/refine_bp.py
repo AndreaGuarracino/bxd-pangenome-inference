@@ -17,6 +17,17 @@ K = 29
 MINSITE = 3   # sites required on each side of a change
 
 
+PEN = 2 * math.log(1000)   # log-penalty per change in the multi-change Viterbi
+
+
+def viterbi(E, ll, first, last):   # exact best B/D path over sites; first/last state fixed when given
+    V = {s: (0.0 if first in (None, s) else -1e300, []) for s in "BD"}
+    for i, (p, t, z) in enumerate(E):
+        V = {s: max(((V[r][0] - (PEN if r != s else 0) + ll(s, t, z), V[r][1] + ([i] if r != s and i else [])) for r in "BD"), key=lambda x: x[0]) for s in "BD"}
+    end = max((s for s in "BD" if last in (None, s)), key=lambda s: V[s][0])
+    return [(E[i - 1][0] + E[i][0]) // 2 for i in V[end][1]]
+
+
 def sites(E):   # overlapping k-mers of one type share sequence: one site, present by majority
     out = []
     for t in "BD":
@@ -109,7 +120,12 @@ def score(WIN, MFA, DFA, DMAP, DB, DD, PD, SITES, OUT):
                 ev[(c, int(wa))].append((int(ts + f * (te - ts)) if st == "+" else int(te - f * (te - ts)), "D", k))
     W = [l.rstrip("\n").split("\t") for l in open(WIN)][1:]
     strains = sorted({w[1] for w in W})
-    pres = {q: set(l.split()[0] for l in open(f"{PD}/{q}.txt")) for q in strains}
+    W.sort(key=lambda w: w[1])                   # one strain's present k-mers in memory at a time
+    cache = {}
+    def pres_of(q):
+        if q not in cache:
+            cache.clear(); cache[q] = set(l.split()[0] for l in open(f"{PD}/{q}.txt"))
+        return cache[q]
     # GATK genotypes of these strains at window SNPs
     need = collections.defaultdict(list)
     for w in W:
@@ -143,7 +159,8 @@ def score(WIN, MFA, DFA, DMAP, DB, DD, PD, SITES, OUT):
     cnt = collections.Counter()
     for w in W:
         if w[5] == w[6]:
-            for p, t, z in sites({(p, t, k in pres[w[1]]) for p, t, k in ev[(w[2], int(w[3]))]}):
+            P = pres_of(w[1])
+            for p, t, z in sites({(p, t, k in P) for p, t, k in ev[(w[2], int(w[3]))]}):
                 cnt[(w[5], t, z)] += 1
     rate = {(s, t): (cnt[(s, t, True)] + 1) / (cnt[(s, t, True)] + cnt[(s, t, False)] + 2) for s in "BD" for t in "BD"}
     print("presence rate (state, k-mer type): " + ", ".join(f"{s}{t} {rate[(s, t)]:.4f}" for s, t in sorted(rate)), file=sys.stderr)
@@ -151,7 +168,8 @@ def score(WIN, MFA, DFA, DMAP, DB, DD, PD, SITES, OUT):
     out = []
     for w in W:
         q, c, a, b, s1, s2, ga, gb = w[1], w[2], int(w[3]), int(w[4]), w[5], w[6], int(w[7]), int(w[8])
-        E = sites({(p, t, k in pres[q]) for p, t, k in ev[(c, a)] if a <= p <= b})   # set: windows sharing a start add twice
+        P = pres_of(q)
+        E = sites({(p, t, k in P) for p, t, k in ev[(c, a)] if a <= p <= b})   # set: windows sharing a start add twice
         ctrl = s1 == s2
         # exact single change: before -> state x, after -> state y
         best = (None, None, None, -1e300, 0.0)
@@ -181,9 +199,10 @@ def score(WIN, MFA, DFA, DMAP, DB, DD, PD, SITES, OUT):
             j = bt[1]
             if sum(g == s1 for _, g in T[:j]) >= 0.9 * j and sum(g == s2 for _, g in T[j:]) >= 0.9 * (len(T) - j):
                 tl, th = T[j - 1][0], T[j][0]
-        out.append([w[0], q, c, a, b, s1, s2, ga, gb, len(E), sum(z for _, _, z in E), lo, hi, round(best[3] - none, 2) if i else 0.0, len(T), tl, th])
+        ch = viterbi(E, ll, None if ctrl else s1, None if ctrl else s2) if E else []
+        out.append([w[0], q, c, a, b, s1, s2, ga, gb, len(E), sum(z for _, _, z in E), lo, hi, round(best[3] - none, 2) if i else 0.0, len(T), tl, th, len(ch), ",".join(map(str, ch))])
     with open(OUT, "w") as o:
-        o.write("id\tstrain\tchr\tstart\tend\tleft\tright\tgap_start\tgap_end\tsites\tpresent\trefined_lo\trefined_hi\tdelta_ll\tgatk_calls\ttruth_lo\ttruth_hi\n")
+        o.write("id\tstrain\tchr\tstart\tend\tleft\tright\tgap_start\tgap_end\tsites\tpresent\trefined_lo\trefined_hi\tdelta_ll\tgatk_calls\ttruth_lo\ttruth_hi\tviterbi_changes\tviterbi_at\n")
         o.writelines("\t".join("" if v is None else str(v) for v in r) + "\n" for r in out)
     # report
     dist = lambda x, lo, hi: 0 if lo <= x <= hi else min(abs(x - lo), abs(x - hi))
@@ -198,6 +217,10 @@ def score(WIN, MFA, DFA, DMAP, DB, DD, PD, SITES, OUT):
         print(f"switch windows with GATK truth {len(S)} of {sum(r[5] != r[6] for r in out)}; distance to the GATK interval, median bp: "
               f"gap midpoint {med(now)}, refined {med(new)}; within 1 kb: gap midpoint {sum(d <= 1000 for d in now)}, refined {sum(d <= 1000 for d in new)}; "
               f"interval width median bp: gap {med(sorted(r[8] - r[7] for r in S))}, refined {med(sorted(r[12] - r[11] for r in S))}, GATK {med(sorted(r[16] - r[15] for r in S))}", file=sys.stderr)
+    print(f"multi-change Viterbi (penalty {PEN:.1f}): control windows with a change {sum(r[17] > 0 for r in C)} of {len(C)}; switch windows by changes " + str(sorted(collections.Counter(r[17] for r in out if r[5] != r[6]).items())), file=sys.stderr)
+    if S:
+        vd = sorted(min(dist(x, r[15], r[16]) for x in map(int, r[18].split(","))) for r in S if r[18])
+        print(f"  nearest Viterbi change to the GATK interval: n {len(vd)}, inside {sum(d == 0 for d in vd)}, <= 1 kb {sum(d <= 1000 for d in vd)}, <= 10 kb {sum(d <= 10000 for d in vd)}, q75 {vd[3 * len(vd) // 4]}", file=sys.stderr)
     if fp > 0.05 * max(1, len(C)):
         sys.exit(f"FATAL: {fp} of {len(C)} control windows call a change")
 
