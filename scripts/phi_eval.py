@@ -20,12 +20,12 @@ def read(p, m=None):   # m: keep one method only
     return [(c, int(a), int(b), v) for x, c, a, b, v in L if m in (None, x)]
 
 
-def merge(S):   # adjacent equal calls joined; checks order
+def merge(S):   # contiguous equal calls joined; checks order
     out = []
     for c, a, b, v in S:
         if a > b or (out and out[-1][0] == c and a <= out[-1][2]):
             sys.exit(f"FATAL: segment {c}:{a}-{b} reversed or overlapping {out[-1] if out else ''}")
-        if out and out[-1][0] == c and out[-1][3] == v:
+        if out and out[-1][0] == c and out[-1][3] == v and a == out[-1][2] + 1:   # contiguous only
             out[-1] = (c, out[-1][1], b, v)
         else:
             out.append((c, a, b, v))
