@@ -15,6 +15,9 @@ module load gurobi/11.0.3 >/dev/null 2>&1
 mkdir -p $out && cd $out
 # graph: the component of the mm10 chromosome, haplotypes as W lines
 [ -s $g.gfa ] || python3 $out/../scripts/gfa_chrom.py /lustre/isaac24/proj/UTHSC0007/guarracino/t2t-mouse/mc/out/mm10-B-D.gfa.gz mm10 $c $g.gfa ${drop:+drop=$drop}
+# PHI needs forward walks: orient nodes on mm10, cut inverted pieces
+[ -s $g.fwd.gfa ] || python3 $out/../scripts/gfa_forward.py $g.gfa mm10 $g.fwd.gfa
+g=$g.fwd
 awk '{n[$1]++} END{for(k in n) print k, n[k]}' $g.gfa | sort
 grep "^W" $g.gfa | cut -f2 | sort | uniq -c
 $VG stats -A $g.gfa || echo "WARNING: vg stats -A failed"
