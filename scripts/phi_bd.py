@@ -84,5 +84,6 @@ with open(OUT, "w") as o:
     o.writelines(f"phi\t{CHR}\t{a}\t{b}\t{c}\n" for a, b, c in seg)
 sw = sum(1 for x, y in zip(seg, seg[1:]) if x[2] != y[2])
 print(f"windows {NW}: " + ", ".join(f"{k} {v}" for k, v in sorted(n.items())) + f"; segments {len(seg)}, B/D changes {sw}, mm10/mhaESC changes inside B {bb}", file=sys.stderr)
-if n["B"] + n["D"] < 0.5 * NW:
-    sys.exit(f"FATAL: only {n['B'] + n['D']} of {NW} windows called")
+al = NW - n["U unaligned"]   # U windows where B and D have the same sequence are expected; unaligned ones are not
+if n["B"] + n["D"] < 0.1 * al or n["U unaligned"] > 0.5 * NW:
+    sys.exit(f"FATAL: {n['B'] + n['D']} of {al} aligned windows called, {n['U unaligned']} of {NW} unaligned")
