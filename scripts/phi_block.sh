@@ -3,7 +3,7 @@
 # Usage: sbatch --array=1-N phi_block.sh <blocks.tsv: chrom start end> <strain> <fraction>
 set -euo pipefail
 out=/lustre/isaac24/proj/UTHSC0007/guarracino/t2t-mouse/vg-haplotypes/phi
-PHI=/lustre/isaac24/proj/UTHSC0007/guarracino/tools/PHI/PHI
+PHI=${PHI:-/lustre/isaac24/proj/UTHSC0007/guarracino/tools/PHI/PHI}   # PHI-gaps: missing path edges counted, not fatal
 MM=/lustre/isaac24/proj/UTHSC0007/guarracino/condatools/minimap2/2.30/bin/minimap2
 read -r c a b < <(sed -n "${SLURM_ARRAY_TASK_ID}p" $1) || { echo "FATAL: no line $SLURM_ARRAY_TASK_ID"; exit 1; }
 q=$2; frac=$3; T=$SLURM_CPUS_PER_TASK; g=blocks/$c.$a.$b

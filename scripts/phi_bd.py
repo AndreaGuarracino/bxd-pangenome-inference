@@ -69,16 +69,18 @@ for k in range(NW):
     if win_of[k]:
         s = win_of[k].split("#")[0]
         bb += prevB is not None and s != prevB; prevB = s
-# segments on mm10: consecutive windows with one call and an mm10 position
+# segments on mm10: windows sorted by mm10 position
+P = [(ref[k], lab[k]) for k in range(NW) if ref.get(k) is not None and lab[k] != "U"]
+back = sum(1 for x, y in zip(P, P[1:]) if y[0] <= x[0])
 seg = []
-for k in range(NW):
-    p = ref.get(k)
-    if p is None or lab[k] == "U":
-        continue
-    if seg and seg[-1][2] == lab[k] and p > seg[-1][1]:
+for p, v in sorted(P):
+    if seg and seg[-1][2] == v:
         seg[-1][1] = p
     else:
-        seg.append([p, p, lab[k]])
+        seg.append([p, p, v])
+print(f"windows placed on mm10 {len(P)}, placed before the window preceding them {back}", file=sys.stderr)
+if any(b[0] <= a[1] for a, b in zip(seg, seg[1:])):
+    sys.exit("FATAL: overlapping segments")
 with open(OUT, "w") as o:
     o.write("method\tchr\tstart\tend\tcall\n")
     o.writelines(f"phi\t{CHR}\t{a}\t{b}\t{c}\n" for a, b, c in seg)
