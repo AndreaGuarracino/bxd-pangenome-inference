@@ -10,12 +10,14 @@ import collections, os, re, subprocess, sys
 
 GFA, PHI, CHR, WIN, MM2, T, OUT = sys.argv[1], sys.argv[2], sys.argv[3], int(sys.argv[4]), sys.argv[5], sys.argv[6], sys.argv[7]
 PAR = {"mm10": "B", "mhaESC": "B", "DBA2J": "D"}
-S, W = {}, []
+S, W, OFF = {}, [], 0
 for l in open(GFA):
     if l[0] == "S":
         _, i, s = l.split("\t")[:3]; S[i] = s.strip()
     elif l[0] == "W":
         x = l.rstrip("\n").split("\t"); W.append((x[1], f"{x[1]}#{x[3]}#{x[4]}", x[6]))
+        if x[1] == "mm10":
+            OFF = int(x[4])                              # mm10 walk start: block coordinates to chromosome ones
 rc = lambda s: s.translate(str.maketrans("ACGTNacgtn", "TGCANtgcan"))[::-1]
 tmp = OUT + ".tmp"; os.makedirs(tmp, exist_ok=True)
 fas = []
@@ -43,7 +45,7 @@ for samp, name, p in fas:
                 for i in range(int(v)):
                     A[(qp + i) // WIN][0] += 1
                     if samp == "mm10" and (qp + i) % WIN == WIN // 2:
-                        ref[(qp + i) // WIN] = tp + i if strand == "+" else None
+                        ref[(qp + i) // WIN] = OFF + tp + i if strand == "+" else None
                 qp += int(v); tp += int(v)
             elif op == "*":
                 A[qp // WIN][0] += 1; A[qp // WIN][1] += 1; qp += 1; tp += 1
