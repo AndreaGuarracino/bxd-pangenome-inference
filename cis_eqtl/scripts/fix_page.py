@@ -39,8 +39,8 @@ def ids(src, idf, runf, owner):
         if r["verdict"] == "NOT_IN_GN" and lab.startswith("BXD") and ba < 0.97:
             continue                                  # new lines without a GeneNetwork column
         if own is not None:
-            st = round(n * (ba - own))
             find = f"is {r['best']}" if r["verdict"] == "SWAP" and ba >= 0.95 else "matches no strain" if r["verdict"] == "SWAP" else f"unclear, nearest {r['best']}"
+            st = round(n * ((med - own) if find == "matches no strain" else (ba - own)))   # no match: shortfall below a typical sample
         elif ba >= 0.97:
             st = None if ba - sa < 0.002 else round(n * (ba - sa))
             find = (f"old name of {r['best']}, not an error" if lab.startswith("BXD") else f"is {r['best']}" + (f" or {r['second']}" if st is None else ""))
