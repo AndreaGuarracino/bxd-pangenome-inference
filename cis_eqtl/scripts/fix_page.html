@@ -78,12 +78,12 @@ const R = D.expr.map(r => ({ src: `${r.tissue}: ${r.dataset} (${r.gn})`, owner: 
   type: r.finding.startsWith("old name") ? "E" : r.tier === "weak" || r.tier === "not measured" ? "D" : r.finding.startsWith("is ") ? "A" : "B" })));
 const sc = r => r.strength == null ? -1 : r.strength / (r.unit === "cis-eQTL" ? T.genes[0] : T.markers[0]);
 R.sort((a, b) => sc(b) - sc(a));
-// evidence as counts: fits to each label, or to a typical sample
+// evidence as counts: agreement with each label, or a typical sample
 const cnt = (x, r) => n(Math.round(x * r.n));
-const ev = r => r.type === "A" || r.type === "D" ? (r.found == null ? `${n(r.n)} ${r.unit}` : `${cnt(r.found, r)} of ${n(r.n)} ${r.unit} fit ${esc(r.best)}` + (r.own == null ? "" : `; ${cnt(r.own, r)} fit ${esc(r.col)}`))
-  : r.type === "B" ? `${cnt(r.own ?? r.found, r)} of ${n(r.n)} ${r.unit} fit ${r.own == null ? "the nearest strain, " + esc(r.best) : esc(r.col)}; a typical sample fits ${n(Math.round((r.own ?? r.found) * r.n) + r.strength)}`
+const ev = r => r.type === "A" || r.type === "D" ? (r.found == null ? `${n(r.n)} ${r.unit}` : `${cnt(r.found, r)} of ${n(r.n)} ${r.unit} agree with ${esc(r.best)}` + (r.own == null ? "" : `; ${cnt(r.own, r)} agree with ${esc(r.col)}`))
+  : r.type === "B" ? `${cnt(r.own ?? r.found, r)} of ${n(r.n)} ${r.unit} agree with ${r.own == null ? "the nearest strain, " + esc(r.best) : esc(r.col)}; a typical sample agrees at ${n(Math.round((r.own ?? r.found) * r.n) + r.strength)}`
   : `${n(r.n)} ${r.unit}`;
-const head = `<thead><tr><th>Sample</th><th>Current label</th><th>Real label</th><th>Source</th><th>Evidence</th><th class="n">Fit to current label</th><th class="n">Fit to real label</th></tr></thead>`;
+const head = `<thead><tr><th>Sample</th><th>Current label</th><th>Real label</th><th>Source</th><th>Evidence</th><th class="n" title="Agreement with current label">Agree<br>current</th><th class="n" title="Agreement with real label">Agree<br>real</th></tr></thead>`;
 const tab = L => head + "<tbody>" + L.map(r => `<tr><td>${esc(r.sample)}</td><td>${esc(r.label)}</td><td>${esc(r.finding.replace(/^is /, ""))}</td><td>${esc(r.src)}</td><td>${ev(r)}</td><td class="n">${f4(r.own)}</td><td class="n">${f4(r.found)}</td></tr>`).join("") + "</tbody>";
 const by = t => R.filter(r => r.type === t);
 const TITLE = { A: "Wrong label: the sample is another BXD strain", B: "No match: the sample is no known BXD strain", D: "To verify: weak or unclear", E: "Not errors: old strain names" };
