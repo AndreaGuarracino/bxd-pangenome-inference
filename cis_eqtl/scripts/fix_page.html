@@ -90,7 +90,7 @@ for (const t of "ABDE") { const L = by(t); $("h-" + t).textContent = `${TITLE[t]
 
 // genotype file
 const b = D.b194;
-$("c194").innerHTML = `<b>1. The BXD194 column is a copy of the BXD87 column:</b> identical at ${f4(b.agree)} of the ${n(b.over)} markers where both call B or D. BXD194 DNA (our 10x reads) agrees with it at ${f4(b.own)}. Fix: rewrite the whole column from BXD194 DNA, which calls ${n(b.dna)} markers. Changes at single markers do not apply to this strain.`;
+$("c194").innerHTML = `<b>1. The BXD194 column is a copy of the BXD87 column:</b> identical at ${f4(b.agree)} of the ${n(b.over)} markers where both call B or D. BXD194 DNA (our 10x reads) agrees with it at ${f4(b.own)}. Fix: remove the BXD194 column.`;
 const cx = (q, c) => { const x = b.cross.find(r => r.dna === q && r.col === c); return `${n(x.agree)} of ${n(x.n)} (${f4(x.agree / x.n)})`; };
 $("t-194").innerHTML = `<thead><tr><th>Markers agreeing</th><th class="n">GeneNetwork column BXD194</th><th class="n">GeneNetwork column BXD87</th></tr></thead><tbody>` +
   ["BXD194", "BXD87"].map(q => `<tr><td>${q} DNA (our 10x reads)</td><td class="n">${cx(q, "BXD194")}</td><td class="n">${cx(q, "BXD87")}</td></tr>`).join("") + "</tbody>";
@@ -105,7 +105,7 @@ $("foot").textContent = "cis-eQTL (expression rows): genes with a strong cis-eQT
 const csv = (cols, rows) => [cols.join(",")].concat(rows.map(r => cols.map(c => { const v = r[c] ?? ""; return /[",\n]/.test(String(v)) ? `"${String(v).replace(/"/g, '""')}"` : v; }).join(","))).join("\n") + "\n";
 const files = {
   "dl-all": ["bxd-sample-labels.csv", () => csv(["type", "tier", "strength", "unit", "sample", "label", "finding", "src", "owner", "own", "found"], R.map(r => ({ ...r, type: TITLE[r.type] })))],
-  "dl-geno": ["genenetwork-genotype-changes.tsv", () => ["strain\tchr\tmarker\tmb\tfrom\tto\treason"].concat(D.log.map(r => [r.strain, r.chr, r.marker, r.mb, r.from, r.to, r.reason].join("\t"))).join("\n") + "\n"] };
+  "dl-geno": ["genenetwork-genotype-changes.tsv", () => ["strain\tchr\tmarker\tmb\tfrom\tto\treason"].concat(D.log.filter(r => r.strain !== "BXD194").map(r => [r.strain, r.chr, r.marker, r.mb, r.from, r.to, r.reason].join("\t"))).join("\n") + "\n"] };
 (async () => {
   let dl = null; try { dl = await window.claude?.use?.("downloads"); } catch (e) { console.warn("downloads unavailable", e); }
   for (const [id, [name, make]] of Object.entries(files)) {
