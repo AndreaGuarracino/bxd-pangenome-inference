@@ -72,16 +72,16 @@ const n = x => x == null ? "" : Number(x).toLocaleString("en"), f4 = x => x == n
 const T = D.tiers;
 
 // one row list: type, then strength scaled to the strong threshold
-const R = D.expr.map(r => ({ src: `${r.tissue}: ${r.dataset} (${r.gn})`, owner: "GeneNetwork", sample: r.sample, label: r.sample, finding: r.finding, tier: r.tier, strength: r.strength, unit: "genes", n: r.genes, best: r.best, own: r.own, found: r.kind === "no match" ? null : r.best_agree,
+const R = D.expr.map(r => ({ src: `${r.tissue}: ${r.dataset} (${r.gn})`, owner: "GeneNetwork", sample: r.sample, label: r.sample, col: r.sample, finding: r.finding, tier: r.tier, strength: r.strength, unit: "genes", n: r.genes, best: r.best, own: r.own, found: r.kind === "no match" ? null : r.best_agree,
   type: r.tier === "weak" ? "D" : r.kind === "label wrong" ? "A" : "B" }))
-  .concat(D.seq.map(r => ({ src: r.source + (r.project && !r.source.startsWith("BC-BXD") && !r.source.startsWith("Our") ? " " + r.project : "") + (r.specimen && !r.source.startsWith("Our") ? ", " + r.specimen : ""), owner: r.owner, sample: r.source.startsWith("Our") && r.specimen && r.specimen !== r.run ? r.specimen.split(",")[0] : r.run, label: r.label, finding: r.finding, tier: r.tier, strength: r.strength, unit: "markers", n: r.markers, best: r.best, own: r.own, found: r.best_agree,
+  .concat(D.seq.map(r => ({ src: r.source + (r.project && !r.source.startsWith("BC-BXD") && !r.source.startsWith("Our") ? " " + r.project : "") , owner: r.owner, sample: r.source.startsWith("Our") && r.specimen && r.specimen !== r.run ? r.specimen.split(",")[0] : r.run, label: r.specimen && !r.source.startsWith("Our") ? r.specimen : r.label, col: r.label, finding: r.finding, tier: r.tier, strength: r.strength, unit: "markers", n: r.markers, best: r.best, own: r.own, found: r.best_agree,
   type: r.finding.startsWith("old name") ? "E" : r.tier === "weak" || r.tier === "not measured" ? "D" : r.finding.startsWith("is ") ? "A" : "B" })));
 const sc = r => r.strength == null ? -1 : r.strength / (r.unit === "genes" ? T.genes[0] : T.markers[0]);
 R.sort((a, b) => sc(b) - sc(a));
 // evidence as counts: fits to each label, or to a typical sample
 const cnt = (x, r) => n(Math.round(x * r.n));
-const ev = r => r.type === "A" || r.type === "D" ? (r.found == null ? `${n(r.n)} ${r.unit}` : `${cnt(r.found, r)} of ${n(r.n)} ${r.unit} fit ${esc(r.best)}` + (r.own == null ? "" : `; ${cnt(r.own, r)} fit ${esc(r.label)}`))
-  : r.type === "B" ? `${cnt(r.own ?? r.found, r)} of ${n(r.n)} ${r.unit} fit ${r.own == null ? "the nearest strain, " + esc(r.best) : esc(r.label)}; a typical sample fits ${n(Math.round((r.own ?? r.found) * r.n) + r.strength)}`
+const ev = r => r.type === "A" || r.type === "D" ? (r.found == null ? `${n(r.n)} ${r.unit}` : `${cnt(r.found, r)} of ${n(r.n)} ${r.unit} fit ${esc(r.best)}` + (r.own == null ? "" : `; ${cnt(r.own, r)} fit ${esc(r.col)}`))
+  : r.type === "B" ? `${cnt(r.own ?? r.found, r)} of ${n(r.n)} ${r.unit} fit ${r.own == null ? "the nearest strain, " + esc(r.best) : esc(r.col)}; a typical sample fits ${n(Math.round((r.own ?? r.found) * r.n) + r.strength)}`
   : `${n(r.n)} ${r.unit}`;
 const head = `<thead><tr><th>Sample</th><th>Current label</th><th>Real label</th><th>Source</th><th>Evidence</th><th class="n">Fit to current label</th><th class="n">Fit to real label</th></tr></thead>`;
 const tab = L => head + "<tbody>" + L.map(r => `<tr><td>${esc(r.sample)}</td><td>${esc(r.label)}</td><td>${esc(r.finding.replace(/^is /, ""))}</td><td>${esc(r.src)}</td><td>${ev(r)}</td><td class="n">${f4(r.own)}</td><td class="n">${f4(r.found)}</td></tr>`).join("") + "</tbody>";
