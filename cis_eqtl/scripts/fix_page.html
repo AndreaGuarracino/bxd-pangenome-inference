@@ -29,8 +29,6 @@ td.mono{font-family:var(--f-mono);font-size:13px}
 tr.grp td{background:var(--bg);font-weight:600;padding-top:10px}
 tr.grp td span{font-weight:400;color:var(--ink2)}
 .call{border-left:4px solid var(--warn);background:var(--panel);padding:10px 14px;border-radius:0 8px 8px 0;max-width:80ch}
-details>summary{cursor:pointer;color:var(--ink2);font-size:14px}
-details[open]>summary{margin-bottom:8px}
 footer{color:var(--ink2);font-size:13px;max-width:80ch;border-top:1px solid var(--line);padding-top:14px}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
@@ -55,10 +53,6 @@ footer{color:var(--ink2);font-size:13px;max-width:80ch;border-top:1px solid var(
 <div class="tw" style="max-width:640px"><table id="t-194"></table></div>
 </section>
 
-<section>
-<details><summary id="h-D"></summary><div class="tw"><table id="t-D"></table></div></details>
-<details><summary id="h-E"></summary><div class="tw"><table id="t-E"></table></div></details>
-</section>
 
 <footer id="foot"></footer>
 </main>
@@ -84,7 +78,7 @@ const head = t => `<thead><tr><th>Sample</th><th>Current label</th><th>Real labe
 const tab = (L, t) => head(t) + "<tbody>" + L.map(r => `<tr><td>${esc(r.sample)}</td><td>${esc(r.label)}</td><td>${esc(r.finding.replace(/^is /, ""))}</td><td>${esc(r.src)}</td><td>${ev(r)}</td>${t === "B" ? `<td class="n">${f4(r.own ?? r.found)}</td><td class="n">${f4((r.own ?? r.found) + r.strength / r.n)}</td>` : `<td class="n">${r.own == null ? "no column" : f4(r.own)}</td><td class="n">${r.found == null ? "none" : f4(r.found)}</td>`}</tr>`).join("") + "</tbody>";
 const by = t => R.filter(r => r.type === t);
 const TITLE = { A: "Wrong label: the sample is another BXD strain", B: "No match: the sample is no known BXD strain", D: "To verify: weaker or unclear", E: "Not errors: old strain names" };
-for (const t of "ABDE") { const L = by(t); $("h-" + t).textContent = `${TITLE[t]} (${L.length})`; $("t-" + t).innerHTML = tab(L, t); }
+for (const t of "AB") { const L = by(t); $("h-" + t).textContent = `${TITLE[t]} (${L.length})`; $("t-" + t).innerHTML = tab(L, t); }
 
 // genotype file
 const b = D.b194;
@@ -98,7 +92,7 @@ $("foot").textContent = "cis-eQTL (expression rows): genes with a strong cis-eQT
 // downloads: CSV built from the same rows
 const csv = (cols, rows) => [cols.join(",")].concat(rows.map(r => cols.map(c => { const v = r[c] ?? ""; return /[",\n]/.test(String(v)) ? `"${String(v).replace(/"/g, '""')}"` : v; }).join(","))).join("\n") + "\n";
 const files = {
-  "dl-all": ["bxd-sample-labels.csv", () => csv(["type", "tier", "strength", "unit", "sample", "label", "finding", "src", "owner", "own", "found"], R.map(r => ({ ...r, type: TITLE[r.type] })))] };
+  "dl-all": ["bxd-sample-labels.csv", () => csv(["type", "tier", "strength", "unit", "sample", "label", "finding", "src", "owner", "own", "found"], R.filter(r => "AB".includes(r.type)).map(r => ({ ...r, type: TITLE[r.type] })))] };
 (async () => {
   let dl = null; try { dl = await window.claude?.use?.("downloads"); } catch (e) { console.warn("downloads unavailable", e); }
   for (const [id, [name, make]] of Object.entries(files)) {
