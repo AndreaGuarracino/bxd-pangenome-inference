@@ -59,7 +59,8 @@ footer{color:var(--ink2);font-size:13px;max-width:80ch;border-top:1px solid var(
 <script>
 const D = /*DATA*/null;
 const $ = id => document.getElementById(id), esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
-const n = x => x == null ? "" : Number(x).toLocaleString("en"), f4 = x => x == null ? "" : x.toFixed(4);
+const pc = x => x == null ? "" : (100 * x).toFixed(2) + "%";
+const n = x => x == null ? "" : Number(x).toLocaleString("en");
 const T = D.tiers;
 
 // one row list: type, then strength scaled to the strong threshold
@@ -70,7 +71,7 @@ const R = D.expr.map(r => ({ src: `${r.tissue}: ${r.dataset} (${r.gn})`, owner: 
 const sc = r => r.strength == null ? -1 : r.strength / (r.unit === "cis-eQTL" ? T.genes[0] : T.markers[0]);
 R.sort((a, b) => sc(b) - sc(a));
 // agreement counts with their share of the tested
-const pair = (x, r) => `<span class="nw">${n(Math.round(x * r.n))} (${f4(x)})</span>`;
+const pair = (x, r) => `<span class="nw">${n(Math.round(x * r.n))} (${pc(x)})</span>`;
 const cur = r => r.own == null ? (r.type === "B" ? `${pair(r.found, r)} with the nearest strain, ${esc(r.best)}` : `${esc(r.col)} has no GeneNetwork column`) : pair(r.own, r);
 const third = r => r.type === "A" ? pair(r.found, r) : pair((r.own ?? r.found) + r.strength / r.n, r);
 const head = t => `<colgroup>${[12, 14, 11, 27, 12, 12, 12].map(w => `<col style="width:${w}%">`).join("")}</colgroup><thead><tr><th>Sample</th><th>Current label</th><th>Fixed label</th><th>Source</th><th class="n">Tested</th><th class="n">Agree with<br>current label</th><th class="n">${t === "B" ? "Typical<br>sample" : "Agree with<br>fixed label"}</th></tr></thead>`;
@@ -81,8 +82,8 @@ for (const t of "AB") { const L = by(t); $("h-" + t).textContent = `${TITLE[t]} 
 
 // genotype file
 const b = D.b194;
-$("c194").innerHTML = `<b>The BXD194 column is a copy of the BXD87 column:</b> identical at ${f4(b.agree)} of the ${n(b.over)} markers where both call B or D. BXD194 DNA (our 10x reads) agrees with it at ${f4(b.own)}. Fix: remove the BXD194 column.`;
-const cx = (q, c) => { const x = b.cross.find(r => r.dna === q && r.col === c); return `${n(x.agree)} of ${n(x.n)} (${f4(x.agree / x.n)})`; };
+$("c194").innerHTML = `<b>The BXD194 column is a copy of the BXD87 column:</b> identical at ${pc(b.agree)} of the ${n(b.over)} markers where both call B or D. BXD194 DNA (our 10x reads) agrees with it at ${pc(b.own)}. Fix: remove the BXD194 column.`;
+const cx = (q, c) => { const x = b.cross.find(r => r.dna === q && r.col === c); return `${n(x.agree)} of ${n(x.n)} (${pc(x.agree / x.n)})`; };
 $("t-194").innerHTML = `<thead><tr><th>Markers agreeing</th><th class="n">GeneNetwork column BXD194</th><th class="n">GeneNetwork column BXD87</th></tr></thead><tbody>` +
   ["BXD194", "BXD87"].map(q => `<tr><td>${q} DNA (our 10x reads)</td><td class="n">${cx(q, "BXD194")}</td><td class="n">${cx(q, "BXD87")}</td></tr>`).join("") + "</tbody>";
 
