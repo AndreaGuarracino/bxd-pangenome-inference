@@ -99,7 +99,7 @@ $("n-geno").textContent = `2. ${n(gm)} markers, ${G.length} regions, largest fir
 $("t-geno").innerHTML = `<thead><tr><th>Strain</th><th>Chr</th><th>Region (Mb, mm10)</th><th class="n">Markers</th><th>Change</th><th>Evidence</th><th>Genes</th></tr></thead><tbody>` +
   G.map(r => `<tr><td>${esc(r.strain)}</td><td>${esc(r.chr)}</td><td class="mono">${r.start_mb.toFixed(2)}${r.markers > 1 ? "-" + r.end_mb.toFixed(2) : ""}</td><td class="n">${r.markers}</td><td>${esc(r.change)}</td><td>${esc(r.evidence)}</td><td>${esc(r.genes)}</td></tr>`).join("") + "</tbody>";
 
-$("foot").textContent = "Expression: B or D per strong cis-eQTL gene. Reads: B/D SNPs in 1 Mb windows. Each sample is compared with every GeneNetwork column.";
+$("foot").textContent = "Genes (expression rows): genes with a strong cis-eQTL in that dataset; each gene's expression reads B or D for the sample and is compared with the GeneNetwork genotype at its nearest marker. Markers (DNA and RNA-seq rows): GeneNetwork markers where the sample's reads call B or D.";
 
 // downloads: CSV built from the same rows
 const csv = (cols, rows) => [cols.join(",")].concat(rows.map(r => cols.map(c => { const v = r[c] ?? ""; return /[",\n]/.test(String(v)) ? `"${String(v).replace(/"/g, '""')}"` : v; }).join(","))).join("\n") + "\n";
