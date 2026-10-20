@@ -78,7 +78,7 @@ const T = D.tiers;
 // one row list: type, then strength scaled to the strong threshold
 const R = D.expr.map(r => ({ src: `${r.tissue}: ${r.dataset} (${r.gn})`, owner: "GeneNetwork", sample: r.sample, label: r.sample, finding: r.finding, tier: r.tier, strength: r.strength, unit: "genes", own: r.own, found: r.kind === "no match" ? null : r.best_agree,
   type: r.tier === "weak" ? "D" : r.kind === "label wrong" ? "A" : "B" }))
-  .concat(D.seq.map(r => ({ src: r.source + (r.project && !r.source.startsWith("BC-BXD") && !r.source.startsWith("Our") ? " " + r.project : ""), owner: r.owner, sample: r.source.startsWith("Our") ? (r.specimen && r.specimen !== r.run ? r.specimen.split(",")[0] : r.run) : r.run + (r.specimen ? " (" + r.specimen + ")" : ""), label: r.label, finding: r.finding, tier: r.tier, strength: r.strength, unit: "markers", own: r.own, found: r.best_agree,
+  .concat(D.seq.map(r => ({ src: r.source + (r.project && !r.source.startsWith("BC-BXD") && !r.source.startsWith("Our") ? " " + r.project : "") + (r.specimen && !r.source.startsWith("Our") ? ", " + r.specimen : ""), owner: r.owner, sample: r.source.startsWith("Our") && r.specimen && r.specimen !== r.run ? r.specimen.split(",")[0] : r.run, label: r.label, finding: r.finding, tier: r.tier, strength: r.strength, unit: "markers", own: r.own, found: r.best_agree,
   type: r.finding.startsWith("old name") ? "E" : r.tier === "weak" || r.tier === "not measured" ? "D" : r.finding.startsWith("is ") ? "A" : "B" })));
 const sc = r => r.strength == null ? -1 : r.strength / (r.unit === "genes" ? T.genes[0] : T.markers[0]);
 R.sort((a, b) => TO[a.tier] - TO[b.tier] || sc(b) - sc(a));
