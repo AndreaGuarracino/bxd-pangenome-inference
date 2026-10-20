@@ -71,7 +71,7 @@ const sc = r => r.strength == null ? -1 : r.strength / (r.unit === "cis-eQTL" ? 
 R.sort((a, b) => sc(b) - sc(a));
 // evidence as counts: agreement with each label, or a typical sample
 const cnt = (x, r) => n(Math.round(x * r.n));
-const ev = r => r.type === "A" ? `${cnt(r.found, r)} of ${n(r.n)} ${r.unit} (${f4(r.found)}) agree with ${esc(r.best)}; ` + (r.own == null ? `${esc(r.col)} has no GeneNetwork column` : `${cnt(r.own, r)} (${f4(r.own)}) agree with ${esc(r.col)}`)
+const ev = r => r.type === "A" ? `${cnt(r.found, r)} of ${n(r.n)} ${r.unit} (${f4(r.found)}) agree with ${esc(r.best)}; ` + (r.own == null ? `${esc(r.col)} has no GeneNetwork column` : `${cnt(r.own, r)} of ${n(r.n)} ${r.unit} (${f4(r.own)}) agree with ${esc(r.col)}`)
   : `${cnt(r.own ?? r.found, r)} of ${n(r.n)} ${r.unit} (${f4(r.own ?? r.found)}) agree with ${r.own == null ? "the nearest strain, " + esc(r.best) : esc(r.col)}; a typical sample: ${n(Math.round((r.own ?? r.found) * r.n) + r.strength)} of ${n(r.n)} (${f4((r.own ?? r.found) + r.strength / r.n)})`;
 const head = `<thead><tr><th>Sample</th><th>Current label</th><th>Real label</th><th>Source</th><th>Evidence</th></tr></thead>`;
 const tab = L => head + "<tbody>" + L.map(r => `<tr><td>${esc(r.sample)}</td><td>${esc(r.label)}</td><td>${esc(r.finding.replace(/^is /, ""))}</td><td>${esc(r.src)}</td><td>${ev(r)}</td></tr>`).join("") + "</tbody>";
