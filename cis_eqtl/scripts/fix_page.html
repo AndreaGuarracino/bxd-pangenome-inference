@@ -50,11 +50,9 @@ footer{color:var(--ink2);font-size:13px;max-width:80ch;border-top:1px solid var(
 </section>
 
 <section>
-<div class="bar"><h2>GeneNetwork genotype file errors</h2><button id="dl-geno">Download changes (TSV)</button></div>
+<h2>GeneNetwork genotype file errors</h2>
 <div class="call" id="c194"></div>
 <div class="tw" style="max-width:640px"><table id="t-194"></table></div>
-<p class="note" id="n-geno"></p>
-<div class="tw"><table id="t-geno"></table></div>
 </section>
 
 <section>
@@ -90,22 +88,17 @@ for (const t of "ABDE") { const L = by(t); $("h-" + t).textContent = `${TITLE[t]
 
 // genotype file
 const b = D.b194;
-$("c194").innerHTML = `<b>1. The BXD194 column is a copy of the BXD87 column:</b> identical at ${f4(b.agree)} of the ${n(b.over)} markers where both call B or D. BXD194 DNA (our 10x reads) agrees with it at ${f4(b.own)}. Fix: remove the BXD194 column.`;
+$("c194").innerHTML = `<b>The BXD194 column is a copy of the BXD87 column:</b> identical at ${f4(b.agree)} of the ${n(b.over)} markers where both call B or D. BXD194 DNA (our 10x reads) agrees with it at ${f4(b.own)}. Fix: remove the BXD194 column.`;
 const cx = (q, c) => { const x = b.cross.find(r => r.dna === q && r.col === c); return `${n(x.agree)} of ${n(x.n)} (${f4(x.agree / x.n)})`; };
 $("t-194").innerHTML = `<thead><tr><th>Markers agreeing</th><th class="n">GeneNetwork column BXD194</th><th class="n">GeneNetwork column BXD87</th></tr></thead><tbody>` +
   ["BXD194", "BXD87"].map(q => `<tr><td>${q} DNA (our 10x reads)</td><td class="n">${cx(q, "BXD194")}</td><td class="n">${cx(q, "BXD87")}</td></tr>`).join("") + "</tbody>";
-const G = D.geno, gm = G.reduce((s, r) => s + r.markers, 0);
-$("n-geno").textContent = `2. ${n(gm)} markers, ${G.length} regions, largest first; each needs expression and GATK DNA to agree. H: heterozygous call, homozygous in DNA.`;
-$("t-geno").innerHTML = `<thead><tr><th>Strain</th><th>Chr</th><th>Region (Mb, mm10)</th><th class="n">Markers</th><th>Change</th><th>Evidence</th><th>Genes</th></tr></thead><tbody>` +
-  G.map(r => `<tr><td>${esc(r.strain)}</td><td>${esc(r.chr)}</td><td class="mono">${r.start_mb.toFixed(2)}${r.markers > 1 ? "-" + r.end_mb.toFixed(2) : ""}</td><td class="n">${r.markers}</td><td>${esc(r.change)}</td><td>${esc(r.evidence)}</td><td>${esc(r.genes)}</td></tr>`).join("") + "</tbody>";
 
 $("foot").textContent = "cis-eQTL (expression rows): genes with a strong cis-eQTL in that dataset; each one's expression reads B or D for the sample and is compared with the GeneNetwork genotype at its nearest marker. Markers (DNA and RNA-seq rows): GeneNetwork markers where the sample's reads call B or D.";
 
 // downloads: CSV built from the same rows
 const csv = (cols, rows) => [cols.join(",")].concat(rows.map(r => cols.map(c => { const v = r[c] ?? ""; return /[",\n]/.test(String(v)) ? `"${String(v).replace(/"/g, '""')}"` : v; }).join(","))).join("\n") + "\n";
 const files = {
-  "dl-all": ["bxd-sample-labels.csv", () => csv(["type", "tier", "strength", "unit", "sample", "label", "finding", "src", "owner", "own", "found"], R.map(r => ({ ...r, type: TITLE[r.type] })))],
-  "dl-geno": ["genenetwork-genotype-changes.tsv", () => ["strain\tchr\tmarker\tmb\tfrom\tto\treason"].concat(D.log.filter(r => r.strain !== "BXD194").map(r => [r.strain, r.chr, r.marker, r.mb, r.from, r.to, r.reason].join("\t"))).join("\n") + "\n"] };
+  "dl-all": ["bxd-sample-labels.csv", () => csv(["type", "tier", "strength", "unit", "sample", "label", "finding", "src", "owner", "own", "found"], R.map(r => ({ ...r, type: TITLE[r.type] })))] };
 (async () => {
   let dl = null; try { dl = await window.claude?.use?.("downloads"); } catch (e) { console.warn("downloads unavailable", e); }
   for (const [id, [name, make]] of Object.entries(files)) {
