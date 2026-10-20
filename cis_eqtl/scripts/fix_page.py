@@ -3,12 +3,12 @@
 Reads the identity tables (expression, ENA RNA-seq, BC-BXD, our BAMs), the GeneNetwork v2 change log and the anomalies.
 Strength as in the main page: sites net for the found strain over the label (expression genes, read markers); expression
 'no match': genes below the dataset's median sample. Tiers strong >= 50 genes / 1000 markers, medium >= 10 / 100.
-Usage: fix_page.py <main_page_url> <out.html>
+Usage: fix_page.py <main_page_url> <out.html> <truth.txt>
 """
-import csv, gzip, html, json, sys
+import bisect, csv, gzip, html, json, sys
 from collections import Counter
 
-URL, OUT = sys.argv[1:3]
+URL, OUT, TRUTH = sys.argv[1:4]
 C = "cis_eqtl/corr"
 tsv = lambda p: list(csv.DictReader(gzip.open(p, "rt") if p.endswith(".gz") else open(p), delimiter="\t"))
 GT, MT = (50, 10), (1000, 100)
@@ -77,7 +77,27 @@ if len(expr) != len(J["pairs"]) or not dup:
 G194 = [r for r in tsv(f"{C}/gatk_bam_identify.tsv") if r["title_strain"] == "BXD194"]
 if len(G194) != 1:
     sys.exit(f"FATAL: {len(G194)} BXD194 rows in gatk_bam_identify.tsv")
-D = dict(url=URL, expr=expr, seq=seq, geno=geno, log=L, b194=dict(markers=n194, twin=dup[0][0], agree=dup[0][2], over=dup[0][3], own=float(G194[0]["expected_agree"]), dna=int(G194[0]["markers"])),
+# BXD194 and BXD87: each DNA against each column
+rows = [l.rstrip("\n").split("\t") for l in open(TRUTH) if not l.startswith(("#", "@"))]
+def seg(q):
+    d = {}
+    for x in tsv(f"seg_gatk/gatk.{q}_RwwJ.seg.tsv"):
+        if x["method"] == "gatk_w100k" and x["call"] in ("B", "D"):
+            d.setdefault(x["chr"], []).append((int(x["start"]), int(x["end"]), x["call"]))
+    return {c: ([a for a, _, _ in sorted(L)], sorted(L)) for c, L in d.items()}
+def call(d, c, p):
+    st, L = d.get(c, ((), ())); k = bisect.bisect_right(st, p) - 1
+    return L[k][2] if k >= 0 and L[k][1] >= p else None
+cross = []
+for q in ("BXD194", "BXD87"):
+    d = seg(q)
+    for col in ("BXD194", "BXD87"):
+        j = rows[0].index(col)
+        v = [(call(d, "chr" + f[0], int(round(float(f[3]) * 1e6))), f[j]) for f in rows[1:]]
+        v = [(a, b) for a, b in v if a and b in ("B", "D")]
+        cross.append(dict(dna=q, col=col, n=len(v), agree=sum(a == b for a, b in v)))
+print("BXD194/BXD87 DNA vs columns: " + "; ".join(f"{x['dna']} DNA vs {x['col']} {x['agree']}/{x['n']}" for x in cross), file=sys.stderr)
+D = dict(url=URL, expr=expr, seq=seq, geno=geno, log=L, b194=dict(markers=n194, twin=dup[0][0], agree=dup[0][2], over=dup[0][3], own=float(G194[0]["expected_agree"]), dna=int(G194[0]["markers"]), cross=cross),
          tiers=dict(genes=GT, markers=MT), datasets=len({r["dataset"] for r in expr}),
          pairs=sum(1 for _ in tsv(f"{C}/expr_identify.tsv")), checked=len({r["dataset"] for r in tsv(f"{C}/expr_identify.tsv")}), kinds=Counter(r["kind"] for r in expr))
 tpl = open("cis_eqtl/scripts/fix_page.html").read()
