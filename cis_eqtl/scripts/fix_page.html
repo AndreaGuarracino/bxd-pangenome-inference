@@ -41,7 +41,6 @@ footer{color:var(--ink2);font-size:13px;max-width:80ch;border-top:1px solid var(
 
 <section>
 <div class="bar"><h2 id="h-A"></h2><button id="dl-all">Download all rows (CSV)</button></div>
-<p class="note" id="n-A"></p>
 <div class="tw"><table id="t-A"></table></div>
 </section>
 
@@ -88,7 +87,6 @@ const tab = (L, t) => head(t) + "<tbody>" + L.map(r => `<tr><td>${esc(r.sample)}
 const by = t => R.filter(r => r.type === t);
 const TITLE = { A: "Wrong label: the sample is another BXD strain", B: "No match: the sample is no known BXD strain", D: "To verify: weaker or unclear", E: "Not errors: old strain names" };
 for (const t of "ABDE") { const L = by(t); $("h-" + t).textContent = `${TITLE[t]} (${L.length})`; $("t-" + t).innerHTML = tab(L, t); }
-$("n-A").textContent = `Relabel the sample as the real label. Only rows where the real label agrees at ${T.genes[0]}+ more cis-eQTL or ${n(T.markers[0])}+ more markers than the current one; strongest first.`;
 $("n-B").textContent = `A different animal or not a BXD: drop or re-identify the sample. Only rows ${T.genes[0]}+ cis-eQTL or ${n(T.markers[0])}+ markers below a typical sample; strongest first.`;
 
 // genotype file
