@@ -24,7 +24,7 @@ table{border-collapse:collapse;width:100%;font-size:14px;font-variant-numeric:ta
 th{font:500 11.5px var(--f-mono);letter-spacing:.04em;text-transform:uppercase;color:var(--ink2);text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
 td{padding:6px 10px;border-bottom:1px solid var(--line);vertical-align:top}
 tr:last-child td{border-bottom:0}
-td.n,th.n{text-align:right}
+td.n,th.n{text-align:right}th.n{white-space:normal}.nw{white-space:nowrap}table.fix{table-layout:fixed}td{overflow-wrap:break-word}
 td.mono{font-family:var(--f-mono);font-size:13px}
 tr.grp td{background:var(--bg);font-weight:600;padding-top:10px}
 tr.grp td span{font-weight:400;color:var(--ink2)}
@@ -39,12 +39,12 @@ footer{color:var(--ink2);font-size:13px;max-width:80ch;border-top:1px solid var(
 
 <section>
 <div class="bar"><h2 id="h-A"></h2><button id="dl-all">Download all rows (CSV)</button></div>
-<div class="tw"><table id="t-A"></table></div>
+<div class="tw"><table id="t-A" class="fix"></table></div>
 </section>
 
 <section>
 <h2 id="h-B"></h2>
-<div class="tw"><table id="t-B"></table></div>
+<div class="tw"><table id="t-B" class="fix"></table></div>
 </section>
 
 <section>
@@ -69,15 +69,15 @@ const R = D.expr.map(r => ({ src: `${r.tissue}: ${r.dataset} (${r.gn})`, owner: 
   type: r.finding.startsWith("old name") ? "E" : r.tier !== "strong" ? "D" : r.finding.startsWith("is ") ? "A" : "B" })));
 const sc = r => r.strength == null ? -1 : r.strength / (r.unit === "cis-eQTL" ? T.genes[0] : T.markers[0]);
 R.sort((a, b) => sc(b) - sc(a));
-// evidence as counts: agreement with each label, or a typical sample
-const cnt = (x, r) => n(Math.round(x * r.n));
-const ev = r => r.type === "A" ? `${cnt(r.found, r)} of ${n(r.n)} ${r.unit} (${f4(r.found)}) agree with ${esc(r.best)}; ` + (r.own == null ? `${esc(r.col)} has no GeneNetwork column` : `${cnt(r.own, r)} of ${n(r.n)} ${r.unit} (${f4(r.own)}) agree with ${esc(r.col)}`)
-  : `${cnt(r.own ?? r.found, r)} of ${n(r.n)} ${r.unit} (${f4(r.own ?? r.found)}) agree with ${r.own == null ? "the nearest strain, " + esc(r.best) : esc(r.col)}; a typical sample: ${n(Math.round((r.own ?? r.found) * r.n) + r.strength)} of ${n(r.n)} (${f4((r.own ?? r.found) + r.strength / r.n)})`;
-const head = `<thead><tr><th>Sample</th><th>Current label</th><th>Real label</th><th>Source</th><th>Evidence</th></tr></thead>`;
-const tab = L => head + "<tbody>" + L.map(r => `<tr><td>${esc(r.sample)}</td><td>${esc(r.label)}</td><td>${esc(r.finding.replace(/^is /, ""))}</td><td>${esc(r.src)}</td><td>${ev(r)}</td></tr>`).join("") + "</tbody>";
+// agreement counts with their share of the tested
+const pair = (x, r) => `<span class="nw">${n(Math.round(x * r.n))} (${f4(x)})</span>`;
+const cur = r => r.own == null ? (r.type === "B" ? `${pair(r.found, r)} with the nearest strain, ${esc(r.best)}` : `${esc(r.col)} has no GeneNetwork column`) : pair(r.own, r);
+const third = r => r.type === "A" ? pair(r.found, r) : pair((r.own ?? r.found) + r.strength / r.n, r);
+const head = t => `<colgroup>${[12, 14, 11, 27, 12, 12, 12].map(w => `<col style="width:${w}%">`).join("")}</colgroup><thead><tr><th>Sample</th><th>Current label</th><th>Fixed label</th><th>Source</th><th class="n">Tested</th><th class="n">Agree with<br>current label</th><th class="n">${t === "B" ? "Typical<br>sample" : "Agree with<br>fixed label"}</th></tr></thead>`;
+const tab = (L, t) => head(t) + "<tbody>" + L.map(r => `<tr><td>${esc(r.sample)}</td><td>${esc(r.label)}</td><td>${esc(r.type === "B" && /^match/.test(r.finding) ? "no match" : r.finding.replace(/^is /, ""))}</td><td>${esc(r.src)}</td><td class="n"><span class="nw">${n(r.n)}</span> ${r.unit}</td><td class="n">${cur(r)}</td><td class="n">${third(r)}</td></tr>`).join("") + "</tbody>";
 const by = t => R.filter(r => r.type === t);
 const TITLE = { A: "Wrong label: the sample is another BXD strain", B: "No match: the sample is no known BXD strain", D: "To verify: weaker or unclear", E: "Not errors: old strain names" };
-for (const t of "AB") { const L = by(t); $("h-" + t).textContent = `${TITLE[t]} (${L.length})`; $("t-" + t).innerHTML = tab(L); }
+for (const t of "AB") { const L = by(t); $("h-" + t).textContent = `${TITLE[t]} (${L.length})`; $("t-" + t).innerHTML = tab(L, t); }
 
 // genotype file
 const b = D.b194;
