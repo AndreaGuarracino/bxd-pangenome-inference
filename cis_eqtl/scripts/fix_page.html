@@ -89,8 +89,8 @@ const R = D.expr.map(r => ({ src: `${r.tissue}: ${r.dataset} (${r.gn})`, owner: 
   type: r.finding.startsWith("old name") ? "E" : r.tier === "weak" || r.tier === "not measured" ? "D" : r.finding.startsWith("is ") ? "A" : "B" })));
 const sc = r => r.strength == null ? -1 : r.strength / (r.unit === "genes" ? T.genes[0] : T.markers[0]);
 R.sort((a, b) => TO[a.tier] - TO[b.tier] || sc(b) - sc(a));
-const head = `<thead><tr><th>Strength</th><th>Sample</th><th>Label</th><th>Finding</th><th>Source</th><th>Fix by</th><th class="n">Fit to label</th><th class="n">Fit to found</th></tr></thead>`;
-const tab = L => head + "<tbody>" + L.map(r => `<tr><td>${pill(r.tier)} <span class="mono">${r.strength == null ? "" : n(r.strength) + " " + r.unit}</span></td><td>${esc(r.sample)}</td><td>${esc(r.label)}</td><td>${esc(r.finding)}</td><td>${esc(r.src)}</td><td>${esc(r.owner)}</td><td class="n">${f4(r.own)}</td><td class="n">${f4(r.found)}</td></tr>`).join("") + "</tbody>";
+const head = `<thead><tr><th>Strength</th><th>Sample</th><th>Label</th><th>Finding</th><th>Source</th><th class="n">Fit to label</th><th class="n">Fit to found</th></tr></thead>`;
+const tab = L => head + "<tbody>" + L.map(r => `<tr><td>${pill(r.tier)} <span class="mono">${r.strength == null ? "" : n(r.strength) + " " + r.unit}</span></td><td>${esc(r.sample)}</td><td>${esc(r.label)}</td><td>${esc(r.finding)}</td><td>${esc(r.src)}</td><td class="n">${f4(r.own)}</td><td class="n">${f4(r.found)}</td></tr>`).join("") + "</tbody>";
 const by = t => R.filter(r => r.type === t);
 const TITLE = { A: "Wrong label: the sample is another BXD strain", B: "No match: the sample is no known BXD strain", D: "To verify: weak or unclear", E: "Not errors: old strain names" };
 for (const t of "ABDE") { const L = by(t); $("h-" + t).textContent = `${TITLE[t]} (${L.length})`; $("t-" + t).innerHTML = tab(L); }
