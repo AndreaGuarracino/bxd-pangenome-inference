@@ -89,7 +89,7 @@ for (const t of "ABDE") { const L = by(t); $("h-" + t).textContent = `${TITLE[t]
 
 // genotype file
 const b = D.b194;
-$("c194").innerHTML = `<b>1. BXD194 column = BXD87 column</b> (${f4(b.agree)} over ${n(b.over)} markers); BXD194 DNA agrees with it at ${f4(b.own)}. One fix: replace the column (${n(b.markers)} markers).`;
+$("c194").innerHTML = `<b>1. The BXD194 column is a copy of the BXD87 column:</b> identical at ${f4(b.agree)} of the ${n(b.over)} markers where both call B or D. BXD194 DNA (our 10x reads) agrees with it at ${f4(b.own)}. Fix: rewrite the whole column from BXD194 DNA, which calls ${n(b.dna)} markers. Changes at single markers do not apply to this strain.`;
 const G = D.geno, gm = G.reduce((s, r) => s + r.markers, 0);
 $("n-geno").textContent = `2. ${n(gm)} markers, ${G.length} regions, largest first; each needs expression and GATK DNA to agree. H: heterozygous call, homozygous in DNA.`;
 $("t-geno").innerHTML = `<thead><tr><th>Strain</th><th>Chr</th><th>Region (Mb, mm10)</th><th class="n">Markers</th><th>Change</th><th>Evidence</th><th>Genes</th></tr></thead><tbody>` +

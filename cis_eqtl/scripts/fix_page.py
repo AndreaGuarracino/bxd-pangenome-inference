@@ -59,7 +59,6 @@ seq = (ids("BC-BXD whole genomes (2023)", f"{C}/bcbxd_identify.tsv", f"{C}/bcbxd
 L = tsv(f"{C}/v2_gn.log.tsv")
 A = json.load(open("delivery/anomalies.json"))
 dup = [p for p in A["gn_pairs"] if "BXD194" in p[:2]]
-own194 = next(r[1] for r in A["own"] if r[0] == "BXD194")
 runs = {}
 for x in L:
     if x["strain"] == "BXD194":
@@ -75,7 +74,10 @@ if sum(r["markers"] for r in geno) + n194 != len(L):
     sys.exit("FATAL: genotype rows do not add up to the change log")
 if len(expr) != len(J["pairs"]) or not dup:
     sys.exit(f"FATAL: expression rows {len(expr)} of {len(J['pairs'])}, BXD194 duplicate pair {dup}")
-D = dict(url=URL, expr=expr, seq=seq, geno=geno, log=L, b194=dict(markers=n194, twin=dup[0][0], agree=dup[0][2], over=dup[0][3], own=own194),
+G194 = [r for r in tsv(f"{C}/gatk_bam_identify.tsv") if r["title_strain"] == "BXD194"]
+if len(G194) != 1:
+    sys.exit(f"FATAL: {len(G194)} BXD194 rows in gatk_bam_identify.tsv")
+D = dict(url=URL, expr=expr, seq=seq, geno=geno, log=L, b194=dict(markers=n194, twin=dup[0][0], agree=dup[0][2], over=dup[0][3], own=float(G194[0]["expected_agree"]), dna=int(G194[0]["markers"])),
          tiers=dict(genes=GT, markers=MT), datasets=len({r["dataset"] for r in expr}),
          pairs=sum(1 for _ in tsv(f"{C}/expr_identify.tsv")), checked=len({r["dataset"] for r in tsv(f"{C}/expr_identify.tsv")}), kinds=Counter(r["kind"] for r in expr))
 tpl = open("cis_eqtl/scripts/fix_page.html").read()
