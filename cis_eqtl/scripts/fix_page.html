@@ -76,19 +76,24 @@ const TO = { strong: 0, medium: 1, weak: 2, "not measured": 3 };
 const T = D.tiers;
 
 // one row list: type, then strength scaled to the strong threshold
-const R = D.expr.map(r => ({ src: `${r.tissue}: ${r.dataset} (${r.gn})`, owner: "GeneNetwork", sample: r.sample, label: r.sample, finding: r.finding, tier: r.tier, strength: r.strength, unit: "genes", own: r.own, found: r.kind === "no match" ? null : r.best_agree,
+const R = D.expr.map(r => ({ src: `${r.tissue}: ${r.dataset} (${r.gn})`, owner: "GeneNetwork", sample: r.sample, label: r.sample, finding: r.finding, tier: r.tier, strength: r.strength, unit: "genes", n: r.genes, best: r.best, own: r.own, found: r.kind === "no match" ? null : r.best_agree,
   type: r.tier === "weak" ? "D" : r.kind === "label wrong" ? "A" : "B" }))
-  .concat(D.seq.map(r => ({ src: r.source + (r.project && !r.source.startsWith("BC-BXD") && !r.source.startsWith("Our") ? " " + r.project : "") + (r.specimen && !r.source.startsWith("Our") ? ", " + r.specimen : ""), owner: r.owner, sample: r.source.startsWith("Our") && r.specimen && r.specimen !== r.run ? r.specimen.split(",")[0] : r.run, label: r.label, finding: r.finding, tier: r.tier, strength: r.strength, unit: "markers", own: r.own, found: r.best_agree,
+  .concat(D.seq.map(r => ({ src: r.source + (r.project && !r.source.startsWith("BC-BXD") && !r.source.startsWith("Our") ? " " + r.project : "") + (r.specimen && !r.source.startsWith("Our") ? ", " + r.specimen : ""), owner: r.owner, sample: r.source.startsWith("Our") && r.specimen && r.specimen !== r.run ? r.specimen.split(",")[0] : r.run, label: r.label, finding: r.finding, tier: r.tier, strength: r.strength, unit: "markers", n: r.markers, best: r.best, own: r.own, found: r.best_agree,
   type: r.finding.startsWith("old name") ? "E" : r.tier === "weak" || r.tier === "not measured" ? "D" : r.finding.startsWith("is ") ? "A" : "B" })));
 const sc = r => r.strength == null ? -1 : r.strength / (r.unit === "genes" ? T.genes[0] : T.markers[0]);
 R.sort((a, b) => TO[a.tier] - TO[b.tier] || sc(b) - sc(a));
-const head = `<thead><tr><th>Strength</th><th>Sample</th><th>Current label</th><th>Real label</th><th>Source</th><th class="n">Fit to current label</th><th class="n">Fit to real label</th></tr></thead>`;
-const tab = L => head + "<tbody>" + L.map(r => `<tr><td>${pill(r.tier)} <span class="mono">${r.strength == null ? "" : n(r.strength) + " " + r.unit}</span></td><td>${esc(r.sample)}</td><td>${esc(r.label)}</td><td>${esc(r.finding.replace(/^is /, ""))}</td><td>${esc(r.src)}</td><td class="n">${f4(r.own)}</td><td class="n">${f4(r.found)}</td></tr>`).join("") + "</tbody>";
+// evidence as counts: fits to each label, or to a typical sample
+const cnt = (x, r) => n(Math.round(x * r.n));
+const ev = r => r.type === "A" || r.type === "D" ? (r.found == null ? `${n(r.n)} ${r.unit}` : `${cnt(r.found, r)} of ${n(r.n)} ${r.unit} fit ${esc(r.best)}` + (r.own == null ? "" : `; ${cnt(r.own, r)} fit ${esc(r.label)}`))
+  : r.type === "B" ? `${cnt(r.own ?? r.found, r)} of ${n(r.n)} ${r.unit} fit ${r.own == null ? "the nearest strain, " + esc(r.best) : esc(r.label)}; a typical sample fits ${n(Math.round((r.own ?? r.found) * r.n) + r.strength)}`
+  : `${n(r.n)} ${r.unit}`;
+const head = `<thead><tr><th>Strength</th><th>Sample</th><th>Current label</th><th>Real label</th><th>Source</th><th>Evidence</th><th class="n">Fit to current label</th><th class="n">Fit to real label</th></tr></thead>`;
+const tab = L => head + "<tbody>" + L.map(r => `<tr><td>${pill(r.tier)}</td><td>${esc(r.sample)}</td><td>${esc(r.label)}</td><td>${esc(r.finding.replace(/^is /, ""))}</td><td>${esc(r.src)}</td><td>${ev(r)}</td><td class="n">${f4(r.own)}</td><td class="n">${f4(r.found)}</td></tr>`).join("") + "</tbody>";
 const by = t => R.filter(r => r.type === t);
 const TITLE = { A: "Wrong label: the sample is another BXD strain", B: "No match: the sample is no known BXD strain", D: "To verify: weak or unclear", E: "Not errors: old strain names" };
 for (const t of "ABDE") { const L = by(t); $("h-" + t).textContent = `${TITLE[t]} (${L.length})`; $("t-" + t).innerHTML = tab(L); }
-$("n-A").textContent = `Relabel the sample as the found strain. Strength: genes or markers agreeing with the found strain minus those agreeing with the label (strong: ${T.genes[0]}+ genes or ${n(T.markers[0])}+ markers; medium: ${T.genes[1]}+ or ${T.markers[1]}+). Fit: share agreeing with that GeneNetwork column.`;
-$("n-B").textContent = `A different animal or not a BXD: drop or re-identify the sample. Strength: genes or markers by which the sample's fit falls below that of a typical sample of the same source (fit to the label; to the nearest strain when the label has no GeneNetwork column).`;
+$("n-A").textContent = `Relabel the sample as the real label. Strong: the real label fits ${T.genes[0]}+ more genes or ${n(T.markers[0])}+ more markers than the current one; medium: ${T.genes[1]}+ or ${T.markers[1]}+.`;
+$("n-B").textContent = `A different animal or not a BXD: drop or re-identify the sample. Strong: ${T.genes[0]}+ genes or ${n(T.markers[0])}+ markers fewer than a typical sample.`;
 
 // genotype file
 const b = D.b194;
