@@ -29,6 +29,8 @@ td.mono{font-family:var(--f-mono);font-size:13px}
 tr.grp td{background:var(--bg);font-weight:600;padding-top:10px}
 tr.grp td span{font-weight:400;color:var(--ink2)}
 .call{border-left:4px solid var(--warn);background:var(--panel);padding:10px 14px;border-radius:0 8px 8px 0;max-width:80ch}
+.pill{display:inline-block;font:500 11.5px/1 var(--f-mono);padding:4px 7px;border-radius:999px;white-space:nowrap}
+.p-strong{background:var(--strong);color:var(--bg)}.p-medium{background:var(--medium);color:var(--bg)}.p-weak,.p-not{background:var(--weak);color:var(--ink)}
 details>summary{cursor:pointer;color:var(--ink2);font-size:14px}
 details[open]>summary{margin-bottom:8px}
 footer{color:var(--ink2);font-size:13px;max-width:80ch;border-top:1px solid var(--line);padding-top:14px}
@@ -70,6 +72,7 @@ const D = /*DATA*/null;
 const $ = id => document.getElementById(id), esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
 const n = x => x == null ? "" : Number(x).toLocaleString("en"), f4 = x => x == null ? "" : x.toFixed(4);
 const T = D.tiers;
+const pill = t => `<span class="pill p-${t === "not measured" ? "not" : t}">${t}</span>`;
 
 // one row list: type, then strength scaled to the strong threshold
 const R = D.expr.map(r => ({ src: `${r.tissue}: ${r.dataset} (${r.gn})`, owner: "GeneNetwork", sample: r.sample, label: r.sample, col: r.sample, finding: r.finding, tier: r.tier, strength: r.strength, unit: "cis-eQTL", n: r.genes, best: r.best, own: r.own, found: r.kind === "no match" ? null : r.best_agree,
@@ -83,13 +86,13 @@ const cnt = (x, r) => n(Math.round(x * r.n));
 const ev = r => r.type === "A" || r.type === "D" ? (r.found == null ? `${n(r.n)} ${r.unit}` : `${cnt(r.found, r)} of ${n(r.n)} ${r.unit} agree with ${esc(r.best)}` + (r.own == null ? "" : `; ${cnt(r.own, r)} agree with ${esc(r.col)}`))
   : r.type === "B" ? `${cnt(r.own ?? r.found, r)} of ${n(r.n)} ${r.unit} agree with ${r.own == null ? "the nearest strain, " + esc(r.best) : esc(r.col)}; a typical sample: ${n(Math.round((r.own ?? r.found) * r.n) + r.strength)} of ${n(r.n)}`
   : `${n(r.n)} ${r.unit}`;
-const head = `<thead><tr><th>Sample</th><th>Current label</th><th>Real label</th><th>Source</th><th>Evidence</th><th class="n" title="Agreement with current label">Agree<br>current</th><th class="n" title="Agreement with real label">Agree<br>real</th></tr></thead>`;
-const tab = L => head + "<tbody>" + L.map(r => `<tr><td>${esc(r.sample)}</td><td>${esc(r.label)}</td><td>${esc(r.finding.replace(/^is /, ""))}</td><td>${esc(r.src)}</td><td>${ev(r)}</td><td class="n">${f4(r.own)}</td><td class="n">${f4(r.found)}</td></tr>`).join("") + "</tbody>";
+const head = `<thead><tr><th>Strength</th><th>Sample</th><th>Current label</th><th>Real label</th><th>Source</th><th>Evidence</th><th class="n" title="Agreement with current label">Agree<br>current</th><th class="n" title="Agreement with real label">Agree<br>real</th></tr></thead>`;
+const tab = L => head + "<tbody>" + L.map(r => `<tr><td>${pill(r.tier)}</td><td>${esc(r.sample)}</td><td>${esc(r.label)}</td><td>${esc(r.finding.replace(/^is /, ""))}</td><td>${esc(r.src)}</td><td>${ev(r)}</td><td class="n">${f4(r.own)}</td><td class="n">${f4(r.found)}</td></tr>`).join("") + "</tbody>";
 const by = t => R.filter(r => r.type === t);
 const TITLE = { A: "Wrong label: the sample is another BXD strain", B: "No match: the sample is no known BXD strain", D: "To verify: weak or unclear", E: "Not errors: old strain names" };
 for (const t of "ABDE") { const L = by(t); $("h-" + t).textContent = `${TITLE[t]} (${L.length})`; $("t-" + t).innerHTML = tab(L); }
-$("n-A").textContent = `Relabel the sample as the real label. Strongest first.`;
-$("n-B").textContent = `A different animal or not a BXD: drop or re-identify the sample. Strongest first.`;
+$("n-A").textContent = `Relabel the sample as the real label. Strength: strong if the real label agrees at ${T.genes[0]}+ more cis-eQTL or ${n(T.markers[0])}+ more markers than the current one; medium if ${T.genes[1]}+ or ${T.markers[1]}+.`;
+$("n-B").textContent = `A different animal or not a BXD: drop or re-identify the sample. Strength: strong if ${T.genes[0]}+ cis-eQTL or ${n(T.markers[0])}+ markers below a typical sample; medium if ${T.genes[1]}+ or ${T.markers[1]}+.`;
 
 // genotype file
 const b = D.b194;
