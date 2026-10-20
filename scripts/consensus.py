@@ -4,6 +4,11 @@ Elementary intervals come from the union of segment edges. Rules, fixed before s
   maj3  B or D where at least 3 of the arms agree
   maj   B or D where more than half of the arms that call agree, at least 2 of them
   unan  B or D where every arm that calls agrees, at least 2 of them
+  unan1 as unan, at least 1
+  maj1  as maj, at least 1
+  mm10  as unan1; where arms conflict, the call of the arms named "MC mm10" and "PGGB mm10" when both agree
+  fill1 the "MC mm10" call; in its gaps, every other arm that calls agrees, at least 1
+  fill2 as fill1, at least 2 in the gaps
 Scoring, after: GeneNetwork markers (called, disagree) and GATK segments (bp both, bp disagree), on strains split
 by sorted index into tune (even) and holdout (odd).
 Usage: consensus.py <truth.txt> <gatk_dir:method> <out_dir> <label=dir/prefix:method>...
@@ -35,7 +40,9 @@ common = sorted(set.intersection(*map(set, S)))
 if any(set(s) != set(common) for s in S):
     sys.exit(f"FATAL: strain sets differ: {[len(s) for s in S]}")
 print(f"arms {len(ARMS)}: {', '.join(a for a, *_ in ARMS)}; strains {len(common)}", file=sys.stderr)
-RULES = ("maj3", "maj", "unan")
+RULES = ("maj3", "maj", "unan", "unan1", "maj1", "mm10", "fill1", "fill2")
+BASE = [i for i, a in enumerate(ARMS) if a[0] == "MC mm10"]
+M10 = [i for i, a in enumerate(ARMS) if a[0] in ("MC mm10", "PGGB mm10")]
 
 
 def vote(calls):
@@ -43,7 +50,16 @@ def vote(calls):
     n = b + d
     out = {"maj3": "B" if b >= 3 else "D" if d >= 3 else None,
            "maj": ("B" if b > d else "D") if n >= 2 and max(b, d) * 2 > n else None,
-           "unan": ("B" if b else "D") if n >= 2 and min(b, d) == 0 else None}
+           "unan": ("B" if b else "D") if n >= 2 and min(b, d) == 0 else None,
+           "unan1": ("B" if b else "D") if n >= 1 and min(b, d) == 0 else None,
+           "maj1": ("B" if b > d else "D") if n >= 1 and max(b, d) * 2 > n else None}
+    m = {calls[i] for i in M10}
+    o = [x for i, x in enumerate(calls) if i not in BASE and x]
+    rest = o[0] if o and len(set(o)) == 1 else None
+    base = calls[BASE[0]] if BASE else None
+    out["fill1"] = base or rest
+    out["fill2"] = base or (rest if len(o) >= 2 else None)
+    out["mm10"] = out["unan1"] or (m.pop() if n and len(M10) == 2 and len(m) == 1 and None not in m else None)
     return out
 
 
@@ -64,9 +80,10 @@ def at(d, c, p):   # d[c] = (starts, segments)
 
 
 ix = lambda d: {c: ([x[0] for x in L], L) for c, L in d.items()}
-KNOWN = {("B", "B", "B", "D", "D"): ("B", "B", None), ("B", None, None, None, None): (None, None, None),
-         ("D", "D", None, None, None): (None, "D", "D"), ("B", "D", None, None, None): (None, None, None), ("B", "B", "D", None, None): (None, "B", None)}
-for k, v in KNOWN.items():
+KNOWN = {("B", "B", "B", "D", "D"): ("B", "B", None, None, "B", None, "B", "B"), ("B", "D", "D", "D", None): ("D", "D", None, None, "D", "D", "D", "D"), ("B", None, None, None, None): (None, None, None, "B", "B", "B", "B", None),
+         ("D", "D", None, None, None): (None, "D", "D", "D", "D", "D", "D", "D"), ("B", "D", None, None, None): (None, None, None, None, None, None, None, None),
+         ("B", "B", "D", None, None): (None, "B", None, None, "B", None, "D", "D")}
+for k, v in (KNOWN.items() if M10 == [2, 3] else ()):   # table assumes mm10 arms 3rd and 4th
     if tuple(vote(list(k))[r] for r in RULES) != v:
         sys.exit(f"FATAL: vote {k} gives {vote(list(k))}, expected {v}")
 
