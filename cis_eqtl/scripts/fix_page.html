@@ -72,11 +72,11 @@ const n = x => x == null ? "" : Number(x).toLocaleString("en"), f4 = x => x == n
 const T = D.tiers;
 
 // one row list: type, then strength scaled to the strong threshold
-const R = D.expr.map(r => ({ src: `${r.tissue}: ${r.dataset} (${r.gn})`, owner: "GeneNetwork", sample: r.sample, label: r.sample, col: r.sample, finding: r.finding, tier: r.tier, strength: r.strength, unit: "genes", n: r.genes, best: r.best, own: r.own, found: r.kind === "no match" ? null : r.best_agree,
+const R = D.expr.map(r => ({ src: `${r.tissue}: ${r.dataset} (${r.gn})`, owner: "GeneNetwork", sample: r.sample, label: r.sample, col: r.sample, finding: r.finding, tier: r.tier, strength: r.strength, unit: "cis-eQTL", n: r.genes, best: r.best, own: r.own, found: r.kind === "no match" ? null : r.best_agree,
   type: r.tier === "weak" ? "D" : r.kind === "label wrong" ? "A" : "B" }))
   .concat(D.seq.map(r => ({ src: r.source + (r.project && !r.source.startsWith("BC-BXD") && !r.source.startsWith("Our") ? " " + r.project : "") , owner: r.owner, sample: r.source.startsWith("Our") && r.specimen && r.specimen !== r.run ? r.specimen.split(",")[0] : r.run, label: r.specimen && !r.source.startsWith("Our") ? r.specimen : r.label, col: r.label, finding: r.finding, tier: r.tier, strength: r.strength, unit: "markers", n: r.markers, best: r.best, own: r.own, found: r.best_agree,
   type: r.finding.startsWith("old name") ? "E" : r.tier === "weak" || r.tier === "not measured" ? "D" : r.finding.startsWith("is ") ? "A" : "B" })));
-const sc = r => r.strength == null ? -1 : r.strength / (r.unit === "genes" ? T.genes[0] : T.markers[0]);
+const sc = r => r.strength == null ? -1 : r.strength / (r.unit === "cis-eQTL" ? T.genes[0] : T.markers[0]);
 R.sort((a, b) => sc(b) - sc(a));
 // evidence as counts: fits to each label, or to a typical sample
 const cnt = (x, r) => n(Math.round(x * r.n));
@@ -99,7 +99,7 @@ $("n-geno").textContent = `2. ${n(gm)} markers, ${G.length} regions, largest fir
 $("t-geno").innerHTML = `<thead><tr><th>Strain</th><th>Chr</th><th>Region (Mb, mm10)</th><th class="n">Markers</th><th>Change</th><th>Evidence</th><th>Genes</th></tr></thead><tbody>` +
   G.map(r => `<tr><td>${esc(r.strain)}</td><td>${esc(r.chr)}</td><td class="mono">${r.start_mb.toFixed(2)}${r.markers > 1 ? "-" + r.end_mb.toFixed(2) : ""}</td><td class="n">${r.markers}</td><td>${esc(r.change)}</td><td>${esc(r.evidence)}</td><td>${esc(r.genes)}</td></tr>`).join("") + "</tbody>";
 
-$("foot").textContent = "Genes (expression rows): genes with a strong cis-eQTL in that dataset; each gene's expression reads B or D for the sample and is compared with the GeneNetwork genotype at its nearest marker. Markers (DNA and RNA-seq rows): GeneNetwork markers where the sample's reads call B or D.";
+$("foot").textContent = "cis-eQTL (expression rows): genes with a strong cis-eQTL in that dataset; each one's expression reads B or D for the sample and is compared with the GeneNetwork genotype at its nearest marker. Markers (DNA and RNA-seq rows): GeneNetwork markers where the sample's reads call B or D.";
 
 // downloads: CSV built from the same rows
 const csv = (cols, rows) => [cols.join(",")].concat(rows.map(r => cols.map(c => { const v = r[c] ?? ""; return /[",\n]/.test(String(v)) ? `"${String(v).replace(/"/g, '""')}"` : v; }).join(","))).join("\n") + "\n";
