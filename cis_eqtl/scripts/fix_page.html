@@ -28,8 +28,6 @@ td.n,th.n{text-align:right}
 td.mono{font-family:var(--f-mono);font-size:13px}
 tr.grp td{background:var(--bg);font-weight:600;padding-top:10px}
 tr.grp td span{font-weight:400;color:var(--ink2)}
-.pill{display:inline-block;font:500 11.5px/1 var(--f-mono);padding:4px 7px;border-radius:999px;white-space:nowrap}
-.p-strong{background:var(--strong);color:var(--bg)}.p-medium{background:var(--medium);color:var(--bg)}.p-weak,.p-not{background:var(--weak);color:var(--ink)}
 .call{border-left:4px solid var(--warn);background:var(--panel);padding:10px 14px;border-radius:0 8px 8px 0;max-width:80ch}
 details>summary{cursor:pointer;color:var(--ink2);font-size:14px}
 details[open]>summary{margin-bottom:8px}
@@ -71,8 +69,6 @@ footer{color:var(--ink2);font-size:13px;max-width:80ch;border-top:1px solid var(
 const D = /*DATA*/null;
 const $ = id => document.getElementById(id), esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
 const n = x => x == null ? "" : Number(x).toLocaleString("en"), f4 = x => x == null ? "" : x.toFixed(4);
-const pill = t => `<span class="pill p-${t === "not measured" ? "not" : t}">${t}</span>`;
-const TO = { strong: 0, medium: 1, weak: 2, "not measured": 3 };
 const T = D.tiers;
 
 // one row list: type, then strength scaled to the strong threshold
@@ -81,19 +77,19 @@ const R = D.expr.map(r => ({ src: `${r.tissue}: ${r.dataset} (${r.gn})`, owner: 
   .concat(D.seq.map(r => ({ src: r.source + (r.project && !r.source.startsWith("BC-BXD") && !r.source.startsWith("Our") ? " " + r.project : "") + (r.specimen && !r.source.startsWith("Our") ? ", " + r.specimen : ""), owner: r.owner, sample: r.source.startsWith("Our") && r.specimen && r.specimen !== r.run ? r.specimen.split(",")[0] : r.run, label: r.label, finding: r.finding, tier: r.tier, strength: r.strength, unit: "markers", n: r.markers, best: r.best, own: r.own, found: r.best_agree,
   type: r.finding.startsWith("old name") ? "E" : r.tier === "weak" || r.tier === "not measured" ? "D" : r.finding.startsWith("is ") ? "A" : "B" })));
 const sc = r => r.strength == null ? -1 : r.strength / (r.unit === "genes" ? T.genes[0] : T.markers[0]);
-R.sort((a, b) => TO[a.tier] - TO[b.tier] || sc(b) - sc(a));
+R.sort((a, b) => sc(b) - sc(a));
 // evidence as counts: fits to each label, or to a typical sample
 const cnt = (x, r) => n(Math.round(x * r.n));
 const ev = r => r.type === "A" || r.type === "D" ? (r.found == null ? `${n(r.n)} ${r.unit}` : `${cnt(r.found, r)} of ${n(r.n)} ${r.unit} fit ${esc(r.best)}` + (r.own == null ? "" : `; ${cnt(r.own, r)} fit ${esc(r.label)}`))
   : r.type === "B" ? `${cnt(r.own ?? r.found, r)} of ${n(r.n)} ${r.unit} fit ${r.own == null ? "the nearest strain, " + esc(r.best) : esc(r.label)}; a typical sample fits ${n(Math.round((r.own ?? r.found) * r.n) + r.strength)}`
   : `${n(r.n)} ${r.unit}`;
-const head = `<thead><tr><th>Strength</th><th>Sample</th><th>Current label</th><th>Real label</th><th>Source</th><th>Evidence</th><th class="n">Fit to current label</th><th class="n">Fit to real label</th></tr></thead>`;
-const tab = L => head + "<tbody>" + L.map(r => `<tr><td>${pill(r.tier)}</td><td>${esc(r.sample)}</td><td>${esc(r.label)}</td><td>${esc(r.finding.replace(/^is /, ""))}</td><td>${esc(r.src)}</td><td>${ev(r)}</td><td class="n">${f4(r.own)}</td><td class="n">${f4(r.found)}</td></tr>`).join("") + "</tbody>";
+const head = `<thead><tr><th>Sample</th><th>Current label</th><th>Real label</th><th>Source</th><th>Evidence</th><th class="n">Fit to current label</th><th class="n">Fit to real label</th></tr></thead>`;
+const tab = L => head + "<tbody>" + L.map(r => `<tr><td>${esc(r.sample)}</td><td>${esc(r.label)}</td><td>${esc(r.finding.replace(/^is /, ""))}</td><td>${esc(r.src)}</td><td>${ev(r)}</td><td class="n">${f4(r.own)}</td><td class="n">${f4(r.found)}</td></tr>`).join("") + "</tbody>";
 const by = t => R.filter(r => r.type === t);
 const TITLE = { A: "Wrong label: the sample is another BXD strain", B: "No match: the sample is no known BXD strain", D: "To verify: weak or unclear", E: "Not errors: old strain names" };
 for (const t of "ABDE") { const L = by(t); $("h-" + t).textContent = `${TITLE[t]} (${L.length})`; $("t-" + t).innerHTML = tab(L); }
-$("n-A").textContent = `Relabel the sample as the real label. Strong: the real label fits ${T.genes[0]}+ more genes or ${n(T.markers[0])}+ more markers than the current one; medium: ${T.genes[1]}+ or ${T.markers[1]}+.`;
-$("n-B").textContent = `A different animal or not a BXD: drop or re-identify the sample. Strong: ${T.genes[0]}+ genes or ${n(T.markers[0])}+ markers fewer than a typical sample.`;
+$("n-A").textContent = `Relabel the sample as the real label. Strongest first.`;
+$("n-B").textContent = `A different animal or not a BXD: drop or re-identify the sample. Strongest first.`;
 
 // genotype file
 const b = D.b194;
