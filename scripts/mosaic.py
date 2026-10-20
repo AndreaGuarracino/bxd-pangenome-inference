@@ -85,9 +85,11 @@ def load(src, method, path):
     return seg
 
 
-hdr, rows = None, []
+hdr, rows, REMOVED = None, [], set()
 for line in open(TRUTH):
     if line.startswith(("#", "@")):
+        if ": removed columns " in line:   # columns dropped by fix_truth.py
+            REMOVED |= {c.strip() for c in line.split(": removed columns ")[1].split(",")}
         continue
     f = line.rstrip("\n").split("\t")
     if hdr is None:
@@ -106,8 +108,9 @@ for lab, a in arms:                               # extra strains of a method ar
         for q in set(a) - sets[0]:
             del a[q]
 strains = sorted(sets[0], key=lambda s: (num(s), s))
+print(f"columns removed from the truth: {sorted(REMOVED)}", file=sys.stderr)
 tcol = {s: None if "Cep290" in s else col.get(s.split("_")[0]) for s in strains}
-bad = [s for s in strains if s not in EP or (tcol[s] is None and "Cep290" not in s)]
+bad = [s for s in strains if s not in EP or (tcol[s] is None and "Cep290" not in s and s.split("_")[0] not in REMOVED)]
 if bad:
     sys.exit(f"FATAL: no epoch or no GeneNetwork column for {bad}")
 
