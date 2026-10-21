@@ -5,6 +5,7 @@ grid  <tag> <coords> <bl.json.gz> <out_dir> <scores>...   n_eff 10/15/20/30 x bl
 joint <out_dir> <strains,> <label=tag:coords:score_dir:bl.json.gz>...
                                                          per strain, subchains of every arm on one mm10 axis per contig, emissions
                                                          weighted 1 or 1/arms; n_eff 10/20 x blacklist 3/off, rate x1
+Lists can be replaced with GRID_MAXLEN, GRID_NEFF, GRID_BLMIN, GRID_RATEF (comma lists, 'off' for no blacklist).
 Method names: n<neff>_b<min strains or off>_s<maxlen>_r<rate factor>, joint: j<arms>_n<neff>_b<bl>_w<weight>.
 Checks: no overlapping segments; grid n20_b3_s8_r1 must equal smooth_seg.py hmm_scaled_neff20_bl (compared after the run).
 """
@@ -13,7 +14,8 @@ import numpy as np
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from smooth_seg import load, shortsets, emis, trans, viterbi, segments, epoch_rate, RATES as R
 
-MAXLEN, NEFF, BLMIN, RATEF = (4, 8, 16), (10, 15, 20, 30), (2, 3, 5, None), (0.5, 1, 2)
+env = lambda k, d, f: tuple(None if x == "off" else f(x) for x in os.environ[k].split(",")) if k in os.environ else d   # GRID_* overrides
+MAXLEN, NEFF, BLMIN, RATEF = env("GRID_MAXLEN", (4, 8, 16), int), env("GRID_NEFF", (10, 15, 20, 30), int), env("GRID_BLMIN", (2, 3, 5, None), int), env("GRID_RATEF", (0.5, 1, 2), float)
 
 
 def blmask(d, nm, bl, b, s):
