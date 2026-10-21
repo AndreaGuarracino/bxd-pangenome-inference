@@ -4,7 +4,7 @@ Only what changes in GeneNetwork: expression samples to relabel or to drop, and 
 Usage: arthur_md.py <truth.txt> <out.md>   (one file: brief, then every vote as a TSV appendix)
 Checks: every listed pair has its votes; agreement counts recomputed from the votes equal expr_identify.json.
 """
-import csv, gzip, json, sys
+import csv, gzip, json, re, sys
 
 TRUTH, MD = sys.argv[1:3]
 C = "cis_eqtl/corr"
@@ -33,11 +33,10 @@ a, b = rows[0].index("BXD194"), rows[0].index("BXD87")
 both = [(x[a], x[b]) for x in rows[1:] if x[a] in ("B", "D") and x[b] in ("B", "D")]
 same = sum(x == y for x, y in both)
 pc = lambda x, n: f"{x:,} of {n:,} ({100 * x / n:.2f}%)"
-import re
 X = json.loads(re.search(r"const D = (\{.*?\});\n", open("delivery/bxd-label-corrections.html").read()).group(1))["b194"]["cross"]   # DNA vs columns, from fix_page.py
 cx = lambda q, c: next(pc(x["agree"], x["n"]) for x in X if x["dna"] == q and x["col"] == c)
 L = [f"# GeneNetwork corrections, BXD (Andrea Guarracino, 2026-10-21)", "",
-     "Scope: only changes inside GeneNetwork. Samples outside GN (10x libraries, SRA/ENA runs, BC-BXD genomes) need no GN change and are not listed.", "",
+     "Scope: sections 1-3 are the changes inside GeneNetwork; section 4 lists the rows of the HTML page that are samples outside GN and need no GN change.", "",
      "## 1. Genotype file BXD_current_rev050423.txt: remove the BXD194 column", "",
      f"- The BXD194 column equals the BXD87 column at {pc(same, len(both))} markers where both are B or D.",
      f"- DNA of BXD194 (our 10x reads, GATK) agrees with the BXD194 column at {cx('BXD194', 'BXD194')} markers and with BXD87 at {cx('BXD194', 'BXD87')}; DNA of BXD87 agrees with the BXD87 column at {cx('BXD87', 'BXD87')}.",
@@ -62,12 +61,22 @@ for r in sorted(drop, key=lambda r: (r["p"]["s"], r["gn"])):
 L += ["", f"The GN BXD65b column is right: DNA of BXD65b (our 10x reads) agrees with it at {100 * float(G65['expected_agree']):.2f}% of {int(G65['markers']):,} markers. These BXD65b samples are other animals."]
 for r in keep194:
     L += ["", f"Keep the BXD194 sample in {r['gn']} ({r['p']['d']}): it agrees with the BXD194 column at {pc(*r['own'])} only because that column holds BXD87 genotypes (section 1). Judge it again once the column is fixed."]
+SEQ = json.loads(re.search(r"const D = (\{.*?\});\n", open("delivery/bxd-label-corrections.html").read()).group(1))["seq"]
+WHAT = {"Our": "10x DNA library (our sequencing)", "Public": "public RNA-seq run (SRA/ENA, another lab)", "BC-BXD": "whole genome, /lustre/isaac24/proj/UTHSC0007/BC-BXD-WGS_Dec_2023/BXD on ISAAC"}
+out = [r for r in SEQ if r["tier"] == "strong" and not r["finding"].startswith(("old name", "unclear"))]
+L += ["", "## 4. Rows of the HTML page that are not GN samples (no GN change)", "",
+      f"The page mixes these {len(out)} rows with the GN rows in the same tables; only rows whose Source names a GN dataset (GNxxx) are GN samples.", "",
+      "| sample | what it is | label on the sample | finding | markers | note |", "|---|---|---|---|---|---|"]
+for r in sorted(out, key=lambda r: r["source"]):
+    note = "fails only because of the wrong GN BXD194 column (section 1)" if r["label"] == "BXD194" else "label error at the sample's source"
+    L.append(f"| {r['run'] if not r['source'].startswith('Our') or r['specimen'] == r['run'] else r['specimen'].split(',')[0]} | {WHAT[r['source'].split()[0]]} | {r['specimen'] or r['label']} | {r['finding']} | {r['markers']:,} | {note} |")
 L += ["", "## How each row was decided", "",
       "- Strong cis-eQTL: probe sets whose cis peak has -logP >= 15 and whose genome-wide peak in GN lies on the same chromosome within 5 Mb.",
       "- At each such gene, strains are split into a B group and a D group by their sequenced genotype at the gene (k-mer calls from our short reads, v2, the strain itself left out); the gene votes only when the two group means are at least 3 pooled sd apart.",
       "- A sample's vote is B or D by the nearer group mean. Its votes are compared with every GN genotype column at the marker nearest each gene.",
       "- Relabel: the sample agrees with another strain's column within 10 percentage points of a typical sample of the dataset with its own label, and at least 50 more cis-eQTL agree with the fixed strain than with the current label.",
-      "- No match: no column agrees within 10 percentage points of a typical sample of the dataset, and the sample agrees with its label at least 50 cis-eQTL below a typical sample.", "",
+      "- No match: no column agrees within 10 percentage points of a typical sample of the dataset, and the sample agrees with its label at least 50 cis-eQTL below a typical sample.",
+      "- Section 4 rows: reads called B or D at C57BL/6J vs DBA/2J SNPs (1 Mb windows for RNA-seq and BC-BXD genomes, GATK calls for the 10x libraries), compared with every GN column at the GN markers; the same rules with markers in place of cis-eQTL and a threshold of 1,000 markers.", "",
       "## Files", "",
       "- Appendix below: every vote behind every row above (dataset, sample, chr, Mb, gene, expression vote, GN genotype of the current label, GN genotype of the best-matching strain), as TSV.",
       f"- On ISAAC (`{OUT}`): `cis_eqtl/data/api` and `cis_eqtl/data/api_extra` hold the GN expression data as downloaded through the GN API; `geno.txt` is BXD_current_rev050423.txt."]
