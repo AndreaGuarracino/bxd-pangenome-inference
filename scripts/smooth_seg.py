@@ -14,10 +14,6 @@ from scipy.special import gammaln
 import builtins as _b, gzip as _gz
 open = lambda p, m="r", **k: _gz.open(p, m if "b" in m else m.replace("r", "rt").replace("w", "wt"), **k) if str(p).endswith(".gz") else _b.open(p, m, **k)   # .gz read and written transparently
 
-TAG, COORDS, OUT = sys.argv[1:4]
-FILES = sys.argv[4:]
-os.makedirs(OUT, exist_ok=True)
-
 # rates from GeneNetwork breakpoints: uses the truth
 R_F2, R_AI = 1.747e-8, 3.493e-8
 AI = ((43, 102), (160, 186))
@@ -89,60 +85,66 @@ def short_runs(call, maxlen=8):
     return out
 
 
-coords = {}
-for r in csv.DictReader(open(COORDS), delimiter="\t"):
-    if r.get("mm10_start") and r.get("mm10_end"):
-        coords[(r["chain"], int(r["subchain"]))] = (
-            r["mm10_contig"], int(r["mm10_start"]), int(r["mm10_end"]))
-print(f"{TAG}: subchains with mm10 interval {len(coords)}", flush=True)
+def load(TAG, COORDS, FILES):
+    """informative subchains per strain and chain, sorted by mm10 start"""
+    coords = {}
+    for r in csv.DictReader(open(COORDS), delimiter="\t"):
+        if r.get("mm10_start") and r.get("mm10_end"):
+            coords[(r["chain"], int(r["subchain"]))] = (
+                r["mm10_contig"], int(r["mm10_start"]), int(r["mm10_end"]))
+    print(f"{TAG}: subchains with mm10 interval {len(coords)}", flush=True)
 
-# load every strain, split per chain, sorted by mm10 start
-data = {}
-for path in FILES:
-    if not os.path.basename(path).startswith(f"scores.{TAG}."):
-        sys.exit(f"FATAL: {path} is not a scores.{TAG}.<strain>.tsv file")
-    name = os.path.basename(path)[len(f"scores.{TAG}."):-len(".tsv")]
-    raw = np.genfromtxt(path, names=True, dtype=None, encoding="utf-8",
-                        delimiter="\t", comments=None)
-    raw.dtype.names = tuple(x.lstrip("#") for x in raw.dtype.names)
-    g = lambda f, e, p: sum(raw[f"n{f}_{e}_{m}_para{p}"].astype(float)
-                            for m in ("local", "elsewhere", "novel"))
-    c0 = np.column_stack([g("B", "obs", 0), g("B", "missing", 0), g("D", "obs", 0), g("D", "missing", 0)])
-    c1 = np.column_stack([g("B", "obs", 1), g("B", "missing", 1), g("D", "obs", 1), g("D", "missing", 1)])
-    t = c0 + c1
-    kB, kD = t[:, 0] + t[:, 3], t[:, 2] + t[:, 1]
-    ne = kB + kD
-    keys = list(zip(raw["chain"].astype(str), raw["subchain"].astype(int)))
-    has = np.array([k in coords for k in keys])
-    inf = has & (ne >= 10) & (np.abs(kB - kD) >= ne / 3.0)
-    chains = {}
-    for i in np.flatnonzero(inf):
-        chains.setdefault(keys[i][0], []).append(i)
-    per = {}
-    for ch, idx in chains.items():
-        idx = np.array(idx)
-        st = np.array([coords[keys[i]][1] for i in idx])
-        o = np.argsort(st, kind="stable")
-        idx = idx[o]
-        per[ch] = dict(contig=coords[keys[idx[0]]][0],
-                       st=st[o], en=np.array([coords[keys[i]][2] for i in idx]),
-                       key=np.array([f"{keys[i][0]}_{keys[i][1]}" for i in idx]),
-                       c0=c0[idx], c1=c1[idx], kB=kB[idx], kD=kD[idx], ne=ne[idx])
-    if has.sum() < 0.9 * len(raw) or inf.sum() == 0:
-        sys.exit(f"FATAL: {name}: {has.sum()} of {len(raw)} subchains have coords, {inf.sum()} informative")
-    data[name] = per
-    print(f"  {name}: subchains {len(raw)}  with coords {has.sum()}  informative {inf.sum()}", flush=True)
-print(f"loaded {len(data)} strains", flush=True)
+    # load every strain, split per chain, sorted by mm10 start
+    data = {}
+    for path in FILES:
+        if not os.path.basename(path).startswith(f"scores.{TAG}."):
+            sys.exit(f"FATAL: {path} is not a scores.{TAG}.<strain>.tsv file")
+        name = os.path.basename(path)[len(f"scores.{TAG}."):-len(".tsv")]
+        raw = np.genfromtxt(path, names=True, dtype=None, encoding="utf-8",
+                            delimiter="\t", comments=None)
+        raw.dtype.names = tuple(x.lstrip("#") for x in raw.dtype.names)
+        g = lambda f, e, p: sum(raw[f"n{f}_{e}_{m}_para{p}"].astype(float)
+                                for m in ("local", "elsewhere", "novel"))
+        c0 = np.column_stack([g("B", "obs", 0), g("B", "missing", 0), g("D", "obs", 0), g("D", "missing", 0)])
+        c1 = np.column_stack([g("B", "obs", 1), g("B", "missing", 1), g("D", "obs", 1), g("D", "missing", 1)])
+        t = c0 + c1
+        kB, kD = t[:, 0] + t[:, 3], t[:, 2] + t[:, 1]
+        ne = kB + kD
+        keys = list(zip(raw["chain"].astype(str), raw["subchain"].astype(int)))
+        has = np.array([k in coords for k in keys])
+        inf = has & (ne >= 10) & (np.abs(kB - kD) >= ne / 3.0)
+        chains = {}
+        for i in np.flatnonzero(inf):
+            chains.setdefault(keys[i][0], []).append(i)
+        per = {}
+        for ch, idx in chains.items():
+            idx = np.array(idx)
+            st = np.array([coords[keys[i]][1] for i in idx])
+            o = np.argsort(st, kind="stable")
+            idx = idx[o]
+            per[ch] = dict(contig=coords[keys[idx[0]]][0],
+                           st=st[o], en=np.array([coords[keys[i]][2] for i in idx]),
+                           key=np.array([f"{keys[i][0]}_{keys[i][1]}" for i in idx]),
+                           c0=c0[idx], c1=c1[idx], kB=kB[idx], kD=kD[idx], ne=ne[idx])
+        if has.sum() < 0.9 * len(raw) or inf.sum() == 0:
+            sys.exit(f"FATAL: {name}: {has.sum()} of {len(raw)} subchains have coords, {inf.sum()} informative")
+        data[name] = per
+        print(f"  {name}: subchains {len(raw)}  with coords {has.sum()}  informative {inf.sum()}", flush=True)
+    print(f"loaded {len(data)} strains", flush=True)
+    return data
 
-# recurrence blacklist, truth-free, leave own strain out
-per_short, cnt = {}, Counter()
-for nm, per in data.items():
-    s = set()
-    for ch, d in per.items():
-        call = (d["kB"] > d["kD"]).astype(np.int8)
-        s.update(d["key"][i] for i in short_runs(call))
-    per_short[nm] = s
-    cnt.update(s)
+
+def shortsets(data, maxlen=8):
+    """recurrence blacklist, truth-free: short runs per strain and their counts"""
+    per_short, cnt = {}, Counter()
+    for nm, per in data.items():
+        s = set()
+        for ch, d in per.items():
+            call = (d["kB"] > d["kD"]).astype(np.int8)
+            s.update(d["key"][i] for i in short_runs(call, maxlen))
+        per_short[nm] = s
+        cnt.update(s)
+    return per_short, cnt
 
 
 def emis(d, fn, fp0, rfn, rf0, fp1, rf1, strat):
@@ -168,39 +170,44 @@ def segments(d, call, keep):
     return segs
 
 
-R = RATES
-for nm, per in data.items():
-    rate = epoch_rate(nm)
-    out = open(f"{OUT}/{TAG}.{nm}.seg.tsv", "w")
-    out.write("method\tchr\tstart\tend\tcall\n")
-    for ch, d in per.items():
-        n = len(d["kB"])
-        allk = np.ones(n, dtype=bool)
-        rc = (d["kB"] > d["kD"]).astype(np.int8)
-        mid = (d["st"] + d["en"]) / 2.0
-        E_fix = emis(d, 0.03, 0.03, 0.2, 0.2, 0.03, 0.2, strat=False)
-        E_mea = emis(d, R["fn"], R["fp_0"], R["rho_fn"], R["rho_fp_0"], R["fp_1"], R["rho_fp_1"], strat=True)
-        bl = np.array([cnt[k] - (k in per_short[nm]) >= 3 for k in d["key"]])
-        m20 = d["ne"] >= 20
-        V = {"raw": (rc, allk), "median5": (median(rc, 5), allk), "median11": (median(rc, 11), allk)}
-        s, w = trans(mid, None)
-        V["hmm_fixed"] = (viterbi(E_fix, s, w), allk)
-        V["hmm_measured"] = (viterbi(E_mea, s, w), allk)
-        for lab, r in (("hmm_scaled", rate), ("hmm_scaled_x0.5", rate / 2), ("hmm_scaled_x2", rate * 2)):
-            s, w = trans(mid, r)
-            V[lab] = (viterbi(E_mea, s, w), allk)
-        for lab, mk in (("hmm_scaled_neff20", m20), ("hmm_scaled_neff20_bl", m20 & ~bl)):
-            v = np.zeros(n, dtype=np.int8)
-            if mk.sum() >= 2:
-                s, w = trans(mid[mk], rate)
-                v[mk] = viterbi(E_mea[mk], s, w)
-            V[lab] = (v, mk)
-        for lab, (call, keep) in V.items():
-            sg = segments(d, call, keep)
-            for x, y in zip(sg, sg[1:]):
-                if y[0] <= x[1]:
-                    sys.exit(f"FATAL: {nm} {ch} {lab}: overlapping segments {x} {y}")
-            for a, b, c in sg:
-                out.write(f"{lab}\t{d['contig']}\t{a}\t{b}\t{c}\n")
-    out.close()
-print("done", flush=True)
+if __name__ == "__main__":
+    TAG, COORDS, OUT = sys.argv[1:4]
+    os.makedirs(OUT, exist_ok=True)
+    data = load(TAG, COORDS, sys.argv[4:])
+    per_short, cnt = shortsets(data)
+    R = RATES
+    for nm, per in data.items():
+        rate = epoch_rate(nm)
+        out = open(f"{OUT}/{TAG}.{nm}.seg.tsv", "w")
+        out.write("method\tchr\tstart\tend\tcall\n")
+        for ch, d in per.items():
+            n = len(d["kB"])
+            allk = np.ones(n, dtype=bool)
+            rc = (d["kB"] > d["kD"]).astype(np.int8)
+            mid = (d["st"] + d["en"]) / 2.0
+            E_fix = emis(d, 0.03, 0.03, 0.2, 0.2, 0.03, 0.2, strat=False)
+            E_mea = emis(d, R["fn"], R["fp_0"], R["rho_fn"], R["rho_fp_0"], R["fp_1"], R["rho_fp_1"], strat=True)
+            bl = np.array([cnt[k] - (k in per_short[nm]) >= 3 for k in d["key"]])
+            m20 = d["ne"] >= 20
+            V = {"raw": (rc, allk), "median5": (median(rc, 5), allk), "median11": (median(rc, 11), allk)}
+            s, w = trans(mid, None)
+            V["hmm_fixed"] = (viterbi(E_fix, s, w), allk)
+            V["hmm_measured"] = (viterbi(E_mea, s, w), allk)
+            for lab, r in (("hmm_scaled", rate), ("hmm_scaled_x0.5", rate / 2), ("hmm_scaled_x2", rate * 2)):
+                s, w = trans(mid, r)
+                V[lab] = (viterbi(E_mea, s, w), allk)
+            for lab, mk in (("hmm_scaled_neff20", m20), ("hmm_scaled_neff20_bl", m20 & ~bl)):
+                v = np.zeros(n, dtype=np.int8)
+                if mk.sum() >= 2:
+                    s, w = trans(mid[mk], rate)
+                    v[mk] = viterbi(E_mea[mk], s, w)
+                V[lab] = (v, mk)
+            for lab, (call, keep) in V.items():
+                sg = segments(d, call, keep)
+                for x, y in zip(sg, sg[1:]):
+                    if y[0] <= x[1]:
+                        sys.exit(f"FATAL: {nm} {ch} {lab}: overlapping segments {x} {y}")
+                for a, b, c in sg:
+                    out.write(f"{lab}\t{d['contig']}\t{a}\t{b}\t{c}\n")
+        out.close()
+    print("done", flush=True)
