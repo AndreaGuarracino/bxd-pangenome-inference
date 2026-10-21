@@ -1,9 +1,9 @@
 arms 5: MC, PGGB, MC mm10, PGGB mm10, node coverage; strains 143
-1/143 BXD100_RwwJ: segments maj3 162, maj 161, unan 212, unan1 246, maj1 195, mm10 176, fill1 172, fill2 141
-21/143 BXD147: segments maj3 89, maj 86, unan 136, unan1 154, maj1 104, mm10 89, fill1 90, fill2 75
-41/143 BXD173: segments maj3 186, maj 176, unan 241, unan1 278, maj1 212, mm10 178, fill1 171, fill2 138
-61/143 BXD199_RwwJ: segments maj3 95, maj 94, unan 169, unan1 219, maj1 144, mm10 135, fill1 136, fill2 90
-81/143 BXD24_TyJ: segments maj3 93, maj 88, unan 242, unan1 282, maj1 128, mm10 113, fill1 110, fill2 79
-101/143 BXD50_RwwJ: segments maj3 141, maj 142, unan 211, unan1 252, maj1 183, mm10 178, fill1 174, fill2 138
-121/143 BXD71_RwwJ: segments maj3 131, maj 126, unan 194, unan1 239, maj1 171, mm10 171, fill1 168, fill2 126
-141/143 BXD98_RwwJ: segments maj3 166, maj 155, unan 252, unan1 289, maj1 191, mm10 188, fill1 181, fill2 147
+1/143 BXD100_RwwJ: segments maj3 162, maj 161, unan 210, unan1 243, maj1 194, mm10 173, fill1 166, fill2 136
+21/143 BXD147: segments maj3 89, maj 87, unan 138, unan1 154, maj1 103, mm10 91, fill1 92, fill2 79
+41/143 BXD173: segments maj3 184, maj 190, unan 248, unan1 276, maj1 217, mm10 193, fill1 193, fill2 171
+61/143 BXD199_RwwJ: segments maj3 92, maj 102, unan 176, unan1 203, maj1 129, mm10 119, fill1 104, fill2 81
+81/143 BXD24_TyJ: segments maj3 91, maj 89, unan 249, unan1 279, maj1 119, mm10 112, fill1 104, fill2 81
+101/143 BXD50_RwwJ: segments maj3 140, maj 138, unan 209, unan1 251, maj1 180, mm10 178, fill1 170, fill2 133
+121/143 BXD71_RwwJ: segments maj3 133, maj 129, unan 195, unan1 235, maj1 169, mm10 166, fill1 159, fill2 122
+141/143 BXD98_RwwJ: segments maj3 166, maj 161, unan 253, unan1 282, maj1 189, mm10 182, fill1 167, fill2 141

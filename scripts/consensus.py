@@ -14,7 +14,7 @@ by sorted index into tune (even) and holdout (odd).
 Usage: consensus.py <truth.txt> <gatk_dir:method> <out_dir> <label=dir/prefix:method>...
 Checks: same strain set in every arm; output not overlapping; vote rules on a known table.
 """
-import bisect, glob, os, re, sys
+import bisect, glob, gzip, os, re, sys
 from collections import defaultdict
 
 TRUTH, GK, OUT = sys.argv[1:4]
@@ -88,7 +88,7 @@ for k, v in (KNOWN.items() if M10 == [2, 3] else ()):   # table assumes mm10 arm
         sys.exit(f"FATAL: vote {k} gives {vote(list(k))}, expected {v}")
 
 
-rows = [l.rstrip("\n").split("\t") for l in open(TRUTH) if not l.startswith(("#", "@"))]
+rows = [l.rstrip("\n").split("\t") for l in (gzip.open(TRUTH, "rt") if TRUTH.endswith(".gz") else open(TRUTH)) if not l.startswith(("#", "@"))]
 col = {s: j for j, s in enumerate(rows[0])}
 gn = [("chr" + f[0], int(round(float(f[3]) * 1e6)), f) for f in rows[1:]]
 gdir, gm = GK.split(":")
@@ -105,7 +105,7 @@ for si, s in enumerate(common):
                 if v:
                     R[r].append((c, lo, hi - 1, v))
     grp = "tune" if si % 2 == 0 else "holdout"
-    j = col.get(s.split("_")[0])
+    j = None if "Cep290" in s else col.get(s.split("_")[0])   # as mosaic.py: the Cep290 line has no column
     gp = f"{gdir}/gatk.{s}.seg.tsv"
     G = read(gp, gm) if os.path.exists(gp) else None
     if G is None:
