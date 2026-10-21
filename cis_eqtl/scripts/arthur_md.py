@@ -1,12 +1,12 @@
 """Corrections for GeneNetwork, as a Markdown brief plus a per-gene vote table, for the GN team (Arthur Centeno).
 
 Only what changes in GeneNetwork: expression samples to relabel or to drop, and the BXD194 genotype column.
-Usage: arthur_md.py <truth.txt> <out.md> <out.votes.tsv>
+Usage: arthur_md.py <truth.txt> <out.md>   (one file: brief, then every vote as a TSV appendix)
 Checks: every listed pair has its votes; agreement counts recomputed from the votes equal expr_identify.json.
 """
 import csv, gzip, json, sys
 
-TRUTH, MD, VT = sys.argv[1:4]
+TRUTH, MD = sys.argv[1:3]
 C = "cis_eqtl/corr"
 OUT = "/lustre/isaac24/proj/UTHSC0007/guarracino/t2t-mouse/vg-haplotypes"
 J = json.load(gzip.open(f"{C}/expr_identify.json.gz", "rt"))
@@ -69,12 +69,12 @@ L += ["", "## How each row was decided", "",
       "- Relabel: the sample agrees with another strain's column within 10 percentage points of a typical sample of the dataset with its own label, and at least 50 more cis-eQTL agree with the fixed strain than with the current label.",
       "- No match: no column agrees within 10 percentage points of a typical sample of the dataset, and the sample agrees with its label at least 50 cis-eQTL below a typical sample.", "",
       "## Files", "",
-      f"- `{VT.split('/')[-1]}`: every vote behind every row above: dataset, sample, chr, Mb, gene, expression vote, GN genotype of the current label, GN genotype of the best-matching strain.",
+      "- Appendix below: every vote behind every row above (dataset, sample, chr, Mb, gene, expression vote, GN genotype of the current label, GN genotype of the best-matching strain), as TSV.",
       f"- On ISAAC (`{OUT}`): `cis_eqtl/data/api` and `cis_eqtl/data/api_extra` hold the GN expression data as downloaded through the GN API; `geno.txt` is BXD_current_rev050423.txt."]
+L += ["", "## Appendix: votes", "", "```tsv", "gn_id\tdataset\tsample\tchr\tmb\tgene\texpression_vote\tgn_current\tgn_best\tbest_strain"]
+for r in rel + drop + keep194:
+    p = r["p"]
+    L += [f"{r['gn']}\t{p['d']}\t{p['s']}\t{v[0]}\t{v[1]}\t{v[2]}\t{v[3]}\t{v[4]}\t{v[5]}\t{p['best']}" for v in p["votes"]]
+L += ["```"]
 open(MD, "w").write("\n".join(L) + "\n")
-with open(VT, "w") as o:
-    o.write("gn_id\tdataset\tsample\tchr\tmb\tgene\texpression_vote\tgn_current\tgn_best\tbest_strain\n")
-    for r in rel + drop + keep194:
-        p = r["p"]
-        o.writelines(f"{r['gn']}\t{p['d']}\t{p['s']}\t{v[0]}\t{v[1]}\t{v[2]}\t{v[3]}\t{v[4]}\t{v[5]}\t{p['best']}\n" for v in p["votes"])
-print(f"relabel {len(rel)}, no match {len(drop)}, BXD194 kept {len(keep194)}; BXD194 = BXD87 at {same} of {len(both)}; wrote {MD}, {VT}", file=sys.stderr)
+print(f"relabel {len(rel)}, no match {len(drop)}, BXD194 kept {len(keep194)}; BXD194 = BXD87 at {same} of {len(both)}; wrote {MD}", file=sys.stderr)
