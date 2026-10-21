@@ -28,6 +28,26 @@ def viterbi(E, ll, first, last):   # exact best B/D path over sites; first/last 
     return [(E[i - 1][0] + E[i][0]) // 2 for i in V[end][1]]
 
 
+def viterbi_o(E, ll, lo, first, last):   # B/D plus dropout O (B and D sites both absent): O entered at PEN, left free; only B/D changes count
+    S = ("B", "D", "OB", "OD")                   # OB, OD: dropout after B, after D
+    base = lambda s: s[-1]
+    em = lambda s, t, z: ll(s, t, z) if len(s) == 1 else lo(t, z)
+    V = {s: (0.0 if first in (None, base(s)) else -1e300, []) for s in S}
+    for i, (p, t, z) in enumerate(E):
+        nv = {}
+        for s in S:
+            c = []
+            for r in S:
+                if len(s) == 2 and base(r) != base(s):
+                    continue                         # dropout keeps the state it follows
+                w = -PEN if base(r) != base(s) or (len(r) == 1 and len(s) == 2) else 0.0   # a B/D change, or entering dropout
+                c.append((V[r][0] + w + em(s, t, z), V[r][1] + ([i] if base(r) != base(s) and i else [])))
+            nv[s] = max(c, key=lambda x: x[0])
+        V = nv
+    end = max((s for s in S if last in (None, base(s))), key=lambda s: V[s][0])
+    return [(E[i - 1][0] + E[i][0]) // 2 for i in V[end][1]]
+
+
 def sites(E):   # overlapping k-mers of one type share sequence: one site, present by majority
     out = []
     for t in "BD":
@@ -165,6 +185,8 @@ def score(WIN, MFA, DFA, DMAP, DB, DD, PD, SITES, OUT):
     rate = {(s, t): (cnt[(s, t, True)] + 1) / (cnt[(s, t, True)] + cnt[(s, t, False)] + 2) for s in "BD" for t in "BD"}
     print("presence rate (state, k-mer type): " + ", ".join(f"{s}{t} {rate[(s, t)]:.4f}" for s, t in sorted(rate)), file=sys.stderr)
     ll = lambda s, t, x: math.log(rate[(s, t)] if x else 1 - rate[(s, t)])
+    ro = min(rate[("B", "D")], rate[("D", "B")])   # dropout: any site present as rarely as the other founder's
+    llo = lambda t, x: math.log(ro if x else 1 - ro)
     out = []
     for w in W:
         q, c, a, b, s1, s2, ga, gb = w[1], w[2], int(w[3]), int(w[4]), w[5], w[6], int(w[7]), int(w[8])
@@ -200,9 +222,10 @@ def score(WIN, MFA, DFA, DMAP, DB, DD, PD, SITES, OUT):
             if sum(g == s1 for _, g in T[:j]) >= 0.9 * j and sum(g == s2 for _, g in T[j:]) >= 0.9 * (len(T) - j):
                 tl, th = T[j - 1][0], T[j][0]
         ch = viterbi(E, ll, None if ctrl else s1, None if ctrl else s2) if E else []
-        out.append([w[0], q, c, a, b, s1, s2, ga, gb, len(E), sum(z for _, _, z in E), lo, hi, round(best[3] - none, 2) if i else 0.0, len(T), tl, th, len(ch), ",".join(map(str, ch))])
+        co = viterbi_o(E, ll, llo, None if ctrl else s1, None if ctrl else s2) if E else []
+        out.append([w[0], q, c, a, b, s1, s2, ga, gb, len(E), sum(z for _, _, z in E), lo, hi, round(best[3] - none, 2) if i else 0.0, len(T), tl, th, len(ch), ",".join(map(str, ch)), len(co), ",".join(map(str, co))])
     with open(OUT, "w") as o:
-        o.write("id\tstrain\tchr\tstart\tend\tleft\tright\tgap_start\tgap_end\tsites\tpresent\trefined_lo\trefined_hi\tdelta_ll\tgatk_calls\ttruth_lo\ttruth_hi\tviterbi_changes\tviterbi_at\n")
+        o.write("id\tstrain\tchr\tstart\tend\tleft\tright\tgap_start\tgap_end\tsites\tpresent\trefined_lo\trefined_hi\tdelta_ll\tgatk_calls\ttruth_lo\ttruth_hi\tviterbi_changes\tviterbi_at\tdropout_changes\tdropout_at\n")
         o.writelines("\t".join("" if v is None else str(v) for v in r) + "\n" for r in out)
     # report
     dist = lambda x, lo, hi: 0 if lo <= x <= hi else min(abs(x - lo), abs(x - hi))
@@ -221,6 +244,10 @@ def score(WIN, MFA, DFA, DMAP, DB, DD, PD, SITES, OUT):
     if S:
         vd = sorted(min(dist(x, r[15], r[16]) for x in map(int, r[18].split(","))) for r in S if r[18])
         print(f"  nearest Viterbi change to the GATK interval: n {len(vd)}, inside {sum(d == 0 for d in vd)}, <= 1 kb {sum(d <= 1000 for d in vd)}, <= 10 kb {sum(d <= 10000 for d in vd)}, q75 {vd[3 * len(vd) // 4]}", file=sys.stderr)
+    print(f"dropout Viterbi: control windows with a change {sum(r[19] > 0 for r in C)} of {len(C)}; switch windows by changes " + str(sorted(collections.Counter(r[19] for r in out if r[5] != r[6]).items())[:8]), file=sys.stderr)
+    if S:
+        vd = sorted(min(dist(x, r[15], r[16]) for x in map(int, r[20].split(","))) for r in S if r[20])
+        print(f"  nearest dropout-Viterbi change to the GATK interval: n {len(vd)}, inside {sum(d == 0 for d in vd)}, <= 1 kb {sum(d <= 1000 for d in vd)}, <= 10 kb {sum(d <= 10000 for d in vd)}, q75 {vd[3 * len(vd) // 4]}", file=sys.stderr)
     if fp > 0.05 * max(1, len(C)):
         sys.exit(f"FATAL: {fp} of {len(C)} control windows call a change")
 
