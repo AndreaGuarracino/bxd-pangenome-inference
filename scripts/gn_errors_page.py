@@ -1,13 +1,14 @@
 """GN errors tab data (mosaic.py gnerr=): the corrections applied to our copies of the inputs, the methods on them, and candidate smaller GN errors.
 
 Usage: gn_errors_page.py <brief.md> <expr_fixes.tsv> <truth.fixed.txt.gz> <bcbxd_windows.tsv.gz> <seg_kmer_dir> <methods.tsv>
-       <gatk_check.orig.log> <gatk_check.fixed.log> <gn_small_errors.tsv> <out.json>
+       <gatk_check.orig.log> <gatk_check.fixed.log> <gn_small_errors.tsv> <votes.tsv.gz> <out.json>
+Per run: GN marker positions, strains sharing a marker, cis-eQTL votes near peak (-logP >= 7, >= 1 sd, not GN1051) within 2 Mb of the flanks.
 Checks: every brief row gets a status proven from the files (column removed, votes fixed, BC-BXD run relabelled or absent,
 library renamed); cis-eQTL logs parse to the same methods; candidate runs add up.
 """
 import collections, csv, glob, gzip, json, re, sys
 
-BRIEF, FIX, TRUTH, BCW, SEGK, METH, LOG0, LOG1, CAND, OUT = sys.argv[1:11]
+BRIEF, FIX, TRUTH, BCW, SEGK, METH, LOG0, LOG1, CAND, VOTES, OUT = sys.argv[1:12]
 
 
 def md_tables(p):
@@ -93,8 +94,26 @@ if set(KEEP) - set(M):
 R = list(csv.DictReader(open(CAND), delimiter="\t"))
 if not R or any(int(r["markers"]) != len(r["loci"].split(",")) for r in R):
     sys.exit("FATAL: candidate runs empty or marker count mismatch")
+MB = {r[1]: round(float(r[3]), 6) for r in (l.rstrip("\n").split("\t") for l in gzip.open(TRUTH, "rt") if not l.startswith(("#", "@", "Chr\t")))}
+share = collections.Counter(m for r in R for m in r["loci"].split(","))
+W = collections.defaultdict(list)
+for k, r in enumerate(R):
+    r["mk_mb"] = [MB[m] for m in r["loci"].split(",")]
+    r["shared"] = max(share[m] for m in r["loci"].split(","))
+    W[(r["strain"], r["chr"])].append((int(r["prev_agree"] or r["start"]) - 2_000_000, int(r["next_agree"] or r["end"]) + 2_000_000, k))
+DSN, VO = {}, collections.defaultdict(list)
+with gzip.open(VOTES, "rt") as f:
+    next(f)
+    for l in f:
+        q, c, p, ds, gene, probe, call, sdm, lp, sep, near = l.rstrip("\n").split("\t")
+        if near != "1" or ds == "GN1051" or float(lp) < 7 or float(sep) < 1:
+            continue
+        for a, b, k in W.get((q, c), ()):
+            if a <= int(p) <= b:
+                VO[k].append([DSN.setdefault(ds, len(DSN)), gene, round(int(p) / 1e6, 3), call, round(float(lp), 1), round(float(sep), 1)])
+print(f"votes in run windows {sum(map(len, VO.values()))}, runs with votes {len(VO)} of {len(R)}, datasets {len(DSN)}", file=sys.stderr)
 data = dict(ours=OURS, cis=[(k, *C0[k], *C1[k]) for k in C0], dna=[[k] + [M[k][c] for c in ("genome called", "agreement", "disagreeing pairs", "quality")] for k in KEEP],
-            cand=[{k: r[k] for k in r} for r in R])
+            cand=[{k: r[k] for k in r} for r in R], dsn=list(DSN), votes=[VO.get(k, []) for k in range(len(R))])
 json.dump(data, open(OUT, "w"), separators=(",", ":"))
 V = collections.Counter(r["verdict"] for r in R)
 print(f"corrections {len(OURS)} ({sum(o[6].startswith('applied') for o in OURS)} applied); cis methods {len(C0)}; runs {len(R)}, markers {sum(int(r['markers']) for r in R)}; {dict(V)}; wrote {OUT}", file=sys.stderr)

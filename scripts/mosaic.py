@@ -217,6 +217,11 @@ if CIS:
     json.dump(cj, open(os.path.join(os.path.dirname(OUT), cisname), "w"), separators=(",", ":"))
     print(f"wrote {cisname}: {os.path.getsize(os.path.join(os.path.dirname(OUT), cisname))} bytes, {len(cj['probes'])} probe sets", file=sys.stderr)
 data["gnerr"] = json.load(open(GNERR[0])) if GNERR else None   # GN errors tab: corrections applied, candidates
+if GNERR:   # per-run cis-eQTL votes beside the page, fetched on the first row click
+    gv = os.path.basename(OUT).replace(".html", ".gnvotes.json")
+    json.dump(dict(dsn=data["gnerr"].pop("dsn"), votes=data["gnerr"].pop("votes")), open(os.path.join(os.path.dirname(OUT), gv), "w"), separators=(",", ":"))
+    data["gnerr"]["votes_url"] = gv
+    print(f"wrote {gv}: {os.path.getsize(os.path.join(os.path.dirname(OUT), gv))} bytes", file=sys.stderr)
 html = open(TPL).read().replace("__DATA__", json.dumps(data, separators=(",", ":"))).replace("__CIS__", json.dumps(cisname) if CIS else "null")
 if len(html) > 16_000_000:
     sys.exit(f"FATAL: page {len(html)} bytes, over the 16 MB artifact limit")
