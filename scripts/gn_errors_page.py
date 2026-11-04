@@ -1,7 +1,7 @@
-"""Page: the corrections applied to our copies of the inputs, the methods on them, and candidate smaller GN errors.
+"""GN errors tab data (mosaic.py gnerr=): the corrections applied to our copies of the inputs, the methods on them, and candidate smaller GN errors.
 
 Usage: gn_errors_page.py <brief.md> <expr_fixes.tsv> <truth.fixed.txt.gz> <bcbxd_windows.tsv.gz> <seg_kmer_dir> <methods.tsv>
-       <gatk_check.orig.log> <gatk_check.fixed.log> <gn_small_errors.tsv> <out.html>
+       <gatk_check.orig.log> <gatk_check.fixed.log> <gn_small_errors.tsv> <out.json>
 Checks: every brief row gets a status proven from the files (column removed, votes fixed, BC-BXD run relabelled or absent,
 library renamed); cis-eQTL logs parse to the same methods; candidate runs add up.
 """
@@ -95,7 +95,6 @@ if not R or any(int(r["markers"]) != len(r["loci"].split(",")) for r in R):
     sys.exit("FATAL: candidate runs empty or marker count mismatch")
 data = dict(ours=OURS, cis=[(k, *C0[k], *C1[k]) for k in C0], dna=[[k] + [M[k][c] for c in ("genome called", "agreement", "disagreeing pairs", "quality")] for k in KEEP],
             cand=[{k: r[k] for k in r} for r in R])
-page = open(__file__.replace(".py", ".html")).read().replace("__DATA__", json.dumps(data, separators=(",", ":")).replace("</", "<\\/"))
-open(OUT, "w").write(page)
+json.dump(data, open(OUT, "w"), separators=(",", ":"))
 V = collections.Counter(r["verdict"] for r in R)
 print(f"corrections {len(OURS)} ({sum(o[6].startswith('applied') for o in OURS)} applied); cis methods {len(C0)}; runs {len(R)}, markers {sum(int(r['markers']) for r in R)}; {dict(V)}; wrote {OUT}", file=sys.stderr)

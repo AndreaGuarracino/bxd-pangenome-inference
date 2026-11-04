@@ -1,4 +1,6 @@
+<!DOCTYPE html>
 <meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>BXD Founder Mosaics</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
 <style>
@@ -60,6 +62,14 @@ td{font-family:"IBM Plex Mono",monospace}
 tbody tr:hover{background:#eef2f7}
 .bad{color:var(--D);font-weight:500}
 .scroll{max-height:420px;overflow:auto}
+.gew td,.gew th{white-space:normal;text-align:left;font-family:inherit;min-width:90px}
+.ge-err{color:#b3261e}.ge-ani{color:#9a6400}.ge-con{color:#6b4fa0}.ge-dna{color:#6b7680}
+.gechip{display:inline-block;padding:0 7px;border-radius:999px;font-size:11.5px;border:1px solid currentColor;white-space:nowrap;font-family:"IBM Plex Sans",system-ui,sans-serif}
+.getiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:8px}
+.getiles button{display:grid;gap:1px;text-align:left;border-left:4px solid currentColor;padding:6px 10px}
+.getiles button[aria-pressed="false"]{opacity:.45}.getiles button[aria-pressed]{background:var(--panel)}
+.getiles b{font-family:"IBM Plex Mono",monospace;font-size:20px;font-weight:500;color:var(--ink)}
+.getiles span{color:var(--ink);font-size:12.5px}.getiles small{color:var(--ink2);font-size:11.5px}
 .notes{margin:0;padding-left:18px;color:var(--ink)}
 .notes li{margin-bottom:4px}
 .dl{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
@@ -80,7 +90,7 @@ tr.sel{background:#e3ebf5}
 .tabs button[aria-selected="true"]{background:var(--panel);border-color:var(--line);color:var(--ink);font-weight:600}
 </style>
 
-<nav class="tabs" role="tablist"><button role="tab" data-tab="tgeno" aria-selected="true">Genotypes</button><button role="tab" data-tab="cis" aria-selected="false">Expression check</button><button role="tab" data-tab="tcorr" aria-selected="false">Corrections</button></nav>
+<nav class="tabs" role="tablist"><button role="tab" data-tab="tgeno" aria-selected="true">Genotypes</button><button role="tab" data-tab="cis" aria-selected="false">Expression check</button><button role="tab" data-tab="tcorr" aria-selected="false">Corrections</button><button role="tab" data-tab="tgnerr" aria-selected="false">GN errors</button></nav>
 <aside id="cases" hidden></aside>
 <div id="tgeno" role="tabpanel">
 <p class="sub">Each BXD strain descends from two mouse strains, C57BL/6J (B, blue) and DBA/2J (D, red); each piece of its genome comes from one of them.</p>
@@ -200,6 +210,37 @@ tr.sel{background:#e3ebf5}
 <div class="tbl scroll"><table id="ctr"></table></div>
 </details>
 </details>
+</section>
+<section id="tgnerr" role="tabpanel" hidden>
+<p class="sub">GeneNetwork genotypes against our DNA and the cis-eQTL of GeneNetwork expression, after the sample corrections sent on 2026-10-20. Our copies of the inputs carry those corrections; the original files are untouched.</p>
+<h2>1. Corrections applied to our copies</h2>
+<p class="note">Each row is a correction from the brief sent to GeneNetwork (<code>delivery/gn-corrections-20261021.md</code>) and what our corrected copy does with it; the page builder checks each status in the files.</p>
+<div class="tbl scroll gew"><table id="geours"></table></div>
+<ul class="note" id="gefiles" style="list-style:none;padding-left:0"></ul>
+<h2>2. Methods on the corrected inputs</h2>
+<p class="note">Against the GeneNetwork markers (corrected truth, chr1-19 and X):</p>
+<div class="tbl"><table id="gedna"></table></div>
+<p class="note">Against the confident cis-eQTL loci (expression of other animals; an error is a call opposite to the expression), original inputs vs corrected copies:</p>
+<div class="tbl"><table id="gecis"></table></div>
+<h2>3. Candidate GeneNetwork errors</h2>
+<p class="note">A candidate is a run of GeneNetwork markers where our two DNA calls (GATK and consensus fill2) agree with each other and contradict GeneNetwork. The cis-eQTL between the flanking agreeing markers say who is right: the expression comes from other animals of the same strain. Click a verdict to show or hide it; click a row to draw the strain and region in the Genotypes tab.</p>
+<div class="getiles" id="getiles"></div>
+<div class="tbl" style="margin:8px 0"><table id="gematrix"></table></div>
+<div class="bar"><div class="grp"><label class="lab" for="gesize">Markers</label><select id="gesize"><option value="">any</option><option>1</option><option>2-5</option><option>6-20</option><option>&gt;20</option></select></div>
+  <div class="grp"><label class="lab" for="gestrain">Strain</label><input id="gestrain" placeholder="BXD16" size="8"></div>
+  <div class="grp"><label class="lab" for="gechr">Chr</label><input id="gechr" placeholder="17" size="3"></div>
+  <div class="grp"><label class="lab" for="gegene">Gene</label><input id="gegene" placeholder="Gpr116" size="9"></div>
+  <button id="gecopy" type="button">Copy shown rows as TSV</button><span class="note" id="gecount" aria-live="polite" style="margin:0"></span></div>
+<div class="tbl scroll"><table id="gecand"></table></div>
+<h2>4. How candidates are found</h2>
+<ul class="notes note">
+<li>DNA call at a GeneNetwork marker: GATK (aligned 10x DNA, 100 kb windows) and consensus fill2 (MC mm10 plus gaps filled where 2 other arms agree) both B, or both D. Markers without that call are skipped; a GATK H call (residual heterozygosity) ends a run and is not an error.</li>
+<li>A run: consecutive disagreeing markers of one strain on one chromosome, ended by a marker where GeneNetwork agrees with the DNA.</li>
+<li>cis-eQTL: confident loci of the corrected copy (anchor -logP 15 and 3 sd, confirm 10 and 1 sd, veto 30 and 3 sd) of the same strain, between the flanking agreeing markers (1 Mb on a side without one).</li>
+<li>Verdicts. <b class="ge-err">GN error, expression agrees</b>: every such locus sides with the DNA. <b class="ge-ani">sequenced animal differs</b>: every locus sides with GeneNetwork, so the GN genotype holds for the expression animals and the sequenced animal carries another allele. <b class="ge-con">conflict</b>: loci on both sides. <b class="ge-dna">DNA only</b>: no locus there.</li>
+<li>Known answer: BXD16 and BXD18 chr17 43.03-44.09 Mb come out as 9-marker runs, the change GeneNetwork v2 already made; fill2 contradicts GeneNetwork at 5,163 markers, as in the Genotypes tab.</li>
+<li>Built by <code>scripts/gn_small_errors.py</code> and <code>scripts/gn_errors_page.py</code>; table <code>fixed/gn_small_errors.fixed-20261020.tsv</code>.</li>
+</ul>
 </section>
 <section id="tcorr" role="tabpanel" hidden>
 <p class="sub">Every region our genotypes changed from v1 to v2, and every GeneNetwork marker we propose to change, with the tissue votes: each expression dataset calls the strain B or D at its strong cis genes. Click a row to draw it.</p>
@@ -769,11 +810,67 @@ document.querySelectorAll(".tabs button").forEach(b => b.onclick = () => {
   document.querySelectorAll(".tabs button").forEach(x => { const on = x === b; x.setAttribute("aria-selected", on); document.getElementById(x.dataset.tab).hidden = !on; });
   try { localStorage.setItem("bxdtab", b.dataset.tab); } catch (e) { console.warn("tab not stored", e); }
   casesShow(b.dataset.tab === "cis");
-  if (b.dataset.tab === "tgeno") draw(); else if (b.dataset.tab === "tcorr") corrRedraw(); else { labDraw(); cisRedraw(); }
+  if (b.dataset.tab === "tgeno") draw(); else if (b.dataset.tab === "tcorr") corrRedraw(); else if (b.dataset.tab === "tgnerr") gnerrDraw(); else { labDraw(); cisRedraw(); }
 });
 const tabB = t => document.querySelector(`.tabs [data-tab="${t}"]`);
+// GN errors tab: corrections applied to our copies, methods on them, candidate GN errors
+let gnerrDraw = () => {};
+if (!D.gnerr) tabB("tgnerr").hidden = true;
+else {
+  const G = D.gnerr, $g = id => document.getElementById(id);
+  const esc = s => String(s).replace(/[&<>"]/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;"}[c]));
+  const pc = (a, b) => b ? (100 * a / b).toFixed(2) + "%" : "", fm = n => Number(n).toLocaleString("en-US"), mbs = v => v === "" ? "" : (v / 1e6).toFixed(3);
+  const VER = [["GN error, expression agrees", "ge-err"], ["sequenced animal differs", "ge-ani"], ["conflict", "ge-con"], ["DNA only", "ge-dna"]], VC = Object.fromEntries(VER);
+  const FILES = [...new Set(G.ours.map(o => o[7]).filter(Boolean))];
+  $g("geours").innerHTML = "<thead><tr><th>Source</th><th>#</th><th>Sample</th><th>Where</th><th>Error</th><th>Sent to GeneNetwork</th><th>Our copy</th><th>File</th></tr></thead><tbody>" +
+    G.ours.map(o => `<tr><td>${esc(o[0])}</td><td>${o[1]}</td><td>${esc(o[2])}</td><td>${esc(o[3])}</td><td>${esc(o[4])}</td><td>${esc(o[5])}</td>` +
+      `<td><span class="gechip" style="color:${o[6].startsWith("applied") ? "var(--acc)" : "var(--ink2)"}">${esc(o[6].split(":")[0])}</span> ${esc(o[6].split(":").slice(1).join(":"))}</td><td>${o[7] ? `[${FILES.indexOf(o[7]) + 1}]` : ""}</td></tr>`).join("") + "</tbody>";
+  $g("gefiles").innerHTML = FILES.map((f, i) => `<li>[${i + 1}] <code>${esc(f)}</code></li>`).join("");
+  $g("gedna").innerHTML = "<thead><tr><th>Method</th><th>Genome called</th><th>GN agreement</th><th>Disagreeing marker pairs</th><th>Quality</th></tr></thead><tbody>" +
+    G.dna.map(r => `<tr><td>${esc(r[0])}</td>${r.slice(1).map(x => `<td>${esc(x === "" ? "reference" : x)}</td>`).join("")}</tr>`).join("") + "</tbody>";
+  $g("gecis").innerHTML = "<thead><tr><th>Method</th><th>Errors, original</th><th>Errors, corrected</th></tr></thead><tbody>" +
+    G.cis.map(r => `<tr><td>${esc(r[0])}</td><td>${fm(r[2])} of ${fm(r[1])} (${pc(r[2], r[1])})</td><td>${fm(r[4])} of ${fm(r[3])} (${pc(r[4], r[3])})</td></tr>`).join("") + "</tbody>";
+  const on = new Set(VER.map(v => v[0])), mk = rs => rs.reduce((s, r) => s + +r.markers, 0), SZ = ["1", "2-5", "6-20", ">20"];
+  $g("gematrix").innerHTML = "<thead><tr><th>Markers in the run</th>" + VER.map(v => `<th class="${v[1]}">${esc(v[0])}</th>`).join("") + "<th>all</th></tr></thead><tbody>" +
+    SZ.map(z => { const rs = G.cand.filter(r => r.size === z); return `<tr><td>${esc(z)}</td>` + VER.map(v => `<td>${fm(rs.filter(r => r.verdict === v[0]).length)}</td>`).join("") + `<td>${fm(rs.length)}</td></tr>`; }).join("") + "</tbody>";
+  const tiles = () => { $g("getiles").innerHTML = VER.map(([v, c]) => { const rs = G.cand.filter(r => r.verdict === v);
+      return `<button type="button" class="${c}" data-v="${esc(v)}" aria-pressed="${on.has(v)}"><b>${fm(rs.length)}</b><span>${esc(v)}</span><small>${fm(mk(rs))} markers, ${pc(rs.length, G.cand.length)} of runs</small></button>`; }).join(""); };
+  $g("getiles").onclick = e => { const b = e.target.closest("button[data-v]"); if (!b) return; on.has(b.dataset.v) ? on.delete(b.dataset.v) : on.add(b.dataset.v); tiles(); gnerrDraw(); };
+  const COLS = [["strain", "Strain"], ["chr", "Chr"], ["start", "Start Mb", 1], ["end", "End Mb", 1], ["markers", "Markers", 1], ["gn", "GN"], ["dna", "DNA"], ["verdict", "Verdict"],
+    ["expr_dna", "cis-eQTL with DNA", 1], ["expr_gn", "cis-eQTL with GN", 1], ["expr_genes", "cis-eQTL genes"], ["gene", "Nearest gene"], ["agree_MCmm10", "MC mm10 = DNA", 1], ["agree_PGGBmm10", "PGGB mm10 = DNA", 1],
+    ["prev_agree", "Flank left Mb", 1], ["next_agree", "Flank right Mb", 1], ["ends", "Ends at H"], ["loci", "GN markers"]];
+  let sk = "markers", sdir = -1, shown = [];
+  const num = v => v === "" ? -1 : String(v).includes("/") ? +v.split("/")[0] / +v.split("/")[1] : +v;
+  const gcol = x => x.split("").map(c => `<span style="color:var(--${c});font-weight:600">${c}</span>`).join("");
+  gnerrDraw = () => {
+    const z = $g("gesize").value, s = $g("gestrain").value.trim().toLowerCase(), c = $g("gechr").value.trim().toLowerCase(), ge = $g("gegene").value.trim().toLowerCase(), col = COLS.find(x => x[0] === sk);
+    shown = G.cand.filter(r => on.has(r.verdict) && (!z || r.size === z) && (!s || r.strain.toLowerCase() === s) && (!c || r.chr.toLowerCase() === c) && (!ge || (r.gene + "," + r.expr_genes).toLowerCase().includes(ge)))
+      .sort((a, b) => sdir * (col[2] ? num(a[sk]) - num(b[sk]) : String(a[sk]).localeCompare(String(b[sk]), "en", {numeric: true})));
+    $g("gecount").textContent = `${fm(shown.length)} of ${fm(G.cand.length)} runs, ${fm(mk(shown))} markers`;
+    $g("gecand").innerHTML = "<thead><tr>" + COLS.map(([k, h]) => `<th data-gk="${k}">${h}${k === sk ? (sdir < 0 ? " ↓" : " ↑") : ""}</th>`).join("") + "</tr></thead><tbody>" +
+      shown.slice(0, 400).map((r, i) => `<tr data-gi="${i}">` + COLS.map(([k]) => { const v = r[k];
+        if (["start", "end", "prev_agree", "next_agree"].includes(k)) return `<td>${mbs(v)}</td>`;
+        if (k === "gn" || k === "dna") return `<td>${gcol(v)}</td>`;
+        if (k === "verdict") return `<td><span class="gechip ${VC[v]}">${esc(v)}</span></td>`;
+        return `<td>${esc(v)}</td>`; }).join("") + "</tr>").join("") +
+      (shown.length > 400 ? `<tr><td colspan="${COLS.length}">First 400 rows shown; narrow the filters or copy all ${fm(shown.length)} rows.</td></tr>` : "") + "</tbody>";
+  };
+  $g("gecand").onclick = e => { const th = e.target.closest("th[data-gk]");
+    if (th) { sdir = th.dataset.gk === sk ? -sdir : -1; sk = th.dataset.gk; gnerrDraw(); return; }
+    const tr = e.target.closest("tr[data-gi]"); if (!tr) return; const r = shown[+tr.dataset.gi], ch = D.chroms.find(x => x[0] === "chr" + r.chr), i = D.strains.findIndex(x => x.name === r.strain);
+    if (!ch || i < 0) { console.warn("GN errors: no strain or chromosome in the map", r.strain, r.chr); return; }
+    const a = ch[2] + (+(r.prev_agree || r.start)) / 1000, b = ch[2] + (+(r.next_agree || r.end)) / 1000, pad = Math.max(500, (b - a) * 0.5);
+    tabB("tgeno").click(); pin = i; hi = order.indexOf(i); zoom(a - pad, b + pad); };
+  ["gesize", "gestrain", "gechr", "gegene"].forEach(id => $g(id).addEventListener("input", gnerrDraw));
+  $g("gecopy").onclick = async () => { const keys = Object.keys(G.cand[0]), b = $g("gecopy");
+    try { await navigator.clipboard.writeText([keys.join("\t"), ...shown.map(r => keys.map(k => r[k]).join("\t"))].join("\n")); b.textContent = `Copied ${shown.length} rows`; }
+    catch (e) { console.warn("copy refused", e); b.textContent = "Copy refused by the browser"; }
+    setTimeout(() => b.textContent = "Copy shown rows as TSV", 2500); };
+  tiles(); gnerrDraw();
+  console.log(`GN errors: corrections ${G.ours.length}, candidate runs ${G.cand.length}`);
+}
 document.getElementById("spx").addEventListener("toggle", () => cisRedraw());   // canvases inside a closed section draw at their real width only once opened
-let t0 = location.hash === "#errors" ? "cis" : location.hash === "#genotypes" ? "tgeno" : location.hash === "#corrections" ? "tcorr" : null;
+let t0 = location.hash === "#errors" ? "cis" : location.hash === "#genotypes" ? "tgeno" : location.hash === "#corrections" ? "tcorr" : location.hash === "#gn-errors" ? "tgnerr" : null;
 try { t0 = t0 || localStorage.getItem("bxdtab"); } catch (e) { console.warn("tab not read", e); }
 if (!CIS_URL) { tabB("cis").hidden = tabB("tcorr").hidden = true; }
 else {
@@ -792,7 +889,7 @@ else {
     if (t0 === "cis" || t0 === "tcorr") tabB(t0).click();
   }).catch(e => { console.error("explorer data failed to load", CIS_URL, e); for (const t of ["cis", "tcorr"]) { tabB(t).textContent = tabB(t).dataset.name + " (failed to load, reload the page)"; tabB(t).title = String(e); } });
 }
-if (t0 === "tgeno") tabB("tgeno").click();
+if (t0 === "tgeno" || t0 === "tgnerr" && D.gnerr) tabB(t0).click();
 // Preset cases, right-hand panel
 // One line of evidence per case; swap when best fits like a typical sample
 const caseTitle = r => r.v === "UNCLEAR" ? `${r.s}: unclear (${dsTis(r.d).toLowerCase()})` : r.ba >= D.lab.median[r.d] - 0.1 ? `${r.s} is really ${r.best} (${dsTis(r.d).toLowerCase()})` : `${r.s} matches no GeneNetwork strain (${dsTis(r.d).toLowerCase()})`;
