@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GN Small Errors</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&family=Source+Serif+4:opsz,wght@8..60,600&display=swap" rel="stylesheet">
+<style>
+:root {
+  /* layout: one reading column, wide tables scroll inside their own boxes */
+  --paper: #f6f7f8; --card: #ffffff; --ink: #1d2329; --muted: #5b6670; --line: #d9dee3;
+  --accent: #1f6f8b; --b: #33414e; --d: #a5622a;
+  --bad: #b3261e; --warn: #9a6400; --mix: #6b4fa0; --none: #6b7680;
+  --display: "Source Serif 4", Georgia, serif; --body: "IBM Plex Sans", system-ui, sans-serif; --mono: "IBM Plex Mono", ui-monospace, monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --paper: #14181c; --card: #1c2228; --ink: #e6eaee; --muted: #9aa5af; --line: #2f3740;
+  --accent: #5fb4d3; --b: #aebccb; --d: #e09a5c; --bad: #ff8a80; --warn: #e3b341; --mix: #b39ddb; --none: #9aa5af; color-scheme: dark; } }
+:root[data-theme="dark"] {
+  --paper: #14181c; --card: #1c2228; --ink: #e6eaee; --muted: #9aa5af; --line: #2f3740;
+  --accent: #5fb4d3; --b: #aebccb; --d: #e09a5c; --bad: #ff8a80; --warn: #e3b341; --mix: #b39ddb; --none: #9aa5af; color-scheme: dark; }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--paper); color: var(--ink); font: 15px/1.5 var(--body); }
+main { max-width: 1180px; margin: 0 auto; padding: 28px 16px 64px; display: grid; gap: 28px; }
+h1, h2 { font-family: var(--display); font-weight: 600; text-wrap: balance; margin: 0; }
+h1 { font-size: 30px; } h2 { font-size: 21px; }
+p { margin: 0; max-width: 72ch; } .muted { color: var(--muted); }
+section { background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 18px; display: grid; gap: 12px; min-width: 0; }
+.scroll { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; font-size: 13.5px; }
+th, td { text-align: left; padding: 6px 8px; border-bottom: 1px solid var(--line); vertical-align: top; }
+th { font-weight: 600; color: var(--muted); white-space: nowrap; }
+td.n, th.n { text-align: right; font-variant-numeric: tabular-nums; font-family: var(--mono); font-size: 12.5px; white-space: nowrap; }
+code, .mono { font-family: var(--mono); font-size: 12px; word-break: break-all; }
+.chip { display: inline-block; padding: 1px 8px; border-radius: 999px; font-size: 12px; font-weight: 500; border: 1px solid currentColor; white-space: nowrap; }
+.applied { color: var(--accent); } .nothing { color: var(--none); }
+.v-err { color: var(--bad); } .v-ani { color: var(--warn); } .v-con { color: var(--mix); } .v-dna { color: var(--none); }
+.gB { color: var(--b); font-weight: 600; } .gD { color: var(--d); font-weight: 600; }
+.tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 10px; }
+.tile { border: 1px solid var(--line); border-left: 4px solid currentColor; border-radius: 6px; padding: 10px 12px; display: grid; gap: 2px; background: var(--card); cursor: pointer; text-align: left; font: inherit; }
+.tile[aria-pressed="false"] { opacity: .45; }
+.tile b { font-family: var(--mono); font-size: 22px; font-weight: 500; color: var(--ink); }
+.tile span { font-size: 13px; color: var(--ink); } .tile small { color: var(--muted); font-size: 12px; }
+.controls { display: flex; flex-wrap: wrap; gap: 10px; align-items: end; }
+.controls label { display: grid; gap: 2px; font-size: 12px; color: var(--muted); }
+input, select, button.btn { font: inherit; font-size: 14px; padding: 5px 9px; border: 1px solid var(--line); border-radius: 6px; background: var(--paper); color: var(--ink); }
+button.btn { cursor: pointer; border-color: var(--accent); color: var(--accent); background: transparent; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+th.sort { cursor: pointer; } th.sort:hover { color: var(--ink); }
+ul { margin: 0; padding-left: 20px; display: grid; gap: 4px; max-width: 80ch; }
+</style>
+</head>
+<body>
+<main>
+<header style="display:grid;gap:6px">
+  <h1>GeneNetwork errors smaller than a sample</h1>
+  <p class="muted">BXD genotypes in GeneNetwork (<code>BXD_current_rev050423.txt</code>) against our sequenced DNA and the cis-eQTL of GeneNetwork expression, after the sample corrections sent on 2026-10-20. B = C57BL/6J, D = DBA/2J.</p>
+</header>
+
+<section>
+  <h2>1. Corrections applied to our copies</h2>
+  <p>The original files are untouched. Each row is a correction from the brief sent to GeneNetwork (<code>delivery/gn-corrections-20261021.md</code>) and what our corrected copy does with it; the page builder checks each status in the files.</p>
+  <div class="scroll"><table id="ours"></table></div>
+  <ul id="files" class="muted" style="list-style:none;padding-left:0"></ul>
+</section>
+
+<section>
+  <h2>2. Methods on the corrected inputs</h2>
+  <p>Against the GeneNetwork markers (corrected truth, chr1-19 and X, 141 strains with a GN column):</p>
+  <div class="scroll"><table id="dna"></table></div>
+  <p>Against the confident cis-eQTL loci (expression of other animals; an error is a call opposite to the expression). Original inputs vs corrected copies:</p>
+  <div class="scroll"><table id="cis"></table></div>
+</section>
+
+<section>
+  <h2>3. Candidate GeneNetwork errors</h2>
+  <p>A candidate is a run of GeneNetwork markers where our two DNA calls (GATK and consensus fill2) agree with each other and contradict GeneNetwork. The cis-eQTL between the flanking agreeing markers say who is right: the expression comes from other animals of the same strain.</p>
+  <div class="tiles" id="tiles"></div>
+  <div class="scroll"><table id="matrix"></table></div>
+  <div class="controls">
+    <label for="fsize">Markers in the run<select id="fsize"><option value="">any</option><option>1</option><option>2-5</option><option>6-20</option><option>&gt;20</option></select></label>
+    <label for="fstrain">Strain<input id="fstrain" placeholder="BXD16" size="9"></label>
+    <label for="fchr">Chromosome<input id="fchr" placeholder="17" size="4"></label>
+    <label for="fgene">Gene<input id="fgene" placeholder="Gpr116" size="10"></label>
+    <button class="btn" id="copy" type="button">Copy shown rows as TSV</button>
+    <span class="muted" id="count" aria-live="polite"></span>
+  </div>
+  <div class="scroll"><table id="cand"></table></div>
+</section>
+
+<section>
+  <h2>4. How candidates are found</h2>
+  <ul>
+    <li>DNA call at a GeneNetwork marker: GATK (aligned 10x DNA, 100 kb windows) and consensus fill2 (MC mm10 plus gaps filled where 2 other arms agree) both B, or both D. Markers without that call are skipped; a GATK H call (residual heterozygosity) ends a run and is not an error.</li>
+    <li>A run: consecutive disagreeing markers of one strain on one chromosome, ended by a marker where GeneNetwork agrees with the DNA.</li>
+    <li>cis-eQTL: confident loci of the corrected copy (anchor -logP 15 and 3 sd, confirm 10 and 1 sd, veto 30 and 3 sd) of the same strain, between the flanking agreeing markers (1 Mb on a side without one).</li>
+    <li>Verdicts. <b class="v-err">GN error, expression agrees</b>: every such locus sides with the DNA. <b class="v-ani">sequenced animal differs</b>: every locus sides with GeneNetwork, so the GN genotype holds for the expression animals and the sequenced animal carries another allele. <b class="v-con">conflict</b>: loci on both sides. <b class="v-dna">DNA only</b>: no locus there.</li>
+    <li>Known answer: BXD16 and BXD18 chr17 43.03-44.09 Mb come out as 9-marker runs, the change GeneNetwork v2 already made; fill2 contradicts GeneNetwork at 5,163 markers, as on the mosaic page.</li>
+  </ul>
+  <p class="muted">Built by <code>scripts/gn_small_errors.py</code> and <code>scripts/gn_errors_page.py</code>; table <code>fixed/gn_small_errors.fixed-20261020.tsv</code>.</p>
+</section>
+</main>
+<script>
+const D = __DATA__;
+const VER = [["GN error, expression agrees", "v-err"], ["sequenced animal differs", "v-ani"], ["conflict", "v-con"], ["DNA only", "v-dna"]];
+const VC = Object.fromEntries(VER);
+const FILES = [...new Set(D.ours.map(o => o[7]).filter(Boolean))];
+const esc = s => String(s).replace(/[&<>"]/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;"}[c]));
+const pct = (a, b) => b ? (100 * a / b).toFixed(2) + "%" : "";
+const fmt = n => Number(n).toLocaleString("en-US");
+const mb = v => v === "" ? "" : (v / 1e6).toFixed(3);
+const g = x => x.split("").map(c => `<span class="g${c}">${c}</span>`).join("");
+
+document.getElementById("ours").innerHTML = "<tr><th>Source</th><th class=n>#</th><th>Sample</th><th>Where</th><th>Error</th><th>Sent to GeneNetwork</th><th>Our copy</th><th>File</th></tr>" +
+  D.ours.map(o => `<tr><td>${esc(o[0])}</td><td class=n>${o[1]}</td><td>${esc(o[2])}</td><td>${esc(o[3])}</td><td>${esc(o[4])}</td><td>${esc(o[5])}</td>` +
+    `<td><span class="chip ${o[6].startsWith("applied") ? "applied" : "nothing"}">${esc(o[6].split(":")[0])}</span> ${esc(o[6].split(":").slice(1).join(":"))}</td><td>${o[7] ? `[${FILES.indexOf(o[7]) + 1}]` : ""}</td></tr>`).join("");
+document.getElementById("files").innerHTML = FILES.map((f, i) => `<li>[${i + 1}] <code>${esc(f)}</code></li>`).join("");
+document.getElementById("dna").innerHTML = "<tr><th>Method</th><th class=n>Genome called</th><th class=n>GN agreement</th><th class=n>Disagreeing marker pairs</th><th class=n>Quality</th></tr>" +
+  D.dna.map(r => `<tr><td>${esc(r[0])}</td>${r.slice(1).map(x => `<td class=n>${esc(x === "" ? "reference" : x)}</td>`).join("")}</tr>`).join("");
+document.getElementById("cis").innerHTML = "<tr><th>Method</th><th class=n>Errors, original</th><th class=n>Errors, corrected</th></tr>" +
+  D.cis.map(r => `<tr><td>${esc(r[0])}</td><td class=n>${fmt(r[2])} of ${fmt(r[1])} (${pct(r[2], r[1])})</td><td class=n>${fmt(r[4])} of ${fmt(r[3])} (${pct(r[4], r[3])})</td></tr>`).join("");
+
+const on = new Set(VER.map(v => v[0]));
+const mk = rs => rs.reduce((s, r) => s + +r.markers, 0);
+function tiles() {
+  document.getElementById("tiles").innerHTML = VER.map(([v, c]) => { const rs = D.cand.filter(r => r.verdict === v);
+    return `<button type="button" class="tile ${c}" data-v="${esc(v)}" aria-pressed="${on.has(v)}"><b>${fmt(rs.length)}</b><span>${esc(v)}</span><small>${fmt(mk(rs))} markers, ${pct(rs.length, D.cand.length)} of runs</small></button>`; }).join("");
+  document.querySelectorAll(".tile").forEach(t => t.onclick = () => { const v = t.dataset.v; on.has(v) ? on.delete(v) : on.add(v); tiles(); draw(); });
+}
+const SZ = ["1", "2-5", "6-20", ">20"];
+document.getElementById("matrix").innerHTML = "<tr><th>Markers in the run</th>" + VER.map(v => `<th class="n ${v[1]}">${esc(v[0])}</th>`).join("") + "<th class=n>all</th></tr>" +
+  SZ.map(z => { const rs = D.cand.filter(r => r.size === z); return `<tr><td>${esc(z)}</td>` + VER.map(v => `<td class=n>${fmt(rs.filter(r => r.verdict === v[0]).length)}</td>`).join("") + `<td class=n>${fmt(rs.length)}</td></tr>`; }).join("");
+
+const COLS = [["strain", "Strain"], ["chr", "Chr"], ["start", "Start Mb", 1], ["end", "End Mb", 1], ["markers", "Markers", 1], ["gn", "GN"], ["dna", "DNA"], ["verdict", "Verdict"],
+  ["expr_dna", "cis-eQTL with DNA", 1], ["expr_gn", "cis-eQTL with GN", 1], ["expr_genes", "cis-eQTL genes"], ["gene", "Nearest gene"], ["agree_MCmm10", "MC mm10 = DNA", 1], ["agree_PGGBmm10", "PGGB mm10 = DNA", 1],
+  ["prev_agree", "Flank left Mb", 1], ["next_agree", "Flank right Mb", 1], ["ends", "Ends at H"], ["loci", "GN markers"]];
+let sortK = "markers", sortDir = -1, shown = [];
+const num = v => v === "" ? -1 : String(v).includes("/") ? +v.split("/")[0] / +v.split("/")[1] : +v;
+function draw() {
+  const z = document.getElementById("fsize").value, s = document.getElementById("fstrain").value.trim().toLowerCase(),
+        c = document.getElementById("fchr").value.trim().toLowerCase(), ge = document.getElementById("fgene").value.trim().toLowerCase();
+  const col = COLS.find(x => x[0] === sortK);
+  shown = D.cand.filter(r => on.has(r.verdict) && (!z || r.size === z) && (!s || r.strain.toLowerCase() === s || r.strain.toLowerCase().startsWith(s) && !/\d/.test(s.slice(-1)))
+    && (!c || r.chr.toLowerCase() === c) && (!ge || (r.gene + "," + r.expr_genes).toLowerCase().includes(ge)))
+    .sort((a, b) => sortDir * (col[2] ? num(a[sortK]) - num(b[sortK]) : String(a[sortK]).localeCompare(String(b[sortK]), "en", {numeric: true})));
+  document.getElementById("count").textContent = `${fmt(shown.length)} of ${fmt(D.cand.length)} runs, ${fmt(mk(shown))} markers`;
+  document.getElementById("cand").innerHTML = "<tr>" + COLS.map(([k, h, n]) => `<th class="sort${n ? " n" : ""}" data-k="${k}">${h}${k === sortK ? (sortDir < 0 ? " &#9660;" : " &#9650;") : ""}</th>`).join("") + "</tr>" +
+    shown.slice(0, 400).map(r => "<tr>" + COLS.map(([k, , n]) => { let v = r[k];
+      if (k === "start" || k === "end" || k === "prev_agree" || k === "next_agree") v = mb(v);
+      else if (k === "gn" || k === "dna") return `<td>${g(v)}</td>`;
+      else if (k === "verdict") return `<td><span class="chip ${VC[v]}">${esc(v)}</span></td>`;
+      else if (k === "loci") return `<td class="mono">${esc(v)}</td>`;
+      return `<td${n ? " class=n" : ""}>${esc(v)}</td>`; }).join("") + "</tr>").join("") +
+    (shown.length > 400 ? `<tr><td colspan="${COLS.length}" class="muted">First 400 rows shown; narrow the filters or copy all ${fmt(shown.length)} rows.</td></tr>` : "");
+  document.querySelectorAll("#cand th.sort").forEach(th => th.onclick = () => { sortDir = th.dataset.k === sortK ? -sortDir : -1; sortK = th.dataset.k; draw(); });
+}
+["fsize", "fstrain", "fchr", "fgene"].forEach(id => document.getElementById(id).addEventListener("input", draw));
+document.getElementById("copy").onclick = async () => {
+  const keys = Object.keys(D.cand[0]), b = document.getElementById("copy");
+  try { await navigator.clipboard.writeText([keys.join("\t"), ...shown.map(r => keys.map(k => r[k]).join("\t"))].join("\n")); b.textContent = `Copied ${shown.length} rows`; }
+  catch (e) { b.textContent = "Copy refused by the browser"; }
+  setTimeout(() => b.textContent = "Copy shown rows as TSV", 2500);
+};
+tiles(); draw();
+</script>
+</body>
+</html>

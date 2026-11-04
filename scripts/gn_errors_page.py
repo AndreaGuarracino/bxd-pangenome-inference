@@ -1,0 +1,101 @@
+"""Page: the corrections applied to our copies of the inputs, the methods on them, and candidate smaller GN errors.
+
+Usage: gn_errors_page.py <brief.md> <expr_fixes.tsv> <truth.fixed.txt.gz> <bcbxd_windows.tsv.gz> <seg_kmer_dir> <methods.tsv>
+       <gatk_check.orig.log> <gatk_check.fixed.log> <gn_small_errors.tsv> <out.html>
+Checks: every brief row gets a status proven from the files (column removed, votes fixed, BC-BXD run relabelled or absent,
+library renamed); cis-eQTL logs parse to the same methods; candidate runs add up.
+"""
+import collections, csv, glob, gzip, json, re, sys
+
+BRIEF, FIX, TRUTH, BCW, SEGK, METH, LOG0, LOG1, CAND, OUT = sys.argv[1:11]
+
+
+def md_tables(p):
+    T, cur = [], None
+    for l in open(p):
+        if l.startswith("## Table"):
+            cur = []; T.append(cur)
+        elif cur is not None and re.match(r"\| \d+ \|", l):
+            cur.append([c.strip() for c in l.strip().strip("|").split("|")])
+    return T
+
+
+T1, T2 = md_tables(BRIEF)
+print(f"brief rows: table 1 {len(T1)}, table 2 {len(T2)}", file=sys.stderr)
+fixes = {r["gn_row"]: r for r in csv.DictReader(open(FIX), delimiter="\t")}
+removed = next((l.split("removed columns", 1)[1].split() for l in gzip.open(TRUTH, "rt") if "removed columns" in l), [])
+runs = collections.defaultdict(set)
+for l in gzip.open(BCW, "rt"):
+    x = l.split("\t")
+    runs[x[1]].add(x[2])
+kmer = {f.split(".")[1].split("_")[0] for f in glob.glob(f"{SEGK}/*.seg.tsv")}
+OURS = []   # (table, row, sample, where, error, sent, status, copy)
+for r in T1:
+    n, s, w, _, err, fix = r[:6]
+    if s.endswith("column"):
+        col = s.split()[0]
+        if col not in removed:
+            sys.exit(f"FATAL: {col} not removed in {TRUTH}")
+        st, cp = "applied: column removed", TRUTH
+    elif n in fixes:
+        f = fixes[n]
+        if f["dataset"] not in w or f["strain"] != s:
+            sys.exit(f"FATAL: brief row {n} ({s} {w}) != fix {f}")
+        st = "applied: " + ("votes removed" if f["action"] == "remove" else f"votes relabelled as {f['new']}")
+        cp = "cis_eqtl/corr/multi_sweep.votes.fixed-20261020.tsv.gz"
+    else:
+        st, cp = "nothing to apply: " + fix.split(":", 1)[-1].strip(), ""
+    OURS.append(("GeneNetwork", n, s, w, err, fix, st, cp))
+for r in T2:
+    n, s, w, lab, err, fix = r[:6]
+    if w.startswith("BC-BXD"):
+        got = runs.get(s, set())
+        if err.startswith("is "):
+            if got != {err[3:]}:
+                sys.exit(f"FATAL: BC-BXD {s} labelled {got}, expected {err[3:]}")
+            st = f"applied: run labelled {err[3:]}"
+        elif got:
+            sys.exit(f"FATAL: BC-BXD {s} ({err}) still in {BCW}")
+        else:
+            st = "applied: run left out"
+        cp = BCW
+    elif w.startswith("our 10x") and err.startswith("is "):
+        if err[3:] not in kmer:
+            sys.exit(f"FATAL: no {err[3:]} in {SEGK}")
+        st, cp = f"applied: library typed as {err[3:]}", SEGK
+    elif w.startswith("our 10x"):
+        st, cp = "nothing to apply: fails only because of the BXD194 column", ""
+    else:
+        st, cp = "not used by any score here; for the submitting lab", ""
+    OURS.append(("outside GeneNetwork", n, s, w, err, fix, st, cp))
+
+
+def cis_log(p):
+    D, on = {}, False
+    for l in open(p):
+        if l.startswith("== confident column"):
+            on = True
+        elif on and l.startswith("  GeneNetwork,"):
+            break
+        elif on:
+            m = re.match(r"\s+(.+?)\s+compared\s+(\d+), errors\s+(\d+)", l)
+            D[m.group(1)] = (int(m.group(2)), int(m.group(3)))
+    return D
+
+
+C0, C1 = cis_log(LOG0), cis_log(LOG1)
+if set(C0) != set(C1) or not C0:
+    sys.exit(f"FATAL: cis-eQTL logs differ in methods {set(C0) ^ set(C1)}")
+KEEP = ["GeneNetwork", "MC mm10", "PGGB mm10", "node coverage, tuned", "consensus, MC mm10 + 2 agreeing", "GATK"]
+M = {r["method"]: r for r in csv.DictReader(open(METH), delimiter="\t")}
+if set(KEEP) - set(M):
+    sys.exit(f"FATAL: {set(KEEP) - set(M)} not in {METH}")
+R = list(csv.DictReader(open(CAND), delimiter="\t"))
+if not R or any(int(r["markers"]) != len(r["loci"].split(",")) for r in R):
+    sys.exit("FATAL: candidate runs empty or marker count mismatch")
+data = dict(ours=OURS, cis=[(k, *C0[k], *C1[k]) for k in C0], dna=[[k] + [M[k][c] for c in ("genome called", "agreement", "disagreeing pairs", "quality")] for k in KEEP],
+            cand=[{k: r[k] for k in r} for r in R])
+page = open(__file__.replace(".py", ".html")).read().replace("__DATA__", json.dumps(data, separators=(",", ":")).replace("</", "<\\/"))
+open(OUT, "w").write(page)
+V = collections.Counter(r["verdict"] for r in R)
+print(f"corrections {len(OURS)} ({sum(o[6].startswith('applied') for o in OURS)} applied); cis methods {len(C0)}; runs {len(R)}, markers {sum(int(r['markers']) for r in R)}; {dict(V)}; wrote {OUT}", file=sys.stderr)

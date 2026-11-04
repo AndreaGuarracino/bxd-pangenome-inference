@@ -1,0 +1,128 @@
+"""GeneNetwork genotype errors smaller than a sample: markers and short tracts where GN contradicts the DNA.
+
+DNA call at a GN marker = GATK and consensus fill2 agree (B or D); GATK H = residual heterozygosity, not an error.
+Runs: consecutive disagreeing markers of one strain, broken by an agreeing or H marker; markers without a DNA call skipped.
+Each run gets MC/PGGB mm10 at its markers, the confident cis-eQTL loci between the flanking agreeing markers (1 Mb if none; do they side with DNA or GN), the nearest gene.
+Usage: gn_small_errors.py <truth.txt[.gz]> <loci.tsv.gz> <refGene.txt.gz> <out.tsv> <label=dir/prefix:method>...   (first two labels: GATK, fill2)
+Checks: fill2 vs GN disagreements equal the page count (given as EXPECT_FILL2 env); no overlapping segments; runs add up to the disagreeing markers.
+"""
+import bisect, collections, csv, glob, gzip, os, re, sys
+
+TRUTH, LOCI, GENES, OUT = sys.argv[1:5]
+ARMS = [(a.split("=", 1)[0], *a.split("=", 1)[1].rsplit(":", 1)) for a in sys.argv[5:]]
+op = lambda p: gzip.open(p, "rt") if p.endswith(".gz") else open(p)
+CH = [str(c) for c in range(1, 20)] + ["X"]
+rows = [l.rstrip("\n").split("\t") for l in op(TRUTH) if not l.startswith(("#", "@"))]
+H, rows = rows[0], [r for r in rows[1:] if r[0] in CH]
+print(f"GN markers chr1-19,X {len(rows)}, strains {len(H) - 4}", file=sys.stderr)
+
+
+def seg_load(p, m):   # strain -> chr -> (starts, segments)
+    S = {}
+    for f in glob.glob(p + ".*.seg.tsv"):
+        q = re.match(r"[^.]+\.(.+)\.seg\.tsv$", os.path.basename(f)).group(1)
+        if "Cep290" in q:
+            continue
+        d = collections.defaultdict(list)
+        for l in list(open(f))[1:]:
+            x, c, a, b, v = l.rstrip("\n").split("\t")
+            if x == m:
+                d[c.replace("chr", "")].append((int(a), int(b), v))
+        for c in d:
+            d[c].sort()
+            if any(y[0] <= x[1] for x, y in zip(d[c], d[c][1:])):
+                sys.exit(f"FATAL: {f} {c}: overlapping segments")
+        S[q.split("_")[0]] = {c: ([s[0] for s in L], L) for c, L in d.items()}
+    if not S:
+        sys.exit(f"FATAL: no segments {p}:{m}")
+    return S
+
+
+def at(S, c, p):
+    st, L = S.get(c, ((), ()))
+    k = bisect.bisect_right(st, p) - 1
+    return L[k][2] if k >= 0 and L[k][1] >= p else "U"
+
+
+SEG = {lab: seg_load(p, m) for lab, p, m in ARMS}
+GK, FL = ARMS[0][0], ARMS[1][0]
+LOC = collections.defaultdict(list)
+for r in csv.DictReader(op(LOCI), delimiter="\t"):
+    if r["confident"] == "1" and r["call"] in "BD":
+        g = collections.Counter(e.split(":")[1].split("@")[0] for e in r["evidence"].split(","))
+        LOC[(r["strain"], r["chr"])].append((float(r["start_mb"]) * 1e6, float(r["end_mb"]) * 1e6, r["call"], int(r["datasets"]), g.most_common(1)[0][0]))
+GEN = collections.defaultdict(list)
+for l in op(GENES):
+    x = l.split("\t")
+    c = x[2].replace("chr", "")
+    if c in CH and x[1].startswith("NM_"):
+        GEN[c].append(((int(x[4]) + int(x[5])) // 2, x[12]))
+for c in GEN:
+    GEN[c].sort()
+
+
+def gene(c, p):
+    L = GEN[c]
+    k = bisect.bisect_left(L, (p, ""))
+    return min((L[j] for j in (k - 1, k) if 0 <= j < len(L)), key=lambda t: abs(t[0] - p))[1]
+
+
+strains = [s for s in H[4:] if s in SEG[GK] and s in SEG[FL]]
+print(f"strains in GN, {GK} and {FL}: {len(strains)}", file=sys.stderr)
+MK = collections.defaultdict(list)
+for i, r in enumerate(rows):
+    MK[r[0]].append((int(round(float(r[3]) * 1e6)), r[1], i))
+for c in MK:
+    MK[c].sort()
+runs, tot, fl_dis, cnt = [], 0, 0, collections.Counter()
+for s in strains:
+    j = H.index(s)
+    for c in CH:
+        cur, prev_ok = [], None
+        M = [(p, n, rows[i][j]) for p, n, i in MK[c] if rows[i][j] in ("B", "D")]
+        for k, (p, n, g) in enumerate(M + [(None, None, None)]):
+            if p is not None:
+                gk, f = at(SEG[GK][s], c, p), at(SEG[FL][s], c, p)
+                fl_dis += f in "BD" and f != g
+                st = "het" if gk == "H" else "none" if gk not in "BD" or gk != f else "agree" if gk == g else "dis"
+                cnt[st] += 1
+                if st == "dis":
+                    cur.append((p, n, g, gk))
+                    tot += 1
+                    continue
+                if st == "none":
+                    continue
+            if cur:
+                runs.append((s, c, cur, prev_ok, p if st in ("agree", "het") else None, st if p is not None else "end"))
+                cur = []
+            if p is not None:
+                prev_ok = p
+EXP = int(os.environ.get("EXPECT_FILL2", "-1"))
+print(f"markers: {dict(cnt)}; {FL} vs GN disagreeing {fl_dis} (expected {EXP})", file=sys.stderr)
+if EXP >= 0 and fl_dis != EXP:
+    sys.exit(f"FATAL: {FL} vs GN {fl_dis} != {EXP}")
+if sum(len(r[2]) for r in runs) != tot:
+    sys.exit("FATAL: runs do not add up")
+out = []
+for s, c, cur, lo, hi, brk in runs:
+    a, b = cur[0][0], cur[-1][0]
+    other = {lab: sum(at(SEG[lab][s], c, p) == dna for p, _, _, dna in cur) for lab, _, _ in ARMS[2:] if s in SEG[lab]}
+    lo_, hi_ = lo or a - 1e6, hi or b + 1e6
+    near = [L for L in LOC.get((s, c), []) if L[0] < hi_ and L[1] > lo_]
+    dna, gn = cur[0][3], "".join(sorted({x[2] for x in cur}))
+    ed = [L for L in near if L[2] == dna]
+    eg = [L for L in near if L[2] != dna]
+    v = "GN error, expression agrees" if ed and not eg else "sequenced animal differs" if eg and not ed else "conflict" if ed else "DNA only"
+    n = len(cur)
+    out.append(dict(strain=s, chr=c, start=a, end=b, markers=n, size="1" if n == 1 else "2-5" if n <= 5 else "6-20" if n <= 20 else ">20",
+                    gn=gn, dna=dna, verdict=v, expr_dna=len(ed), expr_gn=len(eg),
+                    expr_genes=",".join(sorted({L[4] for L in near})), gene=gene(c, (a + b) // 2),
+                    prev_agree=lo or "", next_agree=hi or "", ends="H" if brk == "het" else "",
+                    **{f"agree_{k}": f"{v_}/{n}" for k, v_ in other.items()}, loci=",".join(x[1] for x in cur)))
+with open(OUT, "w") as o:
+    w = csv.DictWriter(o, fieldnames=list(out[0]), delimiter="\t", lineterminator="\n")
+    w.writeheader(); w.writerows(out)
+C = collections.Counter((r["size"], r["verdict"]) for r in out)
+print(f"runs {len(out)}, disagreeing markers {tot}", file=sys.stderr)
+for z in ("1", "2-5", "6-20", ">20"):
+    print(z, {v: C[(z, v)] for v in ("GN error, expression agrees", "sequenced animal differs", "conflict", "DNA only")}, file=sys.stderr)
