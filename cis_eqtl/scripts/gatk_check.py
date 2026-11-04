@@ -1,6 +1,7 @@
 """Score one reference source (GATK, BC-BXD, RNA) against expression loci and against every DNA source.
 
 1. Confident expression loci (>= K experiments agree, none against): errors of GeneNetwork, k-mer MC v2 and the reference.
+Method columns: those between genenetwork and evidence.
 2. Every 100 kb inside the reference B/D segments: agreement of each source with it, outside and inside the MC v2 changes.
 Usage: gatk_check.py <loci.tsv> <v2_log.tsv> <ref_label=dir:src:method> <label=dir:src:method>...
 """
@@ -42,29 +43,32 @@ GL, gs = GSPEC.split("=", 1)
 G = seg_load(gs)
 srcs = {lab: seg_load(spec) for lab, spec in SRC}
 R = list(csv.DictReader(open(LOCI), delimiter="\t"))
+H = list(R[0])
+ARMS = H[H.index("genenetwork") + 1:H.index("evidence")]   # method columns of the loci file
+M2 = "k-mer, MC v2" if "k-mer, MC v2" in ARMS else ARMS[0]
 ds = lambda r, c: {e.split(":")[0] for e in r["evidence"].split(",") if e.endswith(":" + c)}
 for K in ((0,) if "confident" in R[0] else (2, 3)):   # 0: the loci file's own confident column
     C = [r for r in R if r["confident"] == "1"] if K == 0 else [r for r in R if r["call"] in "BD" and len(ds(r, r["call"])) >= K and not ds(r, "D" if r["call"] == "B" else "B")]
     print(f"== {'confident column' if K == 0 else f'>= {K} experiments agree, none against'}: {len(C)} loci")
     T = Counter()
-    for lab in ("genenetwork", "k-mer, MC v2", GL):
+    for lab in ("genenetwork", *ARMS, GL):
         n = e = e65 = 0
         for r in C:
             g = seg_at(G, r["strain"], r["chr"], int((float(r["start_mb"]) + float(r["end_mb"])) / 2 * 1e6))
             x = g if lab == GL else r[lab]
             if lab == GL:
-                T[(r["genenetwork"] == r["call"] if r["genenetwork"] in "BD" else r["genenetwork"], r["k-mer, MC v2"] == r["call"] if r["k-mer, MC v2"] in "BD" else r["k-mer, MC v2"], g == r["call"] if g in "BD" else g)] += 1
+                T[(r["genenetwork"] == r["call"] if r["genenetwork"] in "BD" else r["genenetwork"], r[M2] == r["call"] if r[M2] in "BD" else r[M2], g == r["call"] if g in "BD" else g)] += 1
             if x in ("B", "D"):
                 n += 1
                 e += x != r["call"]
                 e65 += x != r["call"] and r["strain"] != "BXD65b"
-        print(f"  {lab:14s} compared {n:6d}, errors {e:4d} ({e / max(n, 1):.4f}); without BXD65b {e65} ({e65 / max(n, 1):.4f})")
+        print(f"  {lab:16s} compared {n:6d}, errors {e:4d} ({e / max(n, 1):.4f}); without BXD65b {e65} ({e65 / max(n, 1):.4f})")
     for lab, S in srcs.items():                   # every source at the same loci
         z = [seg_at(S, r["strain"], r["chr"], int((float(r["start_mb"]) + float(r["end_mb"])) / 2 * 1e6)) for r in C]
         n = sum(x in ("B", "D") for x in z)
         e = [r["strain"] for x, r in zip(z, C) if x in ("B", "D") and x != r["call"]]
         print(f"  {lab:14s} compared {n:6d}, errors {len(e):4d} ({len(e) / max(n, 1):.4f}); without BXD65b {sum(q != 'BXD65b' for q in e)}")
-    print(f"  GeneNetwork, MC v2, {GL} (True = agrees with expression): " + ", ".join(f"{k} {v}" for k, v in T.most_common()))
+    print(f"  GeneNetwork, {M2}, {GL} (True = agrees with expression): " + ", ".join(f"{k} {v}" for k, v in T.most_common()))
     if sum(T.values()) != len(C):
         sys.exit("FATAL: locus count mismatch")
 chg = defaultdict(list)

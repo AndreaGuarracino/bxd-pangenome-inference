@@ -1,0 +1,16 @@
+strain	dataset	action	new	gn_row
+BXD68	UTHSC-BXD-Harv_Liv_TPM_log2_1019	remove		2
+BXD77	UTHSC-BXD-Harv_Liv_TPM_log2_1019	remove		3
+BXD28	DoDCMMRPRetMoGene2_0515	relabel	BXD36	4
+BXD36	DoDCMMRPRetMoGene2_0515	relabel	BXD28	5
+BXD77	EPFL-LISP_BXD_Col-CD+HFD0917	remove		6
+BXD68	NIA-AgBXD-Liv_CDHFD-rna-seq-0818	remove		7
+BXD77	NIA-AgBXD-Liv_CDHFD-rna-seq-0818	remove		8
+BXD68	EPFL-ETHZ-BXD-LivProtAvg-CD-HF-1119	remove		9
+BXD77	EPFL-ETHZ-BXD-LivProtAvg-CD-HF-1119	remove		10
+BXD65b	gn10	remove		11
+BXD65b	HC_M2_0606_R	remove		13
+BXD65b	Illum_Retina_BXD_RankInv0410	remove		14
+BXD65b	UTHSC_SPL_RMA_1210	remove		15
+BXD65b	UTHSC_BXD_HArev3_0912	remove		16
+BXD48	DoDCMMRPRetMoGene2_0515	remove		17

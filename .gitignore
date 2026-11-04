@@ -40,3 +40,6 @@ cis_eqtl/corr/roles.loci.tsv.gz
 
 # methods comparison pages under fixed/: rebuilt by scripts/mosaic.py
 fixed/mosaic.*.html
+cis_eqtl/corr/*.votes.fixed-*.tsv.gz
+cis_eqtl/corr/roles.loci.orig.tsv.gz
+cis_eqtl/corr/roles.loci.fixed-*.tsv.gz

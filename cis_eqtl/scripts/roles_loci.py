@@ -43,7 +43,7 @@ def seg_at(S, q, c, p):
 
 
 # GeneNetwork at a locus: both flanking markers agree, else X
-rows = [l.rstrip("\n").split("\t") for l in open(G) if l[0] not in "#@" and l.strip()]
+rows = [l.rstrip("\n").split("\t") for l in (gzip.open(G, "rt") if G.endswith(".gz") else open(G)) if l[0] not in "#@" and l.strip()]
 col = {h: j for j, h in enumerate(rows[0])}
 gpos = defaultdict(list)
 for m in rows[1:]:
