@@ -71,7 +71,7 @@ tbody tr:hover{background:#eef2f7}
 .getiles button[aria-pressed="false"]{opacity:.45}.getiles button[aria-pressed]{background:var(--panel);color:var(--ink);border-color:var(--line);border-left-width:4px}
 .getiles button.ge-err[aria-pressed]{border-left-color:#b3261e}.getiles button.ge-ani[aria-pressed]{border-left-color:#9a6400}.getiles button.ge-con[aria-pressed]{border-left-color:#6b4fa0}.getiles button.ge-dna[aria-pressed]{border-left-color:#6b7680}
 .getiles b{font-family:"IBM Plex Mono",monospace;font-size:20px;font-weight:500;color:var(--ink)}
-.getiles span{color:var(--ink);font-size:12.5px}.getiles small{color:var(--ink2);font-size:11.5px}
+.getiles span{color:var(--ink);font-size:12.5px}.getiles .gewhy{font-style:normal;color:var(--ink);font-size:11.5px;line-height:1.35;white-space:normal}.getiles small{color:var(--ink2);font-size:11.5px}
 .notes{margin:0;padding-left:18px;color:var(--ink)}
 .notes li{margin-bottom:4px}
 .dl{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
@@ -243,10 +243,10 @@ tr.sel{background:#e3ebf5}
 <div class="tbl scroll"><table id="gecand"></table></div>
 <h2>How candidates are found</h2>
 <ul class="notes note">
-<li>DNA call at a GeneNetwork marker: GATK (aligned 10x DNA, 100 kb windows) and consensus fill2 both B, or both D. Consensus fill2 takes the MC mm10 call; where MC mm10 makes no call, it takes the call of the other four k-mer and node arms (MC mhaESC, PGGB mhaESC, PGGB mm10, node coverage) when at least 2 of them call and all that call agree. Markers without that call are skipped; a GATK H call (residual heterozygosity) ends a run and is not an error.</li>
+<li>DNA call at a GeneNetwork marker: GATK (aligned 10x DNA, 100 kb windows) and consensus fill2 both B, or both D. Consensus fill2 takes the MC mm10 call; where MC mm10 makes no call, it takes the call of the other four k-mer and node arms (MC mhaESC, PGGB mhaESC, PGGB mm10, node coverage) when at least 2 of them call and all that call agree. A run ends at a marker where GATK or fill2 agrees with GeneNetwork and neither contradicts it, or at a GATK H call (residual heterozygosity, not an error); markers where the two DNA calls differ or are both missing are skipped.</li>
 <li>A run: consecutive disagreeing markers of one strain on one chromosome, ended by a marker where GeneNetwork agrees with the DNA.</li>
-<li>cis-eQTL: confident loci of the corrected copy (anchor -logP 15 and 3 sd, confirm 10 and 1 sd, veto 30 and 3 sd) of the same strain, between the flanking agreeing markers (1 Mb on a side without one).</li>
-<li>Verdicts. <b class="ge-err">GN error, expression agrees</b>: every such locus sides with the DNA. <b class="ge-ani">sequenced animal differs</b>: every locus sides with GeneNetwork, so the GN genotype holds for the expression animals and the sequenced animal carries another allele. <b class="ge-con">conflict</b>: loci on both sides. <b class="ge-dna">DNA only</b>: no locus there.</li>
+<li>cis-eQTL genes: between the flanking agreeing markers (1 Mb on a side without one), the genes where GeneNetwork (nearest marker) and our DNA (fill2) still say different things, so the expression can tell them apart; votes near the GeneNetwork peak with -logP 10 and 1 sd or more; one call per gene, the majority of its datasets (ties dropped). Confident loci (anchor -logP 15 and 3 sd, confirm 10 and 1 sd, veto 30 and 3 sd) are listed too, but do not decide.</li>
+<li>Verdicts, from the cis-eQTL genes. <b class="ge-err">GN error, expression agrees</b>: at least 2 genes, 80% or more with our DNA. <b class="ge-ani">sequenced animal differs</b>: at least 2 genes, 80% or more with GeneNetwork, so the GN genotype holds for the expression animals and the sequenced animal carries another allele. <b class="ge-con">conflict</b>: at least 2 genes, neither side reaches 80%. <b class="ge-dna">DNA only</b>: fewer than 2 genes.</li>
 <li>Known answer: BXD16 and BXD18 chr17 43.03-44.09 Mb come out as 9-marker runs, the change GeneNetwork v2 already made; fill2 contradicts GeneNetwork at 5,163 markers, as in the Genotypes tab.</li>
 <li>Built by <code>scripts/gn_small_errors.py</code> and <code>scripts/gn_errors_page.py</code>; table <code>fixed/gn_small_errors.fixed-20261020.tsv</code>.</li>
 </ul>
@@ -826,6 +826,10 @@ else {
   const G = D.gnerr, $g = id => document.getElementById(id);
   const esc = s => String(s).replace(/[&<>"]/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;"}[c]));
   const pc = (a, b) => b ? (100 * a / b).toFixed(2) + "%" : "", fm = n => Number(n).toLocaleString("en-US"), mbs = v => v === "" ? "" : (v / 1e6).toFixed(3);
+  const WHY = { "GN error, expression agrees": "Our DNA and the expression of GeneNetwork's own animals say the same thing: GeneNetwork is wrong here.",
+    "sequenced animal differs": "The expression agrees with GeneNetwork: GeneNetwork is right for its animals; the one animal we sequenced is different.",
+    "conflict": "The expression datasets disagree with each other: look at it by hand.",
+    "DNA only": "No expression evidence here: only our DNA says GeneNetwork is wrong." };
   const VER = [["GN error, expression agrees", "ge-err"], ["sequenced animal differs", "ge-ani"], ["conflict", "ge-con"], ["DNA only", "ge-dna"]], VC = Object.fromEntries(VER);
   const FILES = [...new Set(G.ours.map(o => o[7]).filter(Boolean))];
   $g("geours").innerHTML = "<thead><tr><th>Source</th><th>#</th><th>Sample</th><th>Where</th><th>Error</th><th>Sent to GeneNetwork</th><th>Our copy</th><th>File</th></tr></thead><tbody>" +
@@ -840,10 +844,10 @@ else {
   $g("gematrix").innerHTML = "<thead><tr><th>Markers in the run</th>" + VER.map(v => `<th class="${v[1]}">${esc(v[0])}</th>`).join("") + "<th>all</th></tr></thead><tbody>" +
     SZ.map(z => { const rs = G.cand.filter(r => r.size === z); return `<tr><td>${esc(z)}</td>` + VER.map(v => `<td>${fm(rs.filter(r => r.verdict === v[0]).length)}</td>`).join("") + `<td>${fm(rs.length)}</td></tr>`; }).join("") + "</tbody>";
   const tiles = () => { $g("getiles").innerHTML = VER.map(([v, c]) => { const rs = G.cand.filter(r => r.verdict === v);
-      return `<button type="button" class="${c}" data-v="${esc(v)}" aria-pressed="${on.has(v)}"><b>${fm(rs.length)}</b><span>${esc(v)}</span><small>${fm(mk(rs))} markers, ${pc(rs.length, G.cand.length)} of runs</small></button>`; }).join(""); };
+      return `<button type="button" class="${c}" data-v="${esc(v)}" aria-pressed="${on.has(v)}"><b>${fm(rs.length)}</b><span>${esc(v)}</span><small>${fm(mk(rs))} markers, ${pc(rs.length, G.cand.length)} of runs</small><em class="gewhy">${WHY[v]}</em></button>`; }).join(""); };
   $g("getiles").onclick = e => { const b = e.target.closest("button[data-v]"); if (!b) return; on.has(b.dataset.v) ? on.delete(b.dataset.v) : on.add(b.dataset.v); tiles(); gnerrDraw(); };
   const COLS = [["strain", "Strain"], ["chr", "Chr"], ["start", "Start Mb", 1], ["end", "End Mb", 1], ["markers", "Markers", 1], ["gn", "GN"], ["dna", "DNA"], ["verdict", "Verdict"],
-    ["expr_dna", "cis-eQTL with DNA", 1], ["expr_gn", "cis-eQTL with GN", 1], ["expr_genes", "cis-eQTL genes"], ["gene", "Nearest gene"], ["agree_MCmm10", "MC mm10 = DNA", 1], ["agree_PGGBmm10", "PGGB mm10 = DNA", 1],
+    ["genes_dna", "cis-eQTL genes with DNA", 1], ["genes_gn", "cis-eQTL genes with GN", 1], ["expr_dna", "confident loci with DNA", 1], ["expr_gn", "confident loci with GN", 1], ["expr_genes", "cis-eQTL genes"], ["gene", "Nearest gene"], ["agree_MCmm10", "MC mm10 = DNA", 1], ["agree_PGGBmm10", "PGGB mm10 = DNA", 1],
     ["prev_agree", "Flank left Mb", 1], ["next_agree", "Flank right Mb", 1], ["shared", "Strains sharing a marker", 1], ["ends", "Ends at H"], ["loci", "GN markers"]];
   let sk = "markers", sdir = -1, shown = [];
   const num = v => v === "" ? -1 : String(v).includes("/") ? +v.split("/")[0] / +v.split("/")[1] : +v;
@@ -892,7 +896,7 @@ else {
         `<td>${esc(x.best[1])} ${x.best[3]}, -logP ${x.best[4]}</td><td>${x.id ? `${(100 * x.id[1]).toFixed(2)}% of ${x.id[0]} genes${x.off ? `, another animal (best ${esc(x.id[2])} ${(100 * x.id[3]).toFixed(2)}%)` : ""}` : "not measured"}</td><td>${x.med != null ? (100 * x.med).toFixed(2) + "%" : ""}</td></tr>`).join("") + "</tbody>";
     $g("getab").onclick = e => { const tr = e.target.closest("tr[data-gd]"); if (tr) geShow(asVote(rows[+tr.dataset.gd].best)); };
     const gsum = (k, v) => `<span>${k} <b>${v}</b></span>`;
-    $g("gesum").innerHTML = [gsum("GeneNetwork", r.gn), gsum("our DNA", r.dna), gsum("markers", r.markers), gsum("verdict", esc(r.verdict)), gsum("cis-eQTL loci with DNA / with GN", `${r.expr_dna} / ${r.expr_gn}`),
+    $g("gesum").innerHTML = [gsum("GeneNetwork", r.gn), gsum("our DNA", r.dna), gsum("markers", r.markers), gsum("verdict", esc(r.verdict)), gsum("cis-eQTL genes with DNA / with GN", `${r.genes_dna} / ${r.genes_gn}`), gsum("confident loci with DNA / with GN", `${r.expr_dna} / ${r.expr_gn}`),
       gsum("MC mm10 = DNA", r.agree_MCmm10), gsum("PGGB mm10 = DNA", r.agree_PGGBmm10), gsum("strains sharing a marker", r.shared), gsum("flanks Mb", `${mbs(r.prev_agree) || "none"} - ${mbs(r.next_agree) || "none"}`),
       gsum("nearest gene", esc(r.gene)), gsum("GN markers", esc(r.loci.replace(/,/g, ", ")))].join("") + (r.ends ? gsum("ends at a GATK H call", "yes") : "");
   };

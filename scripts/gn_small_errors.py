@@ -1,15 +1,19 @@
 """GeneNetwork genotype errors smaller than a sample: markers and short tracts where GN contradicts the DNA.
 
 DNA call at a GN marker = GATK and consensus fill2 agree (B or D); GATK H = residual heterozygosity, not an error.
-Runs: consecutive disagreeing markers of one strain, broken by an agreeing or H marker; markers without a DNA call skipped.
-Each run gets MC/PGGB mm10 at its markers, the confident cis-eQTL loci between the flanking agreeing markers (1 Mb if none; do they side with DNA or GN), the nearest gene.
-Usage: gn_small_errors.py <truth.txt[.gz]> <loci.tsv.gz> <refGene.txt.gz> <out.tsv> <label=dir/prefix:method>...   (first two labels: GATK, fill2)
+Runs: consecutive disagreeing markers of one strain, broken by an agreeing marker (GATK or fill2 = GN, neither against) or a GATK H;
+markers where the two DNA calls differ or are both missing are skipped.
+Each run gets MC/PGGB mm10 at its markers, the nearest gene, and between the flanking agreeing markers (1 Mb if none) the cis-eQTL genes
+(votes near peak, -logP >= 10, >= 1 sd, not GN1051; only genes where fill2 = the run's DNA call and the nearest GN marker = its GN call;
+one call per gene = majority of its datasets, ties dropped) and the confident loci.
+Verdict by genes: < 2 genes DNA only; >= 80% with the DNA GN error; >= 80% with GN sequenced animal differs; else conflict.
+Usage: gn_small_errors.py <truth.txt[.gz]> <loci.tsv.gz> <votes.tsv.gz> <refGene.txt.gz> <out.tsv> <label=dir/prefix:method>...   (first two labels: GATK, fill2)
 Checks: fill2 vs GN disagreements equal the page count (given as EXPECT_FILL2 env); no overlapping segments; runs add up to the disagreeing markers.
 """
 import bisect, collections, csv, glob, gzip, os, re, sys
 
-TRUTH, LOCI, GENES, OUT = sys.argv[1:5]
-ARMS = [(a.split("=", 1)[0], *a.split("=", 1)[1].rsplit(":", 1)) for a in sys.argv[5:]]
+TRUTH, LOCI, VOTES, GENES, OUT = sys.argv[1:6]
+ARMS = [(a.split("=", 1)[0], *a.split("=", 1)[1].rsplit(":", 1)) for a in sys.argv[6:]]
 op = lambda p: gzip.open(p, "rt") if p.endswith(".gz") else open(p)
 CH = [str(c) for c in range(1, 20)] + ["X"]
 rows = [l.rstrip("\n").split("\t") for l in op(TRUTH) if not l.startswith(("#", "@"))]
@@ -51,6 +55,14 @@ for r in csv.DictReader(op(LOCI), delimiter="\t"):
     if r["confident"] == "1" and r["call"] in "BD":
         g = collections.Counter(e.split(":")[1].split("@")[0] for e in r["evidence"].split(","))
         LOC[(r["strain"], r["chr"])].append((float(r["start_mb"]) * 1e6, float(r["end_mb"]) * 1e6, r["call"], int(r["datasets"]), g.most_common(1)[0][0]))
+VG = collections.defaultdict(list)   # (strain, chr) -> votes at the confirm cut
+with gzip.open(VOTES, "rt") as f:
+    next(f)
+    for l in f:
+        q, c, p, ds, gname, probe, call, sdm, lp, sep, nr = l.rstrip("\n").split("\t")
+        if nr == "1" and ds != "GN1051" and float(lp) >= 10 and float(sep) >= 1:
+            VG[(q, c)].append((int(p), gname, call))
+print(f"votes at -logP >= 10, >= 1 sd: {sum(map(len, VG.values()))}", file=sys.stderr)
 GEN = collections.defaultdict(list)
 for l in op(GENES):
     x = l.split("\t")
@@ -84,7 +96,8 @@ for s in strains:
             if p is not None:
                 gk, f = at(SEG[GK][s], c, p), at(SEG[FL][s], c, p)
                 fl_dis += f in "BD" and f != g
-                st = "het" if gk == "H" else "none" if gk not in "BD" or gk != f else "agree" if gk == g else "dis"
+                dn = {x for x in (gk, f) if x in ("B", "D")}   # DNA calls present at the marker
+                st = "het" if gk == "H" else "dis" if gk == f and gk in ("B", "D") and gk != g else "agree" if dn == {g} else "none"
                 cnt[st] += 1
                 if st == "dis":
                     cur.append((p, n, g, gk))
@@ -103,6 +116,13 @@ if EXP >= 0 and fl_dis != EXP:
     sys.exit(f"FATAL: {FL} vs GN {fl_dis} != {EXP}")
 if sum(len(r[2]) for r in runs) != tot:
     sys.exit("FATAL: runs do not add up")
+def gn_at(s, c, p):   # GN call of the nearest marker
+    L = GM[(s, c)]
+    k = bisect.bisect_left(L, (p, ""))
+    return min((L[j] for j in (k - 1, k) if 0 <= j < len(L)), key=lambda t: abs(t[0] - p))[1] if L else "U"
+
+
+GM = {(s, c): [(p, rows[i][H.index(s)]) for p, n, i in MK[c] if rows[i][H.index(s)] in ("B", "D")] for s in strains for c in CH}
 out = []
 for s, c, cur, lo, hi, brk in runs:
     a, b = cur[0][0], cur[-1][0]
@@ -112,10 +132,16 @@ for s, c, cur, lo, hi, brk in runs:
     dna, gn = cur[0][3], "".join(sorted({x[2] for x in cur}))
     ed = [L for L in near if L[2] == dna]
     eg = [L for L in near if L[2] != dna]
-    v = "GN error, expression agrees" if ed and not eg else "sequenced animal differs" if eg and not ed else "conflict" if ed else "DNA only"
+    gv = collections.defaultdict(collections.Counter)
+    for p, gname, call in VG.get((s, c), []):
+        if lo_ < p < hi_ and at(SEG[FL][s], c, p) == dna and gn_at(s, c, p) == gn:   # only genes where GN and the DNA differ
+            gv[(gname, p)][call] += 1
+    gc = [max(k, key=k.get) for k in gv.values() if len(set(k.values())) > 1 or len(k) == 1]   # majority per gene, ties dropped
+    gd, gg = sum(x == dna for x in gc), sum(x != dna for x in gc)
+    v = "DNA only" if gd + gg < 2 else "GN error, expression agrees" if gd >= 4 * gg else "sequenced animal differs" if gg >= 4 * gd else "conflict"
     n = len(cur)
     out.append(dict(strain=s, chr=c, start=a, end=b, markers=n, size="1" if n == 1 else "2-5" if n <= 5 else "6-20" if n <= 20 else ">20",
-                    gn=gn, dna=dna, verdict=v, expr_dna=len(ed), expr_gn=len(eg),
+                    gn=gn, dna=dna, verdict=v, genes_dna=gd, genes_gn=gg, expr_dna=len(ed), expr_gn=len(eg),
                     expr_genes=",".join(sorted({L[4] for L in near})), gene=gene(c, (a + b) // 2),
                     prev_agree=lo or "", next_agree=hi or "", ends="H" if brk == "het" else "",
                     **{f"agree_{k}": f"{v_}/{n}" for k, v_ in other.items()}, loci=",".join(x[1] for x in cur)))
