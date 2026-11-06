@@ -90,7 +90,7 @@ tr.sel{background:#e3ebf5}
 .tabs button[aria-selected="true"]{background:var(--panel);border-color:var(--line);color:var(--ink);font-weight:600}
 </style>
 
-<nav class="tabs" role="tablist"><button role="tab" data-tab="tgeno" aria-selected="true">Genotypes</button><button role="tab" data-tab="cis" aria-selected="false">Expression check</button><button role="tab" data-tab="tcorr" aria-selected="false">Corrections</button><button role="tab" data-tab="tgnerr" aria-selected="false">GN errors</button></nav>
+<nav class="tabs" role="tablist"><button role="tab" data-tab="tgeno" aria-selected="true">Genotypes</button><button role="tab" data-tab="cis" aria-selected="false">Expression check</button><button role="tab" data-tab="tcorr" aria-selected="false">Corrections</button><button role="tab" data-tab="tgnerr" aria-selected="false">GN errors</button><button role="tab" data-tab="tgedet" aria-selected="false">Error detail</button></nav>
 <aside id="cases" hidden></aside>
 <div id="tgeno" role="tabpanel">
 <p class="sub">Each BXD strain descends from two mouse strains, C57BL/6J (B, blue) and DBA/2J (D, red); each piece of its genome comes from one of them.</p>
@@ -226,7 +226,7 @@ tr.sel{background:#e3ebf5}
 <section id="tgnerr" role="tabpanel" hidden>
 <p class="sub">GeneNetwork genotype errors: runs of markers where our DNA contradicts GeneNetwork, judged by the cis-eQTL of GeneNetwork expression.</p>
 <h2>Candidates</h2>
-<p class="note">A candidate is a run of GeneNetwork markers where our two DNA calls (GATK and consensus fill2) agree with each other and contradict GeneNetwork. The cis-eQTL between the flanking agreeing markers say who is right: the expression comes from other animals of the same strain. Click a verdict to show or hide it; click a row to draw its region below, with every cis-eQTL vote of the strain there.</p>
+<p class="note">A candidate is a run of GeneNetwork markers where our two DNA calls (GATK and consensus fill2) agree with each other and contradict GeneNetwork. The cis-eQTL between the flanking agreeing markers say who is right: the expression comes from other animals of the same strain. Click a verdict to show or hide it; click a row to open it in the Error detail tab.</p>
 <div class="getiles" id="getiles"></div>
 <div class="tbl" style="margin:8px 0"><table id="gematrix"></table></div>
 <div class="bar"><div class="grp"><label class="lab" for="gesize">Markers</label><select id="gesize"><option value="">any</option><option>1</option><option>2-5</option><option>6-20</option><option>&gt;20</option></select></div>
@@ -236,12 +236,6 @@ tr.sel{background:#e3ebf5}
   <div class="grp"><label class="lab" for="geshared">GN marker wrong in</label><select id="geshared"><option value="">any number of strains</option><option value="1">this strain only</option><option value="2">2 strains</option><option value="3">3 or more strains</option></select></div>
   <button id="gecopy" type="button">Copy shown rows as TSV</button><span class="note" id="gecount" aria-live="polite" style="margin:0"></span></div>
 <div class="tbl scroll"><table id="gecand"></table></div>
-<div class="bar" style="margin-top:10px"><span class="lab" id="gedh">Pick a row</span><select id="gewin" aria-label="window"><option value="0.5">0.5 Mb beyond the flanks</option><option value="2" selected>2 Mb beyond the flanks</option></select>
-  <button id="gegeno" type="button">Show in the Genotypes tab</button></div>
-<p class="note" style="margin:0 0 4px">Rows: GeneNetwork with its markers (ticks; the run's markers in orange), our DNA calls, then every dataset with a cis-eQTL vote for this strain (dot = one gene, blue B, red D; filled = -logP 15 and 3 sd, the anchor cut; hollow = weaker). Shaded: from the left to the right flanking agreeing marker.</p>
-<div class="wrap"><canvas id="gecv"></canvas></div>
-<p class="note" id="gesph" style="margin:8px 0 2px">Click a vote dot above to plot that gene's expression in that dataset: every strain, grouped by its consensus fill2 call at the gene.</p>
-<div class="wrap"><canvas id="gesp"></canvas></div>
 <h2>How candidates are found</h2>
 <ul class="notes note">
 <li>DNA call at a GeneNetwork marker: GATK (aligned 10x DNA, 100 kb windows) and consensus fill2 both B, or both D. Consensus fill2 takes the MC mm10 call; where MC mm10 makes no call, it takes the call of the other four k-mer and node arms (MC mhaESC, PGGB mhaESC, PGGB mm10, node coverage) when at least 2 of them call and all that call agree. Markers without that call are skipped; a GATK H call (residual heterozygosity) ends a run and is not an error.</li>
@@ -251,6 +245,22 @@ tr.sel{background:#e3ebf5}
 <li>Known answer: BXD16 and BXD18 chr17 43.03-44.09 Mb come out as 9-marker runs, the change GeneNetwork v2 already made; fill2 contradicts GeneNetwork at 5,163 markers, as in the Genotypes tab.</li>
 <li>Built by <code>scripts/gn_small_errors.py</code> and <code>scripts/gn_errors_page.py</code>; table <code>fixed/gn_small_errors.fixed-20261020.tsv</code>.</li>
 </ul>
+</section>
+<section id="tgedet" role="tabpanel" hidden>
+<div class="bar"><button id="geback" type="button">Back to the list</button><button id="geprev" type="button">Previous error</button><button id="genext" type="button">Next error</button>
+  <button id="gegeno" type="button">Show in the Genotypes tab</button><span class="note" id="gepos" style="margin:0"></span></div>
+<h2 id="gedh" style="font-size:17px">Pick an error in the GN errors tab</h2>
+<div class="stats" id="gesum"></div>
+<h2>Region</h2>
+<div class="bar"><select id="gewin" aria-label="window"><option value="0.5">0.5 Mb beyond the flanks</option><option value="2" selected>2 Mb beyond the flanks</option></select>
+<span class="note" style="margin:0">Rows: GeneNetwork (the run's markers in orange), our DNA calls, then every dataset with a cis-eQTL vote for this strain (dot = one gene, blue B, red D; filled = -logP 15 and 3 sd, the anchor cut; hollow = weaker). Shaded: from the left to the right flanking marker where GeneNetwork agrees with the DNA. Click a dot to plot its gene below.</span></div>
+<div class="wrap"><canvas id="gecv"></canvas></div>
+<h2>Datasets voting here</h2>
+<p class="note">Per dataset: its votes for this strain between the flanks and in the whole window, its strongest vote, and how well this sample agrees with its own label over the whole genome (cis-eQTL barcodes, Expression check). A sample far below the dataset median is another animal, so its votes say nothing about GeneNetwork. Click a row to plot its strongest gene.</p>
+<div class="tbl scroll"><table id="getab"></table></div>
+<h2>Gene</h2>
+<p class="note" id="gesph" style="margin:0 0 4px">Click a vote dot or a dataset row.</p>
+<div class="wrap"><canvas id="gesp"></canvas></div>
 </section>
 <div id="tip" hidden></div>
 
@@ -800,12 +810,12 @@ document.querySelectorAll(".tabs button").forEach(b => b.onclick = () => {
   document.querySelectorAll(".tabs button").forEach(x => { const on = x === b; x.setAttribute("aria-selected", on); document.getElementById(x.dataset.tab).hidden = !on; });
   try { localStorage.setItem("bxdtab", b.dataset.tab); } catch (e) { console.warn("tab not stored", e); }
   casesShow(b.dataset.tab === "cis");
-  if (b.dataset.tab === "tgeno") draw(); else if (b.dataset.tab === "tgnerr") { gnerrDraw(); geDraw(); } else if (b.dataset.tab === "cis") { labDraw(); cisRedraw(); }
+  if (b.dataset.tab === "tgeno") draw(); else if (b.dataset.tab === "tgnerr") gnerrDraw(); else if (b.dataset.tab === "tgedet") { geDraw(); geTable(); geStrip(); } else if (b.dataset.tab === "cis") { labDraw(); cisRedraw(); }
 });
 const tabB = t => document.querySelector(`.tabs [data-tab="${t}"]`);
 // GN errors tab: corrections applied to our copies, methods on them, candidate GN errors
-let gnerrDraw = () => {}, geDraw = () => {};
-if (!D.gnerr) tabB("tgnerr").hidden = tabB("tcorr").hidden = true;
+let gnerrDraw = () => {}, geDraw = () => {}, geTable = () => {}, geStrip = () => {};
+if (!D.gnerr) tabB("tgnerr").hidden = tabB("tcorr").hidden = tabB("tgedet").hidden = true;
 else {
   const G = D.gnerr, $g = id => document.getElementById(id);
   const esc = s => String(s).replace(/[&<>"]/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;"}[c]));
@@ -847,9 +857,13 @@ else {
   };
   $g("gecand").onclick = e => { const th = e.target.closest("th[data-gk]");
     if (th) { sdir = th.dataset.gk === sk ? -sdir : -1; sk = th.dataset.gk; gnerrDraw(); return; }
-    const tr = e.target.closest("tr[data-gi]"); if (!tr) return; geSel = shown[+tr.dataset.gi];
-    $g("gecand").querySelectorAll("tr[data-gi]").forEach(x => x.style.outline = x === tr ? "2px solid var(--ink)" : "");
-    geVote = null; geStrip(); geLoad().then(geDraw); $g("gedh").scrollIntoView({ behavior: "smooth", block: "nearest" }); };
+    const tr = e.target.closest("tr[data-gi]"); if (tr) geOpen(+tr.dataset.gi); };
+  // Error detail tab: one run, everything set
+  let geIdx = -1;
+  const geOpen = i => { if (i < 0 || i >= shown.length) return; geIdx = i; geSel = shown[i]; geVote = null; tabB("tgedet").click(); scrollTo(0, 0);
+    $g("gepos").textContent = `error ${i + 1} of ${shown.length} in the list as filtered`; $g("geprev").disabled = i === 0; $g("genext").disabled = i === shown.length - 1;
+    geLoad().then(() => { geDraw(); geTable(); const best = geBest(); if (best) geShow(best); else geStrip(); }); };
+  $g("geback").onclick = () => tabB("tgnerr").click(); $g("geprev").onclick = () => geOpen(geIdx - 1); $g("genext").onclick = () => geOpen(geIdx + 1);
   // region drawing: GeneNetwork, our DNA calls, cis-eQTL votes of the strain
   let geSel = null, geV = null, geHits = [];
   const geLoad = () => geV ? Promise.resolve(geV) : fetch(G.votes_url, { cache: "no-store" }).then(r => { if (!r.ok) throw new Error(`HTTP ${r.status}`); return r.json(); })
@@ -857,6 +871,25 @@ else {
     .catch(e => { console.error("GN errors votes failed to load", G.votes_url, e); $g("gedh").textContent = "Votes failed to load, reload the page"; throw e; });
   const ROWS = ["GeneNetwork", "GATK, alignment", "consensus, MC mm10 + 2 agreeing", "k-mer MC mm10", "k-mer PGGB mm10"];
   const gecv = $g("gecv"), gecx = gecv.getContext("2d");
+  const geWin = r => { const w = +$g("gewin").value, f0 = (+(r.prev_agree || r.start)) / 1e6, f1 = (+(r.next_agree || r.end)) / 1e6; return [f0, f1, Math.max(0, f0 - w), f1 + w]; };
+  const geVotes = () => { const r = geSel; if (!r || !geV) return []; const [, , a, b] = geWin(r); return geV.votes[G.cand.indexOf(r)].filter(v => v[2] >= a && v[2] <= b); };
+  const asVote = v => ({ d: v[0], g: v[1], mb: v[2], c: v[3], lp: v[4], sp: v[5], pr: v[6], r: geSel });
+  const geBest = () => { const r = geSel, [f0, f1] = geWin(r), V = geVotes(), inn = V.filter(v => v[2] >= f0 && v[2] <= f1), pool = inn.length ? inn : V;
+    return pool.length ? asVote(pool.reduce((x, y) => y[4] > x[4] ? y : x)) : null; };
+  geTable = () => { const r = geSel; if (!r || !geV) { $g("getab").innerHTML = ""; return; } const [f0, f1] = geWin(r), V = geVotes(), by = {};
+    for (const v of V) (by[v[0]] = by[v[0]] || []).push(v);
+    const rows = Object.entries(by).map(([d, L]) => { const inn = L.filter(v => v[2] >= f0 && v[2] <= f1), best = L.reduce((x, y) => y[4] > x[4] ? y : x), id = G.ident.pairs[`${r.strain}|${d}`], med = G.ident.median[d];
+      return { d: +d, L, inn, best, id, med, off: id && med != null && id[1] < med - 0.1 }; }).sort((x, y) => y.inn.length - x.inn.length || y.best[4] - x.best[4]);
+    const nb = L => L.filter(v => v[3] === "B").length, cnt = L => `${nb(L)} B / ${L.length - nb(L)} D`;
+    $g("getab").innerHTML = "<thead><tr><th>dataset</th><th>tissue</th><th>votes between flanks</th><th>votes in window</th><th>strongest vote</th><th>sample vs its label, genome-wide</th><th>dataset median</th></tr></thead><tbody>" +
+      rows.map((x, k) => `<tr data-gd="${k}"${x.off ? ' style="color:var(--ink2)"' : ""}><td>${esc(geV.dsn[x.d])}</td><td>${esc(dsTis(geV.dsn[x.d]))}</td><td>${cnt(x.inn)}</td><td>${cnt(x.L)}</td>` +
+        `<td>${esc(x.best[1])} ${x.best[3]}, -logP ${x.best[4]}</td><td>${x.id ? `${(100 * x.id[1]).toFixed(2)}% of ${x.id[0]} genes${x.off ? `, another animal (best ${esc(x.id[2])} ${(100 * x.id[3]).toFixed(2)}%)` : ""}` : "not measured"}</td><td>${x.med != null ? (100 * x.med).toFixed(2) + "%" : ""}</td></tr>`).join("") + "</tbody>";
+    $g("getab").onclick = e => { const tr = e.target.closest("tr[data-gd]"); if (tr) geShow(asVote(rows[+tr.dataset.gd].best)); };
+    const gsum = (k, v) => `<span>${k} <b>${v}</b></span>`;
+    $g("gesum").innerHTML = [gsum("GeneNetwork", r.gn), gsum("our DNA", r.dna), gsum("markers", r.markers), gsum("verdict", esc(r.verdict)), gsum("cis-eQTL loci with DNA / with GN", `${r.expr_dna} / ${r.expr_gn}`),
+      gsum("MC mm10 = DNA", r.agree_MCmm10), gsum("PGGB mm10 = DNA", r.agree_PGGBmm10), gsum("strains sharing a marker", r.shared), gsum("flanks Mb", `${mbs(r.prev_agree) || "none"} - ${mbs(r.next_agree) || "none"}`),
+      gsum("nearest gene", esc(r.gene)), gsum("GN markers", esc(r.loci.replace(/,/g, ", ")))].join("") + (r.ends ? gsum("ends at a GATK H call", "yes") : "");
+  };
   geDraw = () => {
     const W = Math.max(gecv.parentElement.clientWidth, 360), dpr = devicePixelRatio || 1, RW = 16, LW2 = 300, r = geSel;
     const k = r ? G.cand.indexOf(r) : -1, V = r && geV ? geV.votes[k] : [], dsI = [...new Set(V.map(v => v[0]))].sort((p, q) => geV.dsn[p].localeCompare(geV.dsn[q])), row = Object.fromEntries(dsI.map((d, j) => [d, j]));
@@ -864,7 +897,7 @@ else {
     gecv.width = W * dpr; gecv.height = H * dpr; gecv.style.width = W + "px"; gecv.style.height = H + "px";
     gecx.setTransform(dpr, 0, 0, dpr, 0, 0); gecx.clearRect(0, 0, W, H); geHits = [];
     gecx.font = '11px "IBM Plex Sans", sans-serif'; gecx.textBaseline = "middle";
-    if (!r) { gecx.fillStyle = INK2; gecx.fillText("Pick a row in the table above.", 10, 30); return; }
+    if (!r) { gecx.fillStyle = INK2; gecx.fillText("Pick an error in the GN errors tab.", 10, 30); return; }
     const ch = D.chroms.find(x => x[0] === "chr" + r.chr), di = D.strains.findIndex(x => x.name === r.strain), w = +$g("gewin").value;
     const f0 = (+(r.prev_agree || r.start)) / 1e6, f1 = (+(r.next_agree || r.end)) / 1e6, a = Math.max(0, f0 - w), b = Math.min(ch[1] / 1000, f1 + w), x = mb => LW2 + (mb - a) / (b - a) * (W - LW2 - 10);
     $g("gedh").textContent = `${r.strain}, chr${r.chr} ${(r.start / 1e6).toFixed(3)}-${(r.end / 1e6).toFixed(3)} Mb: GeneNetwork ${r.gn}, DNA ${r.dna}, ${r.markers} marker${r.markers === "1" ? "" : "s"}, ${r.verdict}`;
@@ -891,10 +924,10 @@ else {
   const geEx = {}, gesp = $g("gesp"), gespx = gesp.getContext("2d"); let geVote = null, geSpHits = [];
   const callAt = (lab, name, chr, mb) => { const A = D.arms.find(z => z.label === lab), i = D.strains.findIndex(x => x.name === name), ch = D.chroms.find(x => x[0] === "chr" + chr);
     if (!A || i < 0 || !ch) return "U"; const p = ch[2] + mb * 1000, sg = A.segs[i]; for (let q = 0; q < sg.length; q += 3) if (sg[q] <= p && p <= sg[q + 1]) return ["B", "D", "H"][sg[q + 2]] || "U"; return "U"; };
-  const geStrip = () => {
+  geStrip = () => {
     const W = Math.max(gesp.parentElement.clientWidth, 360), dpr = devicePixelRatio || 1, v = geVote, H = v ? 150 : 0;
     gesp.width = W * dpr; gesp.height = Math.max(H, 1) * dpr; gesp.style.width = W + "px"; gesp.style.height = H + "px"; geSpHits = [];
-    if (!v) { $g("gesph").textContent = "Click a vote dot above to plot that gene's expression in that dataset: every strain, grouped by its consensus fill2 call at the gene."; return; }
+    if (!v) { $g("gesph").textContent = "Click a vote dot or a dataset row."; return; }
     const E = geEx[v.r.chr], vals = E && E.t[`${v.d}|${v.pr}`];
     gespx.setTransform(dpr, 0, 0, dpr, 0, 0); gespx.clearRect(0, 0, W, H); gespx.font = '11px "IBM Plex Sans", sans-serif'; gespx.textBaseline = "middle";
     if (!vals) { gespx.fillStyle = INK2; gespx.fillText("No expression values for this probe set.", 10, 20); return; }
@@ -911,15 +944,15 @@ else {
     for (let k2 = 0; k2 <= 4; k2++) { const x = lo + (hi2 - lo) * k2 / 4, t = x.toFixed(2); gespx.fillText(t, X3(x) - t.length * 3, H - 8); }
     gespx.fillText("expression", 4, H - 8);
   };
+  const geShow = v => { geVote = v; const c = v.r.chr; (geEx[c] ? Promise.resolve() : fetch(G.expr_url.replace("CHR", c), { cache: "no-store" }).then(x => { if (!x.ok) throw new Error(`HTTP ${x.status}`); return x.json(); }).then(j => { geEx[c] = j; }))
+      .then(geStrip).catch(err => { console.error("expression failed to load", c, err); $g("gesph").textContent = "Expression failed to load, reload the page"; }); };
   gecv.addEventListener("click", e => { const q = gecv.getBoundingClientRect(), mx = e.clientX - q.left, my = e.clientY - q.top;
-    const h = geHits.find(t => t[3] && Math.abs(t[0] - mx) < 5 && Math.abs(t[1] - my) < 7); if (!h) return; geVote = h[3];
-    const c = geVote.r.chr; (geEx[c] ? Promise.resolve() : fetch(G.expr_url.replace("CHR", c), { cache: "no-store" }).then(x => { if (!x.ok) throw new Error(`HTTP ${x.status}`); return x.json(); }).then(j => { geEx[c] = j; }))
-      .then(geStrip).catch(err => { console.error("expression failed to load", c, err); $g("gesph").textContent = "Expression failed to load, reload the page"; }); });
+    const h = geHits.find(t => t[3] && Math.abs(t[0] - mx) < 5 && Math.abs(t[1] - my) < 7); if (h) geShow(h[3]); });
   gesp.addEventListener("mousemove", e => { const q = gesp.getBoundingClientRect(), mx = e.clientX - q.left, my = e.clientY - q.top;
     const h = geSpHits.find(t => Math.abs(t[0] - mx) < 5 && Math.abs(t[1] - my) < 6); if (!h) { tip.hidden = true; return; }
     tip.textContent = h[2]; tip.hidden = false; tip.style.left = Math.min(e.clientX + 14, innerWidth - 300) + "px"; tip.style.top = (e.clientY + 14) + "px"; });
   gesp.addEventListener("mouseleave", () => { tip.hidden = true; });
-  $g("gewin").onchange = geDraw; addEventListener("resize", () => { if (!$g("tgnerr").hidden) geDraw(); });
+  $g("gewin").onchange = () => { geDraw(); geTable(); }; addEventListener("resize", () => { if (!$g("tgedet").hidden) { geDraw(); geStrip(); } });
   $g("gegeno").onclick = () => { const r = geSel; if (!r) return; const ch = D.chroms.find(x => x[0] === "chr" + r.chr), i = D.strains.findIndex(x => x.name === r.strain);
     if (!ch || i < 0) { console.warn("GN errors: no strain or chromosome in the map", r.strain, r.chr); return; }
     const a = ch[2] + (+(r.prev_agree || r.start)) / 1000, b = ch[2] + (+(r.next_agree || r.end)) / 1000, pad = Math.max(500, (b - a) * 0.5);
