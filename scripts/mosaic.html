@@ -224,7 +224,7 @@ tr.sel{background:#e3ebf5}
 <div class="tbl"><table id="gecis"></table></div>
 </section>
 <section id="tgnerr" role="tabpanel" hidden>
-<p class="sub">GeneNetwork genotype errors smaller than a sample, found on the corrected copies (Corrections tab): runs of markers where our DNA contradicts GeneNetwork, judged by the cis-eQTL of GeneNetwork expression.</p>
+<p class="sub">GeneNetwork genotype errors: runs of markers where our DNA contradicts GeneNetwork, judged by the cis-eQTL of GeneNetwork expression.</p>
 <h2>Candidates</h2>
 <p class="note">A candidate is a run of GeneNetwork markers where our two DNA calls (GATK and consensus fill2) agree with each other and contradict GeneNetwork. The cis-eQTL between the flanking agreeing markers say who is right: the expression comes from other animals of the same strain. Click a verdict to show or hide it; click a row to draw its region below, with every cis-eQTL vote of the strain there.</p>
 <div class="getiles" id="getiles"></div>
@@ -240,9 +240,11 @@ tr.sel{background:#e3ebf5}
   <button id="gegeno" type="button">Show in the Genotypes tab</button></div>
 <p class="note" style="margin:0 0 4px">Rows: GeneNetwork with its markers (ticks; the run's markers in orange), our DNA calls, then every dataset with a cis-eQTL vote for this strain (dot = one gene, blue B, red D; filled = -logP 15 and 3 sd, the anchor cut; hollow = weaker). Shaded: from the left to the right flanking agreeing marker.</p>
 <div class="wrap"><canvas id="gecv"></canvas></div>
+<p class="note" id="gesph" style="margin:8px 0 2px">Click a vote dot above to plot that gene's expression in that dataset: every strain, grouped by its consensus fill2 call at the gene.</p>
+<div class="wrap"><canvas id="gesp"></canvas></div>
 <h2>How candidates are found</h2>
 <ul class="notes note">
-<li>DNA call at a GeneNetwork marker: GATK (aligned 10x DNA, 100 kb windows) and consensus fill2 (MC mm10 plus gaps filled where 2 other arms agree) both B, or both D. Markers without that call are skipped; a GATK H call (residual heterozygosity) ends a run and is not an error.</li>
+<li>DNA call at a GeneNetwork marker: GATK (aligned 10x DNA, 100 kb windows) and consensus fill2 both B, or both D. Consensus fill2 takes the MC mm10 call; where MC mm10 makes no call, it takes the call of the other four k-mer and node arms (MC mhaESC, PGGB mhaESC, PGGB mm10, node coverage) when at least 2 of them call and all that call agree. Markers without that call are skipped; a GATK H call (residual heterozygosity) ends a run and is not an error.</li>
 <li>A run: consecutive disagreeing markers of one strain on one chromosome, ended by a marker where GeneNetwork agrees with the DNA.</li>
 <li>cis-eQTL: confident loci of the corrected copy (anchor -logP 15 and 3 sd, confirm 10 and 1 sd, veto 30 and 3 sd) of the same strain, between the flanking agreeing markers (1 Mb on a side without one).</li>
 <li>Verdicts. <b class="ge-err">GN error, expression agrees</b>: every such locus sides with the DNA. <b class="ge-ani">sequenced animal differs</b>: every locus sides with GeneNetwork, so the GN genotype holds for the expression animals and the sequenced animal carries another allele. <b class="ge-con">conflict</b>: loci on both sides. <b class="ge-dna">DNA only</b>: no locus there.</li>
@@ -847,7 +849,7 @@ else {
     if (th) { sdir = th.dataset.gk === sk ? -sdir : -1; sk = th.dataset.gk; gnerrDraw(); return; }
     const tr = e.target.closest("tr[data-gi]"); if (!tr) return; geSel = shown[+tr.dataset.gi];
     $g("gecand").querySelectorAll("tr[data-gi]").forEach(x => x.style.outline = x === tr ? "2px solid var(--ink)" : "");
-    geLoad().then(geDraw); $g("gedh").scrollIntoView({ behavior: "smooth", block: "nearest" }); };
+    geVote = null; geStrip(); geLoad().then(geDraw); $g("gedh").scrollIntoView({ behavior: "smooth", block: "nearest" }); };
   // region drawing: GeneNetwork, our DNA calls, cis-eQTL votes of the strain
   let geSel = null, geV = null, geHits = [];
   const geLoad = () => geV ? Promise.resolve(geV) : fetch(G.votes_url, { cache: "no-store" }).then(r => { if (!r.ok) throw new Error(`HTTP ${r.status}`); return r.json(); })
@@ -873,9 +875,9 @@ else {
         gecx.fillStyle = COL[sg[q + 2]] || UNK; gecx.fillRect(x(Math.max(u, a)), y + 2, Math.max(x(Math.min(v, b)) - x(Math.max(u, a)), 0.8), RW - 5); }
       if (j === 0) { gecx.fillStyle = XC; for (const m of r.mk_mb) { gecx.fillRect(x(m) - 1, y, 2, RW - 1); geHits.push([x(m), y + RW / 2, `GeneNetwork marker at ${m.toFixed(3)} Mb: GN ${r.gn}, DNA ${r.dna}`]); } } });
     dsI.forEach((d, j) => { const y = 22 + (ROWS.length + j) * RW; gecx.fillStyle = INK2; gecx.fillText(`${dsTis(geV.dsn[d])}: ${geV.dsn[d]}`.slice(0, 48), 4, y + RW / 2); });
-    for (const [d, g, mb, c, lp, sp] of V) { if (mb < a || mb > b) continue; const y = 22 + (ROWS.length + row[d]) * RW + RW / 2, px = x(mb), strong = lp >= 15 && sp >= 3;
+    for (const [d, g, mb, c, lp, sp, pr] of V) { if (mb < a || mb > b) continue; const y = 22 + (ROWS.length + row[d]) * RW + RW / 2, px = x(mb), strong = lp >= 15 && sp >= 3;
       gecx.beginPath(); gecx.arc(px, y, 3.5, 0, 7); gecx.strokeStyle = gecx.fillStyle = c === "B" ? COL[0] : COL[1]; gecx.lineWidth = 1.5; strong ? gecx.fill() : gecx.stroke();
-      geHits.push([px, y, `${dsTis(geV.dsn[d])}, ${geV.dsn[d]}: ${g} ${mb.toFixed(3)} Mb, ${c}, -logP ${lp}, ${sp} sd`]); }
+      geHits.push([px, y, `${dsTis(geV.dsn[d])}, ${geV.dsn[d]}: ${g} ${mb.toFixed(3)} Mb, ${c}, -logP ${lp}, ${sp} sd (click to plot)`, { d, g, mb, c, lp, sp, pr, r }]); }
     gecx.fillStyle = INK2; gecx.textBaseline = "alphabetic"; gecx.font = '10.5px "IBM Plex Mono", monospace';
     const raw = (b - a) / 6, e10 = 10 ** Math.floor(Math.log10(raw)), step = [1, 2, 5, 10].map(f => f * e10).find(v => v >= raw), dg = Math.max(0, -Math.floor(Math.log10(step)));
     for (let m = Math.ceil(a / step) * step; m <= b + 1e-9; m += step) { const t = m.toFixed(dg); gecx.fillText(t, x(m) - t.length * 3, H - 6); }
@@ -885,6 +887,38 @@ else {
     const h = geHits.find(t => Math.abs(t[0] - mx) < 5 && Math.abs(t[1] - my) < 7); if (!h) { tip.hidden = true; return; }
     tip.textContent = h[2]; tip.hidden = false; tip.style.left = Math.min(e.clientX + 14, innerWidth - 300) + "px"; tip.style.top = (e.clientY + 14) + "px"; });
   gecv.addEventListener("mouseleave", () => { tip.hidden = true; });
+  // strip plot: one gene in one dataset, every strain by its consensus fill2 call at the gene
+  const geEx = {}, gesp = $g("gesp"), gespx = gesp.getContext("2d"); let geVote = null, geSpHits = [];
+  const callAt = (lab, name, chr, mb) => { const A = D.arms.find(z => z.label === lab), i = D.strains.findIndex(x => x.name === name), ch = D.chroms.find(x => x[0] === "chr" + chr);
+    if (!A || i < 0 || !ch) return "U"; const p = ch[2] + mb * 1000, sg = A.segs[i]; for (let q = 0; q < sg.length; q += 3) if (sg[q] <= p && p <= sg[q + 1]) return ["B", "D", "H"][sg[q + 2]] || "U"; return "U"; };
+  const geStrip = () => {
+    const W = Math.max(gesp.parentElement.clientWidth, 360), dpr = devicePixelRatio || 1, v = geVote, H = v ? 150 : 0;
+    gesp.width = W * dpr; gesp.height = Math.max(H, 1) * dpr; gesp.style.width = W + "px"; gesp.style.height = H + "px"; geSpHits = [];
+    if (!v) { $g("gesph").textContent = "Click a vote dot above to plot that gene's expression in that dataset: every strain, grouped by its consensus fill2 call at the gene."; return; }
+    const E = geEx[v.r.chr], vals = E && E.t[`${v.d}|${v.pr}`];
+    gespx.setTransform(dpr, 0, 0, dpr, 0, 0); gespx.clearRect(0, 0, W, H); gespx.font = '11px "IBM Plex Sans", sans-serif'; gespx.textBaseline = "middle";
+    if (!vals) { gespx.fillStyle = INK2; gespx.fillText("No expression values for this probe set.", 10, 20); return; }
+    const pts = E.strains.map((n, i) => [n, vals[i]]).filter(p => p[1] != null).map(([n, x]) => [n, x, callAt("consensus, MC mm10 + 2 agreeing", n, v.r.chr, v.mb)]);
+    const lo = Math.min(...pts.map(p => p[1])), hi2 = Math.max(...pts.map(p => p[1])), LW3 = 170, X3 = x => LW3 + (x - lo) / (hi2 - lo || 1) * (W - LW3 - 20);
+    const RWS = [["B", "fill2 B"], ["D", "fill2 D"], ["U", "no call or H"]], yOf = g => 30 + RWS.findIndex(z => z[0] === (g === "B" || g === "D" ? g : "U")) * 30;
+    $g("gesph").textContent = `${v.g} (probe set ${v.pr}) in ${geV.dsn[v.d]}, ${dsTis(geV.dsn[v.d])}: -logP ${v.lp}, ${v.sp} sd; ${v.r.strain} votes ${v.c}, GeneNetwork says ${v.r.gn}, our DNA ${v.r.dna}`;
+    RWS.forEach(([g, t]) => { gespx.fillStyle = INK; gespx.fillText(t, 4, yOf(g)); gespx.fillStyle = LINE; gespx.fillRect(LW3, yOf(g), W - LW3 - 20, 1); });
+    for (const [n, x, g] of pts) { if (n === v.r.strain) continue; const px = X3(x), py = yOf(g) + ((n.charCodeAt(n.length - 1) % 7) - 3) * 1.6;
+      gespx.beginPath(); gespx.arc(px, py, 3, 0, 7); gespx.fillStyle = g === "B" ? COL[0] : g === "D" ? COL[1] : UNK; gespx.globalAlpha = 0.7; gespx.fill(); gespx.globalAlpha = 1; geSpHits.push([px, py, `${n}: ${x}, fill2 ${g}`]); }
+    const me = pts.find(p => p[0] === v.r.strain);
+    if (me) { const px = X3(me[1]), py = yOf(me[2]); gespx.beginPath(); gespx.arc(px, py, 6, 0, 7); gespx.lineWidth = 2.5; gespx.strokeStyle = INK; gespx.stroke(); gespx.fillStyle = INK; gespx.fillText(`${me[0]} ${me[1]}`, Math.min(px + 9, W - 90), py - 11); geSpHits.push([px, py, `${me[0]}: ${me[1]}, fill2 ${me[2]}`]); }
+    gespx.fillStyle = INK2; gespx.textBaseline = "alphabetic"; gespx.font = '10.5px "IBM Plex Mono", monospace';
+    for (let k2 = 0; k2 <= 4; k2++) { const x = lo + (hi2 - lo) * k2 / 4, t = x.toFixed(2); gespx.fillText(t, X3(x) - t.length * 3, H - 8); }
+    gespx.fillText("expression", 4, H - 8);
+  };
+  gecv.addEventListener("click", e => { const q = gecv.getBoundingClientRect(), mx = e.clientX - q.left, my = e.clientY - q.top;
+    const h = geHits.find(t => t[3] && Math.abs(t[0] - mx) < 5 && Math.abs(t[1] - my) < 7); if (!h) return; geVote = h[3];
+    const c = geVote.r.chr; (geEx[c] ? Promise.resolve() : fetch(G.expr_url.replace("CHR", c), { cache: "no-store" }).then(x => { if (!x.ok) throw new Error(`HTTP ${x.status}`); return x.json(); }).then(j => { geEx[c] = j; }))
+      .then(geStrip).catch(err => { console.error("expression failed to load", c, err); $g("gesph").textContent = "Expression failed to load, reload the page"; }); });
+  gesp.addEventListener("mousemove", e => { const q = gesp.getBoundingClientRect(), mx = e.clientX - q.left, my = e.clientY - q.top;
+    const h = geSpHits.find(t => Math.abs(t[0] - mx) < 5 && Math.abs(t[1] - my) < 6); if (!h) { tip.hidden = true; return; }
+    tip.textContent = h[2]; tip.hidden = false; tip.style.left = Math.min(e.clientX + 14, innerWidth - 300) + "px"; tip.style.top = (e.clientY + 14) + "px"; });
+  gesp.addEventListener("mouseleave", () => { tip.hidden = true; });
   $g("gewin").onchange = geDraw; addEventListener("resize", () => { if (!$g("tgnerr").hidden) geDraw(); });
   $g("gegeno").onclick = () => { const r = geSel; if (!r) return; const ch = D.chroms.find(x => x[0] === "chr" + r.chr), i = D.strains.findIndex(x => x.name === r.strain);
     if (!ch || i < 0) { console.warn("GN errors: no strain or chromosome in the map", r.strain, r.chr); return; }

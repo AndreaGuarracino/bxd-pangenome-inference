@@ -1,14 +1,15 @@
 """GN errors tab data (mosaic.py gnerr=): the corrections applied to our copies of the inputs, the methods on them, and candidate smaller GN errors.
 
 Usage: gn_errors_page.py <brief.md> <expr_fixes.tsv> <truth.fixed.txt.gz> <bcbxd_windows.tsv.gz> <seg_kmer_dir> <methods.tsv>
-       <gatk_check.orig.log> <gatk_check.fixed.log> <gn_small_errors.tsv> <votes.tsv.gz> <out.json>
-Per run: GN marker positions, strains sharing a marker, cis-eQTL votes near peak (-logP >= 7, >= 1 sd, not GN1051) within 2 Mb of the flanks.
+       <gatk_check.orig.log> <gatk_check.fixed.log> <gn_small_errors.tsv> <votes.tsv.gz> <expr_dir> <out.json>
+Per run: GN marker positions, strains sharing a marker, cis-eQTL votes near peak (-logP >= 7, >= 1 sd, not GN1051) within 2 Mb of the flanks;
+per voting probe set, every strain's expression (expr_dir/<dataset>.expr.tsv), by chromosome.
 Checks: every brief row gets a status proven from the files (column removed, votes fixed, BC-BXD run relabelled or absent,
 library renamed); cis-eQTL logs parse to the same methods; candidate runs add up.
 """
 import collections, csv, glob, gzip, json, re, sys
 
-BRIEF, FIX, TRUTH, BCW, SEGK, METH, LOG0, LOG1, CAND, VOTES, OUT = sys.argv[1:12]
+BRIEF, FIX, TRUTH, BCW, SEGK, METH, LOG0, LOG1, CAND, VOTES, EXPR, OUT = sys.argv[1:13]
 
 
 def md_tables(p):
@@ -101,7 +102,7 @@ for k, r in enumerate(R):
     r["mk_mb"] = [MB[m] for m in r["loci"].split(",")]
     r["shared"] = max(share[m] for m in r["loci"].split(","))
     W[(r["strain"], r["chr"])].append((int(r["prev_agree"] or r["start"]) - 2_000_000, int(r["next_agree"] or r["end"]) + 2_000_000, k))
-DSN, VO = {}, collections.defaultdict(list)
+DSN, VO, NEED = {}, collections.defaultdict(list), collections.defaultdict(dict)
 with gzip.open(VOTES, "rt") as f:
     next(f)
     for l in f:
@@ -110,10 +111,29 @@ with gzip.open(VOTES, "rt") as f:
             continue
         for a, b, k in W.get((q, c), ()):
             if a <= int(p) <= b:
-                VO[k].append([DSN.setdefault(ds, len(DSN)), gene, round(int(p) / 1e6, 3), call, round(float(lp), 1), round(float(sep), 1)])
+                VO[k].append([DSN.setdefault(ds, len(DSN)), gene, round(int(p) / 1e6, 3), call, round(float(lp), 1), round(float(sep), 1), probe])
+                NEED[ds][probe] = c
 print(f"votes in run windows {sum(map(len, VO.values()))}, runs with votes {len(VO)} of {len(R)}, datasets {len(DSN)}", file=sys.stderr)
+EX, ST = collections.defaultdict(dict), {}   # chr -> "dataset|probe" -> values in strain order ST
+for ds, P in NEED.items():
+    with open(f"{EXPR}/{ds}.expr.tsv") as f:
+        h = f.readline().rstrip("\n").split("\t")
+        fx = {f["strain"]: f for f in fixes.values() if f["dataset"] == ds}   # the sample fixes, as in the votes
+        h = [(fx[n]["new"] if fx[n]["action"] == "relabel" else None) if n in fx else n for n in h]
+        J = [(j, ST.setdefault(n, len(ST))) for j, n in enumerate(h) if n and n.startswith("BXD")]
+        for l in f:
+            x = l.rstrip("\n").split("\t")
+            if x[0] in P:
+                v = [None] * max(i for _, i in J) + [None]
+                for j, i in J:
+                    v[i] = round(float(x[j]), 3) if x[j] not in ("", "x", "NA") else None
+                EX[P[x[0]]][f"{DSN[ds]}|{x[0]}"] = v
+miss = sum(len(P) for P in NEED.values()) - sum(map(len, EX.values()))
+if miss:
+    sys.exit(f"FATAL: {miss} voting probe sets not in {EXPR}")
+print(f"expression of {sum(map(len, EX.values()))} probe sets, {len(ST)} strains", file=sys.stderr)
 data = dict(ours=OURS, cis=[(k, *C0[k], *C1[k]) for k in C0], dna=[[k] + [M[k][c] for c in ("genome called", "agreement", "disagreeing pairs", "quality")] for k in KEEP],
-            cand=[{k: r[k] for k in r} for r in R], dsn=list(DSN), votes=[VO.get(k, []) for k in range(len(R))])
+            cand=[{k: r[k] for k in r} for r in R], dsn=list(DSN), votes=[VO.get(k, []) for k in range(len(R))], expr=dict(strains=list(ST), chr=EX))
 json.dump(data, open(OUT, "w"), separators=(",", ":"))
 V = collections.Counter(r["verdict"] for r in R)
 print(f"corrections {len(OURS)} ({sum(o[6].startswith('applied') for o in OURS)} applied); cis methods {len(C0)}; runs {len(R)}, markers {sum(int(r['markers']) for r in R)}; {dict(V)}; wrote {OUT}", file=sys.stderr)

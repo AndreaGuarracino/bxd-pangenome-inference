@@ -221,6 +221,11 @@ if GNERR:   # per-run cis-eQTL votes beside the page, fetched on the first row c
     gv = os.path.basename(OUT).replace(".html", ".gnvotes.json")
     json.dump(dict(dsn=data["gnerr"].pop("dsn"), votes=data["gnerr"].pop("votes")), open(os.path.join(os.path.dirname(OUT), gv), "w"), separators=(",", ":"))
     data["gnerr"]["votes_url"] = gv
+    ex = data["gnerr"].pop("expr")   # per-chromosome expression, fetched for the strip plot
+    for c, T in ex["chr"].items():
+        json.dump(dict(strains=ex["strains"], t=T), open(os.path.join(os.path.dirname(OUT), gv.replace(".gnvotes.", f".gnexpr.{c}.")), "w"), separators=(",", ":"))
+    data["gnerr"]["expr_url"] = gv.replace(".gnvotes.", ".gnexpr.CHR.")
+    print(f"wrote {len(ex['chr'])} expression files {data['gnerr']['expr_url']}", file=sys.stderr)
     print(f"wrote {gv}: {os.path.getsize(os.path.join(os.path.dirname(OUT), gv))} bytes", file=sys.stderr)
 html = open(TPL).read().replace("__DATA__", json.dumps(data, separators=(",", ":"))).replace("__CIS__", json.dumps(cisname) if CIS else "null")
 if len(html) > 16_000_000:

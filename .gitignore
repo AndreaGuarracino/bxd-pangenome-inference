@@ -44,3 +44,4 @@ cis_eqtl/corr/*.votes.fixed-*.tsv.gz
 cis_eqtl/corr/roles.loci.orig.tsv.gz
 cis_eqtl/corr/roles.loci.fixed-*.tsv.gz
 delivery/*.gnvotes.json
+delivery/*.gnexpr.*.json
