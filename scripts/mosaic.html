@@ -62,6 +62,7 @@ td{font-family:"IBM Plex Mono",monospace}
 tbody tr:hover{background:#eef2f7}
 .bad{color:var(--D);font-weight:500}
 .scroll{max-height:420px;overflow:auto}
+.gemma{border-left:3px solid var(--X);padding-left:8px}
 .gew td,.gew th{white-space:normal;text-align:left;font-family:inherit;min-width:90px}
 .ge-err{color:#b3261e}.ge-ani{color:#9a6400}.ge-con{color:#6b4fa0}.ge-dna{color:#6b7680}
 .gechip{display:inline-block;padding:0 7px;border-radius:999px;font-size:11.5px;border:1px solid currentColor;white-space:nowrap;font-family:"IBM Plex Sans",system-ui,sans-serif}
@@ -136,6 +137,7 @@ tr.sel{background:#e3ebf5}
 <section id="cis" role="tabpanel" hidden>
 <div id="lbox" hidden>
 <p class="sub">At a strong cis-eQTL, B and D strains express a gene at different levels, so a sample's expression reads its genotype gene by gene; a sample whose genotype read this way does not match its label is mislabelled.</p>
+<p class="note gemma">Original data: this tab is built from GeneNetwork expression and genotypes before the corrections of 2026-10-20 (Corrections tab). The corrected samples are still in, and every -logP comes from our GEMMA scans of the original data.</p>
 <div class="bar"><div class="grp chr" id="lchrs"><span class="lab">Chromosome</span></div><button id="lzg">Zoom to the gene</button></div>
 <div id="rbox" hidden style="margin:4px 0 8px;padding:6px 8px;border:1px solid var(--line);border-radius:6px;background:var(--panel)">
 <div class="bar"><span class="note one" id="rbh" style="color:var(--ink);font-weight:600;margin:0;flex:1"></span><button id="rbx" title="Close this case">close</button></div>
@@ -221,12 +223,14 @@ tr.sel{background:#e3ebf5}
 <p class="note">Against the GeneNetwork markers (corrected truth, chr1-19 and X):</p>
 <div class="tbl"><table id="gedna"></table></div>
 <p class="note">Against the confident cis-eQTL loci (expression of other animals; an error is a call opposite to the expression), original inputs vs corrected copies:</p>
+<p class="note gemma">GEMMA scans: the -logP of every gene, and which genes count as cis-eQTL, come from our GEMMA scans of the original GeneNetwork expression, before the corrections of 2026-10-20 (Corrections tab); the corrected samples were still in them, and the scans were not rerun. Votes and B and D group means use the corrected expression.</p>
 <div class="tbl"><table id="gecis"></table></div>
 </section>
 <section id="tgnerr" role="tabpanel" hidden>
 <p class="sub">GeneNetwork genotype errors: runs of markers where our DNA contradicts GeneNetwork, judged by the cis-eQTL of GeneNetwork expression.</p>
 <h2>Candidates</h2>
 <p class="note">A candidate is a run of GeneNetwork markers where our two DNA calls (GATK and consensus fill2) agree with each other and contradict GeneNetwork. The cis-eQTL between the flanking agreeing markers say who is right: the expression comes from other animals of the same strain. Click a verdict to show or hide it; click a row to open it in the Error detail tab.</p>
+<p class="note gemma">GEMMA scans: the -logP of every gene, and which genes count as cis-eQTL, come from our GEMMA scans of the original GeneNetwork expression, before the corrections of 2026-10-20 (Corrections tab); the corrected samples were still in them, and the scans were not rerun. Votes and B and D group means use the corrected expression.</p>
 <div class="getiles" id="getiles"></div>
 <div class="tbl" style="margin:8px 0"><table id="gematrix"></table></div>
 <div class="bar"><div class="grp"><label class="lab" for="gesize">Markers</label><select id="gesize"><option value="">any</option><option>1</option><option>2-5</option><option>6-20</option><option>&gt;20</option></select></div>
@@ -251,6 +255,7 @@ tr.sel{background:#e3ebf5}
   <button id="gegeno" type="button">Show in the Genotypes tab</button><span class="note" id="gepos" style="margin:0"></span></div>
 <h2 id="gedh" style="font-size:17px">Pick an error in the GN errors tab</h2>
 <div class="stats" id="gesum"></div>
+<p class="note gemma">GEMMA scans: the -logP of every gene, and which genes count as cis-eQTL, come from our GEMMA scans of the original GeneNetwork expression, before the corrections of 2026-10-20 (Corrections tab); the corrected samples were still in them, and the scans were not rerun. Votes and B and D group means use the corrected expression.</p>
 <h2>Region</h2>
 <div class="bar"><select id="gewin" aria-label="window"><option value="0.5">0.5 Mb beyond the flanks</option><option value="2" selected>2 Mb beyond the flanks</option></select>
 <span class="note" style="margin:0">Rows: GeneNetwork (the run's markers in orange), our DNA calls, then every dataset with a cis-eQTL vote for this strain (dot = one gene, blue B, red D; filled = -logP 15 and 3 sd, the anchor cut; hollow = weaker). Shaded: from the left to the right flanking marker where GeneNetwork agrees with the DNA. Click a dot to plot its gene below.</span></div>
