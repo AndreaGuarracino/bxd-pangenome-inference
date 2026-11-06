@@ -219,7 +219,7 @@ if CIS:
 data["gnerr"] = json.load(open(GNERR[0])) if GNERR else None   # GN errors tab: corrections applied, candidates
 if GNERR:   # per-run cis-eQTL votes beside the page, fetched on the first row click
     gv = os.path.basename(OUT).replace(".html", ".gnvotes.json")
-    json.dump(dict(dsn=data["gnerr"].pop("dsn"), votes=data["gnerr"].pop("votes")), open(os.path.join(os.path.dirname(OUT), gv), "w"), separators=(",", ":"))
+    json.dump(dict(dsn=data["gnerr"].pop("dsn"), votes=data["gnerr"].pop("votes"), gm=data["gnerr"].pop("gm")), open(os.path.join(os.path.dirname(OUT), gv), "w"), separators=(",", ":"))
     data["gnerr"]["votes_url"] = gv
     ex = data["gnerr"].pop("expr")   # per-chromosome expression, fetched for the strip plot
     for c, T in ex["chr"].items():

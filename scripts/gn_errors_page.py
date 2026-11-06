@@ -96,13 +96,27 @@ if set(KEEP) - set(M):
 R = list(csv.DictReader(open(CAND), delimiter="\t"))
 if not R or any(int(r["markers"]) != len(r["loci"].split(",")) for r in R):
     sys.exit("FATAL: candidate runs empty or marker count mismatch")
-MB = {r[1]: round(float(r[3]), 6) for r in (l.rstrip("\n").split("\t") for l in gzip.open(TRUTH, "rt") if not l.startswith(("#", "@", "Chr\t")))}
+TR = [l.rstrip("\n").split("\t") for l in gzip.open(TRUTH, "rt") if not l.startswith(("#", "@"))]
+TH, TR = TR[0], TR[1:]
+MB = {r[1]: round(float(r[3]), 6) for r in TR}
+TCH = collections.defaultdict(list)   # chr -> markers sorted
+for r in TR:
+    TCH[r[0]].append((float(r[3]), r[1], r))
+for c in TCH:
+    TCH[c].sort()
 share = collections.Counter(m for r in R for m in r["loci"].split(","))
 W = collections.defaultdict(list)
 for k, r in enumerate(R):
     r["mk_mb"] = [MB[m] for m in r["loci"].split(",")]
     r["shared"] = max(share[m] for m in r["loci"].split(","))
     W[(r["strain"], r["chr"])].append((int(r["prev_agree"] or r["start"]) - 2_000_000, int(r["next_agree"] or r["end"]) + 2_000_000, k))
+GMK = []   # per run: every GN marker of the strain within 2 Mb beyond the flanks: [Mb, name, call]
+for r in R:
+    a, b, j = (int(r["prev_agree"] or r["start"]) - 2_000_000) / 1e6, (int(r["next_agree"] or r["end"]) + 2_000_000) / 1e6, TH.index(r["strain"])
+    GMK.append([[round(mb, 6), n, x[j]] for mb, n, x in TCH[r["chr"]] if a <= mb <= b])
+if any(not set(r["loci"].split(",")) <= {m[1] for m in g} for r, g in zip(R, GMK)):
+    sys.exit("FATAL: a run's markers are missing from its window markers")
+print(f"GN markers in run windows: {sum(map(len, GMK))}", file=sys.stderr)
 DSN, VO, NEED = {}, collections.defaultdict(list), collections.defaultdict(dict)
 with gzip.open(VOTES, "rt") as f:
     next(f)
@@ -145,7 +159,7 @@ UNSENT = [[r["strain"], r["dataset"], int(r["votes"]), r["verdict"], r["best"], 
           for r in csv.DictReader(open(IDT), delimiter="\t") if r["verdict"] != "OK" and (r["strain"], r["dataset"]) not in FIXED]
 print(f"not OK on the corrected votes, not in the brief: {len(UNSENT)} strain x dataset pairs", file=sys.stderr)
 data = dict(ours=OURS, cis=[(k, *C0[k], *C1[k]) for k in C0], dna=[[k] + [M[k][c] for c in ("genome called", "agreement", "disagreeing pairs", "quality")] for k in KEEP],
-            cand=[{k: r[k] for k in r} for r in R], dsn=list(DSN), votes=[VO.get(k, []) for k in range(len(R))], expr=dict(strains=list(ST), chr=EX), ident=dict(pairs=IDN, median=MED), unsent=UNSENT)
+            cand=[{k: r[k] for k in r} for r in R], dsn=list(DSN), votes=[VO.get(k, []) for k in range(len(R))], gm=GMK, expr=dict(strains=list(ST), chr=EX), ident=dict(pairs=IDN, median=MED), unsent=UNSENT)
 json.dump(data, open(OUT, "w"), separators=(",", ":"))
 V = collections.Counter(r["verdict"] for r in R)
 print(f"corrections {len(OURS)} ({sum(o[6].startswith('applied') for o in OURS)} applied); cis methods {len(C0)}; runs {len(R)}, markers {sum(int(r['markers']) for r in R)}; {dict(V)}; wrote {OUT}", file=sys.stderr)
