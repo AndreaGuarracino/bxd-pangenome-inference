@@ -1,7 +1,7 @@
 """GeneNetwork genotype errors smaller than a sample: markers and short tracts where GN contradicts the DNA.
 
 DNA call at a GN marker = GATK and consensus fill2 agree (B or D); GATK H = residual heterozygosity, not an error.
-Runs: consecutive disagreeing markers of one strain, broken by an agreeing marker (GATK or fill2 = GN, neither against) or a GATK H;
+Runs: consecutive disagreeing markers of one strain, broken by an agreeing marker (GATK or fill2 = GN, neither against), a GATK H or a GN H;
 markers where the two DNA calls differ or are both missing are skipped.
 Each run gets MC/PGGB mm10 at its markers, the nearest gene, and between the flanking agreeing markers (1 Mb if none) the cis-eQTL genes
 (votes near peak, -logP >= 10, >= 1 sd, not GN1051; only genes where fill2 = the run's DNA call and the nearest GN marker = its GN call;
@@ -90,14 +90,14 @@ runs, tot, fl_dis, cnt = [], 0, 0, collections.Counter()
 for s in strains:
     j = H.index(s)
     for c in CH:
-        cur, prev_ok = [], None
-        M = [(p, n, rows[i][j]) for p, n, i in MK[c] if rows[i][j] in ("B", "D")]
+        cur, prev_ok, prev_st = [], None, None
+        M = [(p, n, rows[i][j]) for p, n, i in MK[c] if rows[i][j] in ("B", "D", "H")]   # a GN H ends a run too
         for k, (p, n, g) in enumerate(M + [(None, None, None)]):
             if p is not None:
                 gk, f = at(SEG[GK][s], c, p), at(SEG[FL][s], c, p)
-                fl_dis += f in "BD" and f != g
+                fl_dis += g != "H" and f in "BD" and f != g
                 dn = {x for x in (gk, f) if x in ("B", "D")}   # DNA calls present at the marker
-                st = "het" if gk == "H" else "dis" if gk == f and gk in ("B", "D") and gk != g else "agree" if dn == {g} else "none"
+                st = "gnh" if g == "H" else "het" if gk == "H" else "dis" if gk == f and gk in ("B", "D") and gk != g else "agree" if dn == {g} else "none"
                 cnt[st] += 1
                 if st == "dis":
                     cur.append((p, n, g, gk))
@@ -106,10 +106,10 @@ for s in strains:
                 if st == "none":
                     continue
             if cur:
-                runs.append((s, c, cur, prev_ok, p if st in ("agree", "het") else None, st if p is not None else "end"))
+                runs.append((s, c, cur, prev_ok, p if st in ("agree", "het", "gnh") else None, st if p is not None else "end", prev_st))
                 cur = []
             if p is not None:
-                prev_ok = p
+                prev_ok, prev_st = p, st
 EXP = int(os.environ.get("EXPECT_FILL2", "-1"))
 print(f"markers: {dict(cnt)}; {FL} vs GN disagreeing {fl_dis} (expected {EXP})", file=sys.stderr)
 if EXP >= 0 and fl_dis != EXP:
@@ -124,7 +124,7 @@ def gn_at(s, c, p):   # GN call of the nearest marker
 
 GM = {(s, c): [(p, rows[i][H.index(s)]) for p, n, i in MK[c] if rows[i][H.index(s)] in ("B", "D")] for s in strains for c in CH}
 out = []
-for s, c, cur, lo, hi, brk in runs:
+for s, c, cur, lo, hi, brk, brk0 in runs:
     a, b = cur[0][0], cur[-1][0]
     other = {lab: sum(at(SEG[lab][s], c, p) == dna for p, _, _, dna in cur) for lab, _, _ in ARMS[2:] if s in SEG[lab]}
     lo_, hi_ = lo or a - 1e6, hi or b + 1e6
@@ -143,7 +143,7 @@ for s, c, cur, lo, hi, brk in runs:
     out.append(dict(strain=s, chr=c, start=a, end=b, markers=n, size="1" if n == 1 else "2-5" if n <= 5 else "6-20" if n <= 20 else ">20",
                     gn=gn, dna=dna, verdict=v, genes_dna=gd, genes_gn=gg, expr_dna=len(ed), expr_gn=len(eg),
                     expr_genes=",".join(sorted({L[4] for L in near})), gene=gene(c, (a + b) // 2),
-                    prev_agree=lo or "", next_agree=hi or "", ends="H" if brk == "het" else "",
+                    prev_agree=lo or "", next_agree=hi or "", ends=", ".join(f"{side} {dict(het='GATK H', gnh='GN H')[x]}" for side, x in (("left", brk0), ("right", brk)) if x in ("het", "gnh")),
                     **{f"agree_{k}": f"{v_}/{n}" for k, v_ in other.items()}, loci=",".join(x[1] for x in cur)))
 with open(OUT, "w") as o:
     w = csv.DictWriter(o, fieldnames=list(out[0]), delimiter="\t", lineterminator="\n")

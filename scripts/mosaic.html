@@ -92,7 +92,7 @@ tr.sel{background:#e3ebf5}
 .tabs button[aria-selected="true"]{background:var(--panel);border-color:var(--line);color:var(--ink);font-weight:600}
 </style>
 
-<nav class="tabs" role="tablist"><button role="tab" data-tab="tgeno" aria-selected="true">Genotypes</button><button role="tab" data-tab="cis" aria-selected="false">Expression check</button><button role="tab" data-tab="tcorr" aria-selected="false">GN big corrections</button><button role="tab" data-tab="tgnerr" aria-selected="false">GN small errors</button><button role="tab" data-tab="tgedet" aria-selected="false">Error detail</button></nav>
+<nav class="tabs" role="tablist"><button role="tab" data-tab="tgeno" aria-selected="true">Genotypes</button><button role="tab" data-tab="cis" aria-selected="false">Expression check</button><button role="tab" data-tab="tcorr" aria-selected="false">GN big corrections - APPLIED</button><button role="tab" data-tab="tgnerr" aria-selected="false">GN small errors</button><button role="tab" data-tab="tgedet" aria-selected="false">Error detail</button></nav>
 <aside id="cases" hidden></aside>
 <div id="tgeno" role="tabpanel">
 <p class="sub">Each BXD strain descends from two mouse strains, C57BL/6J (B, blue) and DBA/2J (D, red); each piece of its genome comes from one of them.</p>
@@ -138,7 +138,7 @@ tr.sel{background:#e3ebf5}
 <section id="cis" role="tabpanel" hidden>
 <div id="lbox" hidden>
 <p class="sub">At a strong cis-eQTL, B and D strains express a gene at different levels, so a sample's expression reads its genotype gene by gene; a sample whose genotype read this way does not match its label is mislabelled.</p>
-<p class="note gemma">Original data: this tab is built from GeneNetwork expression and genotypes before the corrections of 2026-10-20 (GN big corrections tab). The corrected samples are still in, and every -logP comes from our GEMMA scans of the original data.</p>
+<p class="note gemma">Original data: this tab is built from GeneNetwork expression and genotypes before the corrections of 2026-10-20 (GN big corrections - APPLIED tab). The corrected samples are still in, and every -logP comes from our GEMMA scans of the original data.</p>
 <div class="bar"><div class="grp chr" id="lchrs"><span class="lab">Chromosome</span></div><button id="lzg">Zoom to the gene</button></div>
 <div id="rbox" hidden style="margin:4px 0 8px;padding:6px 8px;border:1px solid var(--line);border-radius:6px;background:var(--panel)">
 <div class="bar"><span class="note one" id="rbh" style="color:var(--ink);font-weight:600;margin:0;flex:1"></span><button id="rbx" title="Close this case">close</button></div>
@@ -224,14 +224,17 @@ tr.sel{background:#e3ebf5}
 <p class="note">Against the GeneNetwork markers (corrected truth, chr1-19 and X):</p>
 <div class="tbl"><table id="gedna"></table></div>
 <p class="note">Against the confident cis-eQTL loci (expression of other animals; an error is a call opposite to the expression), original inputs vs corrected copies:</p>
-<p class="note gemma">GEMMA scans: the -logP of every gene, and which genes count as cis-eQTL, come from our GEMMA scans of the original GeneNetwork expression, before the corrections of 2026-10-20 (GN big corrections tab); the corrected samples were still in them, and the scans were not rerun. Votes and B and D group means use the corrected expression.</p>
+<p class="note gemma">GEMMA scans: the -logP of every gene, and which genes count as cis-eQTL, come from our GEMMA scans of the original GeneNetwork expression, before the corrections of 2026-10-20 (GN big corrections - APPLIED tab); the corrected samples were still in them, and the scans were not rerun. Votes and B and D group means use the corrected expression.</p>
 <div class="tbl"><table id="gecis"></table></div>
+<h2>Found, not sent to Arthur (not applied)</h2>
+<p class="note">Sample identity on the corrected votes (cis-eQTL barcodes, every vote at -logP 15 and 3 sd): strain x dataset pairs that do not fit their label and were not in the brief of 2026-10-21. The brief kept only strong rows; these are weaker (fewer genes, or a best strain only a little ahead), and our copies keep them as they are. Smaller genotype errors are in the GN small errors tab; the 313 single-marker changes of GeneNetwork v2 (cis_eqtl/corr/v2_gn.log.tsv) were also left out of the brief.</p>
+<div class="tbl scroll gew"><table id="geunsent"></table></div>
 </section>
 <section id="tgnerr" role="tabpanel" hidden>
 <p class="sub">GeneNetwork genotype errors: runs of markers where our DNA contradicts GeneNetwork, judged by the cis-eQTL of GeneNetwork expression.</p>
 <h2>Candidates</h2>
 <p class="note">A candidate is a run of GeneNetwork markers where our two DNA calls (GATK and consensus fill2) agree with each other and contradict GeneNetwork. The cis-eQTL between the flanking agreeing markers say who is right: the expression comes from other animals of the same strain. Click a verdict to show or hide it; click a row to open it in the Error detail tab.</p>
-<p class="note gemma">GEMMA scans: the -logP of every gene, and which genes count as cis-eQTL, come from our GEMMA scans of the original GeneNetwork expression, before the corrections of 2026-10-20 (GN big corrections tab); the corrected samples were still in them, and the scans were not rerun. Votes and B and D group means use the corrected expression.</p>
+<p class="note gemma">GEMMA scans: the -logP of every gene, and which genes count as cis-eQTL, come from our GEMMA scans of the original GeneNetwork expression, before the corrections of 2026-10-20 (GN big corrections - APPLIED tab); the corrected samples were still in them, and the scans were not rerun. Votes and B and D group means use the corrected expression.</p>
 <div class="getiles" id="getiles"></div>
 <div class="tbl" style="margin:8px 0"><table id="gematrix"></table></div>
 <div class="bar"><div class="grp"><label class="lab" for="gesize">Markers</label><select id="gesize"><option value="">any</option><option>1</option><option>2-5</option><option>6-20</option><option>&gt;20</option></select></div>
@@ -243,7 +246,7 @@ tr.sel{background:#e3ebf5}
 <div class="tbl scroll"><table id="gecand"></table></div>
 <h2>How candidates are found</h2>
 <ul class="notes note">
-<li>DNA call at a GeneNetwork marker: GATK (aligned 10x DNA, 100 kb windows) and consensus fill2 both B, or both D. Consensus fill2 takes the MC mm10 call; where MC mm10 makes no call, it takes the call of the other four k-mer and node arms (MC mhaESC, PGGB mhaESC, PGGB mm10, node coverage) when at least 2 of them call and all that call agree. A run ends at a marker where GATK or fill2 agrees with GeneNetwork and neither contradicts it, or at a GATK H call (residual heterozygosity, not an error); markers where the two DNA calls differ or are both missing are skipped.</li>
+<li>DNA call at a GeneNetwork marker: GATK (aligned 10x DNA, 100 kb windows) and consensus fill2 both B, or both D. Consensus fill2 takes the MC mm10 call; where MC mm10 makes no call, it takes the call of the other four k-mer and node arms (MC mhaESC, PGGB mhaESC, PGGB mm10, node coverage) when at least 2 of them call and all that call agree. A run ends at a marker where GATK or fill2 agrees with GeneNetwork and neither contradicts it, at a GATK H call (residual heterozygosity, not an error), or at a GeneNetwork H call; markers where the two DNA calls differ or are both missing are skipped.</li>
 <li>A run: consecutive disagreeing markers of one strain on one chromosome, ended by a marker where GeneNetwork agrees with the DNA.</li>
 <li>cis-eQTL genes: between the flanking agreeing markers (1 Mb on a side without one), the genes where GeneNetwork (nearest marker) and our DNA (fill2) still say different things, so the expression can tell them apart; votes near the GeneNetwork peak with -logP 10 and 1 sd or more; one call per gene, the majority of its datasets (ties dropped). Confident loci (anchor -logP 15 and 3 sd, confirm 10 and 1 sd, veto 30 and 3 sd) are listed too, but do not decide.</li>
 <li>Verdicts, from the cis-eQTL genes. <b class="ge-err">GN error, expression agrees</b>: at least 2 genes, 80% or more with our DNA. <b class="ge-ani">sequenced animal differs</b>: at least 2 genes, 80% or more with GeneNetwork, so the GN genotype holds for the expression animals and the sequenced animal carries another allele. <b class="ge-con">conflict</b>: at least 2 genes, neither side reaches 80%. <b class="ge-dna">DNA only</b>: fewer than 2 genes.</li>
@@ -256,7 +259,7 @@ tr.sel{background:#e3ebf5}
   <button id="gegeno" type="button">Show in the Genotypes tab</button><span class="note" id="gepos" style="margin:0"></span></div>
 <h2 id="gedh" style="font-size:17px">Pick an error in the GN small errors tab</h2>
 <div class="stats" id="gesum"></div>
-<p class="note gemma">GEMMA scans: the -logP of every gene, and which genes count as cis-eQTL, come from our GEMMA scans of the original GeneNetwork expression, before the corrections of 2026-10-20 (GN big corrections tab); the corrected samples were still in them, and the scans were not rerun. Votes and B and D group means use the corrected expression.</p>
+<p class="note gemma">GEMMA scans: the -logP of every gene, and which genes count as cis-eQTL, come from our GEMMA scans of the original GeneNetwork expression, before the corrections of 2026-10-20 (GN big corrections - APPLIED tab); the corrected samples were still in them, and the scans were not rerun. Votes and B and D group means use the corrected expression.</p>
 <h2>Region</h2>
 <div class="bar"><select id="gewin" aria-label="window"><option value="0.5">0.5 Mb beyond the flanks</option><option value="2" selected>2 Mb beyond the flanks</option></select>
 <span class="note" style="margin:0">As in Expression check: one tick per gene with a cis-eQTL vote for this strain, coloured by what each row says there (blue B, red D, green H); orange below a tick = that row disagrees with the expression. Row 1: the expression, majority of the datasets voting at the gene; then GeneNetwork (orange triangles: the run's markers) and our DNA calls, their segments faded behind the ticks; number = share of genes where the row agrees with the expression. Below: every dataset's votes (full tick = -logP 15 and 3 sd, the anchor cut; short pale tick = weaker). Shaded: between the flanking markers where GeneNetwork agrees with the DNA. Click a tick in the dataset rows to plot its gene.</span></div>
@@ -836,6 +839,8 @@ else {
     G.ours.map(o => `<tr><td>${esc(o[0])}</td><td>${o[1]}</td><td>${esc(o[2])}</td><td>${esc(o[3])}</td><td>${esc(o[4])}</td><td>${esc(o[5])}</td>` +
       `<td><span class="gechip" style="color:${o[6].startsWith("applied") ? "var(--acc)" : "var(--ink2)"}">${esc(o[6].split(":")[0])}</span> ${esc(o[6].split(":").slice(1).join(":"))}</td><td>${o[7] ? `[${FILES.indexOf(o[7]) + 1}]` : ""}</td></tr>`).join("") + "</tbody>";
   $g("gefiles").innerHTML = FILES.map((f, i) => `<li>[${i + 1}] <code>${esc(f)}</code></li>`).join("");
+  $g("geunsent").innerHTML = "<thead><tr><th>Sample</th><th>Dataset</th><th>Tissue</th><th>Genes</th><th>Verdict</th><th>Agrees with its label</th><th>Dataset median</th><th>Best strain</th><th>Agrees with the best strain</th><th>Genes more for the best strain</th></tr></thead><tbody>" +
+    G.unsent.map(u => `<tr><td>${esc(u[0])}</td><td>${esc(u[1])}</td><td>${esc(dsTis(u[1]))}</td><td>${u[2]}</td><td>${esc(u[3] === "SWAP" ? "matches another strain" : "unclear")}</td><td>${(100 * u[6]).toFixed(2)}%</td><td>${u[7] != null ? (100 * u[7]).toFixed(2) + "%" : ""}</td><td>${esc(u[4])}</td><td>${(100 * u[5]).toFixed(2)}%</td><td>${u[8]}</td></tr>`).join("") + "</tbody>";
   $g("gedna").innerHTML = "<thead><tr><th>Method</th><th>Genome called</th><th>GN agreement</th><th>Disagreeing marker pairs</th><th>Quality</th></tr></thead><tbody>" +
     G.dna.map(r => `<tr><td>${esc(r[0])}</td>${r.slice(1).map(x => `<td>${esc(x === "" ? "reference" : x)}</td>`).join("")}</tr>`).join("") + "</tbody>";
   $g("gecis").innerHTML = "<thead><tr><th>Method</th><th>Errors, original</th><th>Errors, corrected</th></tr></thead><tbody>" +
@@ -848,7 +853,7 @@ else {
   $g("getiles").onclick = e => { const b = e.target.closest("button[data-v]"); if (!b) return; on.has(b.dataset.v) ? on.delete(b.dataset.v) : on.add(b.dataset.v); tiles(); gnerrDraw(); };
   const COLS = [["strain", "Strain"], ["chr", "Chr"], ["start", "Start Mb", 1], ["end", "End Mb", 1], ["markers", "Markers", 1], ["gn", "GN"], ["dna", "DNA"], ["verdict", "Verdict"],
     ["genes_dna", "cis-eQTL genes with DNA", 1], ["genes_gn", "cis-eQTL genes with GN", 1], ["expr_dna", "confident loci with DNA", 1], ["expr_gn", "confident loci with GN", 1], ["expr_genes", "cis-eQTL genes"], ["gene", "Nearest gene"], ["agree_MCmm10", "MC mm10 = DNA", 1], ["agree_PGGBmm10", "PGGB mm10 = DNA", 1],
-    ["prev_agree", "Flank left Mb", 1], ["next_agree", "Flank right Mb", 1], ["shared", "Strains sharing a marker", 1], ["ends", "Ends at H"], ["loci", "GN markers"]];
+    ["prev_agree", "Flank left Mb", 1], ["next_agree", "Flank right Mb", 1], ["shared", "Strains sharing a marker", 1], ["ends", "Run ends at an H"], ["loci", "GN markers"]];
   let sk = "markers", sdir = -1, shown = [];
   const num = v => v === "" ? -1 : String(v).includes("/") ? +v.split("/")[0] / +v.split("/")[1] : +v;
   const gcol = x => x.split("").map(c => `<span style="color:var(--${c});font-weight:600">${c}</span>`).join("");
@@ -898,10 +903,10 @@ else {
     const gsum = (k, v) => `<span>${k} <b>${v}</b></span>`;
     $g("gesum").innerHTML = [gsum("GeneNetwork", r.gn), gsum("our DNA", r.dna), gsum("markers", r.markers), gsum("verdict", esc(r.verdict)), gsum("cis-eQTL genes with DNA / with GN", `${r.genes_dna} / ${r.genes_gn}`), gsum("confident loci with DNA / with GN", `${r.expr_dna} / ${r.expr_gn}`),
       gsum("MC mm10 = DNA", r.agree_MCmm10), gsum("PGGB mm10 = DNA", r.agree_PGGBmm10), gsum("strains sharing a marker", r.shared), gsum("flanks Mb", `${mbs(r.prev_agree) || "none"} - ${mbs(r.next_agree) || "none"}`),
-      gsum("nearest gene", esc(r.gene)), gsum("GN markers", esc(r.loci.replace(/,/g, ", ")))].join("") + (r.ends ? gsum("ends at a GATK H call", "yes") : "");
+      gsum("nearest gene", esc(r.gene)), gsum("GN markers", esc(r.loci.replace(/,/g, ", ")))].join("") + (r.ends ? gsum("run ends at an H", esc(r.ends)) : "");
   };
   geDraw = () => {   // barcodes as in Expression check: one tick per cis gene, orange below = disagrees with the expression
-    const W = Math.max(gecv.parentElement.clientWidth, 360), dpr = devicePixelRatio || 1, RH = 26, DRH = 15, LW2 = 300, T = 22, r = geSel;
+    const W = Math.max(gecv.parentElement.clientWidth - 4, 360), dpr = devicePixelRatio || 1, RH = 26, DRH = 15, LW2 = 300, T = 22, r = geSel;
     const V = r && geV ? geVotes() : [], dsI = [...new Set(V.map(v => v[0]))].sort((p, q) => geV.dsn[p].localeCompare(geV.dsn[q])), row = Object.fromEntries(dsI.map((d, j) => [d, j]));
     const SRC = r ? [[`expression, ${dsI.length} datasets`, null], [`GeneNetwork ${r.strain}`, "GeneNetwork"], [`DNA ${r.strain} (GATK)`, "GATK, alignment"], ["consensus fill2", "consensus, MC mm10 + 2 agreeing"], ["MC mm10", "k-mer MC mm10"], ["PGGB mm10", "k-mer PGGB mm10"]] : [];
     const H = r ? T + SRC.length * RH + 10 + dsI.length * DRH + 24 : 40;
@@ -974,7 +979,8 @@ else {
     const h = geSpHits.find(t => Math.abs(t[0] - mx) < 5 && Math.abs(t[1] - my) < 6); if (!h) { tip.hidden = true; return; }
     tip.textContent = h[2]; tip.hidden = false; tip.style.left = Math.min(e.clientX + 14, innerWidth - 300) + "px"; tip.style.top = (e.clientY + 14) + "px"; });
   gesp.addEventListener("mouseleave", () => { tip.hidden = true; });
-  $g("gewin").onchange = () => { geDraw(); geTable(); }; addEventListener("resize", () => { if (!$g("tgedet").hidden) { geDraw(); geStrip(); } });
+  $g("gewin").onchange = () => { geDraw(); geTable(); };
+  { let w0 = 0; new ResizeObserver(e => { const w = e[0].contentRect.width; if (w !== w0 && !$g("tgedet").hidden) { w0 = w; geDraw(); geStrip(); } }).observe(gecv.parentElement); }   // a page scrollbar appearing narrows the box addEventListener("resize", () => { if (!$g("tgedet").hidden) { geDraw(); geStrip(); } });
   $g("gegeno").onclick = () => { const r = geSel; if (!r) return; const ch = D.chroms.find(x => x[0] === "chr" + r.chr), i = D.strains.findIndex(x => x.name === r.strain);
     if (!ch || i < 0) { console.warn("GN errors: no strain or chromosome in the map", r.strain, r.chr); return; }
     const a = ch[2] + (+(r.prev_agree || r.start)) / 1000, b = ch[2] + (+(r.next_agree || r.end)) / 1000, pad = Math.max(500, (b - a) * 0.5);

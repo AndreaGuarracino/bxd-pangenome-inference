@@ -139,8 +139,13 @@ IDN = {f"{r['strain']}|{DSN[r['dataset']]}": [int(r["votes"]), float(r["expected
        for r in csv.DictReader(open(IDT), delimiter="\t") if r["dataset"] in DSN and r["strain"] in QS and (r["strain"], r["dataset"]) not in FIXED}
 MED = {DSN[d]: v for d, v in json.load(gzip.open(IDJ, "rt"))["median"].items() if d in DSN}
 print(f"sample identity: {len(IDN)} strain x dataset pairs, {len(MED)} dataset medians", file=sys.stderr)
+MEDA = json.load(gzip.open(IDJ, "rt"))["median"]
+UNSENT = [[r["strain"], r["dataset"], int(r["votes"]), r["verdict"], r["best"], float(r["best_agree"]), float(r["expected_agree"]), MEDA.get(r["dataset"]),
+           round(int(r["votes"]) * (float(r["best_agree"]) - float(r["expected_agree"])))]
+          for r in csv.DictReader(open(IDT), delimiter="\t") if r["verdict"] != "OK" and (r["strain"], r["dataset"]) not in FIXED]
+print(f"not OK on the corrected votes, not in the brief: {len(UNSENT)} strain x dataset pairs", file=sys.stderr)
 data = dict(ours=OURS, cis=[(k, *C0[k], *C1[k]) for k in C0], dna=[[k] + [M[k][c] for c in ("genome called", "agreement", "disagreeing pairs", "quality")] for k in KEEP],
-            cand=[{k: r[k] for k in r} for r in R], dsn=list(DSN), votes=[VO.get(k, []) for k in range(len(R))], expr=dict(strains=list(ST), chr=EX), ident=dict(pairs=IDN, median=MED))
+            cand=[{k: r[k] for k in r} for r in R], dsn=list(DSN), votes=[VO.get(k, []) for k in range(len(R))], expr=dict(strains=list(ST), chr=EX), ident=dict(pairs=IDN, median=MED), unsent=UNSENT)
 json.dump(data, open(OUT, "w"), separators=(",", ":"))
 V = collections.Counter(r["verdict"] for r in R)
 print(f"corrections {len(OURS)} ({sum(o[6].startswith('applied') for o in OURS)} applied); cis methods {len(C0)}; runs {len(R)}, markers {sum(int(r['markers']) for r in R)}; {dict(V)}; wrote {OUT}", file=sys.stderr)
