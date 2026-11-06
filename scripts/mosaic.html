@@ -236,7 +236,6 @@ tr.sel{background:#e3ebf5}
 <p class="note">A candidate is a run of GeneNetwork markers where our two DNA calls (GATK and consensus fill2) agree with each other and contradict GeneNetwork. The cis-eQTL between the flanking agreeing markers say who is right: the expression comes from other animals of the same strain. Click a verdict to show or hide it; click a row to open it in the Error detail tab.</p>
 <p class="note gemma">GEMMA scans: the -logP of every gene, and which genes count as cis-eQTL, come from our GEMMA scans of the original GeneNetwork expression, before the corrections of 2026-10-20 (GN big corrections - APPLIED tab); the corrected samples were still in them, and the scans were not rerun. Votes and B and D group means use the corrected expression.</p>
 <div class="getiles" id="getiles"></div>
-<div class="tbl" style="margin:8px 0"><table id="gematrix"></table></div>
 <div class="bar"><div class="grp"><label class="lab" for="gesize">Markers</label><select id="gesize"><option value="">any</option><option>1</option><option>2-5</option><option>6-20</option><option>&gt;20</option></select></div>
   <div class="grp"><label class="lab" for="gestrain">Strain</label><input id="gestrain" placeholder="BXD16" size="8"></div>
   <div class="grp"><label class="lab" for="gechr">Chr</label><input id="gechr" placeholder="17" size="3"></div>
@@ -244,6 +243,9 @@ tr.sel{background:#e3ebf5}
   <div class="grp"><label class="lab" for="geshared">GN marker wrong in</label><select id="geshared"><option value="">any number of strains</option><option value="1">this strain only</option><option value="2">2 strains</option><option value="3">3 or more strains</option></select></div>
   <button id="gecopy" type="button">Copy shown rows as TSV</button><span class="note" id="gecount" aria-live="polite" style="margin:0"></span></div>
 <div class="tbl scroll"><table id="gecand"></table></div>
+<h2>Runs by length and verdict</h2>
+<p class="note">How many runs of each length (GeneNetwork markers in the run) fall in each verdict: most single-marker runs have no cis-eQTL to judge them.</p>
+<div class="tbl" style="margin:4px 0 8px"><table id="gematrix"></table></div>
 <h2>How candidates are found</h2>
 <ul class="notes note">
 <li>DNA call at a GeneNetwork marker: GATK (aligned 10x DNA, 100 kb windows) and consensus fill2 both B, or both D. Consensus fill2 takes the MC mm10 call; where MC mm10 makes no call, it takes the call of the other four k-mer and node arms (MC mhaESC, PGGB mhaESC, PGGB mm10, node coverage) when at least 2 of them call and all that call agree. A run ends at a marker where GATK or fill2 agrees with GeneNetwork and neither contradicts it, at a GATK H call (residual heterozygosity, not an error), or at a GeneNetwork H call; markers where the two DNA calls differ or are both missing are skipped.</li>
