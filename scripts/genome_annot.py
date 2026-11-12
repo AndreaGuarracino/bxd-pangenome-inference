@@ -1,4 +1,5 @@
-"""mm10 annotation for the genome maps: centromeres, merged segmental duplications, complex loci from refGene gene families.
+"""mm10 annotation for the genome maps: centromeres, merged segmental duplications, complex loci from refGene gene families,
+and gene density: protein-coding genes (refGene NM_, one per name and chromosome, at its midpoint) per 1 Mb bin.
 
 Usage: genome_annot.py <gap.txt.gz> <genomicSuperDups.txt.gz> <refGene.txt.gz> <out.json>   (UCSC mm10 tables)
 Loci: span from the first to the last refGene transcript of the family on its chromosome.
@@ -34,14 +35,22 @@ for c, L in iv.items():
     if any(y[0] <= x[1] for x, y in zip(m, m[1:])):
         sys.exit(f"FATAL: {c}: merged segdups overlap")
     sd[c] = m
-loci = {}
+loci, gmid = {}, {}
 for l in gzip.open(RG, "rt"):
     x = l.split("\t")
+    if x[2] in CH and x[1].startswith("NM_"):
+        gmid.setdefault((x[2], x[12]), (int(x[4]) + int(x[5])) // 2)
     for k, (c, rx) in LOCI.items():
         if x[2] == c and re.match(rx, x[12]):
             a, b = loci.get(k, [c, 10**12, 0])[1:]
             loci[k] = [c, min(a, int(x[4])), max(b, int(x[5]))]
 if set(LOCI) - set(loci):
     sys.exit(f"FATAL: loci not found {sorted(set(LOCI) - set(loci))}")
-json.dump(dict(centromere=cen, segdup=sd, loci=loci), open(OUT, "w"), separators=(",", ":"))
-print(f"centromeres {len(cen)}; segdups merged {sum(map(len, sd.values()))} intervals, {sum(b - a for v in sd.values() for a, b in v)} bp; loci {loci}", file=sys.stderr)
+dens = collections.defaultdict(lambda: collections.Counter())
+for (c, g), m in gmid.items():
+    dens[c][m // 1_000_000] += 1
+dens = {c: [dens[c][k] for k in range(max(dens[c]) + 1)] for c in CH}
+if sum(map(sum, dens.values())) != len(gmid):
+    sys.exit("FATAL: gene density does not add up")
+json.dump(dict(centromere=cen, segdup=sd, loci=loci, density=dens), open(OUT, "w"), separators=(",", ":"))
+print(f"protein-coding genes {len(gmid)}, max per Mb {max(max(v) for v in dens.values())}; centromeres {len(cen)}; segdups merged {sum(map(len, sd.values()))} intervals, {sum(b - a for v in sd.values() for a, b in v)} bp; loci {loci}", file=sys.stderr)
