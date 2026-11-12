@@ -216,11 +216,9 @@ tr.sel{background:#e3ebf5}
 </details>
 </section>
 <section id="tcorr" role="tabpanel" hidden>
-<p class="sub">The sample corrections sent to GeneNetwork on 2026-10-20, applied to our copies of the inputs (the original files are untouched), and every method scored again on them.</p>
 <h2>Corrections applied to our copies</h2>
 <p class="note">Each row is a correction from the brief sent to GeneNetwork (<code>delivery/gn-corrections-20261021.md</code>) and what our corrected copy does with it; the page builder checks each status in the files.</p>
 <div class="tbl scroll gew"><table id="geours"></table></div>
-<ul class="note" id="gefiles" style="list-style:none;padding-left:0"></ul>
 <h2>Methods on the corrected inputs</h2>
 <p class="note">Against the GeneNetwork markers (corrected truth, chr1-19 and X):</p>
 <div class="tbl"><table id="gedna"></table></div>
@@ -837,11 +835,9 @@ else {
     "conflict": "The expression datasets disagree with each other: look at it by hand.",
     "DNA only": "No expression evidence here: only our DNA says GeneNetwork is wrong." };
   const VER = [["GN error, expression agrees", "ge-err"], ["sequenced animal differs", "ge-ani"], ["conflict", "ge-con"], ["DNA only", "ge-dna"]], VC = Object.fromEntries(VER);
-  const FILES = [...new Set(G.ours.map(o => o[7]).filter(Boolean))];
   $g("geours").innerHTML = "<thead><tr><th>Source</th><th>#</th><th>Sample</th><th>Where</th><th>Error</th><th>Sent to GeneNetwork</th><th>Our copy</th><th>File</th></tr></thead><tbody>" +
     G.ours.map(o => `<tr><td>${esc(o[0])}</td><td>${o[1]}</td><td>${esc(o[2])}</td><td>${esc(o[3])}</td><td>${esc(o[4])}</td><td>${esc(o[5])}</td>` +
-      `<td><span class="gechip" style="color:${o[6].startsWith("applied") ? "var(--acc)" : "var(--ink2)"}">${esc(o[6].split(":")[0])}</span> ${esc(o[6].split(":").slice(1).join(":"))}</td><td>${o[7] ? `[${FILES.indexOf(o[7]) + 1}]` : ""}</td></tr>`).join("") + "</tbody>";
-  $g("gefiles").innerHTML = FILES.map((f, i) => `<li>[${i + 1}] <code>${esc(f)}</code></li>`).join("");
+      `<td><span class="gechip" style="color:${o[6].startsWith("applied") ? "var(--acc)" : "var(--ink2)"}">${esc(o[6].split(":")[0])}</span> ${esc(o[6].split(":").slice(1).join(":"))}</td><td><code>${esc(o[7])}</code></td></tr>`).join("") + "</tbody>";
   $g("geunsent").innerHTML = "<thead><tr><th>Sample</th><th>Dataset</th><th>Tissue</th><th>Genes</th><th>Verdict</th><th>Agrees with its label</th><th>Dataset median</th><th>Best strain</th><th>Agrees with the best strain</th><th>Genes more for the best strain</th></tr></thead><tbody>" +
     G.unsent.map(u => `<tr><td>${esc(u[0])}</td><td>${esc(u[1])}</td><td>${esc(dsTis(u[1]))}</td><td>${u[2]}</td><td>${esc(u[3] === "SWAP" ? "matches another strain" : "unclear")}</td><td>${(100 * u[6]).toFixed(2)}%</td><td>${u[7] != null ? (100 * u[7]).toFixed(2) + "%" : ""}</td><td>${esc(u[4])}</td><td>${(100 * u[5]).toFixed(2)}%</td><td>${u[8]}</td></tr>`).join("") + "</tbody>";
   $g("gedna").innerHTML = "<thead><tr><th>Method</th><th>Genome called</th><th>GN agreement</th><th>Disagreeing marker pairs</th><th>Quality</th></tr></thead><tbody>" +
