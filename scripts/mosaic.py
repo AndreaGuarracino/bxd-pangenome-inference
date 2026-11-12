@@ -1,6 +1,6 @@
 """Interactive B/D mosaic page: strains on rows, genome on x, one tab per method.
 
-Usage: mosaic.py <truth.txt> <epochs.txt> <template.html> <out.html> <label|src|method|seg_dir|delivery_prefix>... [cis=<explore.json>] [anom=<anomalies.json>] [lab=<expr_identify.json>] [ds=<gn_dataset_info.tsv>] [loci=<case_loci.json.gz>] [mh=<manhattan.json.gz>] [gnerr=<gn_errors.json>] [annot=<mm10.annot.json>] [rule=<roles.rule.json>] [ids=<label>|<identify.tsv>|<runs.tsv>|<windows.tsv.gz or seg_dir:src:method>]... [dna=<label>|<windows.tsv.gz>]
+Usage: mosaic.py <truth.txt> <epochs.txt> <template.html> <out.html> <label|src|method|seg_dir|delivery_prefix>... [cis=<explore.json>] [anom=<anomalies.json>] [lab=<expr_identify.json>] [ds=<gn_dataset_info.tsv>] [loci=<case_loci.json.gz>] [mh=<manhattan.json.gz>] [gnerr=<gn_errors.json>] [annot=<mm10.annot.json>] [ranno=<region_annot dir>] [rule=<roles.rule.json>] [ids=<label>|<identify.tsv>|<runs.tsv>|<windows.tsv.gz or seg_dir:src:method>]... [dna=<label>|<windows.tsv.gz>]
 Coordinates are kept in kb; GeneNetwork is shown as a method, runs of equal markers.
 """
 import csv, bisect, glob, json, os, re, shutil, subprocess, sys
@@ -20,6 +20,7 @@ IDS = [a[4:].split("|") for a in sys.argv[5:] if a.startswith("ids=")]
 DNA = [a[4:].split("|") for a in sys.argv[5:] if a.startswith("dna=")]
 GNERR = [a[6:] for a in sys.argv[5:] if a.startswith("gnerr=")]
 ANNOT = [a[6:] for a in sys.argv[5:] if a.startswith("annot=")]
+RANNO = [a[6:] for a in sys.argv[5:] if a.startswith("ranno=")]
 
 
 def ids_calls(spec, runs):   # B/D/H calls per run: windows table, or one segment file per run
@@ -54,7 +55,7 @@ def ids_load(lab, idf, runf, calls):   # identity rows not OK, with project, spe
     if any(not x["calls"] for x in out):   # listed, shown as text only
         print(f"WARNING: {lab}: runs without calls in {calls}: {[x['run'] for x in out if not x['calls']]}", file=sys.stderr)
     return out
-SPECS = [s.split("|") for s in sys.argv[5:] if not s.startswith(("cis=", "anom=", "lab=", "ds=", "loci=", "mh=", "rule=", "ids=", "dna=", "gnerr=", "annot="))]
+SPECS = [s.split("|") for s in sys.argv[5:] if not s.startswith(("cis=", "anom=", "lab=", "ds=", "loci=", "mh=", "rule=", "ids=", "dna=", "gnerr=", "annot=", "ranno="))]
 FILES = {x[0]: os.path.basename(x[4]) for x in SPECS if len(x) > 4}   # delivery file prefix
 SPECS = [x[:4] for x in SPECS]
 EP = dict(l.split()[:2] for l in open(EPO) if not l.startswith("sample"))
@@ -228,6 +229,11 @@ if GNERR:   # per-run cis-eQTL votes beside the page, fetched on the first row c
         json.dump(dict(strains=ex["strains"], t=T), open(os.path.join(os.path.dirname(OUT), gv.replace(".gnvotes.", f".gnexpr.{c}.")), "w"), separators=(",", ":"))
     data["gnerr"]["expr_url"] = gv.replace(".gnvotes.", ".gnexpr.CHR.")
     print(f"wrote {len(ex['chr'])} expression files {data['gnerr']['expr_url']}", file=sys.stderr)
+    if RANNO:   # genes, segdups, repeats per chromosome, fetched by Error detail
+        for f in sorted(glob.glob(f"{RANNO[0]}/chr*.json")):
+            shutil.copy(f, os.path.join(os.path.dirname(OUT), gv.replace(".gnvotes.", f".ranno.{os.path.basename(f)[:-5]}.")))
+        data["gnerr"]["ranno_url"] = gv.replace(".gnvotes.", ".ranno.CHR.")
+        print(f"copied {len(glob.glob(f'{RANNO[0]}/chr*.json'))} region annotation files", file=sys.stderr)
     print(f"wrote {gv}: {os.path.getsize(os.path.join(os.path.dirname(OUT), gv))} bytes", file=sys.stderr)
 html = open(TPL).read().replace("__DATA__", json.dumps(data, separators=(",", ":"))).replace("__CIS__", json.dumps(cisname) if CIS else "null")
 if len(html) > 16_000_000:
