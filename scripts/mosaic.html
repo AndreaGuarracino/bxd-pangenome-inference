@@ -851,9 +851,10 @@ else {
   const tiles = () => { $g("getiles").innerHTML = VER.map(([v, c]) => { const rs = G.cand.filter(r => r.verdict === v);
       return `<button type="button" class="${c}" data-v="${esc(v)}" aria-pressed="${on.has(v)}"><b>${fm(rs.length)}</b><span>${esc(v)}</span><small>${fm(mk(rs))} markers, ${pc(rs.length, G.cand.length)} of runs</small><em class="gewhy">${WHY[v]}</em></button>`; }).join(""); };
   $g("getiles").onclick = e => { const b = e.target.closest("button[data-v]"); if (!b) return; on.has(b.dataset.v) ? on.delete(b.dataset.v) : on.add(b.dataset.v); tiles(); gnerrDraw(); };
-  const COLS = [["strain", "Strain"], ["chr", "Chr"], ["start", "Start Mb", 1], ["end", "End Mb", 1], ["markers", "Markers", 1], ["gn", "GN"], ["dna", "DNA"], ["verdict", "Verdict"],
+  const COLS = [["strain", "Strain"], ["chr", "Chr"], ["start", "Start Mb", 1], ["end", "End Mb", 1], ["len", "Length Mb", 1], ["markers", "Markers", 1], ["gn", "GN"], ["dna", "DNA"], ["verdict", "Verdict"],
     ["genes_dna", "cis-eQTL genes with DNA", 1], ["genes_gn", "cis-eQTL genes with GN", 1], ["expr_dna", "confident loci with DNA", 1], ["expr_gn", "confident loci with GN", 1], ["expr_genes", "cis-eQTL genes"], ["gene", "Nearest gene"], ["agree_MCmm10", "MC mm10 = DNA", 1], ["agree_PGGBmm10", "PGGB mm10 = DNA", 1],
     ["prev_agree", "Flank left Mb", 1], ["next_agree", "Flank right Mb", 1], ["shared", "Strains sharing a marker", 1], ["ends", "Run ends at an H"], ["loci", "GN markers"]];
+  G.cand.forEach(r => { r.len = ((r.end - r.start) / 1e6).toFixed(3); });   // first to last marker of the run
   let sk = "markers", sdir = -1, shown = [];
   // fixed column widths from every run, so filtering never moves the columns
   const cw = k => k === "loci" ? 360 : k === "verdict" ? 210 : Math.ceil(Math.max(COLS.find(c => c[0] === k)[1].length * 7 + 26, ...G.cand.map(r => String(["start", "end", "prev_agree", "next_agree"].includes(k) ? mbs(r[k]) : r[k]).length * 7.6 + 18)));
