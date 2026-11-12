@@ -44,10 +44,10 @@ for r in T1:
         f = fixes[n]
         if f["dataset"] not in w or f["strain"] != s:
             sys.exit(f"FATAL: brief row {n} ({s} {w}) != fix {f}")
-        st = "applied: " + ("votes removed" if f["action"] == "remove" else f"votes relabelled as {f['new']}")
-        cp = "cis_eqtl/corr/multi_sweep.votes.fixed-20261020.tsv.gz"
+        st = "applied: " + ("sample removed" if f["action"] == "remove" else f"sample renamed {f['new']}")
+        cp = f"cis_eqtl/data/api_fixed/{f['dataset']}.expr.tsv (ISAAC)"
     else:
-        st, cp = "nothing to apply: " + fix.split(":", 1)[-1].strip(), ""
+        st, cp = "nothing to apply: BXD194 column removed", ""
     OURS.append(("GeneNetwork", n, s, w, err, fix, st, cp))
 for r in T2:
     n, s, w, lab, err, fix = r[:6]
@@ -56,20 +56,20 @@ for r in T2:
         if err.startswith("is "):
             if got != {err[3:]}:
                 sys.exit(f"FATAL: BC-BXD {s} labelled {got}, expected {err[3:]}")
-            st = f"applied: run labelled {err[3:]}"
+            st = f"applied: renamed {err[3:]}"
         elif got:
             sys.exit(f"FATAL: BC-BXD {s} ({err}) still in {BCW}")
         else:
-            st = "applied: run left out"
+            st = "applied: removed"
         cp = BCW
     elif w.startswith("our 10x") and err.startswith("is "):
         if err[3:] not in kmer:
             sys.exit(f"FATAL: no {err[3:]} in {SEGK}")
-        st, cp = f"applied: library typed as {err[3:]}", SEGK
+        st, cp = f"applied: renamed {err[3:]}", SEGK
     elif w.startswith("our 10x"):
-        st, cp = "nothing to apply: fails only because of the BXD194 column", ""
+        st, cp = "nothing to apply: BXD194 column removed", ""
     else:
-        st, cp = "not used by any score here; for the submitting lab", ""
+        st, cp = "not used: not in our scores", ""
     OURS.append(("outside GeneNetwork", n, s, w, err, fix, st, cp))
 
 

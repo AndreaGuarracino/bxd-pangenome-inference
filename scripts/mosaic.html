@@ -64,6 +64,7 @@ tbody tr:hover{background:#eef2f7}
 .scroll{max-height:420px;overflow:auto}
 .gemma{border-left:3px solid var(--X);padding-left:8px}
 .gew td,.gew th{white-space:normal;text-align:left;font-family:inherit;min-width:90px}
+#geours td:nth-child(6){min-width:0;width:150px}#geours td:nth-child(7){min-width:0;word-break:break-all}
 .ge-err{color:#b3261e}.ge-ani{color:#9a6400}.ge-con{color:#6b4fa0}.ge-dna{color:#6b7680}
 #gecand{table-layout:fixed}#gecand td{overflow:hidden;text-overflow:ellipsis}
 .gechip{display:inline-block;padding:0 7px;border-radius:999px;font-size:11.5px;border:1px solid currentColor;white-space:nowrap;font-family:"IBM Plex Sans",system-ui,sans-serif}
@@ -835,8 +836,8 @@ else {
     "conflict": "The expression datasets disagree with each other: look at it by hand.",
     "DNA only": "No expression evidence here: only our DNA says GeneNetwork is wrong." };
   const VER = [["GN error, expression agrees", "ge-err"], ["sequenced animal differs", "ge-ani"], ["conflict", "ge-con"], ["DNA only", "ge-dna"]], VC = Object.fromEntries(VER);
-  $g("geours").innerHTML = "<thead><tr><th>Source</th><th>#</th><th>Sample</th><th>Where</th><th>Error</th><th>Sent to GeneNetwork</th><th>Our copy</th><th>File</th></tr></thead><tbody>" +
-    G.ours.map(o => `<tr><td>${esc(o[0])}</td><td>${o[1]}</td><td>${esc(o[2])}</td><td>${esc(o[3])}</td><td>${esc(o[4])}</td><td>${esc(o[5])}</td>` +
+  $g("geours").innerHTML = "<thead><tr><th>Source</th><th>Sample</th><th>Where</th><th>Error</th><th>Sent to GeneNetwork</th><th>Our copy</th><th>File</th></tr></thead><tbody>" +
+    G.ours.map(o => `<tr><td>${esc(o[0])}</td><td>${esc(o[2])}</td><td>${esc(o[3])}</td><td>${esc(o[4])}</td><td>${esc(o[5])}</td>` +
       `<td><span class="gechip" style="color:${o[6].startsWith("applied") ? "var(--acc)" : "var(--ink2)"}">${esc(o[6].split(":")[0])}</span> ${esc(o[6].split(":").slice(1).join(":"))}</td><td><code>${esc(o[7])}</code></td></tr>`).join("") + "</tbody>";
   $g("geunsent").innerHTML = "<thead><tr><th>Sample</th><th>Dataset</th><th>Tissue</th><th>Genes</th><th>Verdict</th><th>Agrees with its label</th><th>Dataset median</th><th>Best strain</th><th>Agrees with the best strain</th><th>Genes more for the best strain</th></tr></thead><tbody>" +
     G.unsent.map(u => `<tr><td>${esc(u[0])}</td><td>${esc(u[1])}</td><td>${esc(dsTis(u[1]))}</td><td>${u[2]}</td><td>${esc(u[3] === "SWAP" ? "matches another strain" : "unclear")}</td><td>${(100 * u[6]).toFixed(2)}%</td><td>${u[7] != null ? (100 * u[7]).toFixed(2) + "%" : ""}</td><td>${esc(u[4])}</td><td>${(100 * u[5]).toFixed(2)}%</td><td>${u[8]}</td></tr>`).join("") + "</tbody>";
