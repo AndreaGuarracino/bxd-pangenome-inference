@@ -264,7 +264,7 @@ tr.sel{background:#e3ebf5}
 <p class="note gemma">GEMMA scans: the -logP of every gene, and which genes count as cis-eQTL, come from our GEMMA scans of the original GeneNetwork expression, before the corrections of 2026-10-20 (GN big corrections - APPLIED tab); the corrected samples were still in them, and the scans were not rerun. Votes and B and D group means use the corrected expression.</p>
 <h2>Region</h2>
 <div class="bar"><select id="gewin" aria-label="window"><option value="0.5">0.5 Mb beyond the flanks</option><option value="2" selected>2 Mb beyond the flanks</option></select>
-<span class="note" style="margin:0">As in Expression check: one tick per gene with a cis-eQTL vote for this strain, coloured by what each row says there (blue B, red D, green H); orange below a tick = that row disagrees with the expression. Row 1: the expression, majority of the datasets voting at the gene; then GeneNetwork: it gives a genotype only at its markers (triangles above, and a thin solid bar on the row; orange = in the run, black = the flanking markers where it agrees with the DNA, grey = the others); the dashed line is GeneNetwork read between markers, and its hollow ticks are that reading at each gene and our DNA calls, their segments faded behind the ticks; number = share of genes where the row agrees with the expression. Below: every dataset's votes (full tick = -logP 15 and 3 sd, the anchor cut; short pale tick = weaker). Shaded dark: the run, from its first to its last GeneNetwork marker, where GeneNetwork is contradicted. Shaded light: out to the nearest markers where GeneNetwork agrees with the DNA; GeneNetwork has no marker in between, so the true edge of its error lies somewhere there. Click a tick in the dataset rows to plot its gene.</span></div>
+<span class="note" style="margin:0">As in Expression check: one tick per gene with a cis-eQTL vote for this strain, coloured by what each row says there (blue B, red D, green H); orange below a tick = that row disagrees with the expression. Row 1: the expression, majority of the datasets voting at the gene; then GeneNetwork: it gives a genotype only at its markers (triangles above, and a thin solid bar on the row; orange = in the run, black = the flanking markers where it agrees with the DNA, grey = the others); the dashed line is GeneNetwork read between markers, and its hollow ticks are that reading at each gene and our DNA calls, their segments faded behind the ticks; number = share of genes where the row agrees with the expression. Below: every dataset's votes (full tick = -logP 15 and 3 sd, the anchor cut; short pale tick = weaker). Shaded dark: the run, from its first to its last GeneNetwork marker, where GeneNetwork is contradicted. Shaded light: out to the nearest markers where GeneNetwork agrees with the DNA; GeneNetwork has no marker in between, so the true edge of its error lies somewhere there. Click a tick in the dataset rows to plot its gene. Drag across the drawing to zoom, double-click to reset.</span></div>
 <div class="wrap"><canvas id="gecv"></canvas></div>
 <h2>Datasets voting here</h2>
 <p class="note">Per dataset: its votes for this strain between the flanks and in the whole window, its strongest vote, and how well this sample agrees with its own label over the whole genome (cis-eQTL barcodes, Expression check). A sample far below the dataset median is another animal, so its votes say nothing about GeneNetwork. Click a row to plot its strongest gene.</p>
@@ -881,12 +881,12 @@ else {
     const tr = e.target.closest("tr[data-gi]"); if (tr) geOpen(+tr.dataset.gi); };
   // Error detail tab: one run, everything set
   let geIdx = -1;
-  const geOpen = i => { if (i < 0 || i >= shown.length) return; geIdx = i; geSel = shown[i]; geVote = null; tabB("tgedet").click(); scrollTo(0, 0);
+  const geOpen = i => { if (i < 0 || i >= shown.length) return; geIdx = i; geSel = shown[i]; geZ = null; geVote = null; tabB("tgedet").click(); scrollTo(0, 0);
     $g("gepos").textContent = `error ${i + 1} of ${shown.length} in the list as filtered`; $g("geprev").disabled = i === 0; $g("genext").disabled = i === shown.length - 1;
     geLoad().then(() => { geDraw(); geTable(); const best = geBest(); if (best) geShow(best); else geStrip(); }); };
   $g("geback").onclick = () => tabB("tgnerr").click(); $g("geprev").onclick = () => geOpen(geIdx - 1); $g("genext").onclick = () => geOpen(geIdx + 1);
   // region drawing: GeneNetwork, our DNA calls, cis-eQTL votes of the strain
-  let geSel = null, geV = null, geHits = [];
+  let geSel = null, geV = null, geHits = [], geZ = null, geDrag = null, geGeo = null, geNoClick = false;   // geZ: zoomed range in Mb
   const geLoad = () => geV ? Promise.resolve(geV) : fetch(G.votes_url, { cache: "no-store" }).then(r => { if (!r.ok) throw new Error(`HTTP ${r.status}`); return r.json(); })
     .then(v => { geV = v; console.log(`GN errors votes: ${v.votes.reduce((a, x) => a + x.length, 0)} in ${v.votes.length} runs`); return v; })
     .catch(e => { console.error("GN errors votes failed to load", G.votes_url, e); $g("gedh").textContent = "Votes failed to load, reload the page"; throw e; });
@@ -920,14 +920,16 @@ else {
     gecx.setTransform(dpr, 0, 0, dpr, 0, 0); gecx.clearRect(0, 0, W, H); geHits = [];
     gecx.font = '11px "IBM Plex Sans", sans-serif'; gecx.textBaseline = "middle";
     if (!r) { gecx.fillStyle = INK2; gecx.fillText("Pick an error in the GN small errors tab.", 10, 30); return; }
-    const ch = D.chroms.find(x => x[0] === "chr" + r.chr), di = D.strains.findIndex(x => x.name === r.strain), [f0, f1, a, b0] = geWin(r), b = Math.min(ch[1] / 1000, b0), x = mb => LW2 + (mb - a) / (b - a) * (W - LW2 - 10);
+    const ch = D.chroms.find(x => x[0] === "chr" + r.chr), di = D.strains.findIndex(x => x.name === r.strain), [f0, f1, a0, b0] = geWin(r), a = geZ ? geZ[0] : a0, b = geZ ? geZ[1] : Math.min(ch[1] / 1000, b0), x = mb => LW2 + (mb - a) / (b - a) * (W - LW2 - 10);
+    geGeo = { a, b, LW2, W, H, T };
     $g("gedh").textContent = `${r.strain}, chr${r.chr} ${(r.start / 1e6).toFixed(3)}-${(r.end / 1e6).toFixed(3)} Mb: GeneNetwork ${r.gn}, DNA ${r.dna}, ${r.markers} marker${r.markers === "1" ? "" : "s"}, ${r.verdict}`;
     // genes: the expression call = majority of the datasets voting there
     const byG = {}; for (const v of V) (byG[v[1] + "@" + v[2]] = byG[v[1] + "@" + v[2]] || []).push(v);
     const genes = Object.values(byG).map(Q => { const nb = Q.filter(v => v[3] === "B").length, nd = Q.length - nb; return { mb: Q[0][2], g: Q[0][1], e: nb > nd ? "B" : nd > nb ? "D" : "U", nb, nd }; });
     const r0 = r.start / 1e6, r1 = r.end / 1e6;   // the run: its first to last marker; flanks: where its edges may lie
-    gecx.fillStyle = "rgba(237,161,0,.08)"; gecx.fillRect(x(f0), T - 6, Math.max(x(f1) - x(f0), 2), H - T - 18);
-    gecx.fillStyle = "rgba(237,161,0,.22)"; gecx.fillRect(x(r0) - 1, T - 6, Math.max(x(r1) - x(r0), 0) + 2, H - T - 18);
+    const xc = mb => Math.max(LW2, Math.min(W - 10, x(mb)));   // clamped to the plot
+    gecx.fillStyle = "rgba(237,161,0,.08)"; gecx.fillRect(xc(f0), T - 6, Math.max(xc(f1) - xc(f0), 0), H - T - 18);
+    gecx.fillStyle = "rgba(237,161,0,.22)"; gecx.fillRect(xc(r0), T - 6, Math.max(xc(r1) - xc(r0), 2), H - T - 18);
     const tw = Math.max(2, Math.min(5, (W - LW2) / Math.max(genes.length, 1) / 3));
     SRC.forEach(([name, lab], i) => { const y = T + i * RH; gecx.fillStyle = INK; gecx.fillText(name, 4, y + 8);
       if (lab) { const A = D.arms.find(z => z.label === lab); if (A && di >= 0) { const sg = A.segs[di]; gecx.globalAlpha = 0.22;   // the source's segments, faded, for its breakpoints
@@ -939,7 +941,8 @@ else {
       if (lab === "GeneNetwork" && geV) for (const [m, , gcall] of geV.gm[G.cand.indexOf(r)] || []) { if (m < a || m > b) continue;   // GN's own calls: one solid bar per marker
         gecx.fillStyle = gcall === "B" ? COL[0] : gcall === "D" ? COL[1] : gcall === "H" ? COL[2] : UNK; gecx.fillRect(x(m) - 1.5, y + 2, 3, 14); }
       let ag = 0, n = 0;
-      for (const G2 of genes) { const c = lab ? callAt(lab, r.strain, r.chr, G2.mb) : G2.e, px = x(G2.mb), cc = c === "B" ? COL[0] : c === "D" ? COL[1] : c === "H" ? COL[2] : UNK;
+      for (const G2 of genes) { const c = lab ? callAt(lab, r.strain, r.chr, G2.mb) : G2.e, px = x(G2.mb), cc = c === "B" ? COL[0] : c === "D" ? COL[1] : c === "H" ? COL[2] : UNK, vis = G2.mb >= a && G2.mb <= b;
+        if (!vis) { if (lab && (c === "B" || c === "D") && (G2.e === "B" || G2.e === "D")) { n++; if (c === G2.e) ag++; } continue; }   // out of the zoom: counted, not drawn
         if (lab === "GeneNetwork") { gecx.strokeStyle = cc; gecx.lineWidth = 1.5; gecx.strokeRect(px - tw / 2 + 0.75, y + 2.75, Math.max(tw - 1.5, 1), 12.5); gecx.lineWidth = 1; }   // read off the implied line: hollow
         else { gecx.fillStyle = cc; gecx.fillRect(px - tw / 2, y + 2, tw, 14); }
         if (lab && (c === "B" || c === "D") && (G2.e === "B" || G2.e === "D")) { n++; if (c === G2.e) ag++; else { gecx.fillStyle = XC; gecx.fillRect(px - Math.max(1.5, tw / 2), y + 18, Math.max(3, tw), 5); } }
@@ -952,13 +955,14 @@ else {
           geHits.push([x(m), y - 3, `GeneNetwork marker ${nmk}, ${m.toFixed(3)} Mb: GN ${gcall}${run ? `, DNA ${r.dna}: in the run` : f ? ", agrees with the DNA: flank" : ""}`]); } } });
     const y0 = T + SRC.length * RH + 10;
     dsI.forEach((d, j) => { const y = y0 + j * DRH; gecx.fillStyle = INK2; gecx.fillText(`${dsTis(geV.dsn[d])}: ${geV.dsn[d]}`.slice(0, 48), 4, y + DRH / 2); gecx.fillStyle = LINE; gecx.fillRect(LW2, y + DRH - 1, W - LW2 - 10, 1); });
-    for (const [d, g, mb, c, lp, sp, pr] of V) { const y = y0 + row[d] * DRH, px = x(mb), strong = lp >= 15 && sp >= 3;
+    for (const [d, g, mb, c, lp, sp, pr] of V) { if (mb < a || mb > b) continue; const y = y0 + row[d] * DRH, px = x(mb), strong = lp >= 15 && sp >= 3;
       gecx.fillStyle = c === "B" ? COL[0] : COL[1]; gecx.globalAlpha = strong ? 1 : 0.5; gecx.fillRect(px - 1.5, y + (strong ? 1 : 4), 3, strong ? DRH - 3 : DRH - 7); gecx.globalAlpha = 1;
       geHits.push([px, y + DRH / 2, `${dsTis(geV.dsn[d])}, ${geV.dsn[d]}: ${g} ${mb.toFixed(3)} Mb, ${c}, -logP ${lp}, ${sp} sd (click to plot)`, { d, g, mb, c, lp, sp, pr, r }]); }
     gecx.fillStyle = INK2; gecx.textBaseline = "alphabetic"; gecx.font = '10.5px "IBM Plex Mono", monospace';
     const raw = (b - a) / 6, e10 = 10 ** Math.floor(Math.log10(raw)), step = [1, 2, 5, 10].map(f => f * e10).find(v => v >= raw), dg = Math.max(0, -Math.floor(Math.log10(step)));
     for (let m = Math.ceil(a / step) * step; m <= b + 1e-9; m += step) { const t = m.toFixed(dg); gecx.fillText(t, x(m) - t.length * 3, H - 6); }
-    gecx.fillText(`chr${r.chr} Mb`, 4, H - 6);
+    gecx.fillText(`chr${r.chr} Mb${geZ ? " (zoomed: double-click to reset)" : " (drag to zoom)"}`, 4, H - 6);
+    if (geDrag && geDrag.b != null) { gecx.fillStyle = "rgba(34,96,184,.15)"; gecx.fillRect(Math.min(geDrag.a, geDrag.b), T - 6, Math.abs(geDrag.b - geDrag.a), H - T - 18); }
   };
   gecv.addEventListener("mousemove", e => { const q = gecv.getBoundingClientRect(), mx = e.clientX - q.left, my = e.clientY - q.top;
     const h = geHits.find(t => Math.abs(t[0] - mx) < 5 && Math.abs(t[1] - my) < 9); if (!h) { tip.hidden = true; return; }
@@ -991,13 +995,20 @@ else {
   };
   const geShow = v => { geVote = v; const c = v.r.chr; (geEx[c] ? Promise.resolve() : fetch(G.expr_url.replace("CHR", c), { cache: "no-store" }).then(x => { if (!x.ok) throw new Error(`HTTP ${x.status}`); return x.json(); }).then(j => { geEx[c] = j; }))
       .then(geStrip).catch(err => { console.error("expression failed to load", c, err); $g("gesph").textContent = "Expression failed to load, reload the page"; }); };
-  gecv.addEventListener("click", e => { const q = gecv.getBoundingClientRect(), mx = e.clientX - q.left, my = e.clientY - q.top;
+  // zoom: drag across the drawing, double-click to reset; a click without a drag still picks a vote
+  const mbAt = px => geGeo.a + (px - geGeo.LW2) / (geGeo.W - geGeo.LW2 - 10) * (geGeo.b - geGeo.a);
+  gecv.addEventListener("mousedown", e => { if (!geGeo) return; const mx = e.clientX - gecv.getBoundingClientRect().left; if (mx >= geGeo.LW2) geDrag = { a: mx, b: null }; });
+  addEventListener("mousemove", e => { if (!geDrag) return; geDrag.b = Math.max(geGeo.LW2, Math.min(e.clientX - gecv.getBoundingClientRect().left, geGeo.W - 10)); geDraw(); });
+  addEventListener("mouseup", () => { if (!geDrag) return; const d = geDrag; geDrag = null;
+    if (d.b != null && Math.abs(d.b - d.a) > 4) { geNoClick = true; geZ = [mbAt(Math.min(d.a, d.b)), mbAt(Math.max(d.a, d.b))]; } geDraw(); });
+  gecv.addEventListener("dblclick", () => { geZ = null; geDraw(); });
+  gecv.addEventListener("click", e => { if (geNoClick) { geNoClick = false; return; } const q = gecv.getBoundingClientRect(), mx = e.clientX - q.left, my = e.clientY - q.top;
     const h = geHits.find(t => t[3] && Math.abs(t[0] - mx) < 5 && Math.abs(t[1] - my) < 7); if (h) geShow(h[3]); });
   gesp.addEventListener("mousemove", e => { const q = gesp.getBoundingClientRect(), mx = e.clientX - q.left, my = e.clientY - q.top;
     const h = geSpHits.find(t => Math.abs(t[0] - mx) < 5 && Math.abs(t[1] - my) < 6); if (!h) { tip.hidden = true; return; }
     tip.textContent = h[2]; tip.hidden = false; tip.style.left = Math.min(e.clientX + 14, innerWidth - 300) + "px"; tip.style.top = (e.clientY + 14) + "px"; });
   gesp.addEventListener("mouseleave", () => { tip.hidden = true; });
-  $g("gewin").onchange = () => { geDraw(); geTable(); };
+  $g("gewin").onchange = () => { geZ = null; geDraw(); geTable(); };
   { let w0 = 0; new ResizeObserver(e => { const w = e[0].contentRect.width; if (w !== w0 && !$g("tgedet").hidden) { w0 = w; geDraw(); geStrip(); } }).observe(gecv.parentElement); }   // a page scrollbar appearing narrows the box addEventListener("resize", () => { if (!$g("tgedet").hidden) { geDraw(); geStrip(); } });
   $g("gegeno").onclick = () => { const r = geSel; if (!r) return; const ch = D.chroms.find(x => x[0] === "chr" + r.chr), i = D.strains.findIndex(x => x.name === r.strain);
     if (!ch || i < 0) { console.warn("GN errors: no strain or chromosome in the map", r.strain, r.chr); return; }
