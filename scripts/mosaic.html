@@ -243,6 +243,9 @@ tr.sel{background:#e3ebf5}
   <div class="grp"><label class="lab" for="geshared">GN marker wrong in</label><select id="geshared"><option value="">any number of strains</option><option value="1">this strain only</option><option value="2">2 strains</option><option value="3">3 or more strains</option></select></div>
   <button id="gecopy" type="button">Copy shown rows as TSV</button><span class="note" id="gecount" aria-live="polite" style="margin:0"></span></div>
 <div class="tbl scroll"><table id="gecand"></table></div>
+<h2>Genome map</h2>
+<p class="note">Where the runs shown in the table lie on the genome (mm10 coordinates): one lane per chromosome, one thin row per verdict inside it (top to bottom: GN error, sequenced animal differs, conflict, DNA only); a tick spans the run, at least 2 pixels. The verdict buttons and the filters above apply here too. Hover a tick for the run, click it to open it in Error detail. chrX stays empty: GATK has no chrX calls, and a run needs GATK and fill2 to agree.</p>
+<div class="wrap"><canvas id="gemap"></canvas></div>
 <h2>Runs by length and verdict</h2>
 <p class="note">How many runs of each length (GeneNetwork markers in the run) fall in each verdict: most single-marker runs have no cis-eQTL to judge them.</p>
 <div class="tbl" style="margin:4px 0 8px"><table id="gematrix"></table></div>
@@ -864,10 +867,30 @@ else {
   addEventListener("wheel", e => { if (!e.ctrlKey) return; const b = e.target.closest(".tbl, .wrap"); if (!b || b.scrollWidth <= b.clientWidth) return; e.preventDefault(); b.scrollLeft += e.deltaY || e.deltaX; }, { passive: false });
   const num = v => v === "" ? -1 : String(v).includes("/") ? +v.split("/")[0] / +v.split("/")[1] : +v;
   const gcol = x => x.split("").map(c => `<span style="color:var(--${c});font-weight:600">${c}</span>`).join("");
+  // genome map of the runs in the table
+  const gm = $g("gemap"), gmx = gm.getContext("2d"); let gmHits = [];
+  const geMap = () => {
+    const W = Math.max(gm.parentElement.clientWidth - 4, 360), dpr = devicePixelRatio || 1, LW3 = 60, SUB = 5, LANE = VER.length * SUB + 6, T = 8, H = T + D.chroms.length * LANE + 22, maxL = Math.max(...D.chroms.map(c => c[1])) / 1000;
+    gm.width = W * dpr; gm.height = H * dpr; gm.style.width = W + "px"; gm.style.height = H + "px"; gmx.setTransform(dpr, 0, 0, dpr, 0, 0); gmx.clearRect(0, 0, W, H); gmHits = [];
+    const x = mb => LW3 + mb / maxL * (W - LW3 - 10), COLV = { "ge-err": "#b3261e", "ge-ani": "#9a6400", "ge-con": "#6b4fa0", "ge-dna": "#6b7680" };
+    gmx.font = '11px "IBM Plex Mono", monospace'; gmx.textBaseline = "middle";
+    D.chroms.forEach((c, i) => { const y = T + i * LANE; gmx.fillStyle = INK2; gmx.fillText(c[0], 4, y + LANE / 2 - 2); gmx.fillStyle = "rgba(127,127,127,.10)"; gmx.fillRect(x(0), y, x(c[1] / 1000) - x(0), LANE - 6); });
+    shown.forEach((r, k) => { const i = D.chroms.findIndex(c => c[0] === "chr" + r.chr); if (i < 0) return; const v = VER.findIndex(z => z[0] === r.verdict), y = T + i * LANE + v * SUB, a = x(r.start / 1e6), w = Math.max(2, x(r.end / 1e6) - a);
+      gmx.fillStyle = COLV[VER[v][1]]; gmx.fillRect(a, y, w, SUB - 1); gmHits.push([a, a + w, y, y + SUB, k, `${r.strain} chr${r.chr} ${(r.start / 1e6).toFixed(3)}-${(r.end / 1e6).toFixed(3)} Mb, ${r.markers} marker${r.markers === "1" ? "" : "s"}: GN ${r.gn}, DNA ${r.dna}, ${r.verdict}`]); });
+    gmx.fillStyle = INK2; gmx.textBaseline = "alphabetic"; gmx.font = '10.5px "IBM Plex Mono", monospace';
+    for (let m = 0; m <= maxL; m += 20) { const t = String(m); gmx.fillText(t, x(m) - t.length * 3, H - 6); }
+    gmx.fillText("Mb", 4, H - 6);
+  };
+  const gmHit = e => { const q = gm.getBoundingClientRect(), mx = e.clientX - q.left, my = e.clientY - q.top; return gmHits.find(t => mx >= t[0] - 2 && mx <= t[1] + 2 && my >= t[2] - 1 && my <= t[3] + 1); };
+  gm.addEventListener("mousemove", e => { const h = gmHit(e); if (!h) { tip.hidden = true; return; } tip.textContent = h[5]; tip.hidden = false; tip.style.left = Math.min(e.clientX + 14, innerWidth - 300) + "px"; tip.style.top = (e.clientY + 14) + "px"; });
+  gm.addEventListener("mouseleave", () => { tip.hidden = true; });
+  gm.addEventListener("click", e => { const h = gmHit(e); if (h) { tip.hidden = true; geOpen(h[4]); } });
+  addEventListener("resize", () => { if (!$g("tgnerr").hidden) geMap(); });
   gnerrDraw = () => {
     const z = $g("gesize").value, sh = $g("geshared").value, s = $g("gestrain").value.trim().toLowerCase(), c = $g("gechr").value.trim().toLowerCase(), ge = $g("gegene").value.trim().toLowerCase(), col = COLS.find(x => x[0] === sk);
     shown = G.cand.filter(r => on.has(r.verdict) && (!z || r.size === z) && (!sh || (sh === "3" ? r.shared >= 3 : r.shared === +sh)) && (!s || r.strain.toLowerCase() === s) && (!c || r.chr.toLowerCase() === c) && (!ge || (r.gene + "," + r.expr_genes).toLowerCase().includes(ge)))
       .sort((a, b) => sdir * (col[2] ? num(a[sk]) - num(b[sk]) : String(a[sk]).localeCompare(String(b[sk]), "en", {numeric: true})));
+    setTimeout(geMap, 0);
     $g("gecount").textContent = `${fm(shown.length)} of ${fm(G.cand.length)} runs, ${fm(mk(shown))} markers`;
     $g("gecand").style.width = GW + "px"; $g("gecand").innerHTML = GCOLS + "<thead><tr>" + COLS.map(([k, h]) => `<th data-gk="${k}">${h}${k === sk ? (sdir < 0 ? " ↓" : " ↑") : ""}</th>`).join("") + "</tr></thead><tbody>" +
       shown.slice(0, 400).map((r, i) => `<tr data-gi="${i}">` + COLS.map(([k]) => { const v = r[k];
