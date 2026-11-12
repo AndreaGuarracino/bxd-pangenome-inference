@@ -46,3 +46,4 @@ cis_eqtl/corr/roles.loci.fixed-*.tsv.gz
 delivery/*.gnvotes.json
 delivery/*.gnexpr.*.json
 cis_eqtl/corr/multi_t15.loci.fixed-*.tsv.gz
+annot/mm10.genomicSuperDups.txt.gz
