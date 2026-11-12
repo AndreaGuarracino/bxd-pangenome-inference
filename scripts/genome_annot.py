@@ -8,7 +8,7 @@ import collections, gzip, json, re, sys
 
 GAP, SD, RG, OUT = sys.argv[1:5]
 CH = [f"chr{c}" for c in list(range(1, 20)) + ["X"]]
-LOCI = {"MHC (H2)": ("chr17", r"^H2-"), "NK complex (Klr)": ("chr6", r"^Klr[abcdehik]")}
+LOCI = {"MHC (H2)": ("chr17", r"^H2-"), "NK complex (Klr)": ("chr6", r"^Klr[abcdehik]"), "rDNA (Rn45s, the one copy in mm10)": ("chr17", r"^Rn45s$")}
 cen = {}
 for l in gzip.open(GAP, "rt"):
     x = l.split("\t")

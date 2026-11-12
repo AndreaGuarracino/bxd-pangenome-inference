@@ -244,7 +244,7 @@ tr.sel{background:#e3ebf5}
   <button id="gecopy" type="button">Copy shown rows as TSV</button><span class="note" id="gecount" aria-live="polite" style="margin:0"></span></div>
 <div class="tbl scroll"><table id="gecand"></table></div>
 <h2>Genome map</h2>
-<p class="note">Where the runs shown in the table lie on the genome (mm10 coordinates): one lane per chromosome, one thin row per verdict inside it (top to bottom: GN error, sequenced animal differs, conflict, DNA only); a tick spans the run, at least 2 pixels. The verdict buttons and the filters above apply here too. Hover a tick for the run, click it to open it in Error detail. Annotations (mm10, UCSC): centromeres (gap table, dark), segmental duplications (genomicSuperDups merged, purple line above each lane), complex loci (box: refGene span of the H2 genes on chr17 and the Klr genes on chr6). chrX stays empty: GATK has no chrX calls, and a run needs GATK and fill2 to agree.</p>
+<p class="note">Where the runs shown in the table lie on the genome (mm10 coordinates): one lane per chromosome, one thin row per verdict inside it (top to bottom: GN error, sequenced animal differs, conflict, DNA only); a tick spans the run, at least 2 pixels. The verdict buttons and the filters above apply here too. Hover a tick for the run, click it to open it in Error detail. Drag across the map to zoom (the same Mb range on every chromosome), double-click to reset. Annotations (mm10, UCSC): centromeres (gap table, dark), segmental duplications (genomicSuperDups merged, purple line above each lane), complex loci (box: refGene span of the H2 genes on chr17 and the Klr genes on chr6; rDNA: the single Rn45s copy mm10 places on chr17, the rDNA arrays themselves are not in mm10). chrX stays empty: GATK has no chrX calls, and a run needs GATK and fill2 to agree.</p>
 <div class="wrap"><canvas id="gemap"></canvas></div>
 <h2>Runs by length and verdict</h2>
 <p class="note">How many runs of each length (GeneNetwork markers in the run) fall in each verdict: most single-marker runs have no cis-eQTL to judge them.</p>
@@ -872,7 +872,8 @@ else {
   const geMap = () => {
     const W = Math.max(gm.parentElement.clientWidth - 4, 360), dpr = devicePixelRatio || 1, LW3 = 60, SUB = 5, LBL = 11, LANE = VER.length * SUB + LBL + 6, T = 26, H = T + D.chroms.length * LANE + 22, maxL = Math.max(...D.chroms.map(c => c[1])) / 1000;
     gm.width = W * dpr; gm.height = H * dpr; gm.style.width = W + "px"; gm.style.height = H + "px"; gmx.setTransform(dpr, 0, 0, dpr, 0, 0); gmx.clearRect(0, 0, W, H); gmHits = [];
-    const x = mb => LW3 + mb / maxL * (W - LW3 - 10), COLV = { "ge-err": "#b3261e", "ge-ani": "#9a6400", "ge-con": "#6b4fa0", "ge-dna": "#6b7680" };
+    const z0 = gmZ ? gmZ[0] : 0, z1 = gmZ ? gmZ[1] : maxL; gmGeo = { LW3, W, H, T, z0, z1 };
+    const x = mb => LW3 + (mb - z0) / (z1 - z0) * (W - LW3 - 10), COLV = { "ge-err": "#b3261e", "ge-ani": "#9a6400", "ge-con": "#6b4fa0", "ge-dna": "#6b7680" };
     gmx.font = '11px "IBM Plex Mono", monospace'; gmx.textBaseline = "middle";
     let lx = 4; gmx.font = '11px "IBM Plex Sans", sans-serif';   // legend
     VER.forEach(([v, c]) => { gmx.fillStyle = COLV[c]; gmx.fillRect(lx, 6, 12, 8); gmx.fillStyle = INK; gmx.fillText(v, lx + 16, 10); lx += 16 + gmx.measureText(v).width + 18; });
@@ -881,10 +882,12 @@ else {
     for (const [t, col] of [["centromere", "#3b3f45"], ["segdup", "rgba(150,90,200,.45)"], ["complex locus", null]]) { gmx.font = '11px "IBM Plex Sans", sans-serif';   // legend: annotations
       if (col) { gmx.fillStyle = col; gmx.fillRect(lx, 6, 12, 8); } else { gmx.strokeStyle = INK; gmx.strokeRect(lx + 0.5, 6.5, 11, 7); } gmx.fillStyle = INK2; gmx.fillText(t, lx + 16, 10); lx += 16 + gmx.measureText(t).width + 18; }
     gmx.font = '11px "IBM Plex Mono", monospace';
-    D.chroms.forEach((c, i) => { const y = T + i * LANE, h = VER.length * SUB; gmx.fillStyle = INK2; gmx.fillText(c[0], 4, y + h / 2); gmx.fillStyle = "rgba(127,127,127,.10)"; gmx.fillRect(x(0), y, x(c[1] / 1000) - x(0), h);
+    D.chroms.forEach((c, i) => { gmx.fillStyle = INK2; gmx.fillText(c[0], 4, T + i * LANE + VER.length * SUB / 2); });
+    gmx.save(); gmx.beginPath(); gmx.rect(LW3 - 1, 0, W - LW3 - 9, H - 18); gmx.clip();   // zoom: draw only inside the plot
+    D.chroms.forEach((c, i) => { const y = T + i * LANE, h = VER.length * SUB; gmx.fillStyle = "rgba(127,127,127,.10)"; gmx.fillRect(x(0), y, x(c[1] / 1000) - x(0), h);
       for (const [a, b] of AN.segdup[c[0]] || []) { gmx.fillStyle = "rgba(150,90,200,.45)"; gmx.fillRect(x(a / 1e6), y - 2, Math.max(1, x(b / 1e6) - x(a / 1e6)), 2); gmHits.push([x(a / 1e6), x(b / 1e6), y - 3, y, -1, `segmental duplication, ${c[0]} ${(a / 1e6).toFixed(3)}-${(b / 1e6).toFixed(3)} Mb`]); }
       const ce = AN.centromere[c[0]]; if (ce) { gmx.fillStyle = "#3b3f45"; gmx.fillRect(x(ce[0] / 1e6), y, Math.max(2, x(ce[1] / 1e6) - x(ce[0] / 1e6)), h); gmHits.push([x(ce[0] / 1e6), x(ce[1] / 1e6), y, y + h, -1, `centromere, ${c[0]} ${(ce[0] / 1e6).toFixed(3)}-${(ce[1] / 1e6).toFixed(3)} Mb (mm10 gap)`]); }
-      for (const [nmL, [cc, a, b]] of Object.entries(AN.loci)) if (cc === c[0]) { gmx.strokeStyle = INK; gmx.strokeRect(x(a / 1e6) - 0.5, y - 0.5, x(b / 1e6) - x(a / 1e6) + 1, h + 1);
+      for (const [nmL, [cc, a, b]] of Object.entries(AN.loci)) if (cc === c[0]) { const w2 = Math.max(3, x(b / 1e6) - x(a / 1e6)); gmx.fillStyle = "rgba(29,35,43,.10)"; gmx.fillRect(x(a / 1e6), y - 3, w2, h + 6); gmx.strokeStyle = INK; gmx.lineWidth = 1.5; gmx.strokeRect(x(a / 1e6), y - 3, w2, h + 6); gmx.lineWidth = 1;
         gmx.save(); gmx.font = '9.5px "IBM Plex Sans", sans-serif'; gmx.fillStyle = INK; gmx.textAlign = "right"; gmx.fillText(nmL, x(a / 1e6) - 4, y + h + 7); gmx.restore(); gmHits.push([x(a / 1e6), x(b / 1e6), y, y + h, -1, `${nmL}, ${c[0]} ${(a / 1e6).toFixed(3)}-${(b / 1e6).toFixed(3)} Mb (refGene family span)`]); } });
     const used = {};   // labels: every run but DNA only, strain and gene, skipped where they would overlap
     gmx.font = '9.5px "IBM Plex Sans", sans-serif';
@@ -893,14 +896,24 @@ else {
       if (r.verdict !== "DNA only") { const t = `${r.strain} ${r.gene}`, tw2 = gmx.measureText(t).width, L = used[i] = used[i] || [], ly = T + i * LANE + VER.length * SUB + 8;
         if (!L.some(([p, q]) => a < q + 4 && a + tw2 > p - 4) && a + tw2 < W - 4) { L.push([a, a + tw2]); gmx.fillText(t, a, ly); gmx.fillRect(a, ly - 9, 1, 0); } }
       gmHits.push([a, a + w, y, y + SUB, k, `${r.strain} chr${r.chr} ${(r.start / 1e6).toFixed(3)}-${(r.end / 1e6).toFixed(3)} Mb, ${r.markers} marker${r.markers === "1" ? "" : "s"}: GN ${r.gn}, DNA ${r.dna}, ${r.verdict}`]); });
+    if (gmDrag && gmDrag.b != null) { gmx.fillStyle = "rgba(34,96,184,.15)"; gmx.fillRect(Math.min(gmDrag.a, gmDrag.b), T - 4, Math.abs(gmDrag.b - gmDrag.a), H - T - 18); }
+    gmx.restore(); gmHits = gmHits.filter(t => t[1] >= LW3 && t[0] <= W - 10);
     gmx.fillStyle = INK2; gmx.textBaseline = "alphabetic"; gmx.font = '10.5px "IBM Plex Mono", monospace';
-    for (let m = 0; m <= maxL; m += 20) { const t = String(m); gmx.fillText(t, x(m) - t.length * 3, H - 6); }
-    gmx.fillText("Mb", 4, H - 6);
+    const raw = (z1 - z0) / 10, e10 = 10 ** Math.floor(Math.log10(raw)), st = [1, 2, 5, 10].map(f => f * e10).find(v => v >= raw), dg = Math.max(0, -Math.floor(Math.log10(st)));
+    for (let m = Math.ceil(z0 / st) * st; m <= z1 + 1e-9; m += st) { const t = m.toFixed(dg); gmx.fillText(t, x(m) - t.length * 3, H - 6); }
+    gmx.fillText("Mb", 4, H - 6); gmx.textAlign = "right"; gmx.textBaseline = "middle"; gmx.fillText(gmZ ? `zoomed ${gmZ[0].toFixed(1)}-${gmZ[1].toFixed(1)} Mb: double-click to reset` : "drag to zoom", W - 10, 10); gmx.textAlign = "left";
   };
+  let gmZ = null, gmDrag = null, gmGeo = null, gmNoClick = false;   // zoom of the genome map, Mb on every chromosome
+  const gmMb = px => gmGeo.z0 + (px - gmGeo.LW3) / (gmGeo.W - gmGeo.LW3 - 10) * (gmGeo.z1 - gmGeo.z0);
+  gm.addEventListener("mousedown", e => { if (!gmGeo) return; const mx = e.clientX - gm.getBoundingClientRect().left; if (mx >= gmGeo.LW3) gmDrag = { a: mx, b: null }; });
+  addEventListener("mousemove", e => { if (!gmDrag) return; gmDrag.b = Math.max(gmGeo.LW3, Math.min(e.clientX - gm.getBoundingClientRect().left, gmGeo.W - 10)); geMap(); });
+  addEventListener("mouseup", () => { if (!gmDrag) return; const d = gmDrag; gmDrag = null;
+    if (d.b != null && Math.abs(d.b - d.a) > 4) { gmNoClick = true; gmZ = [Math.max(0, gmMb(Math.min(d.a, d.b))), gmMb(Math.max(d.a, d.b))]; } geMap(); });
+  gm.addEventListener("dblclick", () => { gmZ = null; geMap(); });
   const gmHit = e => { const q = gm.getBoundingClientRect(), mx = e.clientX - q.left, my = e.clientY - q.top, H2 = gmHits.filter(t => mx >= t[0] - 2 && mx <= t[1] + 2 && my >= t[2] - 1 && my <= t[3] + 1); return H2.find(t => t[4] >= 0) || H2[0]; };   // runs before annotations
   gm.addEventListener("mousemove", e => { const h = gmHit(e); if (!h) { tip.hidden = true; return; } tip.textContent = h[5]; tip.hidden = false; tip.style.left = Math.min(e.clientX + 14, innerWidth - 300) + "px"; tip.style.top = (e.clientY + 14) + "px"; });
   gm.addEventListener("mouseleave", () => { tip.hidden = true; });
-  gm.addEventListener("click", e => { const h = gmHit(e); if (h && h[4] >= 0) { tip.hidden = true; geOpen(h[4]); } });
+  gm.addEventListener("click", e => { if (gmNoClick) { gmNoClick = false; return; } const h = gmHit(e); if (h && h[4] >= 0) { tip.hidden = true; geOpen(h[4]); } });
   addEventListener("resize", () => { if (!$g("tgnerr").hidden) geMap(); });
   gnerrDraw = () => {
     const z = $g("gesize").value, sh = $g("geshared").value, s = $g("gestrain").value.trim().toLowerCase(), c = $g("gechr").value.trim().toLowerCase(), ge = $g("gegene").value.trim().toLowerCase(), col = COLS.find(x => x[0] === sk);
