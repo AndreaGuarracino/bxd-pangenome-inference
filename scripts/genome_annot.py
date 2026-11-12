@@ -1,13 +1,13 @@
 """mm10 annotation for the genome maps: centromeres, merged segmental duplications, complex loci from refGene gene families,
 and gene density: protein-coding genes (refGene NM_, one per name and chromosome, at its midpoint) per 1 Mb bin.
 
-Usage: genome_annot.py <gap.txt.gz> <genomicSuperDups.txt.gz> <refGene.txt.gz> <out.json>   (UCSC mm10 tables)
+Usage: genome_annot.py <gap.txt.gz> <genomicSuperDups.txt.gz> <refGene.txt.gz> <gc1mb.tsv> <out.json>   (UCSC mm10 tables; gc from gc_bins.py)
 Loci: span from the first to the last refGene transcript of the family on its chromosome.
 Checks: one centromere per chromosome (chr1-19, X); merged segdups do not overlap; every locus family found.
 """
 import collections, gzip, json, re, sys
 
-GAP, SD, RG, OUT = sys.argv[1:5]
+GAP, SD, RG, GC, OUT = sys.argv[1:6]
 CH = [f"chr{c}" for c in list(range(1, 20)) + ["X"]]
 LOCI = {"MHC (H2)": ("chr17", r"^H2-"), "NK complex (Klr)": ("chr6", r"^Klr[abcdehik]"), "rDNA (Rn45s, the one copy in mm10)": ("chr17", r"^Rn45s$")}
 cen = {}
@@ -52,5 +52,13 @@ for (c, g), m in gmid.items():
 dens = {c: [dens[c][k] for k in range(max(dens[c]) + 1)] for c in CH}
 if sum(map(sum, dens.values())) != len(gmid):
     sys.exit("FATAL: gene density does not add up")
-json.dump(dict(centromere=cen, segdup=sd, loci=loci, density=dens), open(OUT, "w"), separators=(",", ":"))
-print(f"protein-coding genes {len(gmid)}, max per Mb {max(max(v) for v in dens.values())}; centromeres {len(cen)}; segdups merged {sum(map(len, sd.values()))} intervals, {sum(b - a for v in sd.values() for a, b in v)} bp; loci {loci}", file=sys.stderr)
+gc = collections.defaultdict(dict)
+for l in list(open(GC))[1:]:
+    c, k, n, f = l.rstrip("\n").split("\t")
+    gc[c][int(k)] = float(f) if f else None
+if set(gc) != set(CH):
+    sys.exit(f"FATAL: GC missing on {sorted(set(CH) - set(gc))}")
+gc = {c: [gc[c].get(k) for k in range(max(gc[c]) + 1)] for c in CH}
+json.dump(dict(centromere=cen, segdup=sd, loci=loci, density=dens, gc=gc), open(OUT, "w"), separators=(",", ":"))
+G = [v for L in gc.values() for v in L if v is not None]
+print(f"GC per Mb {min(G)}-{max(G)} over {len(G)} bins; protein-coding genes {len(gmid)}, max per Mb {max(max(v) for v in dens.values())}; centromeres {len(cen)}; segdups merged {sum(map(len, sd.values()))} intervals, {sum(b - a for v in sd.values() for a, b in v)} bp; loci {loci}", file=sys.stderr)
