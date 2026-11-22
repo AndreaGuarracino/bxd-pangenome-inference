@@ -1,5 +1,5 @@
-strain x chr 2565, votes 2698765, excluded ['GN1051']
-loci (strain x locus) 50987, confident (>= 1 datasets, none against) 48429
-  GATK: compared 40087, against 661 (0.0165)
-  BC-BXD: compared 3126, against 48 (0.0154)
-candidate loci (every vote, -logP >= 7.00, >= 1.00 sd) 60935; datasets 76
+strain x chr 2565, votes 2730023, excluded ['GN1051']
+loci (strain x locus) 51377, confident (>= 1 datasets, none against) 48770
+  GATK: compared 40343, against 665 (0.0165)
+  BC-BXD: compared 3150, against 49 (0.0156)
+candidate loci (every vote, -logP >= 7.00, >= 1.00 sd) 61155; datasets 76

@@ -49,3 +49,4 @@ cis_eqtl/corr/multi_t15.loci.fixed-*.tsv.gz
 annot/mm10.genomicSuperDups.txt.gz
 annot/mm10.rmsk.txt.gz
 delivery/*.ranno.*.json
+cis_eqtl/corr/votes.tsv.gz

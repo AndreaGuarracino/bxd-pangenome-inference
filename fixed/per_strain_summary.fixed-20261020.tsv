@@ -15,10 +15,6 @@ consensus fill2	genome called	143	88.52%	93.48%	93.31%	1.35%	96.08%
 consensus fill2	GeneNetwork agreement	141	99.15%	99.85%	99.82%	0.11%	99.97%
 consensus fill2	BC-BXD agreement	25	80.51%	99.60%	98.22%	3.98%	100.00%
 consensus fill2	B/D switches	143	39	88.0	93.0	42.8	373
-consensus unanimous	genome called	143	80.20%	91.49%	91.13%	1.89%	94.79%
-consensus unanimous	GeneNetwork agreement	141	99.19%	99.95%	99.93%	0.07%	99.99%
-consensus unanimous	BC-BXD agreement	25	82.11%	99.61%	98.34%	3.70%	100.00%
-consensus unanimous	B/D switches	143	31	61.0	63.9	19.1	127
 GATK	genome called	143	40.64%	49.79%	49.19%	1.41%	49.92%
 GATK	GeneNetwork agreement	141	99.31%	99.91%	99.90%	0.07%	99.98%
 GATK	BC-BXD agreement	25	84.17%	100.00%	98.62%	3.36%	100.00%
