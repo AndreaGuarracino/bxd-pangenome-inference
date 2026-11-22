@@ -14,9 +14,7 @@ cis_eqtl/corr/spl_*.tsv
 cis_eqtl/corr/amg_*.tsv
 seg_v2/
 calls/v2/
-calls/gatk/
 calls/rna_ena/
-calls/bcbxd/
 cis_eqtl/corr/*.votes.tsv.gz
 calls/mc_mm10_v1/
 seg_mbint/
@@ -50,3 +48,5 @@ annot/mm10.genomicSuperDups.txt.gz
 annot/mm10.rmsk.txt.gz
 delivery/*.ranno.*.json
 cis_eqtl/corr/votes.tsv.gz
+calls/gatk_w100k_old/
+calls/bcbxd_rna_old/
