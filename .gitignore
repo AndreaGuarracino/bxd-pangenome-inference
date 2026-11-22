@@ -2,7 +2,7 @@ CLAUDE.md
 .claude/
 calls/kmer_mhaesc/
 seg_nodecov/
-seg_patched/
+calls/kmer_mhaesc_patched/
 lift/
 *concordance.tsv
 cis_eqtl/data/

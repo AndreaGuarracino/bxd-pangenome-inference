@@ -16,7 +16,7 @@ plt.rcParams.update({"font.size": 10, "axes.edgecolor": "#c9c8c1", "xtick.color"
                      "figure.facecolor": BG, "axes.facecolor": BG})
 SRC = [("k-mer MC", "calls/kmer_mhaesc", "mcdef", "hmm_scaled_neff20_bl"), ("k-mer PGGB", "calls/kmer_mhaesc", "pggbcut", "hmm_scaled_neff20_bl"),
        ("node coverage", "seg_nodecov", "nodecov", "e0.0375_r1e-5_mb200000"),
-       ("MC patched by PGGB", "seg_patched", "patched", "mcdef_patched"), ("PGGB patched by MC", "seg_patched", "patched", "pggbcut_patched")]
+       ("MC patched by PGGB", "calls/kmer_mhaesc_patched", "patched", "mcdef_patched"), ("PGGB patched by MC", "calls/kmer_mhaesc_patched", "patched", "pggbcut_patched")]
 
 T = {t["Name"]: t for t in json.load(open(TRAITS))}
 gh, G, M = None, {}, []

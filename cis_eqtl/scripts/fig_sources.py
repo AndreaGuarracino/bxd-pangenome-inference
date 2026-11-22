@@ -18,8 +18,8 @@ plt.rcParams.update({"font.size": 9, "axes.edgecolor": "#c9c8c1", "xtick.color":
 SRC = [("GeneNetwork", "gn74", None), ("k-mer MC", "mcdef", ("calls/kmer_mhaesc", "mcdef", "hmm_scaled_neff20_bl")),
        ("k-mer PGGB", "pggbcut", ("calls/kmer_mhaesc", "pggbcut", "hmm_scaled_neff20_bl")),
        ("node coverage", "nodecov", ("seg_nodecov", "nodecov", "e0.0375_r1e-5_mb200000")),
-       ("MC patched\nby PGGB", "mcpatch", ("seg_patched", "patched", "mcdef_patched")),
-       ("PGGB patched\nby MC", "pggbpatch", ("seg_patched", "patched", "pggbcut_patched"))]
+       ("MC patched\nby PGGB", "mcpatch", ("calls/kmer_mhaesc_patched", "patched", "mcdef_patched")),
+       ("PGGB patched\nby MC", "pggbpatch", ("calls/kmer_mhaesc_patched", "patched", "pggbcut_patched"))]
 
 T = {t["Name"]: t for t in json.load(open(TRAITS))}
 base = [l.strip() for l in open(STR)]
