@@ -16,7 +16,7 @@ seg_v2/
 seg_v2dna/
 calls/gatk/
 seg_rna/
-seg_bcbxd/
+calls/bcbxd/
 cis_eqtl/corr/*.votes.tsv.gz
 seg_mm10b/
 seg_mbint/
