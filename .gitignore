@@ -15,7 +15,7 @@ cis_eqtl/corr/amg_*.tsv
 seg_v2/
 seg_v2dna/
 calls/gatk/
-seg_rna/
+calls/rna_ena/
 calls/bcbxd/
 cis_eqtl/corr/*.votes.tsv.gz
 seg_mm10b/
