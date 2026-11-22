@@ -308,17 +308,10 @@ document.addEventListener("click", e => { const g = e.target.closest(".legend [d
 let clu = {};
 const TIP = {
   "k-mer, MC": "k-mers: each strain's reads are cut into short words and matched to the two parents in the Minigraph-Cactus (MC) pangenome. Parent B is the mhaESC assembly, which is not exactly C57BL/6J.",
-  "k-mer, MC v2": "MC mhaESC, but where mhaESC is not like C57BL/6J the strain is called again from its own reads.",
   "k-mer MC mm10": "k-mers on the MC pangenome, with parent B taken from mm10, the C57BL/6J reference genome. Nothing needs fixing.",
   "k-mer, PGGB": "k-mers: each strain's reads are cut into short words and matched to the two parents in the PGGB pangenome. Parent B is the mhaESC assembly, which is not exactly C57BL/6J.",
-  "k-mer, PGGB v2": "PGGB mhaESC, but where mhaESC is not like C57BL/6J the strain is called again from its own reads.",
   "k-mer PGGB mm10": "k-mers on the PGGB pangenome, with parent B taken from mm10, the C57BL/6J reference genome.",
-  "k-mer, MC patched by PGGB": "MC mhaESC, with the stretches it cannot call filled in by PGGB mhaESC.",
-  "k-mer, MC patched by PGGB v2": "MC mhaESC fixed, with the stretches it cannot call filled in by PGGB mhaESC fixed.",
-  "k-mer, PGGB patched by MC": "PGGB mhaESC, with the stretches it cannot call filled in by MC mhaESC.",
-  "k-mer, PGGB patched by MC v2": "PGGB mhaESC fixed, with the stretches it cannot call filled in by MC mhaESC fixed.",
   "node coverage": "Which pieces (nodes) of the pangenome the strain's reads cover: B where it has the B parent's pieces, D where it has the D parent's. Parent B is mhaESC.",
-  "node coverage v2": "nodes mhaESC, but where mhaESC is not like C57BL/6J the strain is called again from its own reads.",
   "GATK, alignment": "Reads lined up on mm10 and variants called with GATK (David Ashbrook's calls of the same reads). B or D at sites where the two parents differ.",
   "GeneNetwork": "The genotypes GeneNetwork uses for mapping. Everything else is compared to them.",
   "SNPs called": "GeneNetwork SNPs where the method says B or D.",
@@ -527,7 +520,7 @@ const f4 = x => x == null ? "n/a" : x.toFixed(4), pct = x => (100 * x).toFixed(2
   document.getElementById("sumnotes").innerHTML = `<li>Same ${n} strains and ${A0.tot[0].toLocaleString("en-US")} SNP-strain pairs for every method.</li>` +
     D.strains.filter((s, i) => A0.conc[i] === null).map(s => `<li>${s.name} has no GeneNetwork column, so it is not scored.</li>`).join("");
   if (X) {
-    document.getElementById("anomnote").textContent = `Each of our ${X.strains} strains (k-mer MC v2) against all ${X.gn_columns} GeneNetwork columns (F1 left out); GeneNetwork column pairs agreeing at ${X.gn_min} or more; pairs of our strains differing at ${(100 * X.our_max).toFixed(0)}% or less of 100 kb bins (median nearest pair ${(100 * X.our_near_median).toFixed(2)}%).`;
+    document.getElementById("anomnote").textContent = `Each of our ${X.strains} strains (consensus) against all ${X.gn_columns} GeneNetwork columns (F1 left out); GeneNetwork column pairs agreeing at ${X.gn_min} or more; pairs of our strains differing at ${(100 * X.our_max).toFixed(0)}% or less of 100 kb bins (median nearest pair ${(100 * X.our_near_median).toFixed(2)}%).`;
     const rows = X.own.filter(r => r[1] === null || r[3] - r[1] > 0.002).map(r => [r[0], r[1] === null ? `No GeneNetwork column; best ${r[2]} ${r[3]}, then ${r[4]} ${r[5]}` : `Own column ${r[1]}; best ${r[2]} ${r[3]}, then ${r[4]} ${r[5]}`, r[1] === null ? "no column to compare" : "matches another GeneNetwork column better than its own"])
       .concat(X.gn_pairs.map(r => [`${r[0]}, ${r[1]}`, `GeneNetwork columns agree at ${r[2]} over ${r[3].toLocaleString("en-US")} markers`, "same genotypes in GeneNetwork"]))
       .concat(X.our_pairs.map(r => [`${r[0]}, ${r[1]}`, `our calls differ at ${(100 * r[2]).toFixed(2)}% of 100 kb bins`, "same or sister lines in our data"]));
@@ -700,8 +693,8 @@ if (D.lab && D.lab.pairs.length) {
       lx.fillStyle = INK2; lx.font = '12px "IBM Plex Sans", sans-serif'; lx.textAlign = "center"; lx.fillText(r.v === "OK" ? `${r.s} fits its label here (${r.own.toFixed(4)}): no gene to show` : "No gene data", W / 2, H / 2); lx.textAlign = "left"; return; }
     const [s, g, c, mb, probe, lp] = loc, X = D.loci[r.d], val = X.values[probe], v = r.votes.find(z => z[0] === c && z[1] === mb && z[2] === g) || [];
     $("llh").textContent = `${g}, chr${c} ${mb.toFixed(3)} Mb (probe set ${probe}, cis -logP ${lp}): ${dsTis(r.d).toLowerCase()} expression, ${r.d}`;
-    $("llv").textContent = `The sample labelled ${s} (orange ring) expresses ${g} like a ${v[3]} strain. GeneNetwork says ${s} is ${v[4]} and ${r.best} (black ring) is ${v[5]} here. Dots: the strains of this dataset, placed by their own DNA genotype at this gene (MC mhaESC fixed).`;
-    const P = X.strains.map((t, j) => [t, val[j], segAt("k-mer, MC v2", t, c, mb)]).filter(p => p[1] != null), ys = P.map(p => p[1]);
+    $("llv").textContent = `The sample labelled ${s} (orange ring) expresses ${g} like a ${v[3]} strain. GeneNetwork says ${s} is ${v[4]} and ${r.best} (black ring) is ${v[5]} here. Dots: the strains of this dataset, placed by their own DNA genotype at this gene (consensus).`;
+    const P = X.strains.map((t, j) => [t, val[j], segAt("consensus, MC mm10 + 2 agreeing", t, c, mb)]).filter(p => p[1] != null), ys = P.map(p => p[1]);
     const lo = Math.min(...ys), hi = Math.max(...ys), pad = (hi - lo) * 0.08 || 1, y = e => 20 + (1 - (e - lo + pad) / (hi - lo + 2 * pad)) * (H - 60), cxs = { B: W * 0.35, D: W * 0.7 };
     lx.font = '11px "IBM Plex Sans", sans-serif'; lx.textBaseline = "middle"; lx.fillStyle = INK2;
     for (const t of [lo, (lo + hi) / 2, hi]) { lx.fillText(t.toFixed(2), 6, y(t)); lx.fillStyle = LINE; lx.fillRect(48, y(t), W - 60, 1); lx.fillStyle = INK2; }
