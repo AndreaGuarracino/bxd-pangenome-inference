@@ -13,7 +13,7 @@ __pycache__/
 cis_eqtl/corr/spl_*.tsv
 cis_eqtl/corr/amg_*.tsv
 seg_v2/
-seg_v2dna/
+calls/v2/
 calls/gatk/
 calls/rna_ena/
 calls/bcbxd/

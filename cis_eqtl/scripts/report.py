@@ -103,7 +103,7 @@ BI = tsv(f"{C}/bcbxd_identify.tsv")
 bv = Counter(r["verdict"] for r in BI)
 swaps = [r for r in BI if r["verdict"] == "SWAP"]
 # expression animals that are not the sequenced strain: share of votes against MC v2, per strain and dataset
-V2 = seg_load("seg_v2dna/mcdef", "mcdef", "hmm_scaled_neff20_bl_v2")
+V2 = seg_load("calls/v2/mcdef", "mcdef", "hmm_scaled_neff20_bl_v2")
 sd = defaultdict(lambda: [0, 0])
 for r in R:
     for e in r["evidence"].split(","):
