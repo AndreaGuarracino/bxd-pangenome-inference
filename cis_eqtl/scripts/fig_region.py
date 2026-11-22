@@ -14,7 +14,7 @@ A, Z, MINP, MIND = float(A), float(Z), float(MINP), float(MIND)
 B, D, U, X, INK, MUTE, BG = "#2166ac", "#b2182b", "#d9d8d2", "#e08214", "#2b2b2a", "#6b6a64", "#fcfcfb"
 plt.rcParams.update({"font.size": 10, "axes.edgecolor": "#c9c8c1", "xtick.color": MUTE, "ytick.color": INK,
                      "figure.facecolor": BG, "axes.facecolor": BG})
-SRC = [("k-mer MC", "seg_kmer", "mcdef", "hmm_scaled_neff20_bl"), ("k-mer PGGB", "seg_kmer", "pggbcut", "hmm_scaled_neff20_bl"),
+SRC = [("k-mer MC", "calls/kmer_mhaesc", "mcdef", "hmm_scaled_neff20_bl"), ("k-mer PGGB", "calls/kmer_mhaesc", "pggbcut", "hmm_scaled_neff20_bl"),
        ("node coverage", "seg_nodecov", "nodecov", "e0.0375_r1e-5_mb200000"),
        ("MC patched by PGGB", "seg_patched", "patched", "mcdef_patched"), ("PGGB patched by MC", "seg_patched", "patched", "pggbcut_patched")]
 

@@ -1,6 +1,6 @@
 CLAUDE.md
 .claude/
-seg_kmer/
+calls/kmer_mhaesc/
 seg_nodecov/
 seg_patched/
 lift/

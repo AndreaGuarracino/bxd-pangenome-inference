@@ -15,8 +15,8 @@ CASES = [x.split(":") for x in sys.argv[8:]]
 B, D, U, X, INK, MUTE, BG = "#2166ac", "#b2182b", "#b9b8b1", "#e08214", "#2b2b2a", "#6b6a64", "#fcfcfb"
 plt.rcParams.update({"font.size": 9, "axes.edgecolor": "#c9c8c1", "xtick.color": MUTE, "ytick.color": MUTE,
                      "figure.facecolor": BG, "axes.facecolor": BG})
-SRC = [("GeneNetwork", "gn74", None), ("k-mer MC", "mcdef", ("seg_kmer", "mcdef", "hmm_scaled_neff20_bl")),
-       ("k-mer PGGB", "pggbcut", ("seg_kmer", "pggbcut", "hmm_scaled_neff20_bl")),
+SRC = [("GeneNetwork", "gn74", None), ("k-mer MC", "mcdef", ("calls/kmer_mhaesc", "mcdef", "hmm_scaled_neff20_bl")),
+       ("k-mer PGGB", "pggbcut", ("calls/kmer_mhaesc", "pggbcut", "hmm_scaled_neff20_bl")),
        ("node coverage", "nodecov", ("seg_nodecov", "nodecov", "e0.0375_r1e-5_mb200000")),
        ("MC patched\nby PGGB", "mcpatch", ("seg_patched", "patched", "mcdef_patched")),
        ("PGGB patched\nby MC", "pggbpatch", ("seg_patched", "patched", "pggbcut_patched"))]
