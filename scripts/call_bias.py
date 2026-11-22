@@ -69,7 +69,7 @@ for lab, is_t, _, _ in SRC:
     S = M[lab]
     for tl, TS in TR:
         n = collections.Counter(); W = collections.defaultdict(collections.Counter); nr = collections.Counter()
-        for s in S:
+        for s in sorted(S):
             pts = sorted(BCP.get(s, []) if tl == "BC-BXD" else GNP.get(s, []), key=lambda t: (CH.index(t[0]) if t[0] in CH else 99, t[1]))
             last = None   # (chr, direction) of the current discordant run
             for c, p, g in pts:
@@ -87,7 +87,7 @@ for lab, is_t, _, _ in SRC:
         b, d, rb, rd = n["mB_tD"], n["mD_tB"], nr["mB_tD"], nr["mD_tB"]
         summ.append((lab, tl, sum(n.values()), n["agree"], b, d, f"{b / (b + d):.4f}" if b + d else "", rb, rd, f"{rb / (rb + rd):.4f}" if rb + rd else "", f"{binom_p(rb, rb + rd):.3g}"))
         ws = [(c, k, v["mB_tD"], v["mD_tB"], binom_p(v["mB_tD"], v["mB_tD"] + v["mD_tB"])) for (c, k), v in W.items() if v["mB_tD"] + v["mD_tB"]]
-        ws.sort(key=lambda t: t[4]); m_ = len(ws); q, prev = [0.0] * m_, 1.0
+        ws.sort(key=lambda t: (t[4], CH.index(t[0]) if t[0] in CH else 99, t[1])); m_ = len(ws); q, prev = [0.0] * m_, 1.0
         for i in range(m_ - 1, -1, -1):   # Benjamini-Hochberg
             prev = min(prev, ws[i][4] * m_ / (i + 1)); q[i] = prev
         win += [(lab, tl, c, k, b2, d2, f"{p2:.3g}", f"{q2:.3g}") for (c, k, b2, d2, p2), q2 in zip(ws, q)]
