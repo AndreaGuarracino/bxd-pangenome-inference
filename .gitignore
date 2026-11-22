@@ -18,7 +18,7 @@ calls/gatk/
 calls/rna_ena/
 calls/bcbxd/
 cis_eqtl/corr/*.votes.tsv.gz
-seg_mm10b/
+calls/mc_mm10_v1/
 seg_mbint/
 seg_merge/
 seg_rna_id/
