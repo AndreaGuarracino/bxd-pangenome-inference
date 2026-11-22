@@ -32,7 +32,7 @@ cis_eqtl/corr/tiles_dna142.tsv
 delivery/*/*.geno
 delivery/bxdtyper-v1-mosaic.html
 delivery/bxdtyper-v1-mosaic.cis.json
-seg_mm10b_pggb/
+calls/pggb_mm10_v1/
 # page and its data: rebuilt by scripts/mosaic.py, published as the artifact
 delivery/bxdtyper-v1-mosaic.html.gz
 delivery/bxdtyper-v1-mosaic.cis.json.gz
