@@ -64,7 +64,7 @@ g_all3 = int(re.search(r"\(False, False, False\) (\d+)", gk).group(1))
 bk = open(f"{C}/bcbxd_check_roles.log").read()
 b_n, b_e = map(int, re.search(r"BC-BXD\s+compared\s+(\d+), errors\s+(\d+)", bk).groups())
 # GeneNetwork vs v2 on confident loci, judged by GATK
-GATK = seg_load("seg_gatk", "gatk", "gatk_w100k")
+GATK = seg_load("calls/gatk", "gatk", "gatk_w100k")
 gv = []
 for r in conf:
     g, v = r["genenetwork"], r["k-mer, MC v2"]

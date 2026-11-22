@@ -81,7 +81,7 @@ if len(G194) != 1:
 rows = [l.rstrip("\n").split("\t") for l in open(TRUTH) if not l.startswith(("#", "@"))]
 def seg(q):
     d = {}
-    for x in tsv(f"seg_gatk/gatk.{q}_RwwJ.seg.tsv"):
+    for x in tsv(f"calls/gatk/gatk.{q}_RwwJ.seg.tsv"):
         if x["method"] == "gatk_w100k" and x["call"] in ("B", "D"):
             d.setdefault(x["chr"], []).append((int(x["start"]), int(x["end"]), x["call"]))
     return {c: ([a for a, _, _ in sorted(L)], sorted(L)) for c, L in d.items()}

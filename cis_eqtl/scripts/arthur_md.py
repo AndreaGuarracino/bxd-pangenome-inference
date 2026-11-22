@@ -52,7 +52,7 @@ X = PAGE["b194"]["cross"]
 cx = lambda q, c: next(pc(x["agree"], x["n"]) for x in X if x["dna"] == q and x["col"] == c)
 col194 = ("BXD194 column", "GN genotype file BXD_current_rev050423.txt", "BXD194", "holds the BXD87 genotypes", "remove the BXD194 column",
           f"BXD194 column = BXD87 column at {pc(same, len(both))} markers; BXD194 DNA agrees with the BXD194 column at {cx('BXD194', 'BXD194')}, with BXD87 at {cx('BXD194', 'BXD87')}; BXD87 DNA agrees with BXD87 at {cx('BXD87', 'BXD87')}",
-          f"`{OUT}/geno.txt`; DNA calls `{OUT}/seg_gatk/gatk.BXD194_RwwJ.seg.tsv`, `gatk.BXD87_RwwJ.seg.tsv`")
+          f"`{OUT}/geno.txt`; DNA calls `{OUT}/calls/gatk/gatk.BXD194_RwwJ.seg.tsv`, `gatk.BXD87_RwwJ.seg.tsv`")
 # samples outside GN, as on the page
 WHAT = {"Our": "our 10x DNA library", "Public": "public RNA-seq run (SRA/ENA)", "BC-BXD": "BC-BXD whole genome"}
 WHO = {"Our": "fix the library label in our BAM/VCF records; no GN change", "Public": "the submitting lab; no GN change", "BC-BXD": "the BC-BXD data owner; no GN change"}
@@ -71,7 +71,7 @@ for r in PAGE["seq"]:
         ev = f"{pc(round(r['best_agree'] * n), n)} markers agree with {r['best']}; " + (f"{pc(round(r['own'] * n), n)} with {r['label']}" if r["own"] is not None else f"{r['label']} has no GN column")
     else:
         ev = f"{pc(round((r['own'] if r['own'] is not None else r['best_agree']) * n), n)} markers agree with " + (r["label"] if r["own"] is not None else f"the nearest strain, {r['best']}")
-    data = {"Our": f"`{OUT}/seg_gatk/gatk.{r['run']}.seg.tsv`; reads `/lustre/isaac24/proj/UTHSC0007/data/BXD_extracted/{r['run']}`",
+    data = {"Our": f"`{OUT}/calls/gatk/gatk.{r['run']}.seg.tsv`; reads `/lustre/isaac24/proj/UTHSC0007/data/BXD_extracted/{r['run']}`",
             "Public": f"`{CE}/rna/calls520/rna_windows.tsv.gz` (run {r['run']}); reads on ENA",
             "BC-BXD": f"`{CE}/bcbxd/calls/rna.{r['run']}.seg.tsv`; BAM `{BC}/bam/{r['run']}/sample.bwa.sort.bam`"}[kind]
     ext.append((sample, WHAT[kind] + (f" {r['project']}" if kind == "Public" else ""), r["specimen"] or r["label"], err, fix, ev, data))
@@ -96,7 +96,7 @@ L += ["", "## How each row was decided", "",
       f"- GN genotype file: `{OUT}/geno.txt` (= BXD_current_rev050423.txt, md5 faaad431ff63c79f245e20690f3c8446).",
       f"- GN expression data as downloaded from the GN API: `{CE}/data/api/<dataset>.expr.tsv` and `.traits.json`.",
       f"- Every cis-eQTL vote of every strain in every dataset: `{CE}/corr/multi_t15.votes.tsv.gz`; loci `{CE}/corr/multi_t15.loci.tsv`.",
-      f"- 10x DNA calls per strain: `{OUT}/seg_gatk/gatk.<strain>.seg.tsv` (columns method, chr, start, end, call B/D).",
+      f"- 10x DNA calls per strain: `{OUT}/calls/gatk/gatk.<strain>.seg.tsv` (columns method, chr, start, end, call B/D).",
       f"- Public RNA-seq calls: `{CE}/rna/calls520/rna_windows.tsv.gz`; BC-BXD calls: `{CE}/bcbxd/calls/`; BC-BXD BAMs: `{BC}/bam/`.", "",
       "## Appendix: the cis-eQTL votes behind table 1", "",
       "Columns: GN id, dataset, sample, chr, Mb, gene, expression vote, GN genotype of the current label, GN genotype of the best-matching strain, that strain.", "",
