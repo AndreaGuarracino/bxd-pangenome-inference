@@ -631,12 +631,12 @@ if (D.lab && D.lab.pairs.length) {
   if (D.rule) { const R = D.rule, c = x => `-logP ${x[0]} or more and B, D groups ${x[1]} sd or more apart`, pc = (a, b) => `${a.toLocaleString("en")} of ${b.toLocaleString("en")} (${(100 * a / b).toFixed(1)}%)`;
     $("lrul").innerHTML = [`Experiments: ${R.datasets} GeneNetwork expression datasets that vote; left out: ${R.excluded.join(", ")} (same study as another dataset, not independent).`,
       `Cis gene: a probe set whose strongest QTL in GeneNetwork lies on its own chromosome within 5 Mb of the gene. Trans QTLs never vote.`,
-      `Vote: the strains of the dataset split into B and D by their own DNA at the gene (k-mer MC v2), 5 or more per group, the voting sample left out; the sample votes for the nearer group mean. Every vote has ${c(R.min_vote)}.`,
+      `Vote: the strains of the dataset split into B and D by their own DNA at the gene (consensus), 5 or more per group, the voting sample left out; the sample votes for the nearer group mean. Every vote has ${c(R.min_vote)}.`,
       `Candidate loci: votes of one strain within ${R.merge_mb} Mb pooled: ${R.candidates.toLocaleString("en")}.`,
       `A locus starts at a vote with ${c(R.anchor)}.`,
       `It needs ${R.min_datasets} or more experiments voting for the same parent within ${R.merge_mb} Mb, the starting vote included; other votes count when they have ${c(R.confirm)}.`,
       `It is blocked by one vote for the other parent within ${R.merge_mb} Mb with ${c(R.veto)}.`,
-      `Kept: ${pc(R.confident, R.candidates)} candidate loci. Against the DNA: ` + Object.entries(R.checks).map(([k, [n, e]]) => `${k} ${e} of ${n.toLocaleString("en")} (${(e / n).toFixed(4)})`).join(", ") + ".",
+      `Kept: ${pc(R.confident, R.candidates)} candidate loci. Against the DNA: ` + Object.entries(R.checks).map(([k, [n, e]]) => `${({ gatk: "GATK alignment", bcbxd: "BC-BXD DNA" })[k] || k} ${e} of ${n.toLocaleString("en")} (${(e / n).toFixed(4)})`).join(", ") + ".",
       `GeneNetwork changes: a kept locus where GeneNetwork says the other parent, applied only where GATK calls the new genotype (file cis_eqtl/corr/v2_gn.log.tsv).`,
       `Sample barcodes (Sample menu, rows below): every vote of the sample with ${c(R.anchor)}, with no agreement between experiments needed, so a mislabelled sample still shows.`].map(t => `<li>${t}</li>`).join("");
     const A = Object.values(D.mh || {}).flat();
