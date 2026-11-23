@@ -53,3 +53,8 @@ calls/bcbxd_rna_old/
 cis_eqtl/corr/votes.orig.tsv.gz
 cis_eqtl/corr/roles.loci.orig.tsv.gz
 cis_eqtl/corr/multi_t15.loci.orig.tsv.gz
+cis_eqtl/spleen/dna/
+cis_eqtl/spleen/flips/
+cis_eqtl/spleen/best/*.tsv
+cis_eqtl/spleen/genes_dna.tsv
+cis_eqtl/spleen/explore.json

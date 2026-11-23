@@ -1218,7 +1218,7 @@ function cisInit() {
   let S = null, pool = [], ids = null, dis = new Set(), pts = [], bw = [], bwMed = 0;
   const GC = { B: COL[0], D: COL[1], H: COL[2], "?": "#a9adb3" };
   const off = Object.fromEntries(D.chroms.map(c => [c[0].slice(3), c]));
-  { const g = C.sources.indexOf("GeneNetwork"), m = C.sources.indexOf("k-mer MC mm10");
+  { const g = C.sources.indexOf("GeneNetwork"), m = C.sources.indexOf("consensus");
     $("csel").innerHTML = C.sources.map((l, i) => i === g ? "" : `<option value="${i}">${nm(l)}</option>`).join("");
     $("csel").onchange = () => { st.s = +$("csel").value; recompute(); }; $("cgn").onclick = () => { st.s = g; recompute(); }; $("cgn").title = tipOf("GeneNetwork");
     if (m >= 0) st.s = m; }

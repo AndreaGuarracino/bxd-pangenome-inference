@@ -1,0 +1,30 @@
+strain	chr	start_mb	end_mb	genes	disagree	agree	genotype	expression	disagreeing_genes	agreeing_genes	class
+BXD36	12	113.490	116.000	14	13	1	B	D	Adam6b,LOC630837,Gm7112,LOC674190,Gm7016,Affy_10403025,V165-D-J-C mu,Igh,AI324046,Gm16710,Igh-6,Ighg,Igh	LOC630837	complex
+BXD77	12	114.263	116.000	11	9	2	D	B	Gm7112,Gm7016,Affy_10403025,V165-D-J-C mu,Igh,Gm16710,Igh-6,Ighg,Igh	LOC674190,AI324046	complex
+BXD81	6	129.592	131.219	11	9	2	B	D	Klrd1,Klrc2,Klra,Klra1,Klra6,Klra9,Klra10,Klra9,Klra2	Klra8,LOC640965	complex
+BXD27	12	114.937	116.000	9	8	1	B	D	Gm7016,Affy_10403025,Igh,AI324046,Gm16710,Igh-6,Ighg,Igh	V165-D-J-C mu	complex
+BXD42	6	129.972	136.608	10	8	2	B	D	Klra1,Klra6,LOC640965,Klra9,Klra10,Klra9,Klra2,Atf7ip	Klra8,Emp1	complex
+BXD63	12	113.762	115.803	10	8	2	B	D	LOC630837,LOC630837,Gm7016,Affy_10403025,V165-D-J-C mu,Igh,AI324046,Gm16710	Gm7112,LOC674190	complex
+BXD12	6	129.972	130.284	7	6	1	B	D	Klra1,Klra6,LOC640965,Klra9,Klra10,Klra9	Klra8	complex
+BXD68	6	130.013	130.284	6	5	1	B	D	Klra6,LOC640965,Klra9,Klra10,Klra9	Klra8	complex
+BXD2	6	129.592	130.013	5	4	1	B	D	Klrd1,Klra,Klra1,Klra6	Klrc2	complex
+BXD2	6	130.179	131.219	4	4	0	B	D	Klra9,Klra10,Klra9,Klra2		complex
+BXD27	6	130.086	130.248	3	3	0	B	D	LOC640965,Klra9,Klra10		complex
+BXD66	12	115.953	116.000	3	3	0	D	B	Igh-6,Ighg,Igh		complex
+BXD71	12	115.953	116.000	3	3	0	D	B	Igh-6,Ighg,Igh		complex
+BXD69	7	98.214	106.601	13	12	1	B	D	Acer3,Pold3,Stard10,Pde2a,Art2b,Folr2,Trim12a,Trim12c,A530023O14Rik,Trim30d,Gm4759,Gm1966	Art2a-ps	strain
+BXD69	17	33.975	34.399	10	8	2	D	B	H2-K2,H2-Q10,H2-K1,Pfdn6,H2-Ob,H2-Ab1,H2-Eb2,BC051142	H2-Oa,H2-Ea-ps	strain
+BXD77	16	31.667	32.180	5	5	0	D	B	Dlg1,Dlg1,Dlg1,Pigx,Bex6		strain
+BXD20	17	14.996	21.963	5	4	1	B	D	Tcte3,Tcte3,Vmn2r96,4930432O21Rik	Ermard	strain
+BXD38	14	50.856	52.655	4	4	0	B	D	Pnp,Pnp2,Ear11,Trcra		strain
+BXD70	1	173.592	173.920	5	4	1	B	D	E030037K03Rik,Pyhin1,E430029J22Rik,Ifi203	AI607873	strain
+BXD78	16	31.738	32.180	4	4	0	B	D	Dlg1,Dlg1,Pigx,Bex6		strain
+BXD78	2	154.335	158.768	4	4	0	B	D	Cdk5rap1,5730471H19Rik,Ndrg3,Fam83d		strain
+BXD11	4	145.900	148.077	3	3	0	B	D	Gm13225,Gm13235,Agtrap		strain
+BXD20	17	34.092	34.263	3	3	0	B	D	H2-Oa,H2-Ob,H2-Ab1		strain
+BXD36	14	68.563	73.029	3	3	0	D	B	Adamdec1,Xpo7,Cysltr2		strain
+BXD62	7	30.224	31.099	3	3	0	D	B	Tbcb,Ffar1,Hpn		strain
+BXD62	12	103.728	103.947	3	3	0	B	D	Serpina1b,Serpina1c,Serpina1e		strain
+BXD78	6	135.363	136.872	3	3	0	B	D	Emp1,Atf7ip,Mgp		strain
+BXD100	5	108.670	116.408	3	3	0	D	B	Slc26a1,Myo18b,Hspb8		strain
+BXD100	8	68.881	70.763	3	3	0	D	B	Lpl,Lsm4,Ifi30		strain

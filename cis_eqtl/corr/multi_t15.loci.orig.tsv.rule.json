@@ -1,1 +1,1 @@
-{"anchor": [15.0, 3.0], "confirm": [15.0, 3.0], "veto": [15.0, 3.0], "merge_mb": 1.0, "min_datasets": 2, "min_vote": [7.0, 1.0], "datasets": 76, "excluded": ["GN1051"], "candidates": 61129, "loci": 51309, "confident": 25603, "checks": {"gatk": [21632, 60]}}
+{"anchor": [15.0, 3.0], "confirm": [15.0, 3.0], "veto": [15.0, 3.0], "merge_mb": 1.0, "min_datasets": 2, "min_vote": [7.0, 1.0], "datasets": 76, "excluded": ["GN1051"], "candidates": 61088, "loci": 51373, "confident": 25596, "checks": {"gatk": [21634, 60]}}

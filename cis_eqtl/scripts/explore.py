@@ -142,6 +142,8 @@ for sym, q in (("Trim12a", "BXD69"), ("Ifi202b", "BXD65b")):
     x = [p for p in probes if p["sym"] == sym]
     if len(x) != 1:
         sys.exit(f"FATAL: {len(x)} probe sets for {sym}")
+    if q not in samples:   # BXD65b spleen sample removed by the expression fixes
+        print(f"known answer {q} at {sym}: skipped, {q} not among the samples"); continue
     x, i = x[0], samples.index(q)
     for (k, _), g in zip(SRC, x["g"]):
         if g[i] not in "BD":
