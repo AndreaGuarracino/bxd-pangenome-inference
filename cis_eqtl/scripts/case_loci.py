@@ -44,7 +44,7 @@ for d, W in sorted(want.items()):
     E = {r[0]: [None if i >= len(r) or r[i] in ("", "x", "NA") else round(float(r[i]), 3) for i in cols] for r in rows[1:] if r[0] in need}
     strains = [H[i] for i in cols]
     genes = []
-    for s, g, c, mb in sorted(W, key=lambda x: (x[0], x[2], x[3])):
+    for s, g, c, mb in sorted(W, key=lambda x: (x[0], x[2], x[3], x[1])):
         n_all += 1
         h = hit.get((d, s, g, c, mb))
         if not h or h[0] not in E:
