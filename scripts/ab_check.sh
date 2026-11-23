@@ -20,9 +20,9 @@ python3 scripts/roles_loci.py corr/votes.orig.tsv.gz GN1051 1 15,3 10,1 30,3 1 $
 python3 scripts/gatk_check.py $O/cis/roles.loci.orig.tsv - "gatk=../calls/gatk:gatk:gatk" "bcbxd=../calls/bcbxd:bcbxd:bcbxd" > $O/cis/gatk_check.orig.log
 python3 scripts/roles_loci.py corr/votes.tsv.gz GN1051 1 15,3 15,3 15,3 2 ../$T $O/cis/multi_t15.loci.fixed.tsv '@gatk=../calls/gatk:gatk:gatk' 2> $O/cis/multi_t15.fixed.log
 zcat ../$T > $O/cis/truth.txt
-python3 scripts/expr_identify.py $O/cis/truth.txt $O/cis/multi_t15.loci.fixed.tsv $O/cis/expr_identify.tsv $O/cis/expr_identify.json && bgzip -f -l 9 $O/cis/expr_identify.json
+python3 scripts/expr_identify.py $O/cis/truth.txt $O/cis/multi_t15.loci.fixed.tsv corr/votes.tsv.gz $O/cis/expr_identify.tsv $O/cis/expr_identify.json && bgzip -f -l 9 $O/cis/expr_identify.json
 python3 scripts/roles_loci.py corr/votes.orig.tsv.gz GN1051 1 15,3 15,3 15,3 2 $GENO $O/cis/multi_t15.loci.orig.tsv '@gatk=../calls/gatk:gatk:gatk' 2> $O/cis/multi_t15.orig.log
-python3 scripts/expr_identify.py $GENO $O/cis/multi_t15.loci.orig.tsv $O/cis/expr_identify.orig.tsv $O/cis/expr_identify.orig.json && bgzip -f -l 9 $O/cis/expr_identify.orig.json
+python3 scripts/expr_identify.py $GENO $O/cis/multi_t15.loci.orig.tsv corr/votes.orig.tsv.gz $O/cis/expr_identify.orig.tsv $O/cis/expr_identify.orig.json && bgzip -f -l 9 $O/cis/expr_identify.orig.json
 python3 scripts/gn_info.py data/gn_catalog/info $O/cis/multi_t15.loci.orig.tsv $O/cis/gn_dataset_info.orig.tsv main=data/api/summary.tsv extra=data/api_extra/summary.tsv
 python3 scripts/case_loci.py $O/cis/expr_identify.orig.json.gz corr/votes.orig.tsv.gz $O/cis/gn_dataset_info.orig.tsv data/api data/api_extra $O/cis/case_loci.orig.json
 python3 scripts/manhattan.py corr/votes.orig.tsv.gz $O/cis/roles.loci.orig.tsv $O/cis/manhattan.orig.json

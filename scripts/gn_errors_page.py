@@ -121,7 +121,7 @@ DSN, VO, NEED = {}, collections.defaultdict(list), collections.defaultdict(dict)
 with gzip.open(VOTES, "rt") as f:
     next(f)
     for l in f:
-        q, c, p, ds, gene, probe, call, sdm, lp, sep, near = l.rstrip("\n").split("\t")
+        q, c, p, ds, gene, probe, call, sdm, lp, sep, near, _pos = l.rstrip("\n").split("\t")
         if near != "1" or ds == "GN1051" or float(lp) < 7 or float(sep) < 1:
             continue
         for a, b, k in W.get((q, c), ()):

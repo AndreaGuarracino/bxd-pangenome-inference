@@ -1,6 +1,6 @@
 """Data for the page's cis-eQTL explorer: cis genes, -logP and peak per source, expression, genotypes at each peak.
 
-Usage: explore.py <expr.txt> <traits.json> <refGene.txt.gz> <best_dir> <dna_dir> <tracts.tsv> <tracts_dna.tsv> <genes_dna.tsv> <flip_dir> <min_logp> <out.json> <key|label>... [props=<proposals.tsv>] [hcalls=<gn_hcalls.tsv>] [mono=<monomorphic.tsv>] [recal=<recal_tiles.tsv>] [arb=<dir with arb_<key>.tsv>] [v2log=<dir with v2dna_<key>.log.tsv>] [gnlog=<v2_gn.log.tsv>] [multi=<multi.loci.tsv>]
+Usage: explore.py <expr.txt> <traits.json> <refGene.txt.gz> <best_dir> <dna_dir> <tracts.tsv> <tracts_dna.tsv> <genes_dna.tsv> <flip_dir> <min_logp> <out.json> <key|label>...
 flip_dir holds flipall_spl_<key>.tsv; only flips that raise -logP are kept.
 best_dir holds spl_<key>.tsv (probe, -logP, marker, marker Mb); dna_dir/<key> holds the scan's geno.txt and samples.txt.
 """
@@ -11,7 +11,8 @@ open = lambda p, m="r", **k: _gz.open(p, m if "b" in m else m.replace("r", "rt")
 
 EXPR, TRAITS, REF, BD, DD, TR, TRD, GDNA, FD, MINP, OUT = sys.argv[1:12]
 MINP = float(MINP)
-OPT = dict(x.split("=", 1) for x in sys.argv[12:] if "=" in x and "|" not in x)
+if bad := [x for x in sys.argv[12:] if "|" not in x]:
+    sys.exit(f"FATAL: arguments not of the form key|label: {bad}")
 SRC = [x.split("|") for x in sys.argv[12:] if "|" in x]
 T = {t["Name"]: t for t in json.load(open(TRAITS))}
 
@@ -154,93 +155,7 @@ for sym, q in (("Trim12a", "BXD69"), ("Ifi202b", "BXD65b")):
         if call == g[i]:
             sys.exit(f"FATAL: {q} at {sym} agrees with {k} ({call}); known answer is a disagreement")
     print(f"known answer: {q} disagrees at {sym} in every source that genotypes it")
-# correction proposals per source, and GeneNetwork H calls
-props, hcalls = [], []
-if "props" in OPT:
-    keys = [k for k, _ in SRC]
-    for r in csv.DictReader(open(OPT["props"]), delimiter="\t"):
-        if r["source"] not in keys:
-            sys.exit(f"FATAL: proposal for unknown source {r['source']}")
-        props.append([keys.index(r["source"]), r["strain"], r["chr"], float(r["start_mb"]), float(r["end_mb"]), int(r["genes"]), int(r["disagree"]),
-                      r["genotype"], r["expression"], r["dna"], r["dna_B"], r["dna_D"], int(r["spl_ind_n"]), int(r["spl_ind_up"]), int(r["spl_ind_down"]),
-                      float(r["spl_ind_sum"]), int(r["amg_n"]), int(r["amg_up"]), int(r["amg_down"]), float(r["amg_sum"]), r["verdict"], r["disagreeing_genes"], r["source_at_run"]])
-    print(f"proposals {len(props)}")
-if "hcalls" in OPT:
-    hcalls = [r for r in csv.DictReader(open(OPT["hcalls"]), delimiter="\t")]
-    print(f"GeneNetwork H calls {len(hcalls)}")
-# non-segregating regions per source, DNA recalibration, expression votes on GeneNetwork vs source runs inside
-mono = []
-if "mono" in OPT:
-    tiles = defaultdict(lambda: [set(), set(), 0, 0])   # recal_tiles.tsv: per tile id, resolved?, GN compared, agree
-    for r in csv.DictReader(open(OPT["recal"]), delimiter="\t") if "recal" in OPT else []:
-        t = tiles[(r["chr"], float(r["start_mb"]), float(r["end_mb"]))]
-        (t[0] if r["call"] in ("B", "D") else t[1]).add(r["id"])
-        if r["call"] in ("B", "D") and r["gn"] in ("B", "D"):
-            t[2] += 1; t[3] += r["call"] == r["gn"]
-    labels = {l: k for k, l in SRC}
-    arb = {}
-    for k, _ in SRC:
-        f = f"{OPT.get('arb', '-')}/arb_{k}.tsv"
-        if os.path.exists(f):
-            arb[k] = [r for r in csv.DictReader(open(f), delimiter="\t") if r["kind"] == "disagree"]
-    for r in csv.DictReader(open(OPT["mono"]), delimiter="\t"):
-        k = labels[r["source"]]
-        a, b = float(r["start_mb"]), float(r["end_mb"])
-        v = [x["verdict"] for x in arb.get(k, []) if x["chr"] == r["chr"] and float(x["start_mb"]) <= b + 1 and float(x["end_mb"]) >= a - 1]
-        T = [t for (c, ta, tb), t in tiles.items() if c == r["chr"] and ta <= b + 1 and tb >= a - 1]
-        res = sum(bool(t[0]) for t in T)
-        mono.append([[l for _, l in SRC].index(r["source"]), r["chr"], a, b, int(r["markers"]), r["source_call"], float(r["gn_D_share"]),
-                     f"{res} of {len(T)} tiles", sum(t[2] for t in T), sum(t[3] for t in T), v.count("GeneNetwork"), v.count("source")])
-    print(f"non-segregating regions {len(mono)}")
-# corrections: v2 changes per source, GeneNetwork v2 markers, tissue votes around them, sample anomalies by dataset
-corr = {}
-if "multi" in OPT:
-    keys = [k for k, _ in SRC]
-    v2 = {}
-    for i, k in enumerate(keys):
-        f = f"{OPT.get('v2log', '-')}/v2dna_{k}.log.tsv"
-        if os.path.exists(f):
-            v2[i] = [[r["strain"], r["chr"], float(r["start_mb"]), float(r["end_mb"]), r["from"], r["to"]]
-                     for r in csv.DictReader(open(f), delimiter="\t") if r["from"] != r["to"]]
-    gn = []
-    for r in csv.DictReader(open(OPT["gnlog"]), delimiter="\t"):
-        if not r["marker"]:
-            gn.append([r["strain"], r["chr"], float(r["mb"]), float(r["mb"]), 0, r["from"], r["to"], r["reason"]])
-            continue
-        mb, why = float(r["mb"]), r["reason"].split(",")[0]
-        g = gn[-1] if gn else None
-        if g and g[0] == r["strain"] and g[1] == r["chr"] and g[7] == why and mb - g[3] < 2:
-            g[3] = mb; g[4] += 1
-        else:
-            gn.append([r["strain"], r["chr"], mb, mb, 1, r["from"], r["to"], why])
-    win = defaultdict(list)                      # strain -> windows to keep tissue votes for
-    for rows in v2.values():
-        for q, c, a, b, *_ in rows:
-            win[q].append((c, a - 2, b + 2))
-    for q, c, a, b, *_ in gn:
-        win[q].append((c, a - 2, b + 2))
-    ds, loci, anom = [], [], defaultdict(lambda: [0, 0])
-    for r in csv.DictReader(open(OPT["multi"]), delimiter="\t"):
-        ev = [e.rsplit(":", 1) for e in r["evidence"].split(",")]
-        ev = [(x[0].split(":", 1)[0], x[0].split(":", 1)[1].rsplit("@", 1), x[1]) for x in ev]
-        for d, _, c in ev:
-            if d not in ds:
-                ds.append(d)
-            if r["k-mer, MC v2"] in ("B", "D"):
-                anom[(r["strain"], d)][0] += c != r["k-mer, MC v2"]; anom[(r["strain"], d)][1] += 1
-        a, b = float(r["start_mb"]), float(r["end_mb"])
-        conf = r["confident"] == "1" if "confident" in r else r["call"] in ("B", "D") and len({d for d, _, c in ev if c == r["call"]}) >= 2 and not any(c != r["call"] for _, _, c in ev)
-        dis = conf and r["genenetwork"] in ("B", "D") and r["k-mer, MC v2"] in ("B", "D") and r["genenetwork"] != r["k-mer, MC v2"]
-        if dis or any(c == r["chr"] and lo <= b and hi >= a for c, lo, hi in win.get(r["strain"], [])):
-            loci.append([r["strain"], r["chr"], a, b, r["call"], r["genenetwork"], r["k-mer, MC v2"], int(conf), int(dis),
-                         [[ds.index(d), g[0], float(g[1]), c] for d, g, c in ev]])
-    an = [[q, d, x, n] for (q, d), (x, n) in anom.items() if n >= 100 and x / n >= 0.15]
-    corr = dict(datasets=ds, v2=v2, gn=gn, loci=loci, anomalies=sorted(an, key=lambda r: -r[2] / r[3]))
-    print(f"corrections: v2 changed rows {sum(len(v) for v in v2.values())}, GeneNetwork runs {len(gn)}, loci kept {len(loci)} "
-          f"(confident GeneNetwork vs MC v2 disagreements {sum(l[8] for l in loci)}), sample anomalies {len(an)}")
-    if not loci or not any(l[8] for l in loci) or len(dsN := set(ds)) != len(ds):
-        sys.exit(f"FATAL: loci {len(loci)}, confident disagreements {sum(l[8] for l in loci)}, datasets {ds}")
 for x in probes:                                  # flips flat: [sample, round(100 * logp), ...] per source, exact to 2 decimals
     x["f"] = [[v for i, f in sorted(d.items()) for v in (i, round(f * 100))] for d in x.get("f", [{} for _ in SRC])]
-json.dump(dict(samples=samples, sources=[l for _, l in SRC], minp=MINP, probes=probes, tracts=tracts, props=props, hcalls=hcalls, mono=mono, corr=corr), open(OUT, "w"), separators=(",", ":"))
+json.dump(dict(samples=samples, sources=[l for _, l in SRC], minp=MINP, probes=probes, tracts=tracts), open(OUT, "w"), separators=(",", ":"))
 print(f"wrote {OUT}")

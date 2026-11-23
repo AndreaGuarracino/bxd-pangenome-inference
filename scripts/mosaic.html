@@ -140,7 +140,7 @@ tr.sel{background:#e3ebf5}
 <section id="cis" role="tabpanel" hidden>
 <div id="lbox" hidden>
 <p class="sub">At a strong cis-eQTL, B and D strains express a gene at different levels, so a sample's expression reads its genotype gene by gene; a sample whose genotype read this way does not match its label is mislabelled.</p>
-<p class="note gemma">Original data: this tab is built from GeneNetwork expression and genotypes before the corrections of 2026-10-20 (GN big corrections - APPLIED tab). The corrected samples are still in, and every -logP comes from our GEMMA scans of the original data.</p>
+<p class="note gemma">Original data: the sample labels part is built from GeneNetwork expression and genotypes before the corrections of 2026-10-20 (GN big corrections - APPLIED tab). The corrected samples are still in, and every -logP comes from our GEMMA scans of the original data.</p>
 <div class="bar"><div class="grp chr" id="lchrs"><span class="lab">Chromosome</span></div><button id="lzg">Zoom to the gene</button></div>
 <div id="rbox" hidden style="margin:4px 0 8px;padding:6px 8px;border:1px solid var(--line);border-radius:6px;background:var(--panel)">
 <div class="bar"><span class="note one" id="rbh" style="color:var(--ink);font-weight:600;margin:0;flex:1"></span><button id="rbx" title="Close this case">close</button></div>
@@ -158,11 +158,12 @@ tr.sel{background:#e3ebf5}
 <p class="note" id="llv" style="min-height:3.7em"></p>
 <div class="wrap" style="max-width:720px"><canvas id="llc"></canvas></div>
 <p class="note one" id="lah" style="color:var(--ink);font-weight:600;margin-top:12px;max-width:none"></p>
-<p class="note" style="margin:2px 0;max-width:none">One row per experiment with this sample, worst fit to its label first: what its expression says gene by gene; orange below = GeneNetwork of the label says the other parent. Numbers: genes read, and the share that fit the label. Click a row to open it above.</p>
+<p class="note" style="margin:2px 0;max-width:none">One row per experiment with this sample, worst fit to its label first: what its expression says gene by gene; orange below = GeneNetwork of the label says the other parent. Numbers: genes read, the share that fit the label, and the share between the B and D means (mixed or heterozygous sample). Click a row to open it above.</p>
 <div class="wrap"><canvas id="lac"></canvas></div>
+<details style="margin-top:8px"><summary class="lab" id="lidn" style="cursor:pointer">Sample identity</summary><p class="note" id="lidno"></p><div class="tbl scroll"><table id="lidt"></table></div></details>
 <details style="margin-top:8px"><summary class="lab" id="ldsn" style="cursor:pointer">Datasets</summary><div class="tbl scroll"><table id="ldst"></table></div></details>
 </div>
-<details id="spx"><summary class="lab" style="cursor:pointer;margin-top:8px">Spleen explorer: UTHSC Affy MoGene 1.0 ST Spleen (Dec10) RMA, GN283, every method</summary>
+<details id="spx"><summary class="lab" style="cursor:pointer;margin-top:8px">Spleen explorer: UTHSC Affy MoGene 1.0 ST Spleen (Dec10) RMA, GN283, every method, corrected data (BXD65b sample removed, GeneNetwork without the BXD194 column)</summary>
 <div id="cnote" class="verdict" hidden></div>
 <p class="note">Each dot: a gene whose expression maps near itself (cis-eQTL), height = -logP. Click a gene for its scatter; pick a strain to see where its expression disagrees with its genotype.</p>
 <div class="bar">
@@ -170,7 +171,7 @@ tr.sel{background:#e3ebf5}
 </div>
 <div class="bar">
   <div class="grp"><label class="lab" for="cminp" title="Genes shown, and genes used for identity and outliers.">Min -logP</label><select id="cminp"><option>5</option><option selected>10</option><option>15</option><option>20</option><option>30</option></select></div>
-  <div class="grp"><input type="checkbox" id="call"> <label for="call" title="Strains without genotypes in our sources (BXD23, BXD25, BXD44, BXD82, BXD90, BXD93 in spleen), and genes whose cis-eQTL is seen only with GeneNetwork genotypes. Hidden from view; GeneNetwork means and -logP still use all its strains.">show GeneNetwork-only strains and genes</label></div>
+  <div class="grp"><input type="checkbox" id="call"> <label for="call" title="Strains without k-mer genotypes (in spleen BXD23, BXD25, BXD82, BXD93 not sequenced; BXD44, BXD90 with truncated reads, GATK only), and genes whose cis-eQTL is seen only with GeneNetwork genotypes. Hidden from view; GeneNetwork means and -logP still use all its strains.">show GeneNetwork-only strains and genes</label></div>
   <div class="grp"><label class="lab" for="cdiff" title="Minimum distance between the B and D group means for a gene to call a sample.">Min B-D gap</label><select id="cdiff"><option>0</option><option selected>0.5</option><option>1</option></select></div>
   <div class="grp"><label class="lab" for="cchr">Chromosome</label><select id="cchr"><option value="">all</option></select></div>
   <div class="grp"><label class="lab" for="cgene">Gene</label><input id="cgene" size="12" list="cgenes" placeholder="Trim12a"><datalist id="cgenes"></datalist></div>
@@ -178,7 +179,7 @@ tr.sel{background:#e3ebf5}
 <div class="stats" id="cstats" style="display:none"></div>
 <div class="legend">
   <span><i class="sw" style="background:var(--ink2)"></i>cis-eQTL gene, height = -logP</span>
-  <span><i class="sw" style="background:var(--X)"></i>selected strain: expression disagrees with its genotype</span>
+  <span><i class="sw" style="background:var(--X)"></i>selected strain: expression disagrees with its genotype<span id="cmapn"></span></span>
   <span><i class="sw" style="background:#fff;border:2px solid var(--ink)"></i>selected gene</span>
 </div>
 <div class="wrap"><canvas id="cmap"></canvas></div>
@@ -194,24 +195,12 @@ tr.sel{background:#e3ebf5}
 </div>
 <div class="bar" style="margin-top:14px"><span class="lab" id="cnbh" style="text-transform:none;font-size:13px;color:var(--ink);font-weight:600;letter-spacing:0">Around the gene</span><select id="cwin"><option value="0.01">10 kb each side</option><option value="0.1">100 kb each side</option><option value="1">1 Mb each side</option><option value="5">5 Mb each side</option><option value="10" selected>10 Mb each side</option><option value="25">25 Mb each side</option></select><span class="note" style="margin:0">Rows: the selected strain's segments in each source; its expression call and its DNA k-mer call at every cis gene shown; dashed line: the selected gene. Outlined dot: expression disagrees with the selected source.</span></div>
 <div class="wrap"><canvas id="cnb"></canvas></div>
-<details id="cmore"><summary class="lab" style="cursor:pointer;margin-top:16px">More tables: non-segregating regions, proposed corrections, strain, sample identity, tracts</summary>
-<h2 id="cmonoh">Non-segregating regions</h2>
-<p class="note">Regions where the selected source calls the same genotype in at least 95% of strains while GeneNetwork splits them (20-80% D): impossible in a RIL panel, so a systematic error of the source, not of one strain. DNA recalibrated: the strains split into two clusters by their own B-minus-D k-mer score, without GeneNetwork; agreement with GeneNetwork is a check. Expression votes: GeneNetwork-vs-source disagreement runs nearby where the strain's spleen expression sides with one of them. In v2 these regions take the DNA recalibrated call, or U when the DNA cannot resolve them.</p>
-<div class="tbl scroll"><table id="cmono"></table></div>
-<h2 id="cproph">Proposed corrections</h2>
-<p class="note">One row per run of genes where a strain's spleen expression disagrees with the selected source. Verdict from the DNA k-mers over the run: <b>correct source</b> when DNA agrees with expression, <b>dataset differs</b> when DNA agrees with the source (these spleen animals differ from the sequenced one), <b>marker only</b> when the source at the run already agrees with DNA and expression and only the peak marker sits across a breakpoint (no error), <b>expression only</b> when the strain has no reads, <b>undecided</b> when DNA is mixed or has no founder k-mers. The source genotype is read at the run, not at the peak marker. Independent test: the run is flipped and every other cis gene it touches is rescanned with GEMMA; up/down count genes whose -logP moves by more than 0.1. Amygdala: the same flip on the GN280 scan, other animals. Click a row to open its genotype.</p>
-<div class="bar"><div class="grp" id="cpv"><span class="lab">Verdict</span></div><div class="grp"><input type="checkbox" id="cpsup"> <label for="cpsup">only runs the independent genes support</label></div></div>
-<div class="stats" id="cpstats"></div>
-<div class="tbl scroll"><table id="cprop"></table></div>
-<div id="chbox" hidden><h2>GeneNetwork H calls</h2><p class="note">Heterozygous calls at strong cis genes. Position: 0 = B group mean, 1 = D group mean. Proposal B or D when expression sits on that side and no sequenced source disagrees.</p><div class="tbl scroll"><table id="chcalls"></table></div></div>
+<details id="cmore"><summary class="lab" style="cursor:pointer;margin-top:16px">More tables: strain, tracts</summary>
 <h2 id="cstrh">Strain</h2>
 <p class="note" id="cstrn">Pick a strain above, or click a row in the identity table.</p>
 <div class="tbl scroll"><table id="cstrt"></table></div>
-<h2>Sample identity</h2>
-<p class="note">Every sample genotyped from its expression at all cis genes shown, then compared with its own strain and with every other strain. A low own agreement with a higher other strain means the sample is not the strain it says. Between groups: fraction of genes where the sample sits between the B and D means (position 0.25 to 0.75), high in a mixed or heterozygous sample.</p>
-<div class="tbl scroll"><table id="cid"></table></div>
 <h2>Tracts</h2>
-<p class="note">Runs of at least 3 genes, one direction, gaps of 5 Mb or less, at least 80% disagreeing (-logP 10, gap 0.5, k-mer MC genotypes). DNA: B and D founder k-mers found in the strain's own reads over the tract. "animals differ": DNA matches the genotype, so the spleen animals differ from the sequenced animal there. "complex": tracts in 3 or more strains at the same place.</p>
+<p class="note">Runs of at least 3 genes, one direction, gaps of 5 Mb or less, at least 80% disagreeing (-logP 10, gap 0.5, consensus genotypes). DNA: B and D founder k-mers found in the strain's own reads over the tract. "animals differ": DNA matches the genotype, so the spleen animals differ from the sequenced animal there. "complex": tracts in 3 or more strains at the same place.</p>
 <div class="tbl scroll"><table id="ctr"></table></div>
 </details>
 </details>
@@ -629,15 +618,14 @@ if (D.lab && D.lab.pairs.length) {
   $("lbox").hidden = false;
   // filters, every number from roles.rule.json
   if (D.rule) { const R = D.rule, c = x => `-logP ${x[0]} or more and B, D groups ${x[1]} sd or more apart`, pc = (a, b) => `${a.toLocaleString("en")} of ${b.toLocaleString("en")} (${(100 * a / b).toFixed(1)}%)`;
-    $("lrul").innerHTML = [`Experiments: ${R.datasets} GeneNetwork expression datasets that vote; left out: ${R.excluded.join(", ")} (same study as another dataset, not independent).`,
-      `Cis gene: a probe set whose strongest QTL in GeneNetwork lies on its own chromosome within 5 Mb of the gene. Trans QTLs never vote.`,
+    $("lrul").innerHTML = [`Experiments: ${R.datasets} GeneNetwork expression datasets with votes (${c(R.min_vote)}); left out: ${R.excluded.join(", ")} (same study as another dataset, not independent).`,
+      `Cis gene: a probe set whose strongest QTL in GeneNetwork lies on its own chromosome within 5 Mb of the gene. Trans QTLs never vote. Its -logP: the higher of two GEMMA cis scans of the dataset, on GeneNetwork genotypes and on k-mer, MC graph genotypes.`,
       `Vote: the strains of the dataset split into B and D by their own DNA at the gene (consensus), 5 or more per group, the voting sample left out; the sample votes for the nearer group mean. Every vote has ${c(R.min_vote)}.`,
       `Candidate loci: votes of one strain within ${R.merge_mb} Mb pooled: ${R.candidates.toLocaleString("en")}.`,
       `A locus starts at a vote with ${c(R.anchor)}.`,
       `It needs ${R.min_datasets} or more experiments voting for the same parent within ${R.merge_mb} Mb, the starting vote included; other votes count when they have ${c(R.confirm)}.`,
       `It is blocked by one vote for the other parent within ${R.merge_mb} Mb with ${c(R.veto)}.`,
       `Kept: ${pc(R.confident, R.candidates)} candidate loci. Against the DNA: ` + Object.entries(R.checks).map(([k, [n, e]]) => `${({ gatk: "GATK alignment", bcbxd: "BC-BXD DNA" })[k] || k} ${e} of ${n.toLocaleString("en")} (${(e / n).toFixed(4)})`).join(", ") + ".",
-      `GeneNetwork changes: a kept locus where GeneNetwork says the other parent, applied only where GATK calls the new genotype (file cis_eqtl/corr/v2_gn.log.tsv).`,
       `Sample barcodes (Sample menu, rows below): every vote of the sample with ${c(R.anchor)}, with no agreement between experiments needed, so a mislabelled sample still shows.`].map(t => `<li>${t}</li>`).join("");
     const A = Object.values(D.mh || {}).flat();
     $("lmhn").textContent = `Every cis gene of every experiment, height = -logP; dark: used in a kept locus (${A.filter(p => p[4]).length.toLocaleString("en")} of ${A.length.toLocaleString("en")}); dashed line: -logP ${R.anchor[0]}, where a locus can start. The chosen experiment is drawn on top.`; }
@@ -749,12 +737,12 @@ if (D.lab && D.lab.pairs.length) {
   labGene = g => { if (cur && cur.d === "UTHSC_SPL_RMA_1210") { const f = genesOf(cur).find(x => x[1] === g); if (f) { loc = f; labDraw(); } } };
   // one sample, every experiment
   const ac = $("lac"), ax = ac.getContext("2d"), AP = {}; let arows = [];
-  const allOf = s => AP[s] || (AP[s] = (D.lab.all || {})[s].map(([d, own, best, ba, v, t]) => ({ d, own, best, ba, v, V: t.split("|").map(z => { const i = z.indexOf(":"), j = z.indexOf(":", i + 1), c = z.slice(0, i), mb = z.slice(i + 1, j), x = z.slice(j + 1); return [c, +mb, x[0], x[1], x[2], x.slice(3)]; }) })));
+  const allOf = s => AP[s] || (AP[s] = (D.lab.all || {})[s].map(([d, own, best, ba, v, t, bw]) => ({ d, own, best, ba, v, bw, V: t.split("|").map(z => { const i = z.indexOf(":"), j = z.indexOf(":", i + 1), c = z.slice(0, i), mb = z.slice(i + 1, j), x = z.slice(j + 1); return [c, +mb, x[0], x[1], x[2], x.slice(3)]; }) })));
   function allDraw(r) {
     if (!D.lab.all || !D.lab.all[r.s]) { $("lah").textContent = ""; ac.style.display = "none"; return; } ac.style.display = "";
     const P = allOf(r.s), bad = P.filter(q => q.v !== "OK").length;
     { const n = P.map(q => q.V.length); $("lah").textContent = `${r.s} in every experiment: ${P.length} experiments, ${bad} where the sample does not fit its label; ${Math.min(...n)} to ${Math.max(...n)} genes per experiment, ${n.reduce((a, b) => a + b, 0)} in all`; }
-    const W = Math.max(ac.parentElement.clientWidth, 360), LW = Math.min(520, Math.max(280, W * 0.36)), NW = 190, RH = 18, T = 4, H = T + P.length * RH + 18, PW = W - LW - 8, dpr = devicePixelRatio || 1;
+    const W = Math.max(ac.parentElement.clientWidth, 360), LW = Math.min(520, Math.max(280, W * 0.36)), NW = 250, RH = 18, T = 4, H = T + P.length * RH + 18, PW = W - LW - 8, dpr = devicePixelRatio || 1;
     const x = (c, mb) => LW + (offc[c] + mb * 1000 - z0) / (z1 - z0) * PW, tw = Math.max(1.2, Math.min(5, PW / (z1 - z0) * 20));
     ac.width = W * dpr; ac.height = H * dpr; ac.style.width = W + "px"; ac.style.height = H + "px"; ax.setTransform(dpr, 0, 0, dpr, 0, 0); ax.clearRect(0, 0, W, H);
     ax.textBaseline = "middle"; arows = [];
@@ -763,7 +751,7 @@ if (D.lab && D.lab.pairs.length) {
     P.forEach((q, i) => { const y = T + i * RH, me = q.d === r.d;
       if (me) { ax.fillStyle = "rgba(237,161,0,.18)"; ax.fillRect(0, y, W, RH); }
       ax.font = (me ? "600 " : "") + '11px "IBM Plex Sans", sans-serif'; ax.fillStyle = INK; ax.fillText(fitText(ax, `${dsTis(q.d)}: ${q.d}`, LW - NW - 8), 4, y + RH / 2);
-      ax.font = '11px "IBM Plex Mono", monospace'; ax.textAlign = "right"; ax.fillStyle = q.v === "OK" ? INK2 : XC; ax.fillText(`${q.V.length} genes  ${q.own.toFixed(4)}${q.v === "OK" ? "" : " fits " + q.best}`, LW - 10, y + RH / 2); ax.textAlign = "left";
+      ax.font = '11px "IBM Plex Mono", monospace'; ax.textAlign = "right"; ax.fillStyle = q.v === "OK" ? INK2 : XC; ax.fillText(`${q.V.length} genes  ${q.own.toFixed(4)}${q.v === "OK" ? "" : " fits " + q.best}  between ${q.bw.toFixed(2)}`, LW - 10, y + RH / 2); ax.textAlign = "left";
       for (const v of q.V) { const px = x(v[0], v[1]); if (px < LW || px > W - 8) continue; const g = v[2] in GI ? v[2] : "U", on = lsel === null || lsel === g;
         ax.fillStyle = on && lsel !== "X" ? COL[GI[g]] || UNK : "#eef0f3"; ax.fillRect(px - tw / 2, y + 2, tw, RH - 8);
         if ((lsel === null || lsel === "X") && (v[3] === "B" || v[3] === "D") && v[3] !== v[2]) { ax.fillStyle = XC; ax.fillRect(px - Math.max(1.2, tw / 2), y + RH - 5, Math.max(2.4, tw), 4); } }
@@ -813,9 +801,21 @@ if (D.lab && D.lab.pairs.length) {
     if (mx < labLW) { const t = rowTips.find(z => my >= z[0] && my < z[1]); h = t ? [0, t[2]] : null; } else for (const t of hits) if (Math.abs(t[0] - mx) < d) { d = Math.abs(t[0] - mx); h = t; }
     if (!h) { tip.hidden = true; return; } tip.textContent = h[1]; tip.style.whiteSpace = "pre-line"; tip.style.maxWidth = "360px"; tip.hidden = false; tip.style.left = Math.min(e.clientX + 14, innerWidth - 300) + "px"; tip.style.top = (e.clientY + 14) + "px"; });
   cv.addEventListener("mouseleave", () => { tip.hidden = true; tip.style.whiteSpace = tip.style.maxWidth = ""; });
+  // identity table: every strain x experiment pair
+  if (D.lab.table) { const T = D.lab.table, bm = med(T.map(t => t[7])), CO = ["sample", "experiment", "genes", "fits own label", "best strain", "its fit", "verdict", "between groups"];
+    let k = 3, sd = 1;
+    $("lidn").textContent = `Sample identity: ${T.length.toLocaleString("en")} strain x experiment pairs, ${T.filter(t => t[6] !== "OK").length} not OK`;
+    $("lidno").textContent = `Every strain x experiment pair with 20 or more barcode votes (rule 10): the share of genes that fit its label, the strain that fits best, and the share of genes where the expression sits between the B and D means (0.25 to 0.75 of the way; median ${bm.toFixed(3)}), high in a mixed or heterozygous sample. Click a column to sort, a row not OK to open it above.`;
+    const idt = () => { const v = t => k === 1 ? dsTis(t[1]) + t[1] : t[k], rows = T.slice().sort((a, b) => sd * (v(a) < v(b) ? -1 : v(a) > v(b) ? 1 : 0));
+      $("lidt").innerHTML = "<thead><tr>" + CO.map((c, j) => `<th data-j="${j}" style="cursor:pointer">${c}${j === k ? (sd > 0 ? " ↑" : " ↓") : ""}</th>`).join("") + "</tr></thead><tbody>" +
+        rows.map(t => `<tr data-s="${t[0]}" data-d="${t[1]}"${t[6] === "OK" ? "" : ' style="cursor:pointer"'}><td>${t[0]}</td><td style="text-align:left">${dsTis(t[1])}: ${t[1]}</td><td>${t[2]}</td><td class="${t[6] === "OK" ? "" : "bad"}">${t[3].toFixed(4)}</td><td>${t[4]}</td><td>${t[5].toFixed(4)}</td><td>${t[6]}</td><td>${t[7].toFixed(3)}</td></tr>`).join("") + "</tbody>"; };
+    $("lidt").addEventListener("click", e => { const th = e.target.closest("th"), tr = e.target.closest("tr[data-s]");
+      if (th) { const j = +th.dataset.j; sd = j === k ? -sd : 1; k = j; idt(); }
+      else if (tr && L.some(r => r.s === tr.dataset.s && r.d === tr.dataset.d)) labPick(tr.dataset.s, tr.dataset.d, true); });
+    idt(); }
   // datasets table: what was downloaded, what votes
   if (D.ds) { const R = Object.entries(D.ds).filter(([, v]) => +v[4] > 0).sort((a, b) => b[1][7] - a[1][7] || a[1][1].localeCompare(b[1][1]));
-    $("ldsn").textContent = `Datasets: ${R.length} downloaded from GeneNetwork, ${R.filter(([, v]) => v[7] > 0).length} give votes`;
+    $("ldsn").textContent = `Datasets: ${R.length} downloaded from GeneNetwork, ${R.filter(([, v]) => v[7] > 0).length} give sample barcode votes (rule 10)`;
     $("ldst").innerHTML = "<thead><tr><th>tissue</th><th>GeneNetwork name</th><th>id</th><th>full name</th><th>samples</th><th>sequenced strains</th><th>votes</th></tr></thead><tbody>" +
       R.map(([n, v]) => `<tr><td>${v[1]}</td><td>${n}</td><td>GN${v[0]}</td><td style="text-align:left">${v[2]}</td><td>${v[4]}</td><td>${v[5]}</td><td>${v[7].toLocaleString("en")}</td></tr>`).join("") + "</tbody>"; }
 }
@@ -1242,7 +1242,7 @@ function cisInit() {
     bwMed = med(bw.filter(x => x[1]).map(x => x[0] / x[1]));
     let no = 0; for (const k of pool) no += cisOutliers(C, S, st.s, k, st.diff).filter(vis).length;
     $("cstats").innerHTML = `<span>genes shown <b>${pool.length}</b></span><span title="Sample-gene pairs where expression sits with the other genotype group.">outlier pairs <b>${no}</b></span><span title="Tick the box above to add strains with GeneNetwork genotypes only.">samples shown <b>${C.samples.filter((_, i) => vis(i)).length}</b> of ${C.samples.length}</span><span title="Genotyped by this source.">strains with genotypes <b>${ids.filter(r => r.m).length}</b></span>`;
-    strain(); idTable(); map(); scatter(); props(); monoTable();
+    strain(); map(); scatter();
   }
   function strain() {
     dis = new Set(); const q = st.q, t = $("cstrt");
@@ -1258,17 +1258,7 @@ function cisInit() {
       rows.map(([k, g, c]) => { const p = C.probes[k]; return `<tr data-k="${k}" class="${k === st.k ? "sel" : ""}"><td>${p.sym}</td><td>${p.chr}</td><td>${p.mb.toFixed(3)}</td><td>${f2(p.lp[st.s])}</td><td>${g}</td><td class="${c !== g ? "bad" : ""}">${c}</td></tr>`; }).join("") + "</tbody>";
   }
   function ord(k) { const p = C.probes[k], c = off[p.chr]; return c ? c[2] + p.mb * 1000 : 1e9; }
-  let isk = 9, isd = 1;
-  function idTable() {
-    const cols = [["sample", r => num(C.samples[r.q]) + r.q / 1e3], ["genes called", r => r.called], ["own agreement", r => r.frac ?? 2], ["own genes", r => r.m], ["best other strain", r => r.best], ["its agreement", r => r.bfrac], ["between groups", r => bw[r.q][1] ? bw[r.q][0] / bw[r.q][1] : 2]];
-    const k = isk === 9 ? 2 : isk, rows = ids.slice().sort((a, b) => isd * (cols[k][1](a) - cols[k][1](b)));
-    $("cid").innerHTML = "<thead><tr>" + cols.map((c, j) => `<th data-j="${j}">${c[0]}${sarr(j === k, isd)}</th>`).join("") + "</tr></thead><tbody>" +
-      rows.filter(r => vis(r.q)).map(r => `<tr data-q="${r.q}" class="${r.q === st.q ? "sel" : ""}"><td>${C.samples[r.q]}</td><td>${r.called}</td><td class="${r.frac != null && r.frac < 0.7 ? "bad" : ""}">${f3(r.frac)}</td><td>${r.m}</td><td>${r.best >= 0 ? C.samples[r.best] : ""}</td><td>${f3(r.bfrac)}</td><td>${bw[r.q][1] ? (bw[r.q][0] / bw[r.q][1]).toFixed(3) : "n/a"}</td></tr>`).join("") + "</tbody>";
-  }
-  $("cid").addEventListener("click", e => { const th = e.target.closest("th"), tr = e.target.closest("tr[data-q]");
-    if (th) { const j = +th.dataset.j; isd = j === (isk === 9 ? 2 : isk) ? -isd : 1; isk = j; idTable(); }
-    else if (tr) pickStrain(+tr.dataset.q, true); });
-  function pickStrain(q, scroll) { st.q = q; $("cstr").value = q < 0 ? "" : q; strain(); idTable(); map(); scatter(); if (scroll) $("cardh").scrollIntoView({ behavior: "smooth", block: "start" }); }
+  function pickStrain(q, scroll) { st.q = q; $("cstr").value = q < 0 ? "" : q; strain(); map(); scatter(); if (scroll) $("cardh").scrollIntoView({ behavior: "smooth", block: "start" }); }
   // genome map
   const cm = $("cmap"), cc = cm.getContext("2d"), MT = 14, MB = 22, MH = 240;
   function span() { if (!st.chr) return [0, GEN]; const c = off[st.chr]; return [c[2], c[2] + c[1]]; }
@@ -1291,7 +1281,7 @@ function cisInit() {
     for (const [px, py, k] of pts) if (dis.has(k)) { cc.fillStyle = XC; cc.strokeStyle = "#fff"; cc.lineWidth = 1.5; cc.beginPath(); cc.moveTo(px, py - 5); cc.lineTo(px + 5, py); cc.lineTo(px, py + 5); cc.lineTo(px - 5, py); cc.closePath(); cc.stroke(); cc.fill(); }
     const sel = pts.find(t => t[2] === st.k);
     if (sel) { cc.strokeStyle = INK; cc.lineWidth = 2; cc.beginPath(); cc.arc(sel[0], sel[1], 6.5, 0, 7); cc.stroke(); cc.fillStyle = INK; cc.font = '600 11px "IBM Plex Sans", sans-serif'; cc.fillText(C.probes[st.k].sym, Math.min(sel[0] + 9, W - 90), Math.max(sel[1] - 6, MT + 8)); }
-    if (st.q >= 0 && dis.size) { cc.fillStyle = INK; cc.font = '11px "IBM Plex Sans", sans-serif'; cc.fillText(`${C.samples[st.q]}: ${dis.size} genes disagree`, X1 - 190, MT + 4); }
+    $("cmapn").textContent = st.q >= 0 ? ` (${C.samples[st.q]}: ${dis.size} genes)` : "";
   }
   function near(e) { const r = cm.getBoundingClientRect(), mx = e.clientX - r.left, my = e.clientY - r.top; let b = null, bd = 64;
     for (const t of pts) { const d = (t[0] - mx) ** 2 + (t[1] - my) ** 2; if (d < bd) { bd = d; b = t; } } return b; }
@@ -1376,10 +1366,10 @@ function cisInit() {
         const ex = gr && e != null && Math.abs(gr.mB - gr.mD) >= st.diff ? (Math.abs(e - gr.mB) < Math.abs(e - gr.mD) ? "B" : "D") : "";
         const fl = flipOf(p, s, q), ft = g !== "B" && g !== "D" ? "" : fl != null ? `${f2(fl)} (+${(fl - p.lp[s]).toFixed(2)})` : p.lp[s] != null ? "lower" : "";
         return `<tr data-s="${s}" class="${s === st.s ? "sel" : ""}"><td title="${tipOf(l)}">${nm(l)}</td><td>${f2(p.lp[s])}</td><td>${p.mk[s] ? p.mk[s][1].toFixed(3) : ""}</td><td>${g === "-" ? "not genotyped" : g}</td><td>${atGene(p, s, q)}</td><td class="${ex && (g === "B" || g === "D") && ex !== g ? "bad" : ""}">${ex}</td><td>${gr && e != null ? ((e - gr.mB) / (gr.mD - gr.mB)).toFixed(2) : ""}</td><td>${ft}</td></tr>`; }).join("") + "</tbody>";
-    const dn = dnaAt(p, q), r = ids[q], di = dIdx[sname(q)], conc = di == null ? null : D.arms[0].conc[di], gr = groups(p, st.s, q), e = p.e[q];
+    const dn = dnaAt(p, q), r = ids[q], di = dIdx[sname(q)], conc = di == null ? null : D.arms.find(a => a.label === "consensus").conc[di], gr = groups(p, st.s, q), e = p.e[q];
     const own = gr && e != null ? (p.g[st.s][q] === "D" ? (e - gr.mD) / gr.sD : (e - gr.mB) / gr.sB) : null;
     const rows = [["DNA k-mers at the gene (+-100 kb)", dn.call === "none" ? (di == null ? "not sequenced" : "no founder k-mers") : `B ${dn.b}%, D ${dn.d}%: ${dn.call}`],
-      ["DNA sample vs GeneNetwork, genome-wide", conc == null ? "not sequenced" : `${conc.toFixed(4)} agreement (k-mer MC)`],
+      ["DNA sample vs GeneNetwork, genome-wide", conc == null ? "not sequenced" : `${conc.toFixed(4)} agreement (consensus)`],
       ["expression vs own genotype, genome-wide", r.m ? `${r.ok}/${r.m} = ${f3(r.frac)}` : "no genotypes in this source"],
       ["best other strain by expression", r.best >= 0 ? `${sname(r.best)} ${f3(r.bfrac)}` : ""],
       ["genes where it sits between groups", `${bw[q][0]}/${bw[q][1]} = ${bw[q][1] ? (bw[q][0] / bw[q][1]).toFixed(3) : "n/a"} (median ${bwMed.toFixed(3)})`],
@@ -1429,47 +1419,12 @@ function cisInit() {
   nbc.addEventListener("mouseleave", () => { tip.hidden = true; });
   nbc.addEventListener("click", e => { const r = nbc.getBoundingClientRect(), mx = e.clientX - r.left; const t = nbp.find(v => Math.abs(v[0] - mx) < 6); if (t) pickGene(t[1]); });
   $("cwin").onchange = nb;
-  // proposed corrections for the selected source
-  const VERD = ["correct source", "dataset differs", "marker only", "expression only", "undecided"];
-  let pv = new Set(["correct source"]);
-  VERD.forEach(v => { const b = btn($("cpv"), v, () => { pv.has(v) ? pv.delete(v) : pv.add(v); props(); }); b.dataset.v = v; });
-  const symK = {}; C.probes.forEach((p, k) => (symK[p.sym] = symK[p.sym] || []).push(k));
-  function props() {
-    document.querySelectorAll("#cpv button").forEach(b => b.setAttribute("aria-pressed", pv.has(b.dataset.v)));
-    const all = (C.props || []).filter(r => r[0] === st.s && (st.all || seq[C.samples.indexOf(r[1])]));
-    const sup = r => r[12] > 0 && r[15] > 0 && r[13] > r[14];
-    const rows = all.filter(r => pv.has(r[20]) && (!$("cpsup").checked || sup(r)));
-    const cnt = v => all.filter(r => r[20] === v).length, cs = v => all.filter(r => r[20] === v && sup(r)).length;
-    $("cproph").textContent = `Proposed corrections, ${nm(C.sources[st.s])}`;
-    $("cpstats").innerHTML = VERD.map(v => `<span>${v} <b>${cnt(v)}</b> (spleen support ${cs(v)})</span>`).join("") + `<span>rows shown <b>${rows.length}</b></span>`;
-    const ord = r => VERD.indexOf(r[20]) * 1e4 - r[6] * 100 - r[15];
-    rows.sort((x, y) => ord(x) - ord(y));
-    const fs = x => (x > 0 ? "+" : "") + x.toFixed(2);
-    $("cprop").innerHTML = "<thead><tr><th>strain</th><th>chr</th><th>Mb</th><th>genes</th><th title='source genotype at the peak marker / over the run'>source</th><th>expression</th><th>DNA</th><th title='independent spleen genes up/down, sum of -logP change'>spleen, independent</th><th title='amygdala genes up/down, sum of -logP change'>amygdala</th><th>verdict</th><th>disagreeing genes</th></tr></thead><tbody>" +
-      rows.map(r => `<tr data-q="${C.samples.indexOf(r[1])}" data-g="${r[21].split(",")[0]}" data-c="${r[2]}"><td>${r[1]}</td><td>${r[2]}</td><td>${r[3] === r[4] ? r[3].toFixed(3) : r[3].toFixed(3) + "-" + r[4].toFixed(3)}</td><td>${r[6]}/${r[5]}</td><td>${r[7]} / ${r[22]}</td><td>${r[8]}</td><td>${r[9] === "none" ? "none" : r[9] + " (" + Math.round(100 * r[10]) + "/" + Math.round(100 * r[11]) + "%)"}</td><td class="${sup(r) ? "" : "bad"}">${r[12] ? `${r[13]}/${r[14]}, ${fs(r[15])}` : "no genes"}</td><td>${r[16] ? `${r[17]}/${r[18]}, ${fs(r[19])}` : "n/a"}</td><td>${r[20]}</td><td style="text-align:left">${r[21].replace(/,/g, ", ")}</td></tr>`).join("") + "</tbody>";
-    $("chbox").hidden = !(C.hcalls && C.hcalls.length && C.sources[st.s] === "GeneNetwork");
-    if (!$("chbox").hidden) $("chcalls").innerHTML = "<thead><tr><th>strain</th><th>chr</th><th>Mb</th><th>gene</th><th>-logP</th><th>position</th><th>our sources</th><th>proposal</th></tr></thead><tbody>" +
-      C.hcalls.filter(h => st.all || seq[C.samples.indexOf(h.strain)]).map(h => `<tr data-q="${C.samples.indexOf(h.strain)}" data-p="${h.probe}" data-c="${h.chr}"><td>${h.strain}</td><td>${h.chr}</td><td>${(+h.gene_mb).toFixed(3)}</td><td>${h.gene}</td><td>${h.logp}</td><td>${(+h.position).toFixed(2)}</td><td>${h.ours}</td><td>${h.proposal}</td></tr>`).join("") + "</tbody>";
-  }
-  function openRow(q, k, c, still) { st.chr = c in off ? c : ""; $("cchr").value = st.chr; st.q = q; $("cstr").value = q; strain(); idTable(); pickGene(k); if (!still) $("cardh").scrollIntoView({ behavior: "smooth", block: "start" }); }
-  $("cprop").addEventListener("click", e => { const tr = e.target.closest("tr[data-q]"); if (!tr) return;
-    const ks = (symK[tr.dataset.g] || []).filter(k => C.probes[k].lp[st.s] != null).sort((a, b) => C.probes[b].lp[st.s] - C.probes[a].lp[st.s]);
-    if (!ks.length) { console.error("no probe set for gene", tr.dataset.g); return; } openRow(+tr.dataset.q, ks[0], tr.dataset.c); });
+  function openRow(q, k, c, still) { st.chr = c in off ? c : ""; $("cchr").value = st.chr; st.q = q; $("cstr").value = q; strain(); pickGene(k); if (!still) $("cardh").scrollIntoView({ behavior: "smooth", block: "start" }); }
   cisCase = (name, id) => { const q = C.samples.indexOf(name), k = C.probes.findIndex(p => p.id === id); if (q < 0 || k < 0) { console.error("case not found", name, id); return; }
     if (!vis(q) || !visk(k)) { $("call").checked = true; $("call").onchange({ target: $("call") }); }
     openRow(q, k, C.probes[k].chr, true); };
   cisStrain = name => { if (name === null) { pickStrain(-1, false); return; } const q = C.samples.indexOf(name); if (q < 0) { console.warn("strain not in the spleen data", name); return; }
     if (!vis(q)) { $("call").checked = true; $("call").onchange({ target: $("call") }); } pickStrain(q, false); };
-  $("chcalls").addEventListener("click", e => { const tr = e.target.closest("tr[data-q]"); if (!tr) return; const k = C.probes.findIndex(p => p.id === tr.dataset.p); if (k >= 0) openRow(+tr.dataset.q, k, tr.dataset.c); });
-  $("cpsup").onchange = props;
-  function monoTable() {
-    const rows = (C.mono || []).filter(r => r[0] === st.s);
-    $("cmonoh").textContent = `Non-segregating regions, ${nm(C.sources[st.s])} (${rows.length}, ${rows.reduce((x, r) => x + r[3] - r[2], 0).toFixed(2)} Mb)`;
-    $("cmono").innerHTML = rows.length ? "<thead><tr><th>chr</th><th>start Mb</th><th>end Mb</th><th>markers</th><th>source calls</th><th>GeneNetwork D share</th><th>DNA recalibrated</th><th>agrees with GeneNetwork</th><th>expression: GeneNetwork / source</th></tr></thead><tbody>" +
-      rows.map(r => `<tr data-c="${r[1]}" data-a="${r[2]}"><td>${r[1]}</td><td>${r[2].toFixed(3)}</td><td>${r[3].toFixed(3)}</td><td>${r[4]}</td><td>all ${r[5]}</td><td>${r[6].toFixed(3)}</td><td>${r[7]}</td><td>${r[8] ? `${r[9]}/${r[8]}` : "n/a"}</td><td>${r[10]} / ${r[11]}</td></tr>`).join("") + "</tbody>"
-      : `<tbody><tr><td>${C.sources[st.s] === "GeneNetwork" ? "Not computed for GeneNetwork: it is the reference of the test." : "none"}</td></tr></tbody>`;
-  }
-  $("cmono").addEventListener("click", e => { const tr = e.target.closest("tr[data-c]"); if (!tr) return; st.chr = tr.dataset.c; $("cchr").value = st.chr; map(); $("cmap").scrollIntoView({ behavior: "smooth", block: "center" }); });
   $("cout").addEventListener("click", e => { const b = e.target.closest("button[data-q]"); if (b) pickStrain(+b.dataset.q, false); });
   const stepStrain = d => { const o = [...$("cstr").options].map(x => x.value).filter(v => v !== ""), j = o.indexOf(String(st.q)); pickStrain(+o[(j + d + o.length) % o.length], false); };
   $("cprev").onclick = () => stepStrain(-1); $("cnext").onclick = () => stepStrain(1);

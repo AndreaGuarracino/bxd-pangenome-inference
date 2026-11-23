@@ -59,7 +59,7 @@ VG = collections.defaultdict(list)   # (strain, chr) -> votes at the confirm cut
 with gzip.open(VOTES, "rt") as f:
     next(f)
     for l in f:
-        q, c, p, ds, gname, probe, call, sdm, lp, sep, nr = l.rstrip("\n").split("\t")
+        q, c, p, ds, gname, probe, call, sdm, lp, sep, nr, _pos = l.rstrip("\n").split("\t")
         if nr == "1" and ds != "GN1051" and float(lp) >= 10 and float(sep) >= 1:
             VG[(q, c)].append((int(p), gname, call))
 print(f"votes at -logP >= 10, >= 1 sd: {sum(map(len, VG.values()))}", file=sys.stderr)

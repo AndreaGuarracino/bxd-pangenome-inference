@@ -68,7 +68,7 @@ V = defaultdict(list)   # (strain, chr) -> (bp, dataset, gene, call, logp, sep, 
 with gzip.open(VOTES, "rt") as f:
     next(f)
     for l in f:
-        q, c, p, ds, gene, probe, call, sdm, lp, sep, near = l.rstrip("\n").split("\t")
+        q, c, p, ds, gene, probe, call, sdm, lp, sep, near, _pos = l.rstrip("\n").split("\t")
         if near == "1" and ds not in EXCL:
             V[(q, c)].append((int(p), ds, gene, call, float(lp), float(sep), probe))
 print(f"strain x chr {len(V)}, votes {sum(map(len, V.values()))}, excluded {sorted(EXCL)}", file=sys.stderr)

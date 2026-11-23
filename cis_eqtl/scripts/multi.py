@@ -77,7 +77,7 @@ ref = seg_load(REF)
 srcs = [(lab, seg_load(spec)) for lab, spec in SRC]
 votes, silent = defaultdict(list), []                        # (strain, chr) -> (bp, dataset, gene, call, sd_from_mean)
 vo = gzip.open(f"{OUT}.votes.tsv.gz", "wt")
-vo.write("strain\tchr\tbp\tdataset\tgene\tprobe\tcall\tsd_from_mean\tlogp\tsep_sd\tnear\n")
+vo.write("strain\tchr\tbp\tdataset\tgene\tprobe\tcall\tsd_from_mean\tlogp\tsep_sd\tnear\tpos\n")   # pos: 0 = B group mean, 1 = D group mean
 for name, expr, traits, scans in DS:
     T = {t["Name"]: t for t in json.load(open(traits)) if t.get("Mb") and str(t.get("Chr")) not in ("Un", "M", "Y", "None")}
     best = {}
@@ -116,7 +116,7 @@ for name, expr, traits, scans in DS:
             if abs(mb - md) < SEP * sd:
                 continue
             call = "B" if abs(e - mb) < abs(e - md) else "D"
-            vo.write(f"{q}\t{c}\t{p}\t{name}\t{t.get('Symbol') or f[0]}\t{f[0]}\t{call}\t{abs(e - (mb if call == 'B' else md)) / sd:.3f}\t{best[f[0]]!r}\t{abs(mb - md) / sd!r}\t{int(isnear)}\n")
+            vo.write(f"{q}\t{c}\t{p}\t{name}\t{t.get('Symbol') or f[0]}\t{f[0]}\t{call}\t{abs(e - (mb if call == 'B' else md)) / sd:.3f}\t{best[f[0]]!r}\t{abs(mb - md) / sd!r}\t{int(isnear)}\t{(e - mb) / (md - mb):.3f}\n")
             if not isnear:
                 continue
             votes[(q, c)].append((p, name, t.get("Symbol") or f[0], call, abs(e - (mb if call == "B" else md)) / sd))

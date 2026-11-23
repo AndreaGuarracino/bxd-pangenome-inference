@@ -21,7 +21,7 @@ def votes(t):   # chr:Mb:call, label, best, gene
         yield z[:i], float(z[i + 1:j]), x[3:], x[0], x[1], x[2]
 
 
-P = [(p["s"], p["d"], p["votes"]) for p in J["pairs"]] + [(s, d, list(votes(t))) for s, L in J.get("all", {}).items() for d, *_, t in L]
+P = [(p["s"], p["d"], p["votes"]) for p in J["pairs"]] + [(s, d, list(votes(t))) for s, L in J.get("all", {}).items() for d, _own, _best, _ba, _v, t, _bw in L]
 for s, d, V in P:   # suspect pairs, and every dataset of the suspect strains
     for c, mb, g, call, gl, gb in V:
         if gl in "BD" and gl != call:

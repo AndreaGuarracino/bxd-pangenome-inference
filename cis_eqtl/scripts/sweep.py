@@ -52,7 +52,7 @@ V = []
 with gzip.open(VOTES, "rt") as f:
     next(f)
     for l in f:
-        q, c, p, ds, gene, probe, call, sdm, lp, sep, near = l.rstrip("\n").split("\t")
+        q, c, p, ds, gene, probe, call, sdm, lp, sep, near, _pos = l.rstrip("\n").split("\t")
         if near == "1" and ds not in EXCL:
             V.append((q, c, int(p), ds, call, float(lp), float(sep)))
 V.sort(key=lambda v: (v[0], v[1], v[2]))                    # grouping needs no per-call sort
