@@ -1,6 +1,6 @@
 """GN errors tab data (mosaic.py gnerr=): the corrections applied to our copies of the inputs, the methods on them, and candidate smaller GN errors.
 
-Usage: gn_errors_page.py <brief.md> <expr_fixes.tsv> <truth.fixed.txt.gz> <bcbxd_windows.tsv.gz> <seg_kmer_dir> <methods.tsv>
+Usage: gn_errors_page.py <brief.md> <expr_fixes.tsv> <truth.fixed.txt.gz> <bcbxd_windows.tsv.gz> <calls_dir: our renamed 10x calls> <methods.tsv>
        <gatk_check.orig.log> <gatk_check.fixed.log> <gn_small_errors.tsv> <votes.tsv.gz> <expr_dir> <expr_identify.tsv> <expr_identify.json.gz> <call_bias.summary.tsv> <gn_errors_perm.tsv> <out.json>
 Per run: GN marker positions, strains sharing a marker, cis-eQTL votes near peak (-logP >= 7, >= 1 sd, not GN1051) within 2 Mb of the flanks;
 per voting probe set, every strain's expression (expr_dir/<dataset>.expr.tsv), by chromosome;

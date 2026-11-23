@@ -7,6 +7,8 @@ Each run gets MC/PGGB mm10 at its markers, the nearest gene, and between the fla
 (votes near peak, -logP >= 10, >= 1 sd, not GN1051; only genes where consensus = the run's DNA call and the nearest GN marker = its GN call;
 one call per gene = majority of its datasets, ties dropped) and the confident loci.
 Verdict by genes: < 2 genes DNA only; >= 80% with the DNA GN error; >= 80% with GN sequenced animal differs; else conflict.
+DNA-only group, the first that holds: every marker of the run wrong in >= 3 strains; some are; BC-BXD (bcbxd= label, other animals)
+agrees with the DNA or with GN at more of the run's markers; one marker between two agreeing markers, no H end (GN double crossover); no second evidence.
 Usage: gn_small_errors.py <truth.txt[.gz]> <loci.tsv.gz> <votes.tsv.gz> <refGene.txt.gz> <out.tsv> <label=dir/prefix:method>...   (first two labels: GATK, consensus)
 Checks: consensus vs GN disagreements equal the page count (given as EXPECT_CONSENSUS env); no overlapping segments; runs add up to the disagreeing markers.
 """
@@ -126,7 +128,7 @@ GM = {(s, c): [(p, rows[i][H.index(s)]) for p, n, i in MK[c] if rows[i][H.index(
 out = []
 for s, c, cur, lo, hi, brk, brk0 in runs:
     a, b = cur[0][0], cur[-1][0]
-    other = {lab: sum(at(SEG[lab][s], c, p) == dna for p, _, _, dna in cur) for lab, _, _ in ARMS[2:] if s in SEG[lab]}
+    other = {lab: sum(at(SEG[lab][s], c, p) == dna for p, _, _, dna in cur) if s in SEG[lab] else None for lab, _, _ in ARMS[2:]}
     lo_, hi_ = lo or a - 1e6, hi or b + 1e6
     near = [L for L in LOC.get((s, c), []) if L[0] < hi_ and L[1] > lo_]
     dna, gn = cur[0][3], "".join(sorted({x[2] for x in cur}))
@@ -144,7 +146,22 @@ for s, c, cur, lo, hi, brk, brk0 in runs:
                     gn=gn, dna=dna, verdict=v, genes_dna=gd, genes_gn=gg, expr_dna=len(ed), expr_gn=len(eg),
                     expr_genes=",".join(sorted({L[4] for L in near})), gene=gene(c, (a + b) // 2),
                     prev_agree=lo or "", next_agree=hi or "", ends=", ".join(f"{side} {dict(het='GATK H', gnh='GN H')[x]}" for side, x in (("left", brk0), ("right", brk)) if x in ("het", "gnh")),
-                    **{f"agree_{k}": f"{v_}/{n}" for k, v_ in other.items()}, loci=",".join(x[1] for x in cur)))
+                    **{f"agree_{k}": "" if v_ is None else f"{v_}/{n}" for k, v_ in other.items()}, loci=",".join(x[1] for x in cur)))
+MW = collections.defaultdict(set)   # GN marker -> strains with a run on it
+for o in out:
+    for m in o["loci"].split(","):
+        MW[m].add(o["strain"])
+for o, (s, c, cur, lo, hi, brk, brk0) in zip(out, runs):
+    w = [len(MW[m]) >= 3 for m in o["loci"].split(",")]
+    bc = [(at(SEG["bcbxd"][s], c, p), g) for p, _, g, _ in cur] if "bcbxd" in SEG and s in SEG["bcbxd"] else []
+    bd, bg = sum(b == o["dna"] for b, _ in bc), sum(b == g for b, g in bc)
+    o["dna_group"] = "" if o["verdict"] != "DNA only" else "marker wrong in 3+ strains" if all(w) else "partly on such markers" if any(w) else \
+        "BC-BXD agrees with our DNA" if bd > bg else "BC-BXD agrees with GN" if bg > bd else \
+        "one marker, GN double crossover" if len(cur) == 1 and lo and hi and not o["ends"] else "no second evidence"
+G = collections.Counter(o["dna_group"] for o in out if o["verdict"] == "DNA only")
+if sum(G.values()) != sum(o["verdict"] == "DNA only" for o in out):
+    sys.exit("FATAL: DNA-only groups do not add up")
+print("DNA-only groups: " + ", ".join(f"{k} {v}" for k, v in G.most_common()), file=sys.stderr)
 with open(OUT, "w") as o:
     w = csv.DictWriter(o, fieldnames=list(out[0]), delimiter="\t", lineterminator="\n")
     w.writeheader(); w.writerows(out)
