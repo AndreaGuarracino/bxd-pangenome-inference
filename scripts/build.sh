@@ -7,7 +7,7 @@ ODGI=$d/condatools/pggb/0.7.4/bin/odgi
 VG=$d/tools/vg-1.76.1-SUBCHAIN-SCORE/vg
 og=$d/t2t-mouse/pggb/mm10+C57BL_6+DBA_2J.p98.s10k/mm10+C57BL_6+DBA_2J.fa.gz.W-s10000-l50000-p98-n1-K19-F0.001-xfalse-g30-Y.k23-f0-B10M.h3-G700,1100-j0-e0-d100-I.9800-R0-pfalse-O0.001.smooth.final.og
 C=$1; T=$SLURM_CPUS_PER_TASK; export TMPDIR=/tmp
-w=$d/t2t-mouse/vg-haplotypes; mkdir -p $w/$C; cd $w/$C
+w=$d/t2t-mouse/vg-haplotypes; mkdir -p $w/graphs/pggb/$C; cd $w/graphs/pggb/$C
 # no -E: it pulls 20 chromosomes
 if [ ! -s $C.rs.gfa ]; then
   $ODGI extract -i $og -r "mm10#1#$C:0-$2" -t $T -P -o $C.og
