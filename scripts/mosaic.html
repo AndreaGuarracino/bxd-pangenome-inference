@@ -94,7 +94,7 @@ tr.sel{background:#e3ebf5}
 .tabs button[aria-selected="true"]{background:var(--panel);border-color:var(--line);color:var(--ink);font-weight:600}
 </style>
 
-<nav class="tabs" role="tablist"><button role="tab" data-tab="tgeno" aria-selected="true">Genotypes</button><button role="tab" data-tab="cis" aria-selected="false">Expression check</button><button role="tab" data-tab="tcorr" aria-selected="false">GN big corrections - APPLIED</button><button role="tab" data-tab="tgnerr" aria-selected="false">GN small errors</button><button role="tab" data-tab="tgedet" aria-selected="false">Error detail</button></nav>
+<nav class="tabs" role="tablist"><button role="tab" data-tab="tgeno" aria-selected="true">Genotypes</button><button role="tab" data-tab="cis" aria-selected="false">Expression check</button><button role="tab" data-tab="tgnerr" aria-selected="false">GN small errors</button><button role="tab" data-tab="tgedet" aria-selected="false">Error detail</button><button role="tab" data-tab="tcorr" aria-selected="false">Corrections</button></nav>
 <aside id="cases" hidden></aside>
 <div id="tgeno" role="tabpanel">
 <p class="sub">Each BXD strain descends from two mouse strains, C57BL/6J (B, blue) and DBA/2J (D, red); each piece of its genome comes from one of them.</p>
@@ -140,7 +140,7 @@ tr.sel{background:#e3ebf5}
 <section id="cis" role="tabpanel" hidden>
 <div id="lbox" hidden>
 <p class="sub">At a strong cis-eQTL, B and D strains express a gene at different levels, so a sample's expression reads its genotype gene by gene; a sample whose genotype read this way does not match its label is mislabelled.</p>
-<p class="note gemma">Original data: the sample labels part is built from GeneNetwork expression and genotypes before the corrections of 2026-10-20 (GN big corrections - APPLIED tab). The corrected samples are still in, and every -logP comes from our GEMMA scans of the original data.</p>
+<p class="note gemma">Original data: the sample labels part is built from GeneNetwork expression and genotypes before the corrections of 2026-10-20 (Corrections tab). The corrected samples are still in, and every -logP comes from our GEMMA scans of the original data.</p>
 <div class="bar"><div class="grp chr" id="lchrs"><span class="lab">Chromosome</span></div><button id="lzg">Zoom to the gene</button></div>
 <div id="rbox" hidden style="margin:4px 0 8px;padding:6px 8px;border:1px solid var(--line);border-radius:6px;background:var(--panel)">
 <div class="bar"><span class="note one" id="rbh" style="color:var(--ink);font-weight:600;margin:0;flex:1"></span><button id="rbx" title="Close this case">close</button></div>
@@ -206,24 +206,27 @@ tr.sel{background:#e3ebf5}
 </details>
 </section>
 <section id="tcorr" role="tabpanel" hidden>
-<h2>Corrections applied to our copies</h2>
+<p class="sub">Every correction we make to the inputs, in the order we made them; each table lists what our corrected copy does, checked by the page builder in the files.</p>
+<h2>1. Sample corrections sent to GeneNetwork, 2026-10-21</h2>
 <p class="note">Each row is a correction from the brief sent to GeneNetwork (<code>delivery/gn-corrections-20261021.md</code>) and what our corrected copy does with it; the page builder checks each status in the files.</p>
 <div class="tbl scroll gew"><table id="geours"></table></div>
-<h2>Methods on the corrected inputs</h2>
+<h2>2. Sample labels found after the brief: not sent, not applied yet</h2>
+<p class="note">Sample identity on the corrected votes (cis-eQTL barcodes, every vote at -logP 15 and 3 sd): strain x dataset pairs that do not fit their label and were not in the brief of 2026-10-21. The brief kept only strong rows; these are weaker (fewer genes, or a best strain only a little ahead), and our copies keep them as they are. Smaller genotype errors are in the GN small errors tab.</p>
+<div class="tbl scroll gew"><table id="geunsent"></table></div>
+<h2>3. GeneNetwork genotype corrections</h2>
+<p class="note">None applied yet. Candidates: the GN small errors tab (27 runs where our DNA and the expression agree against GeneNetwork, then the GN markers wrong in 3 or more strains).</p>
+<h2>Effect on the methods</h2>
 <p class="note">Against the GeneNetwork markers (corrected truth, chr1-19 and X):</p>
 <div class="tbl"><table id="gedna"></table></div>
 <p class="note">Against the confident cis-eQTL loci (expression of other animals; an error is a call opposite to the expression), original inputs vs corrected copies:</p>
-<p class="note gemma">GEMMA scans: the -logP of every gene, and which genes count as cis-eQTL, come from our GEMMA scans of the original GeneNetwork expression on GeneNetwork and on k-mer, MC graph genotypes (the higher -logP of the two), before the corrections of 2026-10-20 (GN big corrections - APPLIED tab); the corrected samples were still in them, and the scans were not rerun. Votes and B and D group means use the corrected expression.</p>
+<p class="note gemma">GEMMA scans: the -logP of every gene, and which genes count as cis-eQTL, come from our GEMMA scans of the original GeneNetwork expression on GeneNetwork and on k-mer, MC graph genotypes (the higher -logP of the two), before the corrections of 2026-10-20 (Corrections tab); the corrected samples were still in them, and the scans were not rerun. Votes and B and D group means use the corrected expression.</p>
 <div class="tbl"><table id="gecis"></table></div>
-<h2>Found, not sent to Arthur (not applied)</h2>
-<p class="note">Sample identity on the corrected votes (cis-eQTL barcodes, every vote at -logP 15 and 3 sd): strain x dataset pairs that do not fit their label and were not in the brief of 2026-10-21. The brief kept only strong rows; these are weaker (fewer genes, or a best strain only a little ahead), and our copies keep them as they are. Smaller genotype errors are in the GN small errors tab.</p>
-<div class="tbl scroll gew"><table id="geunsent"></table></div>
 </section>
 <section id="tgnerr" role="tabpanel" hidden>
 <p class="sub">GeneNetwork genotype errors: runs of markers where our DNA contradicts GeneNetwork, judged by the cis-eQTL of GeneNetwork expression.</p>
 <h2>Candidates</h2>
 <p class="note">A candidate is a run of GeneNetwork markers where our two DNA calls (GATK and consensus) agree with each other and contradict GeneNetwork. The cis-eQTL between the flanking agreeing markers say who is right: the expression comes from other animals of the same strain. Click a verdict to show or hide it; click a row to open it in the Error detail tab.</p>
-<p class="note gemma">GEMMA scans: the -logP of every gene, and which genes count as cis-eQTL, come from our GEMMA scans of the original GeneNetwork expression on GeneNetwork and on k-mer, MC graph genotypes (the higher -logP of the two), before the corrections of 2026-10-20 (GN big corrections - APPLIED tab); the corrected samples were still in them, and the scans were not rerun. Votes and B and D group means use the corrected expression.</p>
+<p class="note gemma">GEMMA scans: the -logP of every gene, and which genes count as cis-eQTL, come from our GEMMA scans of the original GeneNetwork expression on GeneNetwork and on k-mer, MC graph genotypes (the higher -logP of the two), before the corrections of 2026-10-20 (Corrections tab); the corrected samples were still in them, and the scans were not rerun. Votes and B and D group means use the corrected expression.</p>
 <div class="getiles" id="getiles"></div>
 <div class="bar"><div class="grp"><label class="lab" for="gesize">Markers</label><select id="gesize"><option value="">any</option><option>1</option><option>2-5</option><option>6-20</option><option>&gt;20</option></select></div>
   <div class="grp"><label class="lab" for="gestrain">Strain</label><input id="gestrain" placeholder="BXD16" size="8"></div>
@@ -261,7 +264,7 @@ tr.sel{background:#e3ebf5}
   <button id="gegeno" type="button">Show in the Genotypes tab</button><span class="note" id="gepos" style="margin:0"></span></div>
 <h2 id="gedh" style="font-size:17px">Pick an error in the GN small errors tab</h2>
 <div class="stats" id="gesum"></div>
-<p class="note gemma">GEMMA scans: the -logP of every gene, and which genes count as cis-eQTL, come from our GEMMA scans of the original GeneNetwork expression on GeneNetwork and on k-mer, MC graph genotypes (the higher -logP of the two), before the corrections of 2026-10-20 (GN big corrections - APPLIED tab); the corrected samples were still in them, and the scans were not rerun. Votes and B and D group means use the corrected expression.</p>
+<p class="note gemma">GEMMA scans: the -logP of every gene, and which genes count as cis-eQTL, come from our GEMMA scans of the original GeneNetwork expression on GeneNetwork and on k-mer, MC graph genotypes (the higher -logP of the two), before the corrections of 2026-10-20 (Corrections tab); the corrected samples were still in them, and the scans were not rerun. Votes and B and D group means use the corrected expression.</p>
 <h2>Region</h2>
 <div class="bar"><select id="gewin" aria-label="window"><option value="0.5">0.5 Mb beyond the flanks</option><option value="2" selected>2 Mb beyond the flanks</option></select>
 <span class="note" style="margin:0">As in Expression check: one tick per gene with a cis-eQTL vote for this strain, coloured by what each row says there (blue B, red D, green H); orange below a tick = that row disagrees with the expression. Row 1: the expression, majority of the datasets voting at the gene; then GeneNetwork: it gives a genotype only at its markers (triangles above, and a thin solid bar on the row; orange = in the run, black = the flanking markers where it agrees with the DNA, grey = the others); the dashed line is GeneNetwork read between markers, and its hollow ticks are that reading at each gene and our DNA calls, their segments faded behind the ticks; number = share of genes where the row agrees with the expression. Below: every dataset's votes (full tick = -logP 15 and 3 sd, the anchor cut; short pale tick = weaker). Shaded dark: the run, from its first to its last GeneNetwork marker, where GeneNetwork is contradicted. Shaded light: out to the nearest markers where GeneNetwork agrees with the DNA; GeneNetwork has no marker in between, so the true edge of its error lies somewhere there. Under our DNA rows: refGene genes, segmental duplications and the RepeatMasker cover of each 10 kb by class (mm10, UCSC). Click a tick in the dataset rows to plot its gene. Drag across the drawing to zoom, double-click to reset.</span></div>
@@ -808,7 +811,7 @@ if (D.lab && D.lab.pairs.length) {
   if (D.lab.table) { const T = D.lab.table, bm = med(T.map(t => t[7])), CO = ["sample", "experiment", "genes", "fits own label", "best strain", "its fit", "verdict", "between groups"];
     let k = 3, sd = 1;
     $("lidn").textContent = `Sample identity: ${T.length.toLocaleString("en")} strain x experiment pairs, ${T.filter(t => t[6] !== "OK").length} not OK`;
-    $("lidno").textContent = `Every strain x experiment pair with 20 or more barcode votes (rule 10): the share of genes that fit its label, the strain that fits best, and the share of genes where the expression sits between the B and D means (0.25 to 0.75 of the way; median ${bm.toFixed(3)}), high in a mixed or heterozygous sample. Click a column to sort, a row not OK to open it above.`;
+    $("lidno").textContent = `Every strain x experiment pair with 20 or more barcode votes (rule 10): the share of genes that fit its label, the strain that fits best, and the share of genes where the expression sits between the B and D means (0.25 to 0.75 of the way; median ${bm.toFixed(3)}), high in a mixed or heterozygous sample. Old names (BXD96, BXD80, BXD103, BXD92, BXD97) are compared with the GeneNetwork column of their new name (BXD48a, BXD73a, BXD73b, BXD65b, BXD65a). Click a column to sort, a row not OK to open it above.`;
     const idt = () => { const v = t => k === 1 ? dsTis(t[1]) + t[1] : t[k], rows = T.slice().sort((a, b) => sd * (v(a) < v(b) ? -1 : v(a) > v(b) ? 1 : 0));
       $("lidt").innerHTML = "<thead><tr>" + CO.map((c, j) => `<th data-j="${j}" style="cursor:pointer">${c}${j === k ? (sd > 0 ? " ↑" : " ↓") : ""}</th>`).join("") + "</tr></thead><tbody>" +
         rows.map(t => `<tr data-s="${t[0]}" data-d="${t[1]}"${t[6] === "OK" ? "" : ' style="cursor:pointer"'}><td>${t[0]}</td><td style="text-align:left">${dsTis(t[1])}: ${t[1]}</td><td>${t[2]}</td><td class="${t[6] === "OK" ? "" : "bad"}">${t[3].toFixed(4)}</td><td>${t[4]}</td><td>${t[5].toFixed(4)}</td><td>${t[6]}</td><td>${t[7].toFixed(3)}</td></tr>`).join("") + "</tbody>"; };
