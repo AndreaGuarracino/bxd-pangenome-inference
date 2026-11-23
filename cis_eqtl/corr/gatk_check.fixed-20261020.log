@@ -1,11 +1,11 @@
 == confident column: 48770 loci
   genenetwork      compared  47861, errors  785 (0.0164); without BXD65b 733 (0.0153)
-  k-mer MC mm10    compared  44655, errors  787 (0.0176); without BXD65b 734 (0.0164)
-  k-mer PGGB mm10  compared  44241, errors  774 (0.0175); without BXD65b 721 (0.0163)
-  node coverage    compared  44846, errors 1346 (0.0300); without BXD65b 1291 (0.0288)
-  consensus fill2  compared  44726, errors  802 (0.0179); without BXD65b 749 (0.0167)
-  GATK             compared  40306, errors  665 (0.0165); without BXD65b 618 (0.0153)
-  BC-BXD         compared   3150, errors   49 (0.0156); without BXD65b 49
-  GeneNetwork, k-mer MC mm10, GATK (True = agrees with expression): (True, True, True) 38378, (True, True, 'U') 5162, (True, 'U', '-') 2405, (True, 'U', True) 915, (False, False, False) 620, (True, 'U', 'U') 206, ('-', 'U', '-') 201, ('-', True, True) 154, ('-', 'U', True) 114, (False, 'U', '-') 74, (False, False, 'U') 72, ('X', True, True) 69, ('H', 'U', 'H') 60, ('H', False, 'H') 48, ('H', True, 'H') 46, ('-', 'U', 'H') 38, ('X', True, 'U') 30, ('X', 'U', 'U') 24, ('H', 'U', '-') 24, ('-', 'U', False) 13, ('-', 'U', 'U') 13, ('-', True, 'U') 12, ('-', False, False) 11, ('X', False, 'U') 9, (False, 'U', False) 9, ('X', False, False) 8, (True, False, 'U') 7, ('H', False, 'U') 7, (False, 'U', 'U') 6, ('X', 'U', '-') 6, ('H', True, 'U') 5, (False, True, True) 4, (True, True, False) 3, ('X', False, True) 2, ('H', 'U', 'U') 2, ('-', True, 'H') 2, ('-', False, 'U') 2, ('H', True, True) 2, ('X', 'U', True) 2, ('-', False, 'H') 1, ('H', 'U', True) 1, ('X', True, 'H') 1, ('X', 'U', False) 1, ('U', 'U', '-') 1
-== every 100 kb in GATK B/D segments, strains in all sources 27
-  BC-BXD         outside v2 changes: compared    94522, agree 0.99241, uncalled 223307 | inside: compared   2147, agree 0.9893, uncalled  5975
+  kmer_mc          compared  44655, errors  787 (0.0176); without BXD65b 734 (0.0164)
+  kmer_pggb        compared  44241, errors  774 (0.0175); without BXD65b 721 (0.0163)
+  node_coverage    compared  44846, errors 1346 (0.0300); without BXD65b 1291 (0.0288)
+  consensus        compared  44726, errors  802 (0.0179); without BXD65b 749 (0.0167)
+  gatk             compared  40306, errors  665 (0.0165); without BXD65b 618 (0.0153)
+  bcbxd          compared   3150, errors   49 (0.0156); without BXD65b 49
+  GeneNetwork, kmer_mc, gatk (True = agrees with expression): (True, True, True) 38378, (True, True, 'U') 5162, (True, 'U', '-') 2405, (True, 'U', True) 915, (False, False, False) 620, (True, 'U', 'U') 206, ('-', 'U', '-') 201, ('-', True, True) 154, ('-', 'U', True) 114, (False, 'U', '-') 74, (False, False, 'U') 72, ('X', True, True) 69, ('H', 'U', 'H') 60, ('H', False, 'H') 48, ('H', True, 'H') 46, ('-', 'U', 'H') 38, ('X', True, 'U') 30, ('X', 'U', 'U') 24, ('H', 'U', '-') 24, ('-', 'U', False) 13, ('-', 'U', 'U') 13, ('-', True, 'U') 12, ('-', False, False) 11, ('X', False, 'U') 9, (False, 'U', False) 9, ('X', False, False) 8, (True, False, 'U') 7, ('H', False, 'U') 7, (False, 'U', 'U') 6, ('X', 'U', '-') 6, ('H', True, 'U') 5, (False, True, True) 4, (True, True, False) 3, ('X', False, True) 2, ('H', 'U', 'U') 2, ('-', True, 'H') 2, ('-', False, 'U') 2, ('H', True, True) 2, ('X', 'U', True) 2, ('-', False, 'H') 1, ('H', 'U', True) 1, ('X', True, 'H') 1, ('X', 'U', False) 1, ('U', 'U', '-') 1
+== every 100 kb in gatk B/D segments, strains in all sources 27
+  bcbxd          outside v2 changes: compared    96669, agree 0.99235, uncalled 229282 | inside: compared      0, agree 0.0000, uncalled     0

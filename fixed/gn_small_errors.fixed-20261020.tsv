@@ -1,4 +1,4 @@
-strain	chr	start	end	markers	size	gn	dna	verdict	genes_dna	genes_gn	expr_dna	expr_gn	expr_genes	gene	prev_agree	next_agree	ends	agree_MCmm10	agree_PGGBmm10	loci
+strain	chr	start	end	markers	size	gn	dna	verdict	genes_dna	genes_gn	expr_dna	expr_gn	expr_genes	gene	prev_agree	next_agree	ends	agree_kmer_mc	agree_kmer_pggb	loci
 BXD1	2	31465514	31465514	1	1	B	D	DNA only	0	0	0	0		Ass1	31460000	31687033		1/1	1/1	rsm10000001203
 BXD1	9	51222960	51222960	1	1	B	D	DNA only	0	0	0	0		Pou2af1	51156653	51462877		1/1	1/1	rs48136808
 BXD1	12	9742519	9742519	1	1	D	B	DNA only	0	0	0	0		Osr1		9748445		0/1	1/1	rs29157735

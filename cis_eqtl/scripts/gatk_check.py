@@ -3,7 +3,7 @@
 1. Confident expression loci (>= K experiments agree, none against): errors of GeneNetwork, k-mer MC v2 and the reference.
 Method columns: those between genenetwork and evidence.
 2. Every 100 kb inside the reference B/D segments: agreement of each source with it, outside and inside the MC v2 changes.
-Usage: gatk_check.py <loci.tsv> <v2_log.tsv> <ref_label=dir:src:method> <label=dir:src:method>...
+Usage: gatk_check.py <loci.tsv> <v2_log.tsv or -> <ref_label=dir:src:method> <label=dir:src:method>...
 """
 import bisect, csv, glob, os, sys
 from collections import Counter, defaultdict
@@ -72,7 +72,7 @@ for K in ((0,) if "confident" in R[0] else (2, 3)):   # 0: the loci file's own c
     if sum(T.values()) != len(C):
         sys.exit("FATAL: locus count mismatch")
 chg = defaultdict(list)
-for r in csv.DictReader(open(V2LOG), delimiter="\t"):
+for r in (csv.DictReader(open(V2LOG), delimiter="\t") if V2LOG != "-" else []):   # "-": no change list, every window counts as outside
     chg[(r["strain"], r["chr"])].append((float(r["start_mb"]) * 1e6, float(r["end_mb"]) * 1e6))
 common = sorted(set(G) & set.intersection(*(set(S) for S in srcs.values())))
 print(f"== every 100 kb in {GL} B/D segments, strains in all sources {len(common)}")

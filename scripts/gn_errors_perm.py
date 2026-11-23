@@ -1,16 +1,16 @@
 """Are GN small-error runs placed at random? Permutation test against runs drawn with the same strain, chromosome and marker count.
 
 Null run: the same number of consecutive markers, at a random start among the GN markers where that strain has a DNA call
-(GATK and fill2 agree), on the same chromosome. Properties of a run (at its span; a one-marker run is a point):
+(GATK and the consensus agree), on the same chromosome. Properties of a run (at its span; a one-marker run is a point):
 gene density (genes per Mb, 1 Mb bin), GC (1 Mb bin), segdup overlap, repeat cover by class (10 kb bins), distance from the
 chromosome start (centromere end), and clustering: pairs of runs of different strains within 1 Mb, runs sharing a GN marker.
-Usage: gn_errors_perm.py <truth.txt[.gz]> <gn_small_errors.tsv> <mm10.annot.json> <region_dir> <gatk=dir/prefix:method> <fill2=dir/prefix:method> <N> <seed> <out.tsv>
+Usage: gn_errors_perm.py <truth.txt[.gz]> <gn_small_errors.tsv> <mm10.annot.json> <region_dir> <gatk=dir/prefix:method> <consensus=dir/prefix:method> <N> <seed> <out.tsv>
 Two-sided empirical p = (1 + null draws at least as far from the null mean as observed) / (N + 1). Groups: all runs, each verdict.
 Checks: every observed run is a valid draw of its own null (its markers are eligible and consecutive).
 """
 import bisect, collections, glob, gzip, json, os, random, re, statistics as st, sys
 
-TRUTH, CAND, ANN, REG, GKS, FLS, N, SEED, OUT = sys.argv[1:10]
+TRUTH, CAND, ANN, REG, GKS, CNS, N, SEED, OUT = sys.argv[1:10]
 N = int(N); random.seed(int(SEED))
 op = lambda p: gzip.open(p, "rt") if p.endswith(".gz") else open(p)
 CH = [str(c) for c in range(1, 20)] + ["X"]
@@ -38,7 +38,7 @@ def at(S, c, p):
     return L[k][2] if k >= 0 and L[k][1] >= p else "U"
 
 
-GK, FL = seg_load(GKS), seg_load(FLS)
+GK, FL = seg_load(GKS), seg_load(CNS)
 rows = [l.rstrip("\n").split("\t") for l in op(TRUTH) if not l.startswith(("#", "@"))]
 H, rows = rows[0], [r for r in rows[1:] if r[0] in CH]
 MK = collections.defaultdict(list)

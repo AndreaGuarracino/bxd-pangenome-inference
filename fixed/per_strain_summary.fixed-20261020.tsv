@@ -1,21 +1,21 @@
 method	metric	strains	min	median	mean	sd	max
-MC mm10	genome called	143	86.15%	92.27%	92.07%	1.58%	95.49%
-MC mm10	GeneNetwork agreement	141	99.23%	99.86%	99.83%	0.11%	99.97%
-MC mm10	BC-BXD agreement	25	81.68%	99.67%	98.31%	3.77%	100.00%
-MC mm10	B/D switches	143	38	87.0	92.2	42.8	371
-PGGB mm10	genome called	143	82.68%	90.41%	90.22%	1.51%	93.46%
-PGGB mm10	GeneNetwork agreement	141	99.21%	99.87%	99.85%	0.09%	99.97%
-PGGB mm10	BC-BXD agreement	25	80.90%	99.60%	98.26%	3.92%	100.00%
-PGGB mm10	B/D switches	143	41	93.0	99.4	45.9	415
-node coverage	genome called	143	97.51%	97.57%	97.57%	0.01%	97.60%
-node coverage	GeneNetwork agreement	141	97.84%	98.84%	98.81%	0.41%	99.60%
-node coverage	BC-BXD agreement	25	77.45%	97.76%	96.64%	4.35%	99.35%
-node coverage	B/D switches	143	47	88.0	89.0	20.8	171
-consensus fill2	genome called	143	88.52%	93.48%	93.31%	1.35%	96.08%
-consensus fill2	GeneNetwork agreement	141	99.15%	99.85%	99.82%	0.11%	99.97%
-consensus fill2	BC-BXD agreement	25	80.51%	99.60%	98.22%	3.98%	100.00%
-consensus fill2	B/D switches	143	39	88.0	93.0	42.8	373
-GATK	genome called	143	40.64%	49.79%	49.19%	1.41%	49.92%
-GATK	GeneNetwork agreement	141	99.31%	99.91%	99.90%	0.07%	99.98%
-GATK	BC-BXD agreement	25	84.17%	100.00%	98.62%	3.36%	100.00%
-GATK	B/D switches	143	22	53.0	60.7	21.1	113
+kmer_mc	genome called	143	86.15%	92.27%	92.07%	1.58%	95.49%
+kmer_mc	GeneNetwork agreement	141	99.23%	99.86%	99.83%	0.11%	99.97%
+kmer_mc	BC-BXD agreement	25	81.68%	99.67%	98.31%	3.77%	100.00%
+kmer_mc	B/D switches	143	38	87.0	92.2	42.8	371
+kmer_pggb	genome called	143	82.68%	90.41%	90.22%	1.51%	93.46%
+kmer_pggb	GeneNetwork agreement	141	99.21%	99.87%	99.85%	0.09%	99.97%
+kmer_pggb	BC-BXD agreement	25	80.90%	99.60%	98.26%	3.92%	100.00%
+kmer_pggb	B/D switches	143	41	93.0	99.4	45.9	415
+node_coverage	genome called	143	97.51%	97.57%	97.57%	0.01%	97.60%
+node_coverage	GeneNetwork agreement	141	97.84%	98.84%	98.81%	0.41%	99.60%
+node_coverage	BC-BXD agreement	25	77.45%	97.76%	96.64%	4.35%	99.35%
+node_coverage	B/D switches	143	47	88.0	89.0	20.8	171
+consensus	genome called	143	88.52%	93.48%	93.31%	1.35%	96.08%
+consensus	GeneNetwork agreement	141	99.15%	99.85%	99.82%	0.11%	99.97%
+consensus	BC-BXD agreement	25	80.51%	99.60%	98.22%	3.98%	100.00%
+consensus	B/D switches	143	39	88.0	93.0	42.8	373
+gatk	genome called	143	40.64%	49.79%	49.19%	1.41%	49.92%
+gatk	GeneNetwork agreement	141	99.31%	99.91%	99.90%	0.07%	99.98%
+gatk	BC-BXD agreement	25	84.17%	100.00%	98.62%	3.36%	100.00%
+gatk	B/D switches	143	22	53.0	60.7	21.1	113

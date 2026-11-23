@@ -1,14 +1,14 @@
 """GeneNetwork genotype errors smaller than a sample: markers and short tracts where GN contradicts the DNA.
 
-DNA call at a GN marker = GATK and consensus fill2 agree (B or D); GATK H = residual heterozygosity, not an error.
-Runs: consecutive disagreeing markers of one strain, broken by an agreeing marker (GATK or fill2 = GN, neither against), a GATK H or a GN H;
+DNA call at a GN marker = GATK and consensus agree (B or D); GATK H = residual heterozygosity, not an error.
+Runs: consecutive disagreeing markers of one strain, broken by an agreeing marker (GATK or consensus = GN, neither against), a GATK H or a GN H;
 markers where the two DNA calls differ or are both missing are skipped.
 Each run gets MC/PGGB mm10 at its markers, the nearest gene, and between the flanking agreeing markers (1 Mb if none) the cis-eQTL genes
-(votes near peak, -logP >= 10, >= 1 sd, not GN1051; only genes where fill2 = the run's DNA call and the nearest GN marker = its GN call;
+(votes near peak, -logP >= 10, >= 1 sd, not GN1051; only genes where consensus = the run's DNA call and the nearest GN marker = its GN call;
 one call per gene = majority of its datasets, ties dropped) and the confident loci.
 Verdict by genes: < 2 genes DNA only; >= 80% with the DNA GN error; >= 80% with GN sequenced animal differs; else conflict.
-Usage: gn_small_errors.py <truth.txt[.gz]> <loci.tsv.gz> <votes.tsv.gz> <refGene.txt.gz> <out.tsv> <label=dir/prefix:method>...   (first two labels: GATK, fill2)
-Checks: fill2 vs GN disagreements equal the page count (given as EXPECT_FILL2 env); no overlapping segments; runs add up to the disagreeing markers.
+Usage: gn_small_errors.py <truth.txt[.gz]> <loci.tsv.gz> <votes.tsv.gz> <refGene.txt.gz> <out.tsv> <label=dir/prefix:method>...   (first two labels: GATK, consensus)
+Checks: consensus vs GN disagreements equal the page count (given as EXPECT_CONSENSUS env); no overlapping segments; runs add up to the disagreeing markers.
 """
 import bisect, collections, csv, glob, gzip, os, re, sys
 
@@ -110,7 +110,7 @@ for s in strains:
                 cur = []
             if p is not None:
                 prev_ok, prev_st = p, st
-EXP = int(os.environ.get("EXPECT_FILL2", "-1"))
+EXP = int(os.environ.get("EXPECT_CONSENSUS", "-1"))
 print(f"markers: {dict(cnt)}; {FL} vs GN disagreeing {fl_dis} (expected {EXP})", file=sys.stderr)
 if EXP >= 0 and fl_dis != EXP:
     sys.exit(f"FATAL: {FL} vs GN {fl_dis} != {EXP}")

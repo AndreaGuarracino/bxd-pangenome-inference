@@ -233,7 +233,7 @@ tr.sel{background:#e3ebf5}
 <section id="tgnerr" role="tabpanel" hidden>
 <p class="sub">GeneNetwork genotype errors: runs of markers where our DNA contradicts GeneNetwork, judged by the cis-eQTL of GeneNetwork expression.</p>
 <h2>Candidates</h2>
-<p class="note">A candidate is a run of GeneNetwork markers where our two DNA calls (GATK and consensus fill2) agree with each other and contradict GeneNetwork. The cis-eQTL between the flanking agreeing markers say who is right: the expression comes from other animals of the same strain. Click a verdict to show or hide it; click a row to open it in the Error detail tab.</p>
+<p class="note">A candidate is a run of GeneNetwork markers where our two DNA calls (GATK and consensus) agree with each other and contradict GeneNetwork. The cis-eQTL between the flanking agreeing markers say who is right: the expression comes from other animals of the same strain. Click a verdict to show or hide it; click a row to open it in the Error detail tab.</p>
 <p class="note gemma">GEMMA scans: the -logP of every gene, and which genes count as cis-eQTL, come from our GEMMA scans of the original GeneNetwork expression, before the corrections of 2026-10-20 (GN big corrections - APPLIED tab); the corrected samples were still in them, and the scans were not rerun. Votes and B and D group means use the corrected expression.</p>
 <div class="getiles" id="getiles"></div>
 <div class="bar"><div class="grp"><label class="lab" for="gesize">Markers</label><select id="gesize"><option value="">any</option><option>1</option><option>2-5</option><option>6-20</option><option>&gt;20</option></select></div>
@@ -244,7 +244,7 @@ tr.sel{background:#e3ebf5}
   <button id="gecopy" type="button">Copy shown rows as TSV</button><span class="note" id="gecount" aria-live="polite" style="margin:0"></span></div>
 <div class="tbl scroll"><table id="gecand"></table></div>
 <h2>Genome map</h2>
-<p class="note">Where the runs shown in the table lie on the genome (mm10 coordinates): one lane per chromosome, one thin row per verdict inside it (top to bottom: GN error, sequenced animal differs, conflict, DNA only); a tick spans the run, at least 2 pixels. The verdict buttons and the filters above apply here too. Hover a tick for the run, click it to open it in Error detail. Drag across the map to zoom (the same Mb range on every chromosome), double-click to reset. Annotations (mm10, UCSC): centromeres (gap table, dark), segmental duplications (genomicSuperDups merged, purple line above each lane), gene density (green strip under each lane: protein-coding refGene genes per 1 Mb), GC (brown strip below it: G+C over A+C+G+T per 1 Mb of the mm10 fasta, darker = richer), complex loci (box: refGene span of the H2 genes on chr17 and the Klr genes on chr6; rDNA: the single Rn45s copy mm10 places on chr17, the rDNA arrays themselves are not in mm10). chrX stays empty: GATK has no chrX calls, and a run needs GATK and fill2 to agree.</p>
+<p class="note">Where the runs shown in the table lie on the genome (mm10 coordinates): one lane per chromosome, one thin row per verdict inside it (top to bottom: GN error, sequenced animal differs, conflict, DNA only); a tick spans the run, at least 2 pixels. The verdict buttons and the filters above apply here too. Hover a tick for the run, click it to open it in Error detail. Drag across the map to zoom (the same Mb range on every chromosome), double-click to reset. Annotations (mm10, UCSC): centromeres (gap table, dark), segmental duplications (genomicSuperDups merged, purple line above each lane), gene density (green strip under each lane: protein-coding refGene genes per 1 Mb), GC (brown strip below it: G+C over A+C+G+T per 1 Mb of the mm10 fasta, darker = richer), complex loci (box: refGene span of the H2 genes on chr17 and the Klr genes on chr6; rDNA: the single Rn45s copy mm10 places on chr17, the rDNA arrays themselves are not in mm10). chrX stays empty: GATK has no chrX calls, and a run needs GATK and consensus to agree.</p>
 <div class="wrap"><canvas id="gemap"></canvas></div>
 <h2>Are the runs placed at random?</h2>
 <p class="note">Each group of runs against 10,000 random draws of the same runs: same strain, chromosome and number of consecutive GN markers, among the markers where that strain has a DNA call (scripts/gn_errors_perm.py, seed 1). Gene density and GC per 1 Mb, repeat cover per 10 kb (share), segdup = share of runs touching one; clustering: pairs of runs of different strains within 1 Mb, runs sharing a GN marker with another strain's run. p: two-sided, empirical; 11 properties per group, so a p near 0.05 alone means little. Groups with fewer than 3 runs are left out.</p>
@@ -257,11 +257,11 @@ tr.sel{background:#e3ebf5}
 <div class="tbl" style="margin:4px 0 8px"><table id="gematrix"></table></div>
 <h2>How candidates are found</h2>
 <ul class="notes note">
-<li>DNA call at a GeneNetwork marker: GATK (aligned 10x DNA, 100 kb windows) and consensus fill2 both B, or both D. Consensus fill2 takes the MC mm10 call; where MC mm10 makes no call, it takes the call of the other four k-mer and node arms (MC mhaESC, PGGB mhaESC, PGGB mm10, node coverage) when at least 2 of them call and all that call agree. A run ends at a marker where GATK or fill2 agrees with GeneNetwork and neither contradicts it, at a GATK H call (residual heterozygosity, not an error), or at a GeneNetwork H call; markers where the two DNA calls differ or are both missing are skipped.</li>
+<li>DNA call at a GeneNetwork marker: GATK (aligned 10x DNA, 100 kb windows) and consensus both B, or both D. The consensus takes the k-mer, MC graph call; where that makes no call, it takes the call of the other four methods (k-mer, PGGB graph; k-mer, MC graph, B = mhaESC; k-mer, PGGB graph, B = mhaESC; node coverage) when at least 2 of them call and all that call agree. A run ends at a marker where GATK or consensus agrees with GeneNetwork and neither contradicts it, at a GATK H call (residual heterozygosity, not an error), or at a GeneNetwork H call; markers where the two DNA calls differ or are both missing are skipped.</li>
 <li>A run: consecutive disagreeing markers of one strain on one chromosome, ended by a marker where GeneNetwork agrees with the DNA.</li>
-<li>cis-eQTL genes: between the flanking agreeing markers (1 Mb on a side without one), the genes where GeneNetwork (nearest marker) and our DNA (fill2) still say different things, so the expression can tell them apart; votes near the GeneNetwork peak with -logP 10 and 1 sd or more; one call per gene, the majority of its datasets (ties dropped). Confident loci (anchor -logP 15 and 3 sd, confirm 10 and 1 sd, veto 30 and 3 sd) are listed too, but do not decide.</li>
+<li>cis-eQTL genes: between the flanking agreeing markers (1 Mb on a side without one), the genes where GeneNetwork (nearest marker) and our DNA (consensus) still say different things, so the expression can tell them apart; votes near the GeneNetwork peak with -logP 10 and 1 sd or more; one call per gene, the majority of its datasets (ties dropped). Confident loci (anchor -logP 15 and 3 sd, confirm 10 and 1 sd, veto 30 and 3 sd) are listed too, but do not decide.</li>
 <li>Verdicts, from the cis-eQTL genes. <b class="ge-err">GN error, expression agrees</b>: at least 2 genes, 80% or more with our DNA. <b class="ge-ani">sequenced animal differs</b>: at least 2 genes, 80% or more with GeneNetwork, so the GN genotype holds for the expression animals and the sequenced animal carries another allele. <b class="ge-con">conflict</b>: at least 2 genes, neither side reaches 80%. <b class="ge-dna">DNA only</b>: fewer than 2 genes.</li>
-<li>Known answer: BXD16 and BXD18 chr17 43.03-44.09 Mb come out as 9-marker runs, the change GeneNetwork v2 already made; fill2 contradicts GeneNetwork at 5,163 markers, as in the Genotypes tab.</li>
+<li>Known answer: BXD16 and BXD18 chr17 43.03-44.09 Mb come out as 9-marker runs, the change GeneNetwork v2 already made; consensus contradicts GeneNetwork at 5,163 markers, as in the Genotypes tab.</li>
 <li>Built by <code>scripts/gn_small_errors.py</code> and <code>scripts/gn_errors_page.py</code>; table <code>fixed/gn_small_errors.fixed-20261020.tsv</code>.</li>
 </ul>
 </section>
@@ -307,12 +307,12 @@ document.addEventListener("click", e => { const g = e.target.closest(".legend [d
   else { esel = esel === q.dataset.e ? null : q.dataset.e; document.querySelectorAll(".legend [data-e]").forEach(x => x.classList.toggle("on", x.dataset.e === esel)); resort(); } });
 let clu = {};
 const TIP = {
-  "k-mer, MC": "k-mers: each strain's reads are cut into short words and matched to the two parents in the Minigraph-Cactus (MC) pangenome. Parent B is the mhaESC assembly, which is not exactly C57BL/6J.",
-  "k-mer MC mm10": "k-mers on the MC pangenome, with parent B taken from mm10, the C57BL/6J reference genome. Nothing needs fixing.",
-  "k-mer, PGGB": "k-mers: each strain's reads are cut into short words and matched to the two parents in the PGGB pangenome. Parent B is the mhaESC assembly, which is not exactly C57BL/6J.",
-  "k-mer PGGB mm10": "k-mers on the PGGB pangenome, with parent B taken from mm10, the C57BL/6J reference genome.",
+  "k-mer, MC graph, B = mhaESC": "k-mers: each strain's reads are cut into short words and matched to the two parents in the Minigraph-Cactus (MC) pangenome. Parent B is the mhaESC assembly, which is not exactly C57BL/6J.",
+  "k-mer, MC graph": "k-mers on the MC pangenome, with parent B taken from mm10, the C57BL/6J reference genome. Nothing needs fixing.",
+  "k-mer, PGGB graph, B = mhaESC": "k-mers: each strain's reads are cut into short words and matched to the two parents in the PGGB pangenome. Parent B is the mhaESC assembly, which is not exactly C57BL/6J.",
+  "k-mer, PGGB graph": "k-mers on the PGGB pangenome, with parent B taken from mm10, the C57BL/6J reference genome.",
   "node coverage": "Which pieces (nodes) of the pangenome the strain's reads cover: B where it has the B parent's pieces, D where it has the D parent's. Parent B is mhaESC.",
-  "GATK, alignment": "Reads lined up on mm10 and variants called with GATK (David Ashbrook's calls of the same reads). B or D at sites where the two parents differ.",
+  "GATK alignment": "Reads lined up on mm10 and variants called with GATK (David Ashbrook's calls of the same reads). B or D at sites where the two parents differ.",
   "GeneNetwork": "The genotypes GeneNetwork uses for mapping. Everything else is compared to them.",
   "SNPs called": "GeneNetwork SNPs where the method says B or D.",
   "genome called": "Genome inside a B or D segment, mean over strains.",
@@ -326,9 +326,9 @@ const TIP = {
   "epoch": "Breeding epoch, 1 oldest.",
   "strain": "GeneNetwork strain name."
 };
-const NAME = {"k-mer, MC": "MC mhaESC", "k-mer, MC v2": "MC mhaESC fixed", "k-mer MC mm10": "MC mm10", "k-mer, PGGB": "PGGB mhaESC", "k-mer, PGGB v2": "PGGB mhaESC fixed", "k-mer PGGB mm10": "PGGB mm10",
-  "k-mer, MC patched by PGGB": "MC+PGGB mhaESC", "k-mer, MC patched by PGGB v2": "MC+PGGB mhaESC fixed", "k-mer, PGGB patched by MC": "PGGB+MC mhaESC", "k-mer, PGGB patched by MC v2": "PGGB+MC mhaESC fixed",
-  "node coverage": "nodes mhaESC", "node coverage v2": "nodes mhaESC fixed", "GATK, alignment": "GATK"};
+const NAME = {"k-mer, MC": "k-mer, MC graph, B = mhaESC", "k-mer MC mm10": "k-mer, MC graph", "k-mer, PGGB": "k-mer, PGGB graph, B = mhaESC", "k-mer PGGB mm10": "k-mer, PGGB graph", "GATK, alignment": "GATK alignment",   // Expression check data: labels of the original sources
+  "k-mer, MC v2": "MC mhaESC fixed", "k-mer, PGGB v2": "PGGB mhaESC fixed", "k-mer, MC patched by PGGB": "MC+PGGB mhaESC", "k-mer, MC patched by PGGB v2": "MC+PGGB mhaESC fixed", "k-mer, PGGB patched by MC": "PGGB+MC mhaESC", "k-mer, PGGB patched by MC v2": "PGGB+MC mhaESC fixed",
+  "node coverage v2": "nodes mhaESC fixed"};
 const nm = l => NAME[l] || l;   // internal label -> shown name
 const tipOf = t => TIP[t] || TIP[Object.keys(TIP).find(k => t.endsWith(k) || t.startsWith(k))] || "";
 let arm = 0, v0 = 0, v1 = GEN, order = [], hi = -1, drag = null, pin = -1;   // pin: selected strain index
@@ -341,7 +341,7 @@ function btn(parent, text, on) { const b = document.createElement("button"); b.t
 { const sel = document.getElementById("armsel"), gi = D.arms.findIndex(a => a.label === "GeneNetwork");
   sel.innerHTML = D.arms.map((a, i) => i === gi ? "" : `<option value="${i}" title="${tipOf(a.label)}">${nm(a.label)}</option>`).join("");
   sel.onchange = () => { arm = +sel.value; sync(); }; document.getElementById("armgn").onclick = () => { arm = gi; sync(); }; document.getElementById("armgn").title = tipOf("GeneNetwork");
-  const m = D.arms.findIndex(a => a.label === "k-mer MC mm10"); if (m >= 0) arm = m; }
+  const m = D.arms.findIndex(a => a.label === "consensus"); if (m >= 0) arm = m; }
 btn(document.getElementById("chrs"), "all", () => zoom(0, GEN));
 D.chroms.forEach(c => btn(document.getElementById("chrs"), c[0].slice(3), () => zoom(c[2], c[2] + c[1])));
 
@@ -623,7 +623,7 @@ if (D.lab && D.lab.pairs.length) {
   const pickLoc = (r, g) => { const G = genesOf(r); if (!G.length) return null; const f = g ? G.find(x => x[1] === g) : null;
     if (f) return f; const vk = x => r.votes.find(v => v[0] === x[2] && v[1] === x[3] && v[2] === x[1]);   // default: strongest gene where the best strain agrees with the expression
     return G.slice().sort((a, b) => ((vk(b) || [])[5] === (vk(b) || [])[3]) - ((vk(a) || [])[5] === (vk(a) || [])[3]) || b[6] - a[6])[0]; };
-  const offc = Object.fromEntries(D.chroms.map(c => [c[0].slice(3), c[2]])), G = D.arms.find(a => a.label === "GATK, alignment"), GI = { B: 0, D: 1, H: 2 };
+  const offc = Object.fromEntries(D.chroms.map(c => [c[0].slice(3), c[2]])), G = D.arms.find(a => a.label === "GATK alignment"), GI = { B: 0, D: 1, H: 2 };
   const dna = (s, c, mb) => { const i = D.strains.findIndex(z => z.name === s); if (!G || i < 0) return null; const g = offc[c] + mb * 1000, sg = G.segs[i];
     for (let j = 0; j < sg.length; j += 3) if (sg[j] <= g && g <= sg[j + 1]) return ["B", "D", "H"][sg[j + 2]]; return "U"; };
   $("lbox").hidden = false;
@@ -694,7 +694,7 @@ if (D.lab && D.lab.pairs.length) {
     const [s, g, c, mb, probe, lp] = loc, X = D.loci[r.d], val = X.values[probe], v = r.votes.find(z => z[0] === c && z[1] === mb && z[2] === g) || [];
     $("llh").textContent = `${g}, chr${c} ${mb.toFixed(3)} Mb (probe set ${probe}, cis -logP ${lp}): ${dsTis(r.d).toLowerCase()} expression, ${r.d}`;
     $("llv").textContent = `The sample labelled ${s} (orange ring) expresses ${g} like a ${v[3]} strain. GeneNetwork says ${s} is ${v[4]} and ${r.best} (black ring) is ${v[5]} here. Dots: the strains of this dataset, placed by their own DNA genotype at this gene (consensus).`;
-    const P = X.strains.map((t, j) => [t, val[j], segAt("consensus, MC mm10 + 2 agreeing", t, c, mb)]).filter(p => p[1] != null), ys = P.map(p => p[1]);
+    const P = X.strains.map((t, j) => [t, val[j], segAt("consensus", t, c, mb)]).filter(p => p[1] != null), ys = P.map(p => p[1]);
     const lo = Math.min(...ys), hi = Math.max(...ys), pad = (hi - lo) * 0.08 || 1, y = e => 20 + (1 - (e - lo + pad) / (hi - lo + 2 * pad)) * (H - 60), cxs = { B: W * 0.35, D: W * 0.7 };
     lx.font = '11px "IBM Plex Sans", sans-serif'; lx.textBaseline = "middle"; lx.fillStyle = INK2;
     for (const t of [lo, (lo + hi) / 2, hi]) { lx.fillText(t.toFixed(2), 6, y(t)); lx.fillStyle = LINE; lx.fillRect(48, y(t), W - 60, 1); lx.fillStyle = INK2; }
@@ -838,20 +838,21 @@ else {
     "conflict": "The expression datasets disagree with each other: look at it by hand.",
     "DNA only": "No expression evidence here: only our DNA says GeneNetwork is wrong." };
   const VER = [["GN error, expression agrees", "ge-err"], ["sequenced animal differs", "ge-ani"], ["conflict", "ge-con"], ["DNA only", "ge-dna"]], VC = Object.fromEntries(VER);
+  const DISP = { genenetwork: "GeneNetwork", kmer_mc: "k-mer, MC graph", kmer_pggb: "k-mer, PGGB graph", kmer_mc_mhaesc: "k-mer, MC graph, B = mhaESC", kmer_pggb_mhaesc: "k-mer, PGGB graph, B = mhaESC", node_coverage: "node coverage", gatk: "GATK alignment", consensus: "consensus", bcbxd: "BC-BXD DNA" }, disp = k => DISP[k] || k;   // method ids in the tables -> page names
   $g("geours").innerHTML = "<thead><tr><th>Source</th><th>Sample</th><th>Where</th><th>Error</th><th>Sent to GeneNetwork</th><th>Our copy</th><th>File</th></tr></thead><tbody>" +
     G.ours.map(o => `<tr><td>${esc(o[0])}</td><td>${esc(o[2])}</td><td>${esc(o[3])}</td><td>${esc(o[4])}</td><td>${esc(o[5])}</td>` +
       `<td><span class="gechip" style="color:${o[6].startsWith("applied") ? "var(--acc)" : "var(--ink2)"}">${esc(o[6].split(":")[0])}</span> ${esc(o[6].split(":").slice(1).join(":"))}</td><td><code>${esc(o[7])}</code></td></tr>`).join("") + "</tbody>";
   { const P = G.perm.slice(1).filter(x => +x[1] >= 3), hdr = ["Group", "Runs", "Property", "Observed", "Random, mean", "Random, 95% range", "p"];
     $g("geperm").innerHTML = "<thead><tr>" + hdr.map(h => `<th>${h}</th>`).join("") + "</tr></thead><tbody>" + P.map(x => `<tr${+x[7] < 0.01 ? ' style="font-weight:600"' : ""}><td>${esc(x[0])}</td><td>${x[1]}</td><td>${esc(x[2].replace(/_/g, " "))}</td><td>${x[3]}</td><td>${x[4]}</td><td>${x[5]} - ${x[6]}</td><td>${x[7]}</td></tr>`).join("") + "</tbody>";
-    const B = G.bias.slice(1).filter(x => x[0] !== x[1].replace(/^/, "") && !(x[0].startsWith("GATK") && x[1] === "GATK"));
+    const B = G.bias.slice(1).filter(x => x[0] !== x[1]);
     $g("gebias").innerHTML = "<thead><tr><th>Method</th><th>Truth</th><th>Runs method B / truth D</th><th>Runs method D / truth B</th><th>Share B</th><th>p</th><th>Points B / D</th></tr></thead><tbody>" +
-      B.map(x => `<tr><td>${esc(x[0])}</td><td>${esc(x[1])}</td><td>${x[7]}</td><td>${x[8]}</td><td>${x[9]}</td><td>${x[10]}</td><td>${x[4]} / ${x[5]}</td></tr>`).join("") + "</tbody>"; }
+      B.map(x => `<tr><td>${esc(disp(x[0]))}</td><td>${esc(disp(x[1]))}</td><td>${x[7]}</td><td>${x[8]}</td><td>${x[9]}</td><td>${x[10]}</td><td>${x[4]} / ${x[5]}</td></tr>`).join("") + "</tbody>"; }
   $g("geunsent").innerHTML = "<thead><tr><th>Sample</th><th>Dataset</th><th>Tissue</th><th>Genes</th><th>Verdict</th><th>Agrees with its label</th><th>Dataset median</th><th>Best strain</th><th>Agrees with the best strain</th><th>Genes more for the best strain</th></tr></thead><tbody>" +
     G.unsent.map(u => `<tr><td>${esc(u[0])}</td><td>${esc(u[1])}</td><td>${esc(dsTis(u[1]))}</td><td>${u[2]}</td><td>${esc(u[3] === "SWAP" ? "matches another strain" : "unclear")}</td><td>${(100 * u[6]).toFixed(2)}%</td><td>${u[7] != null ? (100 * u[7]).toFixed(2) + "%" : ""}</td><td>${esc(u[4])}</td><td>${(100 * u[5]).toFixed(2)}%</td><td>${u[8]}</td></tr>`).join("") + "</tbody>";
   $g("gedna").innerHTML = "<thead><tr><th>Method</th><th>Genome called</th><th>GN agreement</th><th>Disagreeing marker pairs</th><th>Quality</th></tr></thead><tbody>" +
     G.dna.map(r => `<tr><td>${esc(r[0])}</td>${r.slice(1).map(x => `<td>${esc(x === "" ? "reference" : x)}</td>`).join("")}</tr>`).join("") + "</tbody>";
   $g("gecis").innerHTML = "<thead><tr><th>Method</th><th>Errors, original</th><th>Errors, corrected</th></tr></thead><tbody>" +
-    G.cis.map(r => `<tr><td>${esc(r[0])}</td><td>${fm(r[2])} of ${fm(r[1])} (${pc(r[2], r[1])})</td><td>${fm(r[4])} of ${fm(r[3])} (${pc(r[4], r[3])})</td></tr>`).join("") + "</tbody>";
+    G.cis.map(r => `<tr><td>${esc(disp(r[0]))}</td><td>${fm(r[2])} of ${fm(r[1])} (${pc(r[2], r[1])})</td><td>${fm(r[4])} of ${fm(r[3])} (${pc(r[4], r[3])})</td></tr>`).join("") + "</tbody>";
   const on = new Set(VER.map(v => v[0])), mk = rs => rs.reduce((s, r) => s + +r.markers, 0), SZ = ["1", "2-5", "6-20", ">20"];
   $g("gematrix").innerHTML = "<thead><tr><th>Markers in the run</th>" + VER.map(v => `<th class="${v[1]}">${esc(v[0])}</th>`).join("") + "<th>all</th></tr></thead><tbody>" +
     SZ.map(z => { const rs = G.cand.filter(r => r.size === z); return `<tr><td>${esc(z)}</td>` + VER.map(v => `<td>${fm(rs.filter(r => r.verdict === v[0]).length)}</td>`).join("") + `<td>${fm(rs.length)}</td></tr>`; }).join("") + "</tbody>";
@@ -859,7 +860,7 @@ else {
       return `<button type="button" class="${c}" data-v="${esc(v)}" aria-pressed="${on.has(v)}"><b>${fm(rs.length)}</b><span>${esc(v)}</span><small>${fm(mk(rs))} markers, ${pc(rs.length, G.cand.length)} of runs</small><em class="gewhy">${WHY[v]}</em></button>`; }).join(""); };
   $g("getiles").onclick = e => { const b = e.target.closest("button[data-v]"); if (!b) return; on.has(b.dataset.v) ? on.delete(b.dataset.v) : on.add(b.dataset.v); tiles(); gnerrDraw(); };
   const COLS = [["strain", "Strain"], ["chr", "Chr"], ["start", "Start Mb", 1], ["end", "End Mb", 1], ["len", "Length Mb", 1], ["markers", "Markers", 1], ["gn", "GN"], ["dna", "DNA"], ["verdict", "Verdict"],
-    ["genes_dna", "cis-eQTL genes with DNA", 1], ["genes_gn", "cis-eQTL genes with GN", 1], ["expr_dna", "confident loci with DNA", 1], ["expr_gn", "confident loci with GN", 1], ["expr_genes", "cis-eQTL genes"], ["gene", "Nearest gene"], ["agree_MCmm10", "MC mm10 = DNA", 1], ["agree_PGGBmm10", "PGGB mm10 = DNA", 1],
+    ["genes_dna", "cis-eQTL genes with DNA", 1], ["genes_gn", "cis-eQTL genes with GN", 1], ["expr_dna", "confident loci with DNA", 1], ["expr_gn", "confident loci with GN", 1], ["expr_genes", "cis-eQTL genes"], ["gene", "Nearest gene"], ["agree_kmer_mc", "k-mer, MC graph = DNA", 1], ["agree_kmer_pggb", "k-mer, PGGB graph = DNA", 1],
     ["prev_agree", "Flank left Mb", 1], ["next_agree", "Flank right Mb", 1], ["shared", "Strains sharing a marker", 1], ["ends", "Run ends at an H"], ["loci", "GN markers"]];
   G.cand.forEach(r => { r.len = ((r.end - r.start) / 1e6).toFixed(3); });   // first to last marker of the run
   let sk = "markers", sdir = -1, shown = [];
@@ -955,7 +956,7 @@ else {
   const geLoad = () => geV ? Promise.resolve(geV) : fetch(G.votes_url, { cache: "no-store" }).then(r => { if (!r.ok) throw new Error(`HTTP ${r.status}`); return r.json(); })
     .then(v => { geV = v; console.log(`GN errors votes: ${v.votes.reduce((a, x) => a + x.length, 0)} in ${v.votes.length} runs`); return v; })
     .catch(e => { console.error("GN errors votes failed to load", G.votes_url, e); $g("gedh").textContent = "Votes failed to load, reload the page"; throw e; });
-  const ROWS = ["GeneNetwork", "GATK, alignment", "consensus, MC mm10 + 2 agreeing", "k-mer MC mm10", "k-mer PGGB mm10"];
+  const ROWS = ["GeneNetwork", "GATK alignment", "consensus", "k-mer, MC graph", "k-mer, PGGB graph"];
   const gecv = $g("gecv"), gecx = gecv.getContext("2d");
   const geWin = r => { const w = +$g("gewin").value, f0 = (+(r.prev_agree || r.start)) / 1e6, f1 = (+(r.next_agree || r.end)) / 1e6; return [f0, f1, Math.max(0, f0 - w), f1 + w]; };
   const geVotes = () => { const r = geSel; if (!r || !geV) return []; const [, , a, b] = geWin(r); return geV.votes[G.cand.indexOf(r)].filter(v => v[2] >= a && v[2] <= b); };
@@ -973,13 +974,13 @@ else {
     $g("getab").onclick = e => { const tr = e.target.closest("tr[data-gd]"); if (tr) geShow(asVote(rows[+tr.dataset.gd].best)); };
     const gsum = (k, v) => `<span>${k} <b>${v}</b></span>`;
     $g("gesum").innerHTML = [gsum("GeneNetwork", r.gn), gsum("our DNA", r.dna), gsum("markers", r.markers), gsum("verdict", esc(r.verdict)), gsum("cis-eQTL genes with DNA / with GN", `${r.genes_dna} / ${r.genes_gn}`), gsum("confident loci with DNA / with GN", `${r.expr_dna} / ${r.expr_gn}`),
-      gsum("MC mm10 = DNA", r.agree_MCmm10), gsum("PGGB mm10 = DNA", r.agree_PGGBmm10), gsum("strains sharing a marker", r.shared), gsum("flanks Mb", `${mbs(r.prev_agree) || "none"} - ${mbs(r.next_agree) || "none"}`),
+      gsum("k-mer, MC graph = DNA", r.agree_kmer_mc), gsum("k-mer, PGGB graph = DNA", r.agree_kmer_pggb), gsum("strains sharing a marker", r.shared), gsum("flanks Mb", `${mbs(r.prev_agree) || "none"} - ${mbs(r.next_agree) || "none"}`),
       gsum("nearest gene", esc(r.gene)), gsum("GN markers", esc(r.loci.replace(/,/g, ", ")))].join("") + (r.ends ? gsum("run ends at an H", esc(r.ends)) : "");
   };
   geDraw = () => {   // barcodes as in Expression check: one tick per cis gene, orange below = disagrees with the expression
     const W = Math.max(gecv.parentElement.clientWidth - 4, 360), dpr = devicePixelRatio || 1, RH = 26, DRH = 15, LW2 = 300, T = 22, r = geSel;
     const V = r && geV ? geVotes() : [], dsI = [...new Set(V.map(v => v[0]))].sort((p, q) => geV.dsn[p].localeCompare(geV.dsn[q])), row = Object.fromEntries(dsI.map((d, j) => [d, j]));
-    const SRC = r ? [[`expression, ${dsI.length} datasets`, null], [`GeneNetwork ${r.strain}`, "GeneNetwork"], [`DNA ${r.strain} (GATK)`, "GATK, alignment"], ["consensus fill2", "consensus, MC mm10 + 2 agreeing"], ["MC mm10", "k-mer MC mm10"], ["PGGB mm10", "k-mer PGGB mm10"]] : [];
+    const SRC = r ? [[`expression, ${dsI.length} datasets`, null], [`GeneNetwork ${r.strain}`, "GeneNetwork"], [`DNA ${r.strain} (GATK)`, "GATK alignment"], ["consensus", "consensus"], ["k-mer, MC graph", "k-mer, MC graph"], ["k-mer, PGGB graph", "k-mer, PGGB graph"]] : [];
     const RA = r ? geRA[r.chr] : null, ANH = RA ? 30 + 12 + 5 * 11 + 8 : 0;   // annotation tracks: genes, segdups, repeats
     const H = r ? T + SRC.length * RH + 10 + ANH + dsI.length * DRH + 24 : 40;
     gecv.width = W * dpr; gecv.height = H * dpr; gecv.style.width = W + "px"; gecv.style.height = H + "px";
@@ -1048,7 +1049,7 @@ else {
     const h = geHits.find(t => Math.abs(t[0] - mx) < 5 && Math.abs(t[1] - my) < 9); if (!h) { tip.hidden = true; return; }
     tip.textContent = h[2]; tip.style.whiteSpace = "pre-line"; tip.hidden = false; tip.style.left = Math.min(e.clientX + 14, innerWidth - 300) + "px"; tip.style.top = (e.clientY + 14) + "px"; });
   gecv.addEventListener("mouseleave", () => { tip.hidden = true; });
-  // strip plot: one gene in one dataset, every strain by its consensus fill2 call at the gene
+  // strip plot: one gene in one dataset, every strain by its consensus call at the gene
   const geEx = {}, gesp = $g("gesp"), gespx = gesp.getContext("2d"); let geVote = null, geSpHits = [];
   const callAt = (lab, name, chr, mb) => { const A = D.arms.find(z => z.label === lab), i = D.strains.findIndex(x => x.name === name), ch = D.chroms.find(x => x[0] === "chr" + chr);
     if (!A || i < 0 || !ch) return "U"; const p = ch[2] + mb * 1000, sg = A.segs[i]; for (let q = 0; q < sg.length; q += 3) if (sg[q] <= p && p <= sg[q + 1]) return ["B", "D", "H"][sg[q + 2]] || "U"; return "U"; };
@@ -1058,9 +1059,9 @@ else {
     if (!v) { $g("gesph").textContent = "Click a vote or a dataset row."; return; }
     const E = geEx[v.r.chr], vals = E && E.t[`${v.d}|${v.pr}`], s = v.r.strain;
     gespx.setTransform(dpr, 0, 0, dpr, 0, 0); gespx.clearRect(0, 0, W, H); gespx.font = '11px "IBM Plex Sans", sans-serif'; gespx.textBaseline = "middle";
-    $g("gesph").textContent = `${v.g}, chr${v.r.chr} ${v.mb.toFixed(3)} Mb (probe set ${v.pr}, cis -logP ${v.lp}, groups ${v.sp} sd apart): ${dsTis(geV.dsn[v.d]).toLowerCase()} expression, ${geV.dsn[v.d]}. ${s} (orange ring) expresses it like a ${v.c} strain; GeneNetwork says ${v.r.gn}, our DNA ${v.r.dna}. Dots: the strains of this dataset, placed by their consensus fill2 genotype at this gene.`;
+    $g("gesph").textContent = `${v.g}, chr${v.r.chr} ${v.mb.toFixed(3)} Mb (probe set ${v.pr}, cis -logP ${v.lp}, groups ${v.sp} sd apart): ${dsTis(geV.dsn[v.d]).toLowerCase()} expression, ${geV.dsn[v.d]}. ${s} (orange ring) expresses it like a ${v.c} strain; GeneNetwork says ${v.r.gn}, our DNA ${v.r.dna}. Dots: the strains of this dataset, placed by their consensus genotype at this gene.`;
     if (!vals) { gespx.fillStyle = INK2; gespx.fillText("No expression values for this probe set.", 10, 20); return; }
-    const P = E.strains.map((n, i) => [n, vals[i], callAt("consensus, MC mm10 + 2 agreeing", n, v.r.chr, v.mb)]).filter(p => p[1] != null), ys = P.map(p => p[1]);
+    const P = E.strains.map((n, i) => [n, vals[i], callAt("consensus", n, v.r.chr, v.mb)]).filter(p => p[1] != null), ys = P.map(p => p[1]);
     const lo = Math.min(...ys), hi2 = Math.max(...ys), pad = (hi2 - lo) * 0.08 || 1, y = e => 20 + (1 - (e - lo + pad) / (hi2 - lo + 2 * pad)) * (H - 60), cxs = { B: W * 0.35, D: W * 0.7 };
     gespx.fillStyle = INK2; for (const t of [lo, (lo + hi2) / 2, hi2]) { gespx.fillText(t.toFixed(2), 6, y(t)); gespx.fillStyle = LINE; gespx.fillRect(48, y(t), W - 60, 1); gespx.fillStyle = INK2; }
     for (const k of ["B", "D"]) { const q = P.filter(p => p[2] === k && p[0] !== s), m = q.reduce((a2, p) => a2 + p[1], 0) / Math.max(1, q.length);
@@ -1068,10 +1069,10 @@ else {
       if (q.length) { gespx.strokeStyle = COL[k === "B" ? 0 : 1]; gespx.setLineDash([4, 3]); gespx.beginPath(); gespx.moveTo(cxs[k] - 70, y(m)); gespx.lineTo(cxs[k] + 70, y(m)); gespx.stroke(); gespx.setLineDash([]); } }
     const other = P.filter(p => p[2] !== "B" && p[2] !== "D").length; if (other) { gespx.fillStyle = INK2; gespx.fillText(`${other} strains without a B or D call not shown`, 52, H - 30); }
     const at = (p, j) => [cxs[p[2]] + ((j * 37) % 100 / 100 - 0.5) * 90, y(p[1])];
-    P.forEach((p, j) => { if (!(p[2] in cxs)) return; const [px, py] = at(p, j); gespx.beginPath(); gespx.arc(px, py, 4, 0, 7); gespx.fillStyle = COL[p[2] === "B" ? 0 : 1]; gespx.globalAlpha = 0.75; gespx.fill(); gespx.globalAlpha = 1; geSpHits.push([px, py, `${p[0]}: ${p[1]}, fill2 ${p[2]}`]); });
+    P.forEach((p, j) => { if (!(p[2] in cxs)) return; const [px, py] = at(p, j); gespx.beginPath(); gespx.arc(px, py, 4, 0, 7); gespx.fillStyle = COL[p[2] === "B" ? 0 : 1]; gespx.globalAlpha = 0.75; gespx.fill(); gespx.globalAlpha = 1; geSpHits.push([px, py, `${p[0]}: ${p[1]}, consensus ${p[2]}`]); });
     const j = P.findIndex(p => p[0] === s);
     if (j >= 0) { const p = P[j], [px, py] = p[2] in cxs ? at(p, j) : [W * 0.52, y(p[1])]; gespx.beginPath(); gespx.arc(px, py, 8, 0, 7); gespx.lineWidth = 3; gespx.strokeStyle = XC; gespx.stroke(); gespx.lineWidth = 1;
-      gespx.fillStyle = INK; gespx.fillText(`${s} ${p[1]}`, px + 12, py); geSpHits.push([px, py, `${s}: ${p[1]}, fill2 ${p[2]}`]); }
+      gespx.fillStyle = INK; gespx.fillText(`${s} ${p[1]}`, px + 12, py); geSpHits.push([px, py, `${s}: ${p[1]}, consensus ${p[2]}`]); }
   };
   const geShow = v => { geVote = v; const c = v.r.chr; (geEx[c] ? Promise.resolve() : fetch(G.expr_url.replace("CHR", c), { cache: "no-store" }).then(x => { if (!x.ok) throw new Error(`HTTP ${x.status}`); return x.json(); }).then(j => { geEx[c] = j; }))
       .then(geStrip).catch(err => { console.error("expression failed to load", c, err); $g("gesph").textContent = "Expression failed to load, reload the page"; }); };

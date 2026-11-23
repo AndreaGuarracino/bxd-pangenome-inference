@@ -89,7 +89,7 @@ def cis_log(p):
 C0, C1 = cis_log(LOG0), cis_log(LOG1)
 if set(C0) != set(C1) or not C0:
     sys.exit(f"FATAL: cis-eQTL logs differ in methods {set(C0) ^ set(C1)}")
-KEEP = ["GeneNetwork", "MC mm10", "PGGB mm10", "node coverage, tuned", "consensus, MC mm10 + 2 agreeing", "GATK"]
+KEEP = ["GeneNetwork", "k-mer, MC graph", "k-mer, PGGB graph", "node coverage", "consensus", "GATK alignment"]
 M = {r["method"]: r for r in csv.DictReader(open(METH), delimiter="\t")}
 if set(KEEP) - set(M):
     sys.exit(f"FATAL: {set(KEEP) - set(M)} not in {METH}")
