@@ -19,6 +19,8 @@ for l in open(DSL):
     fx = F.get(name, {})
     if fx:
         seen.add(name)
+        if os.path.islink(new):   # a link to the original from an earlier run: drop the link, never write through it
+            os.unlink(new)
         with open(expr) as i, open(new, "w") as o:
             h = i.readline().rstrip("\n").split("\t")
             if set(fx) - set(h):

@@ -25,7 +25,14 @@ def md_tables(p):
 
 T1, T2 = md_tables(BRIEF)
 print(f"brief rows: table 1 {len(T1)}, table 2 {len(T2)}", file=sys.stderr)
-fixes = {r["gn_row"]: r for r in csv.DictReader(open(FIX), delimiter="\t")}
+FX = list(csv.DictReader(open(FIX), delimiter="\t"))
+fixes = {r["gn_row"]: r for r in FX if r["gn_row"]}   # sent in the brief, by its row
+LATER = [[r["strain"], r["dataset"], r["action"], r["new"], r["found"]] for r in FX if not r["gn_row"]]   # found after the brief, applied, not sent
+for s_, d, *_ in LATER:
+    with open(f"{EXPR}/{d}.expr.tsv") as f:
+        if s_ not in f.readline().rstrip("\n").split("\t"):
+            sys.exit(f"FATAL: later fix {s_} not a sample of {d}")
+print(f"expression fixes: sent {len(fixes)}, found later and applied {len(LATER)}", file=sys.stderr)
 removed = next((l.split("removed columns", 1)[1].split() for l in gzip.open(TRUTH, "rt") if "removed columns" in l), [])
 runs = collections.defaultdict(set)
 for l in gzip.open(BCW, "rt"):
@@ -133,7 +140,7 @@ EX, ST = collections.defaultdict(dict), {}   # chr -> "dataset|probe" -> values 
 for ds, P in NEED.items():
     with open(f"{EXPR}/{ds}.expr.tsv") as f:
         h = f.readline().rstrip("\n").split("\t")
-        fx = {f["strain"]: f for f in fixes.values() if f["dataset"] == ds}   # the sample fixes, as in the votes
+        fx = {f["strain"]: f for f in FX if f["dataset"] == ds}   # the sample fixes, as in the votes
         h = [(fx[n]["new"] if fx[n]["action"] == "relabel" else None) if n in fx else n for n in h]
         J = [(j, ST.setdefault(n, len(ST))) for j, n in enumerate(h) if n and n.startswith("BXD")]
         for l in f:
@@ -147,7 +154,7 @@ miss = sum(len(P) for P in NEED.values()) - sum(map(len, EX.values()))
 if miss:
     sys.exit(f"FATAL: {miss} voting probe sets not in {EXPR}")
 print(f"expression of {sum(map(len, EX.values()))} probe sets, {len(ST)} strains", file=sys.stderr)
-FIXED = {(f["strain"], f["dataset"]) for f in fixes.values()} | {(f["new"], f["dataset"]) for f in fixes.values() if f["new"]}
+FIXED = {(f["strain"], f["dataset"]) for f in FX} | {(f["new"], f["dataset"]) for f in FX if f["new"]}
 QS = {r["strain"] for r in R}
 IDN = {f"{r['strain']}|{DSN[r['dataset']]}": [int(r["votes"]), float(r["expected_agree"]), r["best"], float(r["best_agree"]), r["verdict"]]
        for r in csv.DictReader(open(IDT), delimiter="\t") if r["dataset"] in DSN and r["strain"] in QS and (r["strain"], r["dataset"]) not in FIXED}
@@ -159,7 +166,7 @@ UNSENT = [[r["strain"], r["dataset"], int(r["votes"]), r["verdict"], r["best"], 
           for r in csv.DictReader(open(IDT), delimiter="\t") if r["verdict"] != "OK" and (r["strain"], r["dataset"]) not in FIXED]
 print(f"not OK on the corrected votes, not in the brief: {len(UNSENT)} strain x dataset pairs", file=sys.stderr)
 data = dict(ours=OURS, cis=[(k, *C0[k], *C1[k]) for k in C0], dna=[[k] + [M[k][c] for c in ("genome called", "agreement", "disagreeing pairs", "quality")] for k in KEEP],
-            cand=[{k: r[k] for k in r} for r in R], dsn=list(DSN), votes=[VO.get(k, []) for k in range(len(R))], gm=GMK, expr=dict(strains=list(ST), chr=EX), ident=dict(pairs=IDN, median=MED), unsent=UNSENT,
+            cand=[{k: r[k] for k in r} for r in R], dsn=list(DSN), votes=[VO.get(k, []) for k in range(len(R))], gm=GMK, expr=dict(strains=list(ST), chr=EX), ident=dict(pairs=IDN, median=MED), unsent=UNSENT, later=LATER,
             bias=[l.rstrip("\n").split("\t") for l in open(BIAS)], perm=[l.rstrip("\n").split("\t") for l in open(PERM)])
 json.dump(data, open(OUT, "w"), separators=(",", ":"))
 V = collections.Counter(r["verdict"] for r in R)

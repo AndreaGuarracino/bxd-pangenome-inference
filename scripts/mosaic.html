@@ -210,11 +210,14 @@ tr.sel{background:#e3ebf5}
 <h2>1. Sample corrections sent to GeneNetwork, 2026-10-21</h2>
 <p class="note">Each row is a correction from the brief sent to GeneNetwork (<code>delivery/gn-corrections-20261021.md</code>) and what our corrected copy does with it; the page builder checks each status in the files.</p>
 <div class="tbl scroll gew"><table id="geours"></table></div>
-<h2>2. Sample labels found after the brief: not sent, not applied yet</h2>
-<p class="note">Sample identity on the corrected votes (cis-eQTL barcodes, every vote at -logP 15 and 3 sd): strain x dataset pairs that do not fit their label and were not in the brief of 2026-10-21. The brief kept only strong rows; these are weaker (fewer genes, or a best strain only a little ahead), and our copies keep them as they are. Smaller genotype errors are in the GN small errors tab.</p>
-<div class="tbl scroll gew"><table id="geunsent"></table></div>
+<h2>2. Sample labels found after the brief, applied to our copies, not sent</h2>
+<p class="note">The same kinds of errors as in table 1, found later on the original data (Expression check, sample identity): the BXD68 and BXD77 swaps in a second dataset of the same study, and BXD65b samples that fit no strain. Evidence columns: the original data, before any correction.</p>
+<div class="tbl scroll gew"><table id="gelater"></table></div>
 <h2>3. GeneNetwork genotype corrections</h2>
 <p class="note">None applied yet. Candidates: the GN small errors tab (27 runs where our DNA and the expression agree against GeneNetwork, then the GN markers wrong in 3 or more strains).</p>
+<h2>Found, not applied: to decide</h2>
+<p class="note">Sample identity on the corrected votes (cis-eQTL barcodes, every vote at -logP 15 and 3 sd): strain x dataset pairs that do not fit their label and were not in the brief of 2026-10-21. The brief kept only strong rows; these are weaker (fewer genes, or a best strain only a little ahead), and our copies keep them as they are. Smaller genotype errors are in the GN small errors tab.</p>
+<div class="tbl scroll gew"><table id="geunsent"></table></div>
 <h2>Effect on the methods</h2>
 <p class="note">Against the GeneNetwork markers (corrected truth, chr1-19 and X):</p>
 <div class="tbl"><table id="gedna"></table></div>
@@ -853,6 +856,10 @@ else {
     const B = G.bias.slice(1).filter(x => x[0] !== x[1]);
     $g("gebias").innerHTML = "<thead><tr><th>Method</th><th>Truth</th><th>Runs method B / truth D</th><th>Runs method D / truth B</th><th>Share B</th><th>p</th><th>Points B / D</th></tr></thead><tbody>" +
       B.map(x => `<tr><td>${esc(disp(x[0]))}</td><td>${esc(disp(x[1]))}</td><td>${x[7]}</td><td>${x[8]}</td><td>${x[9]}</td><td>${x[10]}</td><td>${x[4]} / ${x[5]}</td></tr>`).join("") + "</tbody>"; }
+  { const T = Object.fromEntries(((D.lab || {}).table || []).map(t => [t[0] + "|" + t[1], t]));   // original identity of each later fix
+    $g("gelater").innerHTML = "<thead><tr><th>Sample</th><th>Dataset</th><th>Tissue</th><th>Fix</th><th>Found</th><th>Genes</th><th>Fits its label</th><th>Best strain</th><th>Its fit</th><th>Verdict</th></tr></thead><tbody>" +
+      G.later.map(([q, d, a, n, f]) => { const t = T[q + "|" + d]; return `<tr><td>${esc(q)}</td><td>${esc(d)}</td><td>${esc(dsTis(d))}</td><td>${esc(a === "relabel" ? "relabel as " + n : "sample removed")}</td><td>${esc(f)}</td>` +
+        (t ? `<td>${t[2]}</td><td>${t[3].toFixed(4)}</td><td>${esc(t[4])}</td><td>${t[5].toFixed(4)}</td><td>${esc(t[6])}</td>` : "<td colspan=5>fewer than 20 barcode votes</td>") + "</tr>"; }).join("") + "</tbody>"; }
   $g("geunsent").innerHTML = "<thead><tr><th>Sample</th><th>Dataset</th><th>Tissue</th><th>Genes</th><th>Verdict</th><th>Agrees with its label</th><th>Dataset median</th><th>Best strain</th><th>Agrees with the best strain</th><th>Genes more for the best strain</th></tr></thead><tbody>" +
     G.unsent.map(u => `<tr><td>${esc(u[0])}</td><td>${esc(u[1])}</td><td>${esc(dsTis(u[1]))}</td><td>${u[2]}</td><td>${esc(u[3] === "SWAP" ? "matches another strain" : "unclear")}</td><td>${(100 * u[6]).toFixed(2)}%</td><td>${u[7] != null ? (100 * u[7]).toFixed(2) + "%" : ""}</td><td>${esc(u[4])}</td><td>${(100 * u[5]).toFixed(2)}%</td><td>${u[8]}</td></tr>`).join("") + "</tbody>";
   $g("gedna").innerHTML = "<thead><tr><th>Method</th><th>Genome called</th><th>GN agreement</th><th>Disagreeing marker pairs</th><th>Quality</th></tr></thead><tbody>" +
