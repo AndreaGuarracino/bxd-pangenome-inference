@@ -4244,21 +4244,20 @@ node_coverage	gatk	19	52	0	1	1	1
 node_coverage	gatk	19	54	4	3	1	1
 node_coverage	gatk	19	56	2	1	1	1
 node_coverage	gatk	19	58	1	0	1	1
-consensus	GeneNetwork	7	105	18	0	7.63e-06	0.00649
-consensus	GeneNetwork	19	58	0	15	6.1e-05	0.026
-consensus	GeneNetwork	13	3	0	14	0.000122	0.0346
-consensus	GeneNetwork	4	99	0	13	0.000244	0.0416
-consensus	GeneNetwork	11	47	0	13	0.000244	0.0416
-consensus	GeneNetwork	2	3	11	0	0.000977	0.119
-consensus	GeneNetwork	7	68	0	11	0.000977	0.119
-consensus	GeneNetwork	6	125	0	8	0.00781	0.739
-consensus	GeneNetwork	9	3	0	8	0.00781	0.739
+consensus	GeneNetwork	7	105	18	0	7.63e-06	0.00643
+consensus	GeneNetwork	19	58	0	15	6.1e-05	0.0257
+consensus	GeneNetwork	13	3	0	14	0.000122	0.0343
+consensus	GeneNetwork	4	99	0	13	0.000244	0.0412
+consensus	GeneNetwork	11	47	0	13	0.000244	0.0412
+consensus	GeneNetwork	2	3	11	0	0.000977	0.137
+consensus	GeneNetwork	7	68	0	9	0.00391	0.47
+consensus	GeneNetwork	6	125	0	8	0.00781	0.732
+consensus	GeneNetwork	9	3	0	8	0.00781	0.732
 consensus	GeneNetwork	9	106	7	0	0.0156	1
 consensus	GeneNetwork	14	124	0	7	0.0156	1
 consensus	GeneNetwork	18	69	1	9	0.0215	1
 consensus	GeneNetwork	19	42	9	1	0.0215	1
 consensus	GeneNetwork	1	25	6	0	0.0313	1
-consensus	GeneNetwork	1	128	6	0	0.0313	1
 consensus	GeneNetwork	1	137	0	6	0.0313	1
 consensus	GeneNetwork	4	143	6	0	0.0313	1
 consensus	GeneNetwork	6	137	0	6	0.0313	1
@@ -4315,6 +4314,7 @@ consensus	GeneNetwork	6	17	3	0	0.25	1
 consensus	GeneNetwork	6	116	0	3	0.25	1
 consensus	GeneNetwork	6	127	0	3	0.25	1
 consensus	GeneNetwork	7	116	0	3	0.25	1
+consensus	GeneNetwork	7	137	0	3	0.25	1
 consensus	GeneNetwork	8	7	0	3	0.25	1
 consensus	GeneNetwork	9	33	0	3	0.25	1
 consensus	GeneNetwork	9	95	3	0	0.25	1
@@ -4337,7 +4337,6 @@ consensus	GeneNetwork	16	89	0	3	0.25	1
 consensus	GeneNetwork	16	96	0	3	0.25	1
 consensus	GeneNetwork	17	83	3	0	0.25	1
 consensus	GeneNetwork	18	71	3	0	0.25	1
-consensus	GeneNetwork	18	73	0	3	0.25	1
 consensus	GeneNetwork	18	81	3	0	0.25	1
 consensus	GeneNetwork	19	54	0	3	0.25	1
 consensus	GeneNetwork	19	55	3	0	0.25	1
@@ -4346,9 +4345,9 @@ consensus	GeneNetwork	7	115	2	6	0.289	1
 consensus	GeneNetwork	11	28	2	6	0.289	1
 consensus	GeneNetwork	16	74	3	7	0.344	1
 consensus	GeneNetwork	1	82	4	1	0.375	1
+consensus	GeneNetwork	1	128	4	1	0.375	1
 consensus	GeneNetwork	1	163	4	1	0.375	1
 consensus	GeneNetwork	1	167	1	4	0.375	1
-consensus	GeneNetwork	2	57	4	1	0.375	1
 consensus	GeneNetwork	2	98	1	4	0.375	1
 consensus	GeneNetwork	2	107	4	1	0.375	1
 consensus	GeneNetwork	2	131	1	4	0.375	1
@@ -4392,13 +4391,11 @@ consensus	GeneNetwork	2	55	2	0	0.5	1
 consensus	GeneNetwork	2	74	0	2	0.5	1
 consensus	GeneNetwork	2	115	0	2	0.5	1
 consensus	GeneNetwork	2	121	0	2	0.5	1
-consensus	GeneNetwork	2	124	0	2	0.5	1
 consensus	GeneNetwork	2	169	0	2	0.5	1
 consensus	GeneNetwork	2	170	0	2	0.5	1
 consensus	GeneNetwork	2	176	0	2	0.5	1
 consensus	GeneNetwork	2	179	2	0	0.5	1
 consensus	GeneNetwork	3	48	0	2	0.5	1
-consensus	GeneNetwork	3	135	0	2	0.5	1
 consensus	GeneNetwork	3	140	2	0	0.5	1
 consensus	GeneNetwork	3	152	0	2	0.5	1
 consensus	GeneNetwork	3	154	2	0	0.5	1
@@ -4442,7 +4439,6 @@ consensus	GeneNetwork	9	24	0	2	0.5	1
 consensus	GeneNetwork	9	49	0	2	0.5	1
 consensus	GeneNetwork	9	51	0	2	0.5	1
 consensus	GeneNetwork	9	64	0	2	0.5	1
-consensus	GeneNetwork	9	68	0	2	0.5	1
 consensus	GeneNetwork	9	77	2	0	0.5	1
 consensus	GeneNetwork	9	88	0	2	0.5	1
 consensus	GeneNetwork	9	92	0	2	0.5	1
@@ -4485,6 +4481,7 @@ consensus	GeneNetwork	18	41	2	0	0.5	1
 consensus	GeneNetwork	18	43	0	2	0.5	1
 consensus	GeneNetwork	18	48	0	2	0.5	1
 consensus	GeneNetwork	18	70	0	2	0.5	1
+consensus	GeneNetwork	18	73	0	2	0.5	1
 consensus	GeneNetwork	18	75	2	0	0.5	1
 consensus	GeneNetwork	19	15	0	2	0.5	1
 consensus	GeneNetwork	19	60	2	0	0.5	1
@@ -4500,9 +4497,10 @@ consensus	GeneNetwork	5	117	9	6	0.607	1
 consensus	GeneNetwork	1	121	1	3	0.625	1
 consensus	GeneNetwork	1	159	1	3	0.625	1
 consensus	GeneNetwork	2	41	1	3	0.625	1
-consensus	GeneNetwork	2	69	1	3	0.625	1
+consensus	GeneNetwork	2	57	3	1	0.625	1
 consensus	GeneNetwork	3	56	1	3	0.625	1
 consensus	GeneNetwork	4	138	3	1	0.625	1
+consensus	GeneNetwork	5	66	3	1	0.625	1
 consensus	GeneNetwork	6	111	3	1	0.625	1
 consensus	GeneNetwork	6	148	1	3	0.625	1
 consensus	GeneNetwork	7	142	3	1	0.625	1
@@ -4537,7 +4535,6 @@ consensus	GeneNetwork	1	153	2	2	1	1
 consensus	GeneNetwork	1	184	2	2	1	1
 consensus	GeneNetwork	1	186	2	2	1	1
 consensus	GeneNetwork	2	42	2	2	1	1
-consensus	GeneNetwork	2	127	2	2	1	1
 consensus	GeneNetwork	3	138	2	2	1	1
 consensus	GeneNetwork	5	24	2	2	1	1
 consensus	GeneNetwork	6	136	2	2	1	1
@@ -4551,7 +4548,6 @@ consensus	GeneNetwork	14	99	2	2	1	1
 consensus	GeneNetwork	14	111	2	2	1	1
 consensus	GeneNetwork	15	41	2	2	1	1
 consensus	GeneNetwork	18	68	2	2	1	1
-consensus	GeneNetwork	1	33	1	1	1	1
 consensus	GeneNetwork	1	66	1	1	1	1
 consensus	GeneNetwork	1	99	1	1	1	1
 consensus	GeneNetwork	1	132	1	1	1	1
@@ -4579,7 +4575,6 @@ consensus	GeneNetwork	4	75	1	1	1	1
 consensus	GeneNetwork	4	105	1	1	1	1
 consensus	GeneNetwork	4	118	1	1	1	1
 consensus	GeneNetwork	4	132	1	1	1	1
-consensus	GeneNetwork	4	141	1	1	1	1
 consensus	GeneNetwork	5	16	1	1	1	1
 consensus	GeneNetwork	5	55	1	1	1	1
 consensus	GeneNetwork	5	63	1	1	1	1
@@ -4593,7 +4588,6 @@ consensus	GeneNetwork	7	97	1	1	1	1
 consensus	GeneNetwork	8	30	1	1	1	1
 consensus	GeneNetwork	8	74	1	1	1	1
 consensus	GeneNetwork	9	15	1	1	1	1
-consensus	GeneNetwork	9	123	1	1	1	1
 consensus	GeneNetwork	10	28	1	1	1	1
 consensus	GeneNetwork	11	29	1	1	1	1
 consensus	GeneNetwork	11	76	1	1	1	1
@@ -4604,7 +4598,6 @@ consensus	GeneNetwork	13	22	1	1	1	1
 consensus	GeneNetwork	13	90	1	1	1	1
 consensus	GeneNetwork	13	102	1	1	1	1
 consensus	GeneNetwork	13	119	1	1	1	1
-consensus	GeneNetwork	14	9	1	1	1	1
 consensus	GeneNetwork	14	61	1	1	1	1
 consensus	GeneNetwork	14	105	1	1	1	1
 consensus	GeneNetwork	15	88	1	1	1	1
@@ -4616,6 +4609,7 @@ consensus	GeneNetwork	16	77	1	1	1	1
 consensus	GeneNetwork	17	45	1	1	1	1
 consensus	GeneNetwork	17	78	1	1	1	1
 consensus	GeneNetwork	18	15	1	1	1	1
+consensus	GeneNetwork	18	25	1	1	1	1
 consensus	GeneNetwork	18	61	1	1	1	1
 consensus	GeneNetwork	19	6	1	1	1	1
 consensus	GeneNetwork	19	25	1	1	1	1
@@ -4628,6 +4622,7 @@ consensus	GeneNetwork	1	18	1	0	1	1
 consensus	GeneNetwork	1	21	2	1	1	1
 consensus	GeneNetwork	1	22	2	3	1	1
 consensus	GeneNetwork	1	30	1	0	1	1
+consensus	GeneNetwork	1	33	1	0	1	1
 consensus	GeneNetwork	1	35	1	0	1	1
 consensus	GeneNetwork	1	37	1	0	1	1
 consensus	GeneNetwork	1	38	1	0	1	1
@@ -4676,6 +4671,7 @@ consensus	GeneNetwork	2	47	1	0	1	1
 consensus	GeneNetwork	2	50	1	0	1	1
 consensus	GeneNetwork	2	51	1	0	1	1
 consensus	GeneNetwork	2	60	0	1	1	1
+consensus	GeneNetwork	2	69	1	2	1	1
 consensus	GeneNetwork	2	70	1	0	1	1
 consensus	GeneNetwork	2	80	3	4	1	1
 consensus	GeneNetwork	2	86	1	0	1	1
@@ -4690,6 +4686,7 @@ consensus	GeneNetwork	2	116	0	1	1	1
 consensus	GeneNetwork	2	120	0	1	1	1
 consensus	GeneNetwork	2	122	1	0	1	1
 consensus	GeneNetwork	2	123	1	0	1	1
+consensus	GeneNetwork	2	127	2	3	1	1
 consensus	GeneNetwork	2	129	0	1	1	1
 consensus	GeneNetwork	2	135	1	2	1	1
 consensus	GeneNetwork	2	140	1	0	1	1
@@ -4699,7 +4696,6 @@ consensus	GeneNetwork	2	162	1	0	1	1
 consensus	GeneNetwork	2	171	0	1	1	1
 consensus	GeneNetwork	2	181	0	1	1	1
 consensus	GeneNetwork	3	7	1	0	1	1
-consensus	GeneNetwork	3	8	1	0	1	1
 consensus	GeneNetwork	3	16	0	1	1	1
 consensus	GeneNetwork	3	17	1	0	1	1
 consensus	GeneNetwork	3	20	0	1	1	1
@@ -4716,6 +4712,7 @@ consensus	GeneNetwork	3	65	1	0	1	1
 consensus	GeneNetwork	3	74	1	0	1	1
 consensus	GeneNetwork	3	95	0	1	1	1
 consensus	GeneNetwork	3	104	1	0	1	1
+consensus	GeneNetwork	3	135	0	1	1	1
 consensus	GeneNetwork	3	139	0	1	1	1
 consensus	GeneNetwork	3	141	0	1	1	1
 consensus	GeneNetwork	3	142	0	1	1	1
@@ -4742,7 +4739,7 @@ consensus	GeneNetwork	4	125	1	0	1	1
 consensus	GeneNetwork	4	128	1	0	1	1
 consensus	GeneNetwork	4	129	0	1	1	1
 consensus	GeneNetwork	4	133	1	0	1	1
-consensus	GeneNetwork	4	149	1	0	1	1
+consensus	GeneNetwork	4	141	1	0	1	1
 consensus	GeneNetwork	4	150	1	0	1	1
 consensus	GeneNetwork	4	151	1	0	1	1
 consensus	GeneNetwork	4	154	10	10	1	1
@@ -4758,8 +4755,6 @@ consensus	GeneNetwork	5	42	1	0	1	1
 consensus	GeneNetwork	5	45	0	1	1	1
 consensus	GeneNetwork	5	53	1	2	1	1
 consensus	GeneNetwork	5	58	1	0	1	1
-consensus	GeneNetwork	5	60	1	0	1	1
-consensus	GeneNetwork	5	66	3	2	1	1
 consensus	GeneNetwork	5	90	0	1	1	1
 consensus	GeneNetwork	5	98	1	0	1	1
 consensus	GeneNetwork	5	100	0	1	1	1
@@ -4772,7 +4767,6 @@ consensus	GeneNetwork	5	130	1	0	1	1
 consensus	GeneNetwork	6	3	0	1	1	1
 consensus	GeneNetwork	6	8	0	1	1	1
 consensus	GeneNetwork	6	10	0	1	1	1
-consensus	GeneNetwork	6	19	0	1	1	1
 consensus	GeneNetwork	6	22	1	0	1	1
 consensus	GeneNetwork	6	25	1	0	1	1
 consensus	GeneNetwork	6	29	0	1	1	1
@@ -4804,7 +4798,7 @@ consensus	GeneNetwork	7	14	1	0	1	1
 consensus	GeneNetwork	7	19	1	0	1	1
 consensus	GeneNetwork	7	26	1	0	1	1
 consensus	GeneNetwork	7	34	1	2	1	1
-consensus	GeneNetwork	7	36	3	3	1	1
+consensus	GeneNetwork	7	36	2	3	1	1
 consensus	GeneNetwork	7	37	1	0	1	1
 consensus	GeneNetwork	7	39	0	1	1	1
 consensus	GeneNetwork	7	42	0	1	1	1
@@ -4830,7 +4824,6 @@ consensus	GeneNetwork	7	126	0	1	1	1
 consensus	GeneNetwork	7	133	1	0	1	1
 consensus	GeneNetwork	7	134	3	3	1	1
 consensus	GeneNetwork	7	135	0	1	1	1
-consensus	GeneNetwork	7	137	1	2	1	1
 consensus	GeneNetwork	7	140	0	1	1	1
 consensus	GeneNetwork	7	145	1	0	1	1
 consensus	GeneNetwork	8	9	0	1	1	1
@@ -4864,7 +4857,7 @@ consensus	GeneNetwork	9	44	0	1	1	1
 consensus	GeneNetwork	9	46	1	0	1	1
 consensus	GeneNetwork	9	47	1	0	1	1
 consensus	GeneNetwork	9	62	1	0	1	1
-consensus	GeneNetwork	9	66	0	1	1	1
+consensus	GeneNetwork	9	68	0	1	1	1
 consensus	GeneNetwork	9	72	0	1	1	1
 consensus	GeneNetwork	9	75	1	0	1	1
 consensus	GeneNetwork	9	78	0	1	1	1
@@ -4875,6 +4868,7 @@ consensus	GeneNetwork	9	99	0	1	1	1
 consensus	GeneNetwork	9	102	1	0	1	1
 consensus	GeneNetwork	9	108	0	1	1	1
 consensus	GeneNetwork	9	111	1	0	1	1
+consensus	GeneNetwork	9	123	0	1	1	1
 consensus	GeneNetwork	9	124	1	0	1	1
 consensus	GeneNetwork	10	7	0	1	1	1
 consensus	GeneNetwork	10	12	1	2	1	1
@@ -4899,7 +4893,6 @@ consensus	GeneNetwork	10	86	0	1	1	1
 consensus	GeneNetwork	10	115	1	0	1	1
 consensus	GeneNetwork	10	117	1	0	1	1
 consensus	GeneNetwork	10	119	1	2	1	1
-consensus	GeneNetwork	10	122	0	1	1	1
 consensus	GeneNetwork	11	6	0	1	1	1
 consensus	GeneNetwork	11	8	1	0	1	1
 consensus	GeneNetwork	11	9	0	1	1	1
@@ -4965,6 +4958,7 @@ consensus	GeneNetwork	13	95	3	4	1	1
 consensus	GeneNetwork	13	96	0	1	1	1
 consensus	GeneNetwork	13	100	1	0	1	1
 consensus	GeneNetwork	13	106	1	0	1	1
+consensus	GeneNetwork	14	9	1	0	1	1
 consensus	GeneNetwork	14	10	0	1	1	1
 consensus	GeneNetwork	14	13	0	1	1	1
 consensus	GeneNetwork	14	15	1	0	1	1
@@ -4984,6 +4978,7 @@ consensus	GeneNetwork	14	96	0	1	1	1
 consensus	GeneNetwork	14	103	0	1	1	1
 consensus	GeneNetwork	14	106	1	0	1	1
 consensus	GeneNetwork	14	110	0	1	1	1
+consensus	GeneNetwork	14	117	0	1	1	1
 consensus	GeneNetwork	15	14	1	2	1	1
 consensus	GeneNetwork	15	22	0	1	1	1
 consensus	GeneNetwork	15	32	0	1	1	1
@@ -5013,7 +5008,6 @@ consensus	GeneNetwork	16	10	3	3	1	1
 consensus	GeneNetwork	16	12	1	0	1	1
 consensus	GeneNetwork	16	13	0	1	1	1
 consensus	GeneNetwork	16	14	0	1	1	1
-consensus	GeneNetwork	16	19	0	1	1	1
 consensus	GeneNetwork	16	21	1	0	1	1
 consensus	GeneNetwork	16	22	0	1	1	1
 consensus	GeneNetwork	16	27	1	0	1	1
@@ -5029,7 +5023,6 @@ consensus	GeneNetwork	16	78	1	0	1	1
 consensus	GeneNetwork	16	82	1	0	1	1
 consensus	GeneNetwork	16	88	0	1	1	1
 consensus	GeneNetwork	16	90	0	1	1	1
-consensus	GeneNetwork	16	92	0	1	1	1
 consensus	GeneNetwork	16	97	0	1	1	1
 consensus	GeneNetwork	17	6	1	0	1	1
 consensus	GeneNetwork	17	12	1	0	1	1
@@ -5046,9 +5039,9 @@ consensus	GeneNetwork	17	90	1	2	1	1
 consensus	GeneNetwork	18	3	1	0	1	1
 consensus	GeneNetwork	18	5	0	1	1	1
 consensus	GeneNetwork	18	14	1	0	1	1
+consensus	GeneNetwork	18	16	0	1	1	1
 consensus	GeneNetwork	18	18	1	0	1	1
 consensus	GeneNetwork	18	19	1	0	1	1
-consensus	GeneNetwork	18	25	1	2	1	1
 consensus	GeneNetwork	18	33	1	0	1	1
 consensus	GeneNetwork	18	46	1	0	1	1
 consensus	GeneNetwork	18	51	1	0	1	1
@@ -5090,7 +5083,6 @@ consensus	GeneNetwork	X	95	0	1	1	1
 consensus	GeneNetwork	X	112	0	1	1	1
 consensus	GeneNetwork	X	128	1	0	1	1
 consensus	GeneNetwork	X	134	1	0	1	1
-consensus	GeneNetwork	X	138	0	1	1	1
 consensus	GeneNetwork	X	141	1	2	1	1
 consensus	GeneNetwork	X	153	0	1	1	1
 consensus	GeneNetwork	X	155	0	1	1	1
@@ -5228,7 +5220,6 @@ consensus	gatk	4	154	3	9	0.146	1
 consensus	gatk	7	40	5	1	0.219	1
 consensus	gatk	2	75	0	3	0.25	1
 consensus	gatk	3	145	0	3	0.25	1
-consensus	gatk	5	66	0	3	0.25	1
 consensus	gatk	6	148	0	3	0.25	1
 consensus	gatk	9	58	0	3	0.25	1
 consensus	gatk	9	121	3	0	0.25	1
@@ -5244,7 +5235,6 @@ consensus	gatk	18	74	2	6	0.289	1
 consensus	gatk	2	169	1	4	0.375	1
 consensus	gatk	3	33	1	4	0.375	1
 consensus	gatk	17	76	1	4	0.375	1
-consensus	gatk	7	36	9	5	0.424	1
 consensus	gatk	1	38	2	0	0.5	1
 consensus	gatk	1	126	2	0	0.5	1
 consensus	gatk	1	146	2	0	0.5	1
@@ -5263,6 +5253,7 @@ consensus	gatk	2	179	2	0	0.5	1
 consensus	gatk	3	70	2	0	0.5	1
 consensus	gatk	4	56	0	2	0.5	1
 consensus	gatk	4	62	2	0	0.5	1
+consensus	gatk	5	66	0	2	0.5	1
 consensus	gatk	5	89	2	0	0.5	1
 consensus	gatk	5	111	2	0	0.5	1
 consensus	gatk	6	9	2	0	0.5	1
@@ -5273,7 +5264,6 @@ consensus	gatk	7	139	0	2	0.5	1
 consensus	gatk	8	61	0	2	0.5	1
 consensus	gatk	8	97	0	2	0.5	1
 consensus	gatk	9	47	2	0	0.5	1
-consensus	gatk	9	66	0	2	0.5	1
 consensus	gatk	9	94	2	0	0.5	1
 consensus	gatk	10	69	0	2	0.5	1
 consensus	gatk	10	86	0	2	0.5	1
@@ -5294,6 +5284,7 @@ consensus	gatk	19	38	2	0	0.5	1
 consensus	gatk	19	53	2	0	0.5	1
 consensus	gatk	19	55	2	0	0.5	1
 consensus	gatk	16	74	4	7	0.549	1
+consensus	gatk	7	36	8	5	0.581	1
 consensus	gatk	13	110	9	6	0.607	1
 consensus	gatk	1	191	3	1	0.625	1
 consensus	gatk	3	54	1	3	0.625	1
@@ -5311,7 +5302,7 @@ consensus	gatk	19	25	1	3	0.625	1
 consensus	gatk	1	32	2	4	0.688	1
 consensus	gatk	1	46	4	2	0.688	1
 consensus	gatk	15	83	2	4	0.688	1
-consensus	gatk	2	57	5	4	1	1
+consensus	gatk	2	57	4	4	1	1
 consensus	gatk	7	114	2	2	1	1
 consensus	gatk	7	119	2	2	1	1
 consensus	gatk	15	79	2	2	1	1
@@ -5321,7 +5312,6 @@ consensus	gatk	1	106	1	1	1	1
 consensus	gatk	1	153	1	1	1	1
 consensus	gatk	2	52	1	1	1	1
 consensus	gatk	2	62	1	1	1	1
-consensus	gatk	3	135	1	1	1	1
 consensus	gatk	4	33	1	1	1	1
 consensus	gatk	4	156	1	1	1	1
 consensus	gatk	5	35	1	1	1	1
@@ -5380,6 +5370,7 @@ consensus	gatk	3	57	1	0	1	1
 consensus	gatk	3	65	1	2	1	1
 consensus	gatk	3	123	0	1	1	1
 consensus	gatk	3	130	0	1	1	1
+consensus	gatk	3	135	1	0	1	1
 consensus	gatk	3	141	0	1	1	1
 consensus	gatk	3	149	2	1	1	1
 consensus	gatk	3	151	0	1	1	1
@@ -5445,7 +5436,7 @@ consensus	gatk	8	108	1	0	1	1
 consensus	gatk	8	125	0	1	1	1
 consensus	gatk	8	127	1	2	1	1
 consensus	gatk	9	54	0	1	1	1
-consensus	gatk	9	68	0	1	1	1
+consensus	gatk	9	66	0	1	1	1
 consensus	gatk	9	77	0	1	1	1
 consensus	gatk	9	95	1	0	1	1
 consensus	gatk	9	98	0	1	1	1
@@ -5510,7 +5501,6 @@ consensus	gatk	16	13	0	1	1	1
 consensus	gatk	16	23	1	2	1	1
 consensus	gatk	16	28	1	0	1	1
 consensus	gatk	16	85	1	0	1	1
-consensus	gatk	16	92	0	1	1	1
 consensus	gatk	17	24	1	0	1	1
 consensus	gatk	17	43	1	0	1	1
 consensus	gatk	17	45	0	1	1	1
@@ -5518,7 +5508,6 @@ consensus	gatk	17	67	1	2	1	1
 consensus	gatk	17	81	0	1	1	1
 consensus	gatk	18	19	1	0	1	1
 consensus	gatk	18	21	1	0	1	1
-consensus	gatk	18	25	0	1	1	1
 consensus	gatk	18	36	1	0	1	1
 consensus	gatk	18	42	1	0	1	1
 consensus	gatk	18	66	1	0	1	1

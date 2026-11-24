@@ -29,11 +29,11 @@ id	name	tissue	type	full_name	set	samples	sequenced	kept	votes
 218	Illum_BXD_PBL_1108	Leucocytes mRNA	mRNA expression	UWA Illumina PBL (Nov08) RSN*	main	20	18	no	18
 227	IoP_SPL_RMA_0509	Spleen mRNA	mRNA expression	IoP Affy MOE 430v2 Spleen (May09) RMA	main	23	21	no	207
 228	VCUSal_0609_R	Ventral Tegmental Area mRNA	mRNA expression	VCU BXD VTA Sal M430 2.0 (Jun09) RMA	main	37	33	yes	3815
-291	UT_ILM_BXD_hipp_5T_1112	Hippocampus mRNA	mRNA expression	UTHSC Hippocampus Illumina v6.1 All Combined (Nov12) RankInv	main	45	41	yes	27143
+291	UT_ILM_BXD_hipp_5T_1112	Hippocampus mRNA	mRNA expression	UTHSC Hippocampus Illumina v6.1 All Combined (Nov12) RankInv	main	45	41	yes	27144
 307	GenEx_BXD_liverEt_RMA_0211	Liver mRNA	mRNA expression	GenEx BXD EtOH Liver Affy M430 2.0 (Feb11) RMA Both Sexes	main	44	37	yes	11995
 260	UTK_BXDSpl_VST_0110	Spleen mRNA	mRNA expression	UTK Spleen ILM6.1 (Jan10) VST	main	38	37	yes	12426
-267	Illum_Retina_BXD_RankInv0410	Retina mRNA	mRNA expression	HEI Full Retina Illumina V6.2 (Apr10) RankInv	main	80	72	yes	72237
-283	UTHSC_SPL_RMA_1210	Spleen mRNA	mRNA expression	UTHSC Affy MoGene 1.0 ST Spleen (Dec10) RMA	main	103	74	yes	13708
+267	Illum_Retina_BXD_RankInv0410	Retina mRNA	mRNA expression	HEI Full Retina Illumina V6.2 (Apr10) RankInv	main	80	72	yes	72240
+283	UTHSC_SPL_RMA_1210	Spleen mRNA	mRNA expression	UTHSC Affy MoGene 1.0 ST Spleen (Dec10) RMA	main	103	74	yes	13709
 374	DevNeocortex_ILM6.2P3RInv_1111	unknown, no API record		BIDMC/UTHSC Dev Neocortex P3 ILMv6.2 (Nov11) RankInv	main			download failed	0
 319	RTHC_0211_R	T Cell (helper) mRNA	mRNA expression	HZI Thelp M430v2 (Feb11) RMA	main	31	29	yes	5053
 325	SUH_Liv_RMA_0611	Liver mRNA	mRNA expression	SUH BXD Liver CCl4-treated Affy Mouse Gene 1.0 ST (Jun11) RMA	main	33	28	yes	1290
@@ -43,14 +43,14 @@ id	name	tissue	type	full_name	set	samples	sequenced	kept	votes
 373	GSE16780_UCLA_ML0911	Liver mRNA	mRNA expression	GSE16780 UCLA Hybrid MDP Liver Affy HT M430A (Sep11) RMA	main	91	29	yes	3660
 376	DevStriatum_ILM6.2P3RInv_1111	unknown, no API record		BIDMC/UTHSC Dev Striatum P3 ILMv6.2 (Nov11) RankInv	main			download failed	0
 378	EPFLMouseMuscleRMA1211	Muscle mRNA	mRNA expression	EPFL/LISP BXD CD+HFD Muscle Affy Mouse Gene 1.0 ST (Dec11) RMA	main	42	38	yes	6116
-381	VUBXDMouseMidBrainQ0512	Midbrain mRNA	mRNA expression	VU BXD Midbrain Agilent SurePrint G3 Mouse GE (May12) Quantile	main	37	36	yes	81933
+381	VUBXDMouseMidBrainQ0512	Midbrain mRNA	mRNA expression	VU BXD Midbrain Agilent SurePrint G3 Mouse GE (May12) Quantile	main	37	36	yes	82007
 386	B6D2ONCILM_0412	Retina mRNA	mRNA expression	HEI ONC Retina B6D2 (Apr12) RankInv	main	18	17	no	0
 424	HZI_LTCF_0313	Lung mRNA	mRNA expression	HZI Lung Time Course Flu PR8M (Mar13) Schughart*	main	14	12	no	0
 390	STJ_PLN_0912	Popliteal Lymph Node mRNA	mRNA expression	St Jude BXD Popliteal Lymph Node Affy HT MG-430 PM (Sep12) RMA	main	31	27	yes	28
 393	UTHSC_BXD_HArev3_0912	Hippocampus mRNA	mRNA expression	UTHSC BXD Aged Hippocampus rev3 Affy Mouse Gene 1.0 ST (Sep12) RMA	main	67	59	yes	21750
 792	VCU_BXD_Nac_CIE_Air_0416	Nucleus Accumbens mRNA	mRNA expression	VCU BXD NAc CIE Air Masked ComBat M430 2.0 (Apr16) RMA	main	24	21	no	21
 410	UCLA_BXD_Femur_0113_RSN	Bone Femur mRNA	mRNA expression	UCLA GSE27483 BXD Bone Femur ILM Mouse WG-6 v1, v1.1 (Jan13) RSN	main	92	29	yes	780
-415	GenEx_BXD_CerebEt_RMA_0213	Cerebellum mRNA	mRNA expression	GenEx BXD EtOH Cerebellum Affy M430 2.0 (Feb13) RMA Both Sexes	main	57	51	yes	23375
+415	GenEx_BXD_CerebEt_RMA_0213	Cerebellum mRNA	mRNA expression	GenEx BXD EtOH Cerebellum Affy M430 2.0 (Feb13) RMA Both Sexes	main	57	51	yes	23424
 857	EPFLMouseLiverCDHFDRMA0818	Liver mRNA	mRNA expression	EPFL/LISP BXD CD+HFD Liver Affy Mouse Gene 1.0 ST (Aug18) RMA	main	43	38	yes	5373
 436	CMMTUBCBXDCerILM0513	Cerebellum mRNA	mRNA expression	UBC/CMMT BXD Cerebellum All Ages Combined ILM Mouse WG-6 v2.0 (May13) RankInv	main	20	18	no	656
 469	EPFLADGL1013	Adipose mRNA	mRNA expression	EPFL/LISP BXD CD Brown Adipose Affy Mouse Gene 2.0 ST Gene Level (Oct13) RMA	main	37	34	yes	2625

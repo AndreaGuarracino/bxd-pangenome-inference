@@ -2,14 +2,23 @@
 when at least 2 of them call and all that call agree. No truth enters the calls.
 
 Elementary intervals come from the union of segment edges; contiguous equal calls are joined.
-Usage: consensus.py <out_dir> <name> <base=dir/prefix:method> <other=dir/prefix:method>...   (writes <out_dir>/<name>.<strain>.seg.tsv)
-Checks: same strain set in every method; output not overlapping; the rule on a known table.
+Islands (island=<bp>, confirm=dir/prefix:method, gn=<geno.txt>, gnskip=<GN columns>): a block shorter than <bp>, not at a chromosome
+end, with the same other call on both sides, takes that call unless a second source agrees with the island (Rob Williams, call
+2026-11-12): the confirming method calls the island's call on more bp of it than the sides' call (GATK calls half of the genome,
+so its gaps count for neither), or more GN markers inside it say the island's call than the sides' call (GN as published, other animals;
+gnskip: columns that hold another strain). GN only keeps a DNA call, never makes one.
+Usage: consensus.py <out_dir> <name> <base=dir/prefix:method> <other=dir/prefix:method>... [island=<bp> confirm=dir/prefix:method gn=<geno.txt> gnskip=<a,b>]
+Checks: same strain set in every method; output not overlapping; the rule and the island step on known tables.
 """
 import bisect, glob, os, re, sys
 from collections import defaultdict
 
 OUT, NAME = sys.argv[1:3]
-ARMS = [(a.split("=")[0], *a.split("=")[1].split(":")) for a in sys.argv[3:]]
+KEYS = ("island=", "confirm=", "gn=", "gnskip=")
+OPT = dict(a.split("=", 1) for a in sys.argv[3:] if a.startswith(KEYS))
+ARMS = [(a.split("=")[0], *a.split("=")[1].split(":")) for a in sys.argv[3:] if not a.startswith(KEYS)]
+if OPT and set(OPT) != {"island", "confirm", "gn", "gnskip"}:
+    sys.exit(f"FATAL: island=, confirm=, gn= and gnskip= go together, got {sorted(OPT)}")
 os.makedirs(OUT, exist_ok=True)
 
 
@@ -37,6 +46,31 @@ for k, v in KNOWN.items():
         sys.exit(f"FATAL: rule {k} gives {rule(list(k))}, expected {v}")
 
 
+def islands(segs, minlen, confirmed):
+    """segs: merged (chr, start, end, call); a short block flanked by one same other call takes it unless confirmed(chr, a, b, call, side call)"""
+    out, n = list(segs), defaultdict(int)
+    for c in dict.fromkeys(x[0] for x in segs):
+        idx = [i for i, x in enumerate(segs) if x[0] == c]
+        blocks = []   # [first index, last index, start, end, call], same-call segments joined across gaps
+        for i in idx:
+            if blocks and blocks[-1][4] == segs[i][3]:
+                blocks[-1][1], blocks[-1][3] = i, segs[i][2]
+            else:
+                blocks.append([i, i, segs[i][1], segs[i][2], segs[i][3]])
+        for k in range(1, len(blocks) - 1):
+            i0, i1, a, b, v = blocks[k]
+            f = blocks[k - 1][4]
+            if b - a + 1 < minlen and blocks[k + 1][4] == f != v:
+                why = confirmed(c, a, b, v, f)
+                if why:
+                    n[f"{v} island kept, {why}"] += 1
+                else:
+                    n[f"{v} island to {f}"] += 1
+                    for i in range(i0, i1 + 1):
+                        out[i] = out[i][:3] + (f,)
+    return merge(out), n
+
+
 def merge(L):
     o = []
     for c, a, b, v in L:
@@ -53,11 +87,34 @@ def at(d, c, p):
     return L[k][2] if k >= 0 and L[k][1] >= p else None
 
 
+T0 = [("1", 1, 9_999_999, "B"), ("1", 10_000_000, 10_099_999, "D"), ("1", 10_100_000, 20_000_000, "B"), ("1", 20_000_001, 20_100_000, "H")]
+if islands(T0, 500000, lambda *a: None)[0] != [("1", 1, 20_000_000, "B"), ("1", 20_000_001, 20_100_000, "H")] or \
+        islands(T0, 500000, lambda *a: "test")[0] != T0:
+    sys.exit("FATAL: island step fails its known table")
+if OPT:
+    cp, cm = OPT["confirm"].rsplit(":", 1)
+    CONF = strains(cp)
+    GN, skip = defaultdict(lambda: defaultdict(list)), set(OPT["gnskip"].split(","))
+    head = None
+    for l in open(OPT["gn"]):
+        if l.startswith(("#", "@")):
+            continue
+        f = l.rstrip("\n").split("\t")
+        if head is None:
+            head = f
+            if not skip <= set(head):
+                sys.exit(f"FATAL: gnskip columns not in {OPT['gn']}: {sorted(skip - set(head))}")
+            continue
+        for j in range(4, len(f)):
+            if f[j] in ("B", "D", "H") and head[j] not in skip:
+                GN[head[j]]["chr" + f[0]].append((round(float(f[3]) * 1e6), f[j]))
+    print(f"GN {OPT['gn']}: columns {len(GN)} (skipped {sorted(skip)}), B/D/H calls {sum(len(L) for d in GN.values() for L in d.values())}", file=sys.stderr)
 S = [strains(p) for _, p, _ in ARMS]
 common = sorted(set.intersection(*map(set, S)))
 if any(set(s) != set(common) for s in S):
     sys.exit(f"FATAL: strain sets differ: {[len(s) for s in S]}")
 print(f"base {ARMS[0][0]}, others {', '.join(a for a, *_ in ARMS[1:])}; strains {len(common)}", file=sys.stderr)
+NI = defaultdict(int)
 for si, s in enumerate(common):
     A = [read(S[i][s], m) for i, (_, _, m) in enumerate(ARMS)]
     AI = [{c: ([x[0] for x in L], L) for c, L in a.items()} for a in A]
@@ -69,6 +126,20 @@ for si, s in enumerate(common):
             if v:
                 R.append((c, lo, hi - 1, v))
     segs = merge(R)
+    if OPT:
+        G = read(CONF[s], cm) if s in CONF else {}
+        M = GN.get(s.split("_")[0], {}) if "Cep290" not in s else {}
+        def confirmed(c, a, b, v, f):
+            bp, mk = defaultdict(int), defaultdict(int)
+            for x, y, w in G.get(c, []):
+                if y >= a and x <= b:
+                    bp[w] += min(b, y) - max(a, x) + 1
+            for p, w in M.get(c, []):
+                mk[w] += a <= p <= b
+            return cm if bp[v] > bp[f] else "GN" if mk[v] > mk[f] else None
+        segs, n = islands(segs, int(OPT["island"]), confirmed)
+        for k, v in n.items():
+            NI[k] += v
     for x, y in zip(segs, segs[1:]):
         if x[0] == y[0] and y[1] <= x[2]:
             sys.exit(f"FATAL: {s} overlap {x} {y}")
@@ -76,4 +147,4 @@ for si, s in enumerate(common):
         o.write("method\tchr\tstart\tend\tcall\n"); o.writelines(f"{NAME}\t{c}\t{a}\t{b}\t{v}\n" for c, a, b, v in segs)
     if si % 20 == 0:
         print(f"{si + 1}/{len(common)} {s}: segments {len(segs)}, bp {sum(b - a + 1 for _, a, b, _ in segs)}", file=sys.stderr)
-print(f"wrote {len(common)} files {OUT}/{NAME}.*.seg.tsv", file=sys.stderr)
+print(f"wrote {len(common)} files {OUT}/{NAME}.*.seg.tsv" + (f"; islands: " + ", ".join(f"{k} {v}" for k, v in sorted(NI.items())) if OPT else ""), file=sys.stderr)
