@@ -1,27 +1,205 @@
 strain	chr	start	end	markers	from	to	genes_dna	genes_gn	datasets_dna	datasets_gn	approved	basis	loci
+BXD100	5	93316062	93316062	1	B	D	1	0			2026-11-23	GN marker error: contradicts both GN neighbours in every disagreeing strain	rsm10000002713
+BXD100	6	139126786	139126786	1	D	B	0	0			2026-11-23	GN marker error: contradicts both GN neighbours in every disagreeing strain	rsm10000003987
+BXD100	7	117533336	117533336	1	D	B	0	0			2026-11-23	GN marker error: contradicts both GN neighbours in every disagreeing strain	rs50585811
+BXD101	11	66354909	66354909	1	B	D	0	0			2026-11-23	GN marker error: contradicts both GN neighbours in every disagreeing strain	rsm10000008233
 BXD101	5	93316062	93316062	1	B	D	2	0	3	0	2026-11-23	sure by the six rules	rsm10000002713
+BXD101	6	139126786	139126786	1	D	B	0	0			2026-11-23	GN marker error: contradicts both GN neighbours in every disagreeing strain	rsm10000003987
+BXD101	7	117533336	117533336	1	D	B	0	0			2026-11-23	GN marker error: contradicts both GN neighbours in every disagreeing strain	rs50585811
+BXD102	6	139126786	139126786	1	D	B	0	0			2026-11-23	GN marker error: contradicts both GN neighbours in every disagreeing strain	rsm10000003987
+BXD102	7	117533336	117533336	1	D	B	0	0			2026-11-23	GN marker error: contradicts both GN neighbours in every disagreeing strain	rs50585811
 BXD11	18	70467412	70467412	1	B	D	11	0	11	1	2026-11-23	sure by the six rules	rs13483427
+BXD111	11	66354909	66354909	1	B	D	0	0			2026-11-23	GN marker error: contradicts both GN neighbours in every disagreeing strain	rsm10000008233
+BXD111	14	94425715	94425715	1	B	D	0	0			2026-11-23	GN marker error: contradicts both GN neighbours in every disagreeing strain	rsm10000011241
+BXD111	8	82422200	82422200	1	D	B	0	0			2026-11-23	GN marker error: contradicts both GN neighbours in every disagreeing strain	rsm10000005546
+BXD114	14	94425715	94425715	1	B	D	0	0			2026-11-23	GN marker error: contradicts both GN neighbours in every disagreeing strain	rsm10000011241
+BXD114	8	82422200	82422200	1	D	B	0	0			2026-11-23	GN marker error: contradicts both GN neighbours in every disagreeing strain	rsm10000005546
 BXD12	12	99576264	99576264	1	D	B	2	0	10	0	2026-11-23	sure by the six rules	rs32932796
+BXD122	11	43293304	43293304	1	B	D	0	0			2026-11-23	GN marker error: contradicts both GN neighbours in every disagreeing strain	rsm10000008006
+BXD122	8	82422200	82422200	1	D	B	0	0			2026-11-23	GN marker error: contradicts both GN neighbours in every disagreeing strain	rsm10000005546
+BXD125	11	43293304	43293304	1	B	D	0	0			2026-11-23	GN marker error: contradicts both GN neighbours in every disagreeing strain	rsm10000008006
+BXD125	14	94425715	94425715	1	B	D	0	0			2026-11-23	GN marker error: contradicts both GN neighbours in every disagreeing strain	rsm10000011241
+BXD127	11	43293304	43293304	1	B	D	0	0			2026-11-23	GN marker error: contradicts both GN neighbours in every disagreeing strain	rsm10000008006
+BXD128	11	43293304	43293304	1	B	D	0	0			2026-11-23	GN marker error: contradicts both GN neighbours in every disagreeing strain	rsm10000008006
+BXD128a	11	43293304	43293304	1	B	D	0	0			2026-11-23	GN marker error: contradicts both GN neighbours in every disagreeing strain	rsm10000008006
+BXD128a	8	82422200	82422200	1	D	B	0	0			2026-11-23	GN marker error: contradicts both GN neighbours in every disagreeing strain	rsm10000005546
 BXD13	12	108630638	108898351	3	D	B	10	0	12	1	2026-11-23	sure by the six rules	rs29208183,rs29132258,rs13481642
 BXD13	7	83878657	83878657	1	B	D	2	0	4	0	2026-11-23	sure by the six rules	rs31416354
+BXD131	8	82422200	82422200	1	D	B	0	0			2026-11-23	GN marker error: contradicts both GN neighbours in every disagreeing strain	rsm10000005546
+BXD137	5	65451105	65451105	1	B	D	0	0			2026-11-23	GN marker error: contradicts both GN neighbours in every disagreeing strain	rsm10000002508
+BXD137	5	93316062	93316062	1	B	D	0	0			2026-11-23	GN marker error: contradicts both GN neighbours in every disagreeing strain	rsm10000002713
+BXD137	8	82422200	82422200	1	D	B	0	0			2026-11-23	GN marker error: contradicts both GN neighbours in every disagreeing strain	rsm10000005546
+BXD141	11	43293304	43293304	1	B	D	0	0			2026-11-23	GN marker error: contradicts both GN neighbours in every disagreeing strain	rsm10000008006
+BXD141	8	82422200	82422200	1	D	B	0	0			2026-11-23	GN marker error: contradicts both GN neighbours in every disagreeing strain	rsm10000005546
+BXD144	6	131842452	131842452	1	B	D	0	0			2026-11-23	GN marker error: contradicts both GN neighbours in every disagreeing strain	rsm10000003672
+BXD144	8	82422200	82422200	1	D	B	0	0			2026-11-23	GN marker error: contradicts both GN neighbours in every disagreeing strain	rsm10000005546
+BXD147	11	43293304	43293304	1	B	D	0	0			2026-11-23	GN marker error: contradicts both GN neighbours in every disagreeing strain	rsm10000008006
+BXD148	11	43293304	43293304	1	B	D	0	0			2026-11-23	GN marker error: contradicts both GN neighbours in every disagreeing strain	rsm10000008006
+BXD148	8	82422200	82422200	1	D	B	0	0			2026-11-23	GN marker error: contradicts both GN neighbours in every disagreeing strain	rsm10000005546
+BXD149	8	82422200	82422200	1	D	B	0	0			2026-11-23	GN marker error: contradicts both GN neighbours in every disagreeing strain	rsm10000005546
 BXD15	7	83878657	83878657	1	B	D	4	0	7	0	2026-11-23	sure by the six rules	rs31416354
+BXD150	11	43293304	43293304	1	B	D	0	0			2026-11-23	GN marker error: contradicts both GN neighbours in every disagreeing strain	rsm10000008006
+BXD150	6	131842452	131842452	1	B	D	0	0			2026-11-23	GN marker error: contradicts both GN neighbours in every disagreeing strain	rsm10000003672
+BXD152	5	65451105	65451105	1	B	D	0	0			2026-11-23	GN marker error: contradicts both GN neighbours in every disagreeing strain	rsm10000002508
+BXD154	11	43293304	43293304	1	B	D	0	0			2026-11-23	GN marker error: contradicts both GN neighbours in every disagreeing strain	rsm10000008006
+BXD155	5	93316062	93316062	1	B	D	0	0			2026-11-23	GN marker error: contradicts both GN neighbours in every disagreeing strain	rsm10000002713
+BXD155	6	131842452	131842452	1	B	D	0	0			2026-11-23	GN marker error: contradicts both GN neighbours in every disagreeing strain	rsm10000003672
+BXD156	11	43293304	43293304	1	B	D	0	0			2026-11-23	GN marker error: contradicts both GN neighbours in every disagreeing strain	rsm10000008006
+BXD156	8	82422200	82422200	1	D	B	0	0			2026-11-23	GN marker error: contradicts both GN neighbours in every disagreeing strain	rsm10000005546
+BXD157	8	82422200	82422200	1	D	B	0	0			2026-11-23	GN marker error: contradicts both GN neighbours in every disagreeing strain	rsm10000005546
 BXD16	17	43031155	44087916	9	B	D	24	0	19	1	2026-11-23	sure by the six rules	rs33265377,rs33507317,rs3709304,rs33064984,rs3656008,rs51150134,UNC170405594,rs50514845,rs13482998
+BXD161	11	43293304	43293304	1	B	D	0	0			2026-11-23	GN marker error: contradicts both GN neighbours in every disagreeing strain	rsm10000008006
+BXD161	6	53396268	53396268	1	B	D	0	0			2026-11-23	GN marker error: contradicts both GN neighbours in every disagreeing strain	rsm10000003287
+BXD162	6	53396268	53396268	1	B	D	0	0			2026-11-23	GN marker error: contradicts both GN neighbours in every disagreeing strain	rsm10000003287
+BXD162	8	82422200	82422200	1	D	B	0	0			2026-11-23	GN marker error: contradicts both GN neighbours in every disagreeing strain	rsm10000005546
+BXD169	5	65451105	65451105	1	B	D	0	0			2026-11-23	GN marker error: contradicts both GN neighbours in every disagreeing strain	rsm10000002508
+BXD169	5	67421942	67421942	1	B	D	0	0			2026-11-23	GN marker error: contradicts both GN neighbours in every disagreeing strain	rsm10000002547
+BXD169	8	82422200	82422200	1	D	B	0	0			2026-11-23	GN marker error: contradicts both GN neighbours in every disagreeing strain	rsm10000005546
+BXD170	11	43293304	43293304	1	B	D	0	0			2026-11-23	GN marker error: contradicts both GN neighbours in every disagreeing strain	rsm10000008006
+BXD170	5	65451105	65451105	1	B	D	0	0			2026-11-23	GN marker error: contradicts both GN neighbours in every disagreeing strain	rsm10000002508
+BXD171	11	27773768	27773768	1	B	D	0	0			2026-11-23	GN marker error: contradicts both GN neighbours in every disagreeing strain	rsm10000007768
+BXD171	11	43293304	43293304	1	B	D	0	0			2026-11-23	GN marker error: contradicts both GN neighbours in every disagreeing strain	rsm10000008006
+BXD171	7	71633602	71633602	1	B	D	0	0			2026-11-23	GN marker error: contradicts both GN neighbours in every disagreeing strain	rsm10000004959
+BXD171	8	82422200	82422200	1	D	B	0	0			2026-11-23	GN marker error: contradicts both GN neighbours in every disagreeing strain	rsm10000005546
+BXD174	6	49524574	49524574	1	B	D	0	0			2026-11-23	GN marker error: contradicts both GN neighbours in every disagreeing strain	rsm10000003255
+BXD175	11	43293304	43293304	1	B	D	0	0			2026-11-23	GN marker error: contradicts both GN neighbours in every disagreeing strain	rsm10000008006
+BXD175	5	65451105	65451105	1	B	D	0	0			2026-11-23	GN marker error: contradicts both GN neighbours in every disagreeing strain	rsm10000002508
+BXD175	5	67421942	67421942	1	B	D	0	0			2026-11-23	GN marker error: contradicts both GN neighbours in every disagreeing strain	rsm10000002547
+BXD175	7	71633602	71633602	1	B	D	0	0			2026-11-23	GN marker error: contradicts both GN neighbours in every disagreeing strain	rsm10000004959
+BXD175	8	82422200	82422200	1	D	B	0	0			2026-11-23	GN marker error: contradicts both GN neighbours in every disagreeing strain	rsm10000005546
+BXD176	11	43293304	43293304	1	B	D	0	0			2026-11-23	GN marker error: contradicts both GN neighbours in every disagreeing strain	rsm10000008006
+BXD176	8	82422200	82422200	1	D	B	0	0			2026-11-23	GN marker error: contradicts both GN neighbours in every disagreeing strain	rsm10000005546
+BXD177	11	43293304	43293304	1	B	D	0	0			2026-11-23	GN marker error: contradicts both GN neighbours in every disagreeing strain	rsm10000008006
+BXD178	11	43293304	43293304	1	B	D	0	0			2026-11-23	GN marker error: contradicts both GN neighbours in every disagreeing strain	rsm10000008006
+BXD178	7	71633602	71633602	1	B	D	0	0			2026-11-23	GN marker error: contradicts both GN neighbours in every disagreeing strain	rsm10000004959
 BXD18	17	43031155	44087916	9	B	D	19	1	15	3	2026-11-23	sure by the six rules	rs33265377,rs33507317,rs3709304,rs33064984,rs3656008,rs51150134,UNC170405594,rs50514845,rs13482998
 BXD18	3	126965947	126965947	1	B	D	4	0	4	0	2026-11-23	sure by the six rules	rs49131857
+BXD180	11	27773768	27773768	1	B	D	0	0			2026-11-23	GN marker error: contradicts both GN neighbours in every disagreeing strain	rsm10000007768
+BXD180	5	67421942	67421942	1	B	D	0	0			2026-11-23	GN marker error: contradicts both GN neighbours in every disagreeing strain	rsm10000002547
+BXD180	7	71633602	71633602	1	B	D	0	0			2026-11-23	GN marker error: contradicts both GN neighbours in every disagreeing strain	rsm10000004959
+BXD180	7	115868395	115868395	1	B	D	0	0			2026-11-23	GN marker error: contradicts both GN neighbours in every disagreeing strain	rsm10000005240
+BXD180	8	82422200	82422200	1	D	B	0	0			2026-11-23	GN marker error: contradicts both GN neighbours in every disagreeing strain	rsm10000005546
+BXD183	11	27773768	27773768	1	B	D	0	0			2026-11-23	GN marker error: contradicts both GN neighbours in every disagreeing strain	rsm10000007768
+BXD183	11	43293304	43293304	1	B	D	0	0			2026-11-23	GN marker error: contradicts both GN neighbours in every disagreeing strain	rsm10000008006
+BXD183	5	65451105	65451105	1	B	D	0	0			2026-11-23	GN marker error: contradicts both GN neighbours in every disagreeing strain	rsm10000002508
+BXD184	7	115868395	115868395	1	B	D	0	0			2026-11-23	GN marker error: contradicts both GN neighbours in every disagreeing strain	rsm10000005240
+BXD184	8	82422200	82422200	1	D	B	0	0			2026-11-23	GN marker error: contradicts both GN neighbours in every disagreeing strain	rsm10000005546
+BXD186	11	27773768	27773768	1	B	D	0	0			2026-11-23	GN marker error: contradicts both GN neighbours in every disagreeing strain	rsm10000007768
+BXD186	11	43293304	43293304	1	B	D	0	0			2026-11-23	GN marker error: contradicts both GN neighbours in every disagreeing strain	rsm10000008006
+BXD186	6	49524574	49524574	1	B	D	0	0			2026-11-23	GN marker error: contradicts both GN neighbours in every disagreeing strain	rsm10000003255
+BXD186	8	82422200	82422200	1	D	B	0	0			2026-11-23	GN marker error: contradicts both GN neighbours in every disagreeing strain	rsm10000005546
+BXD187	11	43293304	43293304	1	B	D	0	0			2026-11-23	GN marker error: contradicts both GN neighbours in every disagreeing strain	rsm10000008006
+BXD187	14	94425715	94425715	1	B	D	0	0			2026-11-23	GN marker error: contradicts both GN neighbours in every disagreeing strain	rsm10000011241
+BXD187	8	82422200	82422200	1	D	B	0	0			2026-11-23	GN marker error: contradicts both GN neighbours in every disagreeing strain	rsm10000005546
+BXD187	9	104554377	104554377	1	B	D	0	0			2026-11-23	GN marker error: contradicts both GN neighbours in every disagreeing strain	rsm10000006660
 BXD19	5	23979976	23979976	1	D	B	4	0	5	0	2026-11-23	sure by the six rules	rs45923505
+BXD190	11	43293304	43293304	1	B	D	0	0			2026-11-23	GN marker error: contradicts both GN neighbours in every disagreeing strain	rsm10000008006
+BXD190	6	49524574	49524574	1	B	D	0	0			2026-11-23	GN marker error: contradicts both GN neighbours in every disagreeing strain	rsm10000003255
+BXD190	8	82422200	82422200	1	D	B	0	0			2026-11-23	GN marker error: contradicts both GN neighbours in every disagreeing strain	rsm10000005546
+BXD190	9	104554377	104554377	1	B	D	0	0			2026-11-23	GN marker error: contradicts both GN neighbours in every disagreeing strain	rsm10000006660
+BXD191	11	43293304	43293304	1	B	D	0	0			2026-11-23	GN marker error: contradicts both GN neighbours in every disagreeing strain	rsm10000008006
+BXD191	11	58782575	58782575	1	B	D	0	0			2026-11-23	GN marker error: contradicts both GN neighbours in every disagreeing strain	rsm10000008171
+BXD191	14	94425715	94425715	1	B	D	0	0			2026-11-23	GN marker error: contradicts both GN neighbours in every disagreeing strain	rsm10000011241
+BXD191	7	115868395	115868395	1	B	D	0	0			2026-11-23	GN marker error: contradicts both GN neighbours in every disagreeing strain	rsm10000005240
+BXD191	8	82422200	82422200	1	D	B	0	0			2026-11-23	GN marker error: contradicts both GN neighbours in every disagreeing strain	rsm10000005546
+BXD195	8	82422200	82422200	1	D	B	0	0			2026-11-23	GN marker error: contradicts both GN neighbours in every disagreeing strain	rsm10000005546
+BXD196	14	94425715	94425715	1	B	D	0	0			2026-11-23	GN marker error: contradicts both GN neighbours in every disagreeing strain	rsm10000011241
+BXD196	7	71633602	71633602	1	B	D	0	0			2026-11-23	GN marker error: contradicts both GN neighbours in every disagreeing strain	rsm10000004959
+BXD198	11	43293304	43293304	1	B	D	0	0			2026-11-23	GN marker error: contradicts both GN neighbours in every disagreeing strain	rsm10000008006
+BXD198	11	58782575	58782575	1	B	D	0	0			2026-11-23	GN marker error: contradicts both GN neighbours in every disagreeing strain	rsm10000008171
+BXD198	9	104554377	104554377	1	B	D	0	0			2026-11-23	GN marker error: contradicts both GN neighbours in every disagreeing strain	rsm10000006660
+BXD199	11	43293304	43293304	1	B	D	0	0			2026-11-23	GN marker error: contradicts both GN neighbours in every disagreeing strain	rsm10000008006
+BXD199	5	65451105	65451105	1	B	D	0	0			2026-11-23	GN marker error: contradicts both GN neighbours in every disagreeing strain	rsm10000002508
+BXD199	8	82422200	82422200	1	D	B	0	0			2026-11-23	GN marker error: contradicts both GN neighbours in every disagreeing strain	rsm10000005546
+BXD201	5	67421942	67421942	1	B	D	0	0			2026-11-23	GN marker error: contradicts both GN neighbours in every disagreeing strain	rsm10000002547
+BXD201	6	53396268	53396268	1	B	D	0	0			2026-11-23	GN marker error: contradicts both GN neighbours in every disagreeing strain	rsm10000003287
+BXD201	7	43479865	43479865	1	B	D	0	0			2026-11-23	GN marker error: contradicts both GN neighbours in every disagreeing strain	rsm10000004504
+BXD201	7	60091119	60091119	1	B	D	0	0			2026-11-23	GN marker error: contradicts both GN neighbours in every disagreeing strain	rsm10000004702
+BXD202	11	43293304	43293304	1	B	D	0	0			2026-11-23	GN marker error: contradicts both GN neighbours in every disagreeing strain	rsm10000008006
+BXD202	8	82422200	82422200	1	D	B	0	0			2026-11-23	GN marker error: contradicts both GN neighbours in every disagreeing strain	rsm10000005546
+BXD202	9	104554377	104554377	1	B	D	0	0			2026-11-23	GN marker error: contradicts both GN neighbours in every disagreeing strain	rsm10000006660
+BXD205	7	43479865	43479865	1	B	D	0	0			2026-11-23	GN marker error: contradicts both GN neighbours in every disagreeing strain	rsm10000004504
+BXD205	7	60091119	60091119	1	B	D	0	0			2026-11-23	GN marker error: contradicts both GN neighbours in every disagreeing strain	rsm10000004702
+BXD205	7	71633602	71633602	1	B	D	0	0			2026-11-23	GN marker error: contradicts both GN neighbours in every disagreeing strain	rsm10000004959
 BXD21	19	59212915	59212915	1	B	D	7	0	6	0	2026-11-23	sure by the six rules	rsm10000014104
+BXD210	1	121329451	134875112	80	B	D	0	0			2026-11-23	DNA only, run of 0.5 Mb or more (Rob Williams, call 2026-11-12)	rs230640887,rsm10000000238,rs237885247,rsm10000000239,rsm10000000666,rsm10000000240,rs48962291,rs47085630,rs49565748,rsm10000000243,rs30561273,rs30785490,rsm10000000244,rsm10000000667,rsm10000000245,rsm10000000246,rsm10000000668,rsm10000000247,rsm10000000248,rs32612920,rs31573665,rsm10000000669,rs32769332,rsm10000000670,rsm10000000671,rs32013884,rs50349808,rsm10000000672,rsm10000000673,rsm10000000249,rs31348531,rsm10000000674,rsm10000000250,rsm10000000251,rs33889750,rs47026905,rs6263067,rsm10000000252,rsm10000000253,rsm10000000675,rsm10000000676,rsm10000000254,rsm10000000677,rsm10000000256,rsm10000000257,rsm10000000258,rs32558546,rsm10000000259,rs32101230,rsm10000000260,rs49892902,rs8256197,rs13459051,rs32335588,rsm10000000268,rsm10000000269,rs32112067,rsm10000000270,rsm10000000678,rsm10000000272,rsm10000000273,rs108035116,rs6250833,rsm10000000274,rsm10000000679,rsm10000000275,rs37505705,rs31762723,rsm10000000680,rsm10000000276,rs33494411,rsm10000000277,rsm10000000278,rsm10000000279,rs30766381,rs32452440,rsm10000000282,rsm10000000682,rs13476119,rsm10000000283
+BXD211	11	43293304	43293304	1	B	D	0	0			2026-11-23	GN marker error: contradicts both GN neighbours in every disagreeing strain	rsm10000008006
+BXD211	8	82422200	82422200	1	D	B	0	0			2026-11-23	GN marker error: contradicts both GN neighbours in every disagreeing strain	rsm10000005546
+BXD213	11	43293304	43293304	1	B	D	0	0			2026-11-23	GN marker error: contradicts both GN neighbours in every disagreeing strain	rsm10000008006
+BXD213	9	104554377	104554377	1	B	D	0	0			2026-11-23	GN marker error: contradicts both GN neighbours in every disagreeing strain	rsm10000006660
+BXD214	7	115868395	115868395	1	B	D	0	0			2026-11-23	GN marker error: contradicts both GN neighbours in every disagreeing strain	rsm10000005240
+BXD215	11	43293304	43293304	1	B	D	0	0			2026-11-23	GN marker error: contradicts both GN neighbours in every disagreeing strain	rsm10000008006
+BXD215	11	58782575	58782575	1	B	D	0	0			2026-11-23	GN marker error: contradicts both GN neighbours in every disagreeing strain	rsm10000008171
+BXD215	5	67421942	67421942	1	B	D	0	0			2026-11-23	GN marker error: contradicts both GN neighbours in every disagreeing strain	rsm10000002547
+BXD215	6	53396268	53396268	1	B	D	0	0			2026-11-23	GN marker error: contradicts both GN neighbours in every disagreeing strain	rsm10000003287
+BXD215	8	82422200	82422200	1	D	B	0	0			2026-11-23	GN marker error: contradicts both GN neighbours in every disagreeing strain	rsm10000005546
+BXD216	11	43293304	43293304	1	B	D	0	0			2026-11-23	GN marker error: contradicts both GN neighbours in every disagreeing strain	rsm10000008006
+BXD216	5	65451105	65451105	1	B	D	0	0			2026-11-23	GN marker error: contradicts both GN neighbours in every disagreeing strain	rsm10000002508
+BXD216	7	43479865	43479865	1	B	D	0	0			2026-11-23	GN marker error: contradicts both GN neighbours in every disagreeing strain	rsm10000004504
+BXD216	7	60091119	60091119	1	B	D	0	0			2026-11-23	GN marker error: contradicts both GN neighbours in every disagreeing strain	rsm10000004702
+BXD216	8	82422200	82422200	1	D	B	0	0			2026-11-23	GN marker error: contradicts both GN neighbours in every disagreeing strain	rsm10000005546
+BXD217	7	43479865	43479865	1	B	D	0	0			2026-11-23	GN marker error: contradicts both GN neighbours in every disagreeing strain	rsm10000004504
+BXD217	7	60091119	60091119	1	B	D	0	0			2026-11-23	GN marker error: contradicts both GN neighbours in every disagreeing strain	rsm10000004702
+BXD217	7	115868395	115868395	1	B	D	0	0			2026-11-23	GN marker error: contradicts both GN neighbours in every disagreeing strain	rsm10000005240
+BXD217	9	104554377	104554377	1	B	D	0	0			2026-11-23	GN marker error: contradicts both GN neighbours in every disagreeing strain	rsm10000006660
+BXD218	5	65451105	65451105	1	B	D	0	0			2026-11-23	GN marker error: contradicts both GN neighbours in every disagreeing strain	rsm10000002508
+BXD218	7	71633602	71633602	1	B	D	0	0			2026-11-23	GN marker error: contradicts both GN neighbours in every disagreeing strain	rsm10000004959
+BXD219	11	43293304	43293304	1	B	D	0	0			2026-11-23	GN marker error: contradicts both GN neighbours in every disagreeing strain	rsm10000008006
+BXD219	8	82422200	82422200	1	D	B	0	0			2026-11-23	GN marker error: contradicts both GN neighbours in every disagreeing strain	rsm10000005546
 BXD27	19	47412184	48574400	35	B	D	17	1	14	2	2026-11-23	sure by the six rules	rs50610897,rsm10000014217,rsm10000014218,rs30567369,rsm10000014219,rsm10000014220,rs30556607,rsm10000014221,rsm10000014222,rsm10000014223,rs46999879,rs31157694,rsm10000014224,rs30419326,rs255692658,rsm10000014225,rsm10000014226,rsm10000014227,rsm10000014228,rsm10000014229,rsm10000014230,rsm10000014231,rs36491952,rsm10000014232,rsm10000014233,rsm10000014234,rsm10000014235,rs30902297,rs3660360,rs30367626,rsm10000014236,rsm10000014237,rsm10000014238,rsm10000014239,rs50499354
 BXD31	12	99576264	99576264	1	D	B	2	0	10	0	2026-11-23	sure by the six rules	rs32932796
+BXD36	6	3266392	4157749	4	B	D	1	0			2026-11-23	DNA only, run of 0.5 Mb or more (Rob Williams, call 2026-11-12)	rs32426984,rs30759941,rs30654669,rs6180149
 BXD39	11	30430579	30451209	3	D	B	2	0	5	0	2026-11-23	sure by the six rules	rsm10000007839,rsm10000007840,rsm10000007841
+BXD5	6	76516646	77125507	5	D	B	0	0			2026-11-23	DNA only, run of 0.5 Mb or more (Rob Williams, call 2026-11-12)	rsm10000003368,rs48585113,rs30869746,rs30494486,rsm10000003369
 BXD55	4	109874495	109877614	2	D	B	8	2			2026-11-23	reviewed with the user	rs3680956,rs32854841
 BXD56	9	120581110	120581110	1	B	D	7	0			2026-11-23	reviewed with the user	rsm10000006785
 BXD6	4	125588389	125588389	1	B	D	5	0	8	0	2026-11-23	sure by the six rules	rs3704486
+BXD66	13	109116566	109116566	1	D	B	0	0			2026-11-23	GN marker error: contradicts both GN neighbours in every disagreeing strain	rsm10000010184
+BXD66	14	56285717	56285717	1	B	D	0	1			2026-11-23	GN marker error: contradicts both GN neighbours in every disagreeing strain	rsm10000011042
+BXD66	7	117533336	117533336	1	D	B	0	0			2026-11-23	GN marker error: contradicts both GN neighbours in every disagreeing strain	rs50585811
 BXD68	3	126965947	126965947	1	B	D	3	0	3	0	2026-11-23	sure by the six rules	rs49131857
+BXD68	7	117533336	117533336	1	D	B	0	0			2026-11-23	GN marker error: contradicts both GN neighbours in every disagreeing strain	rs50585811
+BXD69	7	117533336	117533336	1	D	B	0	0			2026-11-23	GN marker error: contradicts both GN neighbours in every disagreeing strain	rs50585811
+BXD71	11	17270562	17270562	1	B	D	0	0			2026-11-23	GN marker error: contradicts both GN neighbours in every disagreeing strain	rsm10000007601
+BXD71	14	14740363	14740363	1	D	B	0	0			2026-11-23	GN marker error: contradicts both GN neighbours in every disagreeing strain	rsm10000010582
+BXD71	14	52257299	52257299	1	B	D	0	0			2026-11-23	GN marker error: contradicts both GN neighbours in every disagreeing strain	rsm10000010969
+BXD71	8	82456200	82456200	1	D	B	0	0			2026-11-23	GN marker error: contradicts both GN neighbours in every disagreeing strain	rsm10000005549
+BXD73	11	17270562	17270562	1	B	D	0	0			2026-11-23	GN marker error: contradicts both GN neighbours in every disagreeing strain	rsm10000007601
+BXD73	11	58782575	58782575	1	B	D	0	0			2026-11-23	GN marker error: contradicts both GN neighbours in every disagreeing strain	rsm10000008171
 BXD73	13	63391552	63391552	1	B	D	16	0	19	0	2026-11-23	sure by the six rules	rsm10000009880
+BXD73	14	14740363	14740363	1	D	B	0	0			2026-11-23	GN marker error: contradicts both GN neighbours in every disagreeing strain	rsm10000010582
 BXD73	14	52257299	52257299	1	B	D	3	0			2026-11-23	reviewed with the user	rsm10000010969
 BXD73	16	57429453	57429495	2	B	D	8	0	18	0	2026-11-23	sure by the six rules	rsm10000012522,rsm10000012523
+BXD73	16	90783926	90783926	1	B	D	0	0			2026-11-23	GN marker error: contradicts both GN neighbours in every disagreeing strain	rsm10000012807
+BXD73	7	117533336	117533336	1	D	B	0	0			2026-11-23	GN marker error: contradicts both GN neighbours in every disagreeing strain	rs50585811
+BXD73a	11	17270562	17270562	1	B	D	0	0			2026-11-23	GN marker error: contradicts both GN neighbours in every disagreeing strain	rsm10000007601
 BXD73a	13	63391552	63391552	1	B	D	9	1			2026-11-23	reviewed with the user	rsm10000009880
+BXD73a	14	14740363	14740363	1	D	B	0	0			2026-11-23	GN marker error: contradicts both GN neighbours in every disagreeing strain	rsm10000010582
+BXD73a	14	52257299	52257299	1	B	D	0	0			2026-11-23	GN marker error: contradicts both GN neighbours in every disagreeing strain	rsm10000010969
+BXD73a	16	90783926	90783926	1	B	D	0	0			2026-11-23	GN marker error: contradicts both GN neighbours in every disagreeing strain	rsm10000012807
+BXD73a	7	117533336	117533336	1	D	B	0	0			2026-11-23	GN marker error: contradicts both GN neighbours in every disagreeing strain	rs50585811
+BXD73a	8	82456200	82456200	1	D	B	0	0			2026-11-23	GN marker error: contradicts both GN neighbours in every disagreeing strain	rsm10000005549
+BXD73b	11	17270562	17270562	1	B	D	0	0			2026-11-23	GN marker error: contradicts both GN neighbours in every disagreeing strain	rsm10000007601
 BXD73b	13	63391552	63391552	1	B	D	9	0	10	0	2026-11-23	sure by the six rules	rsm10000009880
+BXD73b	14	14740363	14740363	1	D	B	0	0			2026-11-23	GN marker error: contradicts both GN neighbours in every disagreeing strain	rsm10000010582
+BXD73b	14	52257299	52257299	1	B	D	0	0			2026-11-23	GN marker error: contradicts both GN neighbours in every disagreeing strain	rsm10000010969
+BXD73b	16	90783926	90783926	1	B	D	0	0			2026-11-23	GN marker error: contradicts both GN neighbours in every disagreeing strain	rsm10000012807
+BXD73b	7	117533336	117533336	1	D	B	0	0			2026-11-23	GN marker error: contradicts both GN neighbours in every disagreeing strain	rs50585811
+BXD73b	8	82456200	82456200	1	D	B	0	0			2026-11-23	GN marker error: contradicts both GN neighbours in every disagreeing strain	rsm10000005549
+BXD74	12	113623590	113623590	1	B	D	0	0			2026-11-23	GN marker error: contradicts both GN neighbours in every disagreeing strain	rsm10000009489
+BXD74	14	56285717	56285717	1	B	D	0	1			2026-11-23	GN marker error: contradicts both GN neighbours in every disagreeing strain	rsm10000011042
+BXD75	7	117533336	117533336	1	D	B	0	0			2026-11-23	GN marker error: contradicts both GN neighbours in every disagreeing strain	rs50585811
+BXD77	11	58782575	58782575	1	B	D	0	0			2026-11-23	GN marker error: contradicts both GN neighbours in every disagreeing strain	rsm10000008171
+BXD77	12	113623590	113623590	1	B	D	0	0			2026-11-23	GN marker error: contradicts both GN neighbours in every disagreeing strain	rsm10000009489
 BXD77	13	63391552	63391552	1	B	D	7	0	10	0	2026-11-23	sure by the six rules	rsm10000009880
+BXD78	14	56285717	56285717	1	B	D	1	0			2026-11-23	GN marker error: contradicts both GN neighbours in every disagreeing strain	rsm10000011042
+BXD79	13	109116566	109116566	1	D	B	0	0			2026-11-23	GN marker error: contradicts both GN neighbours in every disagreeing strain	rsm10000010184
+BXD81	11	17270562	17270562	1	B	D	0	0			2026-11-23	GN marker error: contradicts both GN neighbours in every disagreeing strain	rsm10000007601
+BXD83	7	117533336	117533336	1	D	B	0	0			2026-11-23	GN marker error: contradicts both GN neighbours in every disagreeing strain	rs50585811
+BXD84	12	113623590	113623590	1	B	D	0	0			2026-11-23	GN marker error: contradicts both GN neighbours in every disagreeing strain	rsm10000009489
 BXD85	13	63391552	63391552	1	B	D	9	1			2026-11-23	reviewed with the user	rsm10000009880
+BXD87	13	109116566	109116566	1	D	B	0	0			2026-11-23	GN marker error: contradicts both GN neighbours in every disagreeing strain	rsm10000010184
+BXD89	11	58782575	58782575	1	B	D	0	0			2026-11-23	GN marker error: contradicts both GN neighbours in every disagreeing strain	rsm10000008171
+BXD99	11	66354909	66354909	1	B	D	0	0			2026-11-23	GN marker error: contradicts both GN neighbours in every disagreeing strain	rsm10000008233
+BXD99	14	94425715	94425715	1	B	D	0	0			2026-11-23	GN marker error: contradicts both GN neighbours in every disagreeing strain	rsm10000011241
 BXD99	2	158740779	158740779	1	D	B	4	0	6	1	2026-11-23	sure by the six rules	rs13476870
