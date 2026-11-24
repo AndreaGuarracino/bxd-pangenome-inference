@@ -2,8 +2,8 @@
 when at least 2 of them call and all that call agree. No truth enters the calls.
 
 Elementary intervals come from the union of segment edges; contiguous equal calls are joined.
-Islands (island=<bp>, confirm=dir/prefix:method, gn=<geno.txt>, gnskip=<GN columns>): a block shorter than <bp>, not at a chromosome
-end, with the same other call on both sides, takes that call unless a second source agrees with the island (Rob Williams, call
+Islands (island=<bp>, confirm=dir/prefix:method, gn=<geno.txt>, gnskip=<GN columns>): a block shorter than <bp> with the same other call on both
+sides (one side at a chromosome end) takes that call unless a second source agrees with the island (Rob Williams, call
 2026-11-12): the confirming method calls the island's call on more bp of it than the sides' call (GATK calls half of the genome,
 so its gaps count for neither), or more GN markers inside it say the island's call than the sides' call (GN as published, other animals;
 gnskip: columns that hold another strain). GN only keeps a DNA call, never makes one.
@@ -57,10 +57,11 @@ def islands(segs, minlen, confirmed):
                 blocks[-1][1], blocks[-1][3] = i, segs[i][2]
             else:
                 blocks.append([i, i, segs[i][1], segs[i][2], segs[i][3]])
-        for k in range(1, len(blocks) - 1):
+        for k in range(len(blocks)):
             i0, i1, a, b, v = blocks[k]
-            f = blocks[k - 1][4]
-            if b - a + 1 < minlen and blocks[k + 1][4] == f != v:
+            side = {blocks[j][4] for j in (k - 1, k + 1) if 0 <= j < len(blocks)}   # one side at a chromosome end
+            f = side.pop() if len(side) == 1 else None
+            if b - a + 1 < minlen and f not in (None, v):
                 why = confirmed(c, a, b, v, f)
                 if why:
                     n[f"{v} island kept, {why}"] += 1
@@ -88,7 +89,7 @@ def at(d, c, p):
 
 
 T0 = [("1", 1, 9_999_999, "B"), ("1", 10_000_000, 10_099_999, "D"), ("1", 10_100_000, 20_000_000, "B"), ("1", 20_000_001, 20_100_000, "H")]
-if islands(T0, 500000, lambda *a: None)[0] != [("1", 1, 20_000_000, "B"), ("1", 20_000_001, 20_100_000, "H")] or \
+if islands(T0, 500000, lambda *a: None)[0] != [("1", 1, 20_100_000, "B")] or \
         islands(T0, 500000, lambda *a: "test")[0] != T0:
     sys.exit("FATAL: island step fails its known table")
 if OPT:

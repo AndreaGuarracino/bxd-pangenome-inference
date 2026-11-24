@@ -1,7 +1,7 @@
 """Segments B/D/H per strain from the GATK joint calls of the 10x BAMs aligned to mm10 (Ashbrook, April 2022, VQSR PASS).
 
 Input: sites.chr*.tsv.gz, biallelic SNPs where both C57BL/6J samples are 0/0 and both DBA/2J samples 1/1 (B = mm10 allele).
-Per strain, SNPs in WIN bp windows: B or D when >= MINF of its homozygous calls agree, H when >= MINF of its calls are 0/1,
+Per strain, SNPs in WIN bp windows: B, D or H when >= MINF of all its calls are 0/0, 1/1 or 0/1 (a mixed window is U, 2026-11-24),
 U otherwise or with fewer than MINN calls; equal neighbours merge, U windows break runs (no guessing), segments span first to last SNP.
 Sample to strain: the part before the first '_' after the 4512-JFI id, leading zeros dropped, written under the k-mer
 directory name of that strain when names.txt has one; the Tlr4 congenic is dropped, the Cep290 congenic kept by name.
@@ -10,13 +10,19 @@ Check: per strain, agreement with GeneNetwork at every marker where both call B 
 Usage: gatk_seg.py <sites_dir> <geno.txt> <win_bp> <min_calls> <min_frac> <out_dir> <names.txt>
 Mode ad: gatk_seg.py ad <sites_dir> <win_bp> <names.txt> <out.tsv>: from ad.chr*.tsv.gz (AD at the same founder SNPs), per strain and
 window the SNPs with reads, the reads with the B (mm10) allele and with the D allele. Checks: every AD field is ref,alt or missing.
+Mode snp: gatk_seg.py snp <sites_dir> <names.txt> <geno.txt> <out.tsv>: per cell (every GN marker on chr1-19 x every GN column that is a
+GATK strain), the GATK call of that strain at the founder SNP at the same bp, and at the nearest called SNP on each side; call = the SNP at the bp, else both sides when
+they agree, else U; the tract of that call around the marker (consecutive called SNPs with that call, uncalled SNPs skipped): first and
+last SNP and their number. Checks: every cell strain is a GATK strain.
 """
 import glob, gzip, os, re, statistics as st, sys
 from collections import defaultdict
 import builtins as _b, gzip as _gz
 open = lambda p, m="r", **k: _gz.open(p, m if "b" in m else m.replace("r", "rt").replace("w", "wt"), **k) if str(p).endswith(".gz") else _b.open(p, m, **k)   # .gz read and written transparently
-AD = sys.argv[1] == "ad"
-if AD:
+AD, SNP = sys.argv[1] == "ad", sys.argv[1] == "snp"
+if SNP:
+    SD, NM, GENO, OUT, WIN = *sys.argv[2:6], 0
+elif AD:
     SD, WIN, NM, OUT = sys.argv[2], int(sys.argv[3]), sys.argv[4], sys.argv[5]
 else:
     SD, G, WIN, MINN, MINF, OD, NM = sys.argv[1], sys.argv[2], int(sys.argv[3]), int(sys.argv[4]), float(sys.argv[5]), sys.argv[6], sys.argv[7]
@@ -37,6 +43,65 @@ def strain_of(s):
     return "BXD128a" if s.startswith("4512-JFI-0457_") else re.sub(r"^BXD0*", "BXD", n.split("_")[0])
 
 
+if SNP:
+    import bisect
+    with gzip.open(f"{SD}/sites.chr1.tsv.gz", "rt") as f:
+        GS = {strain_of(x) for x in f.readline().rstrip("\n").split("\t")[2:]} - {None}
+    cells, hd = [], None
+    for l in open(GENO):
+        if l[0] in "#@":
+            continue
+        f = l.rstrip("\n").split("\t")
+        if hd is None:
+            hd = [q for q in f[4:] if q in GS]
+            print(f"GN columns {len(f) - 4}, GATK strains among them {len(hd)}", file=sys.stderr)
+        elif f[0] in [str(i) for i in range(1, 20)]:
+            cells += [(q, f[0], int(round(float(f[3]) * 1e6))) for q in hd]
+    G3 = {"0/0": "B", "1/1": "D", "0/1": "H"}
+    with open(OUT, "w") as o:
+        o.write("strain\tchr\tpos\tat_bp\tleft_pos\tleft\tright_pos\tright\tcall\ttract_start\ttract_end\ttract_snps\n")
+        for c in sorted({x[1] for x in cells}, key=lambda x: (len(x), x)):
+            fn = f"{SD}/sites.chr{c}.tsv.gz"
+            with gzip.open(fn, "rt") as f:
+                hdr = f.readline().rstrip("\n").split("\t")
+                col = {strain_of(x): j + 2 for j, x in enumerate(hdr[2:]) if strain_of(x)}
+                need = sorted({x[0] for x in cells if x[1] == c})
+                if set(need) - set(col):
+                    sys.exit(f"FATAL: strains not in {fn}: {sorted(set(need) - set(col))}")
+                P, T = [], {q: [] for q in need}
+                for l in f:
+                    r = l.rstrip("\n").split("\t")
+                    P.append(int(r[1]))
+                    for q in need:
+                        T[q].append(G3.get(r[col[q]].replace("|", "/"), "U"))
+            import numpy as np
+            RUN = {}   # strain -> (tract id per SNP, first SNP, last SNP, called SNPs per tract); uncalled SNPs skipped
+            for q in need:
+                v = np.array([{"B": 1, "D": 2, "H": 3}.get(x, 0) for x in T[q]], dtype=np.int8)
+                nz = np.flatnonzero(v)
+                tid = np.cumsum(np.r_[True, v[nz][1:] != v[nz][:-1]]) - 1
+                full = np.full(len(v), -1); full[nz] = tid
+                first = nz[np.r_[0, np.flatnonzero(np.diff(tid)) + 1]]
+                last = nz[np.r_[np.flatnonzero(np.diff(tid)), len(nz) - 1]]
+                RUN[q] = (full, first, last, np.bincount(tid))
+            for q, _, p in (x for x in cells if x[1] == c):
+                p, g = int(p), T[q]
+                k = bisect.bisect_left(P, p)
+                at = g[k] if k < len(P) and P[k] == p else "-"
+                i = next((j for j in range(k - 1, -1, -1) if g[j] != "U"), None)
+                j = next((j for j in range(k + (at != "-"), len(P)) if g[j] != "U"), None)
+                lf, rt = (g[i] if i is not None else "U"), (g[j] if j is not None else "U")
+                call = at if at not in ("-", "U") else lf if lf == rt else "U"
+                a = b = None
+                y = k if at == call else i   # a called SNP inside the tract: the marker SNP, or the left neighbour (same call as the right one)
+                if call != "U" and y is not None:
+                    t = RUN[q][0][y]; a, b, n = RUN[q][1][t], RUN[q][2][t], RUN[q][3][t]
+                else:
+                    n = 0
+                o.write(f"{q}\t{c}\t{p}\t{at}\t{P[i] if i is not None else ''}\t{lf}\t{P[j] if j is not None else ''}\t{rt}\t{call}\t"
+                        f"{P[a] if a is not None else ''}\t{P[b] if b is not None else ''}\t{n}\n")
+            print(f"{fn}: SNPs {len(P)}, cells {sum(x[1] == c for x in cells)}", file=sys.stderr)
+    raise SystemExit(0)
 if AD:
     with open(OUT, "w") as o:
         o.write("strain\tchr\tstart\tsnps\tb_reads\td_reads\n")
@@ -92,10 +157,10 @@ for fn in sorted(glob.glob(f"{SD}/sites.chr*.tsv.gz")):
     for s in names:
         for w in sorted(W[s]):
             nb, nd, nh, a, b = W[s][w]
-            tot, hom = nb + nd + nh, nb + nd
+            tot = nb + nd + nh
             call = "U"
             if tot >= MINN:
-                call = "H" if nh >= MINF * tot else "B" if hom and nb >= MINF * hom else "D" if hom and nd >= MINF * hom else "U"
+                call = "H" if nh >= MINF * tot else "B" if nb >= MINF * tot else "D" if nd >= MINF * tot else "U"
             L = segs[s]
             if L and L[-1][0] == c and L[-1][3] == call:
                 L[-1][2] = b

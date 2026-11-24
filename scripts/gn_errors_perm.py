@@ -5,7 +5,7 @@ Null run: the same number of consecutive markers, at a random start among the GN
 gene density (genes per Mb, 1 Mb bin), GC (1 Mb bin), segdup overlap, repeat cover by class (10 kb bins), distance from the
 chromosome start (centromere end), and clustering: pairs of runs of different strains within 1 Mb, runs sharing a GN marker.
 Usage: gn_errors_perm.py <truth.txt[.gz]> <gn_small_errors.tsv> <mm10.annot.json> <region_dir> <gatk=dir/prefix:method> <consensus=dir/prefix:method> <N> <seed> <out.tsv>
-Two-sided empirical p = (1 + null draws at least as far from the null mean as observed) / (N + 1). Groups: all runs, each verdict.
+Two-sided empirical p = (1 + null draws at least as far from the null mean as observed) / (N + 1). Groups: all runs, each verdict, each SNP check.
 Checks: every observed run is a valid draw of its own null (its markers are eligible and consecutive).
 """
 import bisect, collections, glob, gzip, json, os, random, re, statistics as st, sys
@@ -100,7 +100,8 @@ def draw(r):
     return (r["strain"], r["chr"], E[k][0], E[k + m - 1][0], [n for _, n in E[k:k + m]])
 
 
-groups = [("all runs", R)] + [(v, [r for r in R if r["verdict"] == v]) for v in ("GN error, expression agrees", "sequenced animal differs", "conflict", "DNA only")]
+groups = [("all runs", R)] + [(v, [r for r in R if r["verdict"] == v]) for v in ("GN error, expression agrees", "sequenced animal differs", "conflict", "DNA only")] + \
+    [(f"SNP check: {v}", [r for r in R if r["snp_verdict"] == v]) for v in ("our DNA at the SNPs", "marker not diagnostic", "GN right at the SNPs")]
 res = []
 for g, G in groups:
     if len(G) < 2:

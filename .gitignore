@@ -59,3 +59,6 @@ cis_eqtl/spleen/best/*.tsv
 cis_eqtl/spleen/genes_dna.tsv
 cis_eqtl/spleen/explore.json
 calls/gatk_ad/ad_windows.tsv.gz
+calls/gatk_sites/sites.chr*.tsv.gz
+calls/gatk_sites/gn_markers_snp.tsv.gz
+calls/gatk_sites/gn_cells.tsv

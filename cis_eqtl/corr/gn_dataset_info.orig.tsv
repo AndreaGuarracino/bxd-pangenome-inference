@@ -14,10 +14,10 @@ id	name	tissue	type	full_name	set	samples	sequenced	kept	votes
 123	BR_M2_1106_R	Brain mRNA	mRNA expression	UCHSC BXD Whole Brain M430 2.0 (Nov06) RMA	main	49	29	yes	690
 135	VCUSal_1206_R	Prefrontal Cortex mRNA	mRNA expression	VCU BXD PFC Sal M430 2.0 (Dec06) RMA	main	29	26	yes	1647
 144	UMCG_0907_Myeloid	Hematopoietic Cells mRNA	mRNA expression	UMCG Myeloid Cells ILM6v1.1 (Apr09) transformed	main	24	23	no	312
-285	UTHSC_Striatum_RankInv_1210	Striatum mRNA	mRNA expression	HQF BXD Striatum ILM6.1 (Dec10v2) RankInv	main	72	51	yes	22683
+285	UTHSC_Striatum_RankInv_1210	Striatum mRNA	mRNA expression	HQF BXD Striatum ILM6.1 (Dec10v2) RankInv	main	72	51	yes	22737
 155	VCUEtOH_1007_R	Nucleus Accumbens mRNA	mRNA expression	VCU BXD NAc EtOH M430 2.0 (Oct07) RMA	main	37	33	yes	4620
 156	VCUSalo_1007_R	Nucleus Accumbens mRNA	mRNA expression	VCU BXD NAc Sal M430 2.0 (Oct07) RMA	main	36	32	yes	5712
-282	HQFNeoc_1210_RankInv	Neocortex mRNA	mRNA expression	HQF BXD Neocortex ILM6v1.1 (Dec10) RankInv	main	69	48	yes	53584
+282	HQFNeoc_1210_RankInv	Neocortex mRNA	mRNA expression	HQF BXD Neocortex ILM6v1.1 (Dec10) RankInv	main	69	48	yes	53635
 280	INIA_Amg_BLA_RMA_1110	Amygdala mRNA	mRNA expression	INIA Amygdala Affy MoGene 1.0 ST (Nov10) RMA	main	58	51	yes	13148
 281	INIA_Hyp_RMA_1110	Hypothalamus mRNA	mRNA expression	INIA Hypothalamus Affy MoGene 1.0 ST (Nov10)	main	50	44	yes	7870
 160	HZI_0408_R	Lung mRNA	mRNA expression	HZI Lung M430v2 (Apr08) RMA	main	57	45	yes	13268
@@ -30,7 +30,7 @@ id	name	tissue	type	full_name	set	samples	sequenced	kept	votes
 227	IoP_SPL_RMA_0509	Spleen mRNA	mRNA expression	IoP Affy MOE 430v2 Spleen (May09) RMA	main	23	21	no	207
 228	VCUSal_0609_R	Ventral Tegmental Area mRNA	mRNA expression	VCU BXD VTA Sal M430 2.0 (Jun09) RMA	main	37	33	yes	3815
 291	UT_ILM_BXD_hipp_5T_1112	Hippocampus mRNA	mRNA expression	UTHSC Hippocampus Illumina v6.1 All Combined (Nov12) RankInv	main	45	41	yes	27144
-307	GenEx_BXD_liverEt_RMA_0211	Liver mRNA	mRNA expression	GenEx BXD EtOH Liver Affy M430 2.0 (Feb11) RMA Both Sexes	main	44	37	yes	11995
+307	GenEx_BXD_liverEt_RMA_0211	Liver mRNA	mRNA expression	GenEx BXD EtOH Liver Affy M430 2.0 (Feb11) RMA Both Sexes	main	44	37	yes	12000
 260	UTK_BXDSpl_VST_0110	Spleen mRNA	mRNA expression	UTK Spleen ILM6.1 (Jan10) VST	main	38	37	yes	12426
 267	Illum_Retina_BXD_RankInv0410	Retina mRNA	mRNA expression	HEI Full Retina Illumina V6.2 (Apr10) RankInv	main	80	72	yes	72240
 283	UTHSC_SPL_RMA_1210	Spleen mRNA	mRNA expression	UTHSC Affy MoGene 1.0 ST Spleen (Dec10) RMA	main	103	74	yes	13709
@@ -50,7 +50,7 @@ id	name	tissue	type	full_name	set	samples	sequenced	kept	votes
 393	UTHSC_BXD_HArev3_0912	Hippocampus mRNA	mRNA expression	UTHSC BXD Aged Hippocampus rev3 Affy Mouse Gene 1.0 ST (Sep12) RMA	main	67	59	yes	21750
 792	VCU_BXD_Nac_CIE_Air_0416	Nucleus Accumbens mRNA	mRNA expression	VCU BXD NAc CIE Air Masked ComBat M430 2.0 (Apr16) RMA	main	24	21	no	21
 410	UCLA_BXD_Femur_0113_RSN	Bone Femur mRNA	mRNA expression	UCLA GSE27483 BXD Bone Femur ILM Mouse WG-6 v1, v1.1 (Jan13) RSN	main	92	29	yes	780
-415	GenEx_BXD_CerebEt_RMA_0213	Cerebellum mRNA	mRNA expression	GenEx BXD EtOH Cerebellum Affy M430 2.0 (Feb13) RMA Both Sexes	main	57	51	yes	23424
+415	GenEx_BXD_CerebEt_RMA_0213	Cerebellum mRNA	mRNA expression	GenEx BXD EtOH Cerebellum Affy M430 2.0 (Feb13) RMA Both Sexes	main	57	51	yes	23371
 857	EPFLMouseLiverCDHFDRMA0818	Liver mRNA	mRNA expression	EPFL/LISP BXD CD+HFD Liver Affy Mouse Gene 1.0 ST (Aug18) RMA	main	43	38	yes	5373
 436	CMMTUBCBXDCerILM0513	Cerebellum mRNA	mRNA expression	UBC/CMMT BXD Cerebellum All Ages Combined ILM Mouse WG-6 v2.0 (May13) RankInv	main	20	18	no	656
 469	EPFLADGL1013	Adipose mRNA	mRNA expression	EPFL/LISP BXD CD Brown Adipose Affy Mouse Gene 2.0 ST Gene Level (Oct13) RMA	main	37	34	yes	2625
@@ -70,14 +70,14 @@ id	name	tissue	type	full_name	set	samples	sequenced	kept	votes
 819	UCLA_BXD_Aor_Jan16	Heart mRNA	mRNA expression	UCLA BXD Aorta Affy M430 2.0 (Jan16) RMA	main	70	35	yes	3024
 839	EPFL-LISP_BXD_Col-CD+HFD0917	Gastrointestinal mRNA	mRNA expression	EPFL/LISP BXD CD+HFD Gastrointestinal Affy Clariom S GeneLevel Main (Sep17) RMA	main	55	51	yes	9663
 851	NIA-AgBXD-Liv_CDHFD-0818	Liver mRNA	mRNA expression	NIA Aging BXD CD+HFD Liver Affy Clariom S Gene Level (Aug18) RMA	main	38	32	yes	714
-854	NIA-AgBXD-Liv_CDHFD-rna-seq-0818	Liver mRNA	mRNA expression	NIA Aging BXD CD+HFD Liver RNA-Seq (Aug18) RPKM Log2	main	54	48	yes	11391
+854	NIA-AgBXD-Liv_CDHFD-rna-seq-0818	Liver mRNA	mRNA expression	NIA Aging BXD CD+HFD Liver RNA-Seq (Aug18) RPKM Log2	main	54	48	yes	11396
 883	DOD-BXD-PFC-CD-RNA-Seq-1019	Prefrontal Cortex mRNA	mRNA expression	DOD BXD PFC GWI CD RNA-Seq (Oct19) TPM Log2	main	30	26	yes	2683
-887	EPFL-ETHZ-BXD-LivProtAvg-CD-HF-1119	Liver Proteome	mRNA expression	EPFL/ETHZ BXD Liver Proteome CD+HFD (Nov19)	main	57	51	yes	17552
-1012	UTHSC-BXD-Harv_Liv_TPM_log2_1019	Liver mRNA	mRNA expression	UTHSC BXD Liver RNA-Seq Avg (Oct19) TPM Log2	main	54	48	yes	18043
+887	EPFL-ETHZ-BXD-LivProtAvg-CD-HF-1119	Liver Proteome	mRNA expression	EPFL/ETHZ BXD Liver Proteome CD+HFD (Nov19)	main	57	51	yes	17551
+1012	UTHSC-BXD-Harv_Liv_TPM_log2_1019	Liver mRNA	mRNA expression	UTHSC BXD Liver RNA-Seq Avg (Oct19) TPM Log2	main	54	48	yes	18053
 1013	Riken-Wu_BXD_CDHF_WAdip_0920	Adipose Proteome	mRNA expression	Riken-Wu BXD CD-HF White Adipose Proteome (Sep20)	main	47	41	yes	301
 1040	UTHSC_BXD_Hip_PostD7CtrlBS_1121	Hippocampus mRNA	mRNA expression	UTHSC BXD Hippocampus Postnatal Day 7 Control Both Sexes Affy Clarion S (Nov21) RMA	main	8	6	no	0
 1047	UTHSC_BXD_MamGland_cpm_0322	Mammary Gland mRNA	mRNA expression	UTHSC BXD Triple Negative Breast Cancer Model RNA-Seq (Mar22) CPM Norm All Samples	main	28	26	yes	196
-1050	UTHSC_BXDOldEyeRNAseq_DESeq2-rlog2_0422	Eye mRNA	mRNA expression	UTHSC BXD Old Aged Eye RNA-Seq (Apr22) DESeq2 rlog2	main	91	83	yes	25222
+1050	UTHSC_BXDOldEyeRNAseq_DESeq2-rlog2_0422	Eye mRNA	mRNA expression	UTHSC BXD Old Aged Eye RNA-Seq (Apr22) DESeq2 rlog2	main	91	83	yes	25134
 1058	UTHSC_BXD_MamGlandTOnly_tpmLog2_0124	Mammary Gland mRNA	mRNA expression	UTHSC BXD Triple Negative Breast Cancer Model RNA-Seq (Jan24) TPM Log2 Tumor Only	main	26	24	no	156
 1071	JAX_BXD_AD_GSE101144_1124	Hippocampus mRNA	mRNA expression	JAX BXD AD Hippocampus GSE101144 (Nov24) RNA-Seq	main	15	12	no	0
 1072	JAX_BXD_AD_GSE119408_1124	Hippocampus mRNA	mRNA expression	JAX BXD AD Hippocampus GSE119408 (Nov24) RNA-Seq	main	22	19	no	0

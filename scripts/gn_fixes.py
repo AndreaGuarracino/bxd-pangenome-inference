@@ -1,7 +1,12 @@
 """GeneNetwork genotype fixes and doubtful markers, from the GN small-error runs found before any genotype fix.
 
-Usage: gn_fixes.py <truth.fixed.txt.gz> <gn_small_errors.tsv> <votes.tsv.gz> <date> <out_fixes.tsv> <out_doubtful.tsv> [reviewed=strain:chr:start,...]
+Usage: gn_fixes.py <truth.fixed.txt.gz> <gn_small_errors.tsv> <votes.tsv.gz> <date> <out_fixes.tsv> <out_doubtful.tsv> snp=<gn_markers_snp.tsv.gz> [reviewed=strain:chr:start,...]
   truth: the GN copy with the BXD194 column removed and no genotype fix; gn_small_errors.tsv: its runs.
+No fix at a cell where GATK, read SNP by SNP (gatk_seg.py snp), sides with GN over 2 kb or more: the GN call holds at the marker (its SNP,
+or the nearest SNP on each side) and on consecutive SNPs spanning >= 2 kb; a crossover lies between the marker and the edge of our 100 kb
+window or segment (user 2026-11-24). A GN-like tract shorter than 2 kb inside our block is a single site and stays a fix, of kind
+"marker not diagnostic in this strain" (the SNP allele does not tell the parent there); a fix where GATK reads our call at the SNPs is a
+"GN genotype error"; kind per row: those two, "not checked at the SNPs" (no SNP call), or mixed (user 2026-11-24).
 Fixes, in this order, each on runs not already fixed:
   1. runs where the DNA and the expression agree against GN, sure by six rules: at most 1 cis-eQTL gene with GN (and then >= 10 with
      the DNA); the DNA side voted by >= 2 datasets and by >= 4 times as many datasets as the GN side; no k-mer method calling the GN
@@ -15,7 +20,10 @@ Votes and segments are read as gn_small_errors.py does (cis votes, -logP >= 10, 
 import bisect, collections, csv, glob, gzip, os, sys
 
 TRUTH, RUNS, VOTES, DATE, OUTF, OUTD = sys.argv[1:7]
-REV = {tuple(x.split(":")) for x in dict(a.split("=", 1) for a in sys.argv[7:]).get("reviewed", "").split(",") if x}
+OPT = dict(a.split("=", 1) for a in sys.argv[7:])
+REV = {tuple(x.split(":")) for x in OPT.get("reviewed", "").split(",") if x}
+SNP = {(r["strain"], r["chr"], r["pos"]): (r["call"], r["tract_start"] or 0, r["tract_end"] or 0) for r in csv.DictReader(gzip.open(OPT["snp"], "rt"), delimiter="\t")}
+print(f"SNP calls at GN markers: {len(SNP)} cells", file=sys.stderr)
 rows = [l.rstrip("\n").split("\t") for l in gzip.open(TRUTH, "rt") if l[0] not in "#@"]
 H, body = rows[0], rows[1:]
 if any("genotype fixes" in l for l in gzip.open(TRUTH, "rt") if l.startswith("#")):
@@ -66,8 +74,19 @@ fixes, done = [], set()   # done: (strain, marker) cells fixed
 key = lambda r: (r["strain"], r["chr"], r["start"])
 
 
+DROP = []
+
+
+def gn_right(q, m):
+    b = body[idx[m]]
+    x, g = SNP.get((q, b[0], str(int(round(float(b[3]) * 1e6))))), b[H.index(q)]
+    return x is not None and x[0] == g and int(x[2]) - int(x[1]) >= 2000
+
+
 def add(r, basis, loci=None, dsd="", dsg=""):
-    L = loci or r["loci"].split(",")
+    L = [m for m in (loci or r["loci"].split(",")) if not (gn_right(r["strain"], m) and not DROP.append((r["strain"], m, basis)))]
+    if not L:
+        return
     p = [int(round(float(body[idx[m]][3]) * 1e6)) for m in L]
     fixes.append([r["strain"], r["chr"], str(p[0]), str(p[-1]), str(len(L)), body[idx[L[0]]][H.index(r["strain"])], r["dna"],
                   r["genes_dna"], r["genes_gn"], str(dsd), str(dsg), DATE, basis, ",".join(L)])
@@ -126,16 +145,24 @@ for m, v in sorted(W.items(), key=lambda t: idx[t[0]]):
     else:
         doubt.append([m, c, str(int(round(float(body[i][3]) * 1e6))), ",".join(sorted(v)), str(len(v)),
                       "our DNA only: a short tract at a marker where GN agrees with both neighbours" if sg == 0 else "mixed: GN contradicts its neighbours in some strains only"])
+for x in fixes:   # kind, before loci
+    k = collections.Counter("error" if c == x[6] else "not diagnostic" if c == x[5] else "not checked"
+                            for c in (SNP.get((x[0], body[idx[m]][0], str(int(round(float(body[idx[m]][3]) * 1e6)))), ("U",))[0] for m in x[13].split(",")))
+    x.insert(13, {"error": "GN genotype error", "not diagnostic": "marker not diagnostic in this strain", "not checked": "not checked at the SNPs"}[next(iter(k))]
+             if len(k) == 1 else "mixed: " + ", ".join(f"{v} {n}" for n, v in sorted(k.items())))
 fixes.sort(key=lambda x: (x[0], x[1], int(x[2])))
 if any(x[5] not in "BD" or x[6] not in "BD" or x[5] == x[6] for x in fixes):
     sys.exit("FATAL: a fix does not change B to D or D to B")
 with open(OUTF, "w") as o:
-    o.write("strain\tchr\tstart\tend\tmarkers\tfrom\tto\tgenes_dna\tgenes_gn\tdatasets_dna\tdatasets_gn\tapproved\tbasis\tloci\n")
+    o.write("strain\tchr\tstart\tend\tmarkers\tfrom\tto\tgenes_dna\tgenes_gn\tdatasets_dna\tdatasets_gn\tapproved\tbasis\tkind\tloci\n")
     o.writelines("\t".join(x) + "\n" for x in fixes)
 doubt.sort(key=lambda d: (d[1].zfill(2), int(d[2])))
 with open(OUTD, "w") as o:
     o.write("marker\tchr\tpos\tstrains\tn_strains\treason\n")
     o.writelines("\t".join(d) + "\n" for d in doubt)
+for q, m, b in DROP:
+    print(f"  no fix, GN right at the SNPs: {q} {m} (chr{body[idx[m]][0]} {body[idx[m]][3]} Mb), was {b}", file=sys.stderr)
+print("kinds: " + "; ".join(f"{k} {v}" for k, v in collections.Counter(x[13] for x in fixes).most_common()), file=sys.stderr)
 C = collections.Counter(x[12] for x in fixes)
 print(f"fixes {len(fixes)} rows, {sum(int(x[4]) for x in fixes)} markers: " + "; ".join(f"{k} {v}" for k, v in C.items()), file=sys.stderr)
 print(f"GN markers wrong in >= 3 strains: marker errors {nA}, doubtful {len(doubt)}", file=sys.stderr)

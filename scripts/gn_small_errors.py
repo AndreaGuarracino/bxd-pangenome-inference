@@ -10,13 +10,17 @@ Verdict by genes: < 2 genes DNA only; >= 80% with the DNA GN error; >= 80% with 
 DNA-only group, the first that holds: every marker of the run wrong in >= 3 strains; some are; BC-BXD (bcbxd= label, other animals)
 agrees with the DNA or with GN at more of the run's markers; one marker between two agreeing markers, no H end, by GN at the two flanks:
 both the DNA call (GN double crossover), both the GN call (short tract in our DNA), different (breakpoint one marker off); no second evidence.
-Usage: gn_small_errors.py <truth.txt[.gz]> <loci.tsv.gz> <votes.tsv.gz> <refGene.txt.gz> <out.tsv> <label=dir/prefix:method>...   (first two labels: GATK, consensus)
+SNP check (snp=, gatk_seg.py snp, user 2026-11-24): per marker, GATK read SNP by SNP at the marker: gn = GN's call on a tract >= 2 kb
+(a crossover inside our 100 kb window or segment: GN right), single = GN's call on a tract < 2 kb inside our block (the marker allele
+does not tell the parent in this strain), ours = our DNA call, none = no SNP call; snp_verdict sums the run.
+Usage: gn_small_errors.py <truth.txt[.gz]> <loci.tsv.gz> <votes.tsv.gz> <refGene.txt.gz> <out.tsv> snp=<gn_markers_snp.tsv.gz> <label=dir/prefix:method>...   (first two labels: GATK, consensus)
 Checks: consensus vs GN disagreements equal the page count (given as EXPECT_CONSENSUS env); no overlapping segments; runs add up to the disagreeing markers.
 """
 import bisect, collections, csv, glob, gzip, os, re, sys
 
 TRUTH, LOCI, VOTES, GENES, OUT = sys.argv[1:6]
-ARMS = [(a.split("=", 1)[0], *a.split("=", 1)[1].rsplit(":", 1)) for a in sys.argv[6:]]
+ARMS = [(a.split("=", 1)[0], *a.split("=", 1)[1].rsplit(":", 1)) for a in sys.argv[6:] if not a.startswith("snp=")]
+SNPF = next(a[4:] for a in sys.argv[6:] if a.startswith("snp="))
 op = lambda p: gzip.open(p, "rt") if p.endswith(".gz") else open(p)
 CH = [str(c) for c in range(1, 20)] + ["X"]
 rows = [l.rstrip("\n").split("\t") for l in op(TRUTH) if not l.startswith(("#", "@"))]
@@ -80,6 +84,18 @@ def gene(c, p):
     L = GEN[c]
     k = bisect.bisect_left(L, (p, ""))
     return min((L[j] for j in (k - 1, k) if 0 <= j < len(L)), key=lambda t: abs(t[0] - p))[1]
+
+
+SNP = {}
+with gzip.open(SNPF, "rt") as f:
+    for r in csv.DictReader(f, delimiter="\t"):
+        SNP[(r["strain"], r["chr"], int(r["pos"]))] = (r["call"], int(r["tract_end"] or 0) - int(r["tract_start"] or 0))
+print(f"SNP calls at GN markers {len(SNP)}", file=sys.stderr)
+
+
+def snp(s, c, p, g, dna):
+    x, sz = SNP.get((s, c, p), ("U", 0))
+    return "gn" if x == g and sz >= 2000 else "single" if x == g else "ours" if x == dna else "none"
 
 
 strains = [s for s in H[4:] if s in SEG[GK] and s in SEG[FL]]
@@ -148,6 +164,10 @@ for s, c, cur, lo, hi, brk, brk0 in runs:
                     expr_genes=",".join(sorted({L[4] for L in near})), gene=gene(c, (a + b) // 2),
                     prev_agree=lo or "", next_agree=hi or "", ends=", ".join(f"{side} {dict(het='GATK H', gnh='GN H')[x]}" for side, x in (("left", brk0), ("right", brk)) if x in ("het", "gnh")),
                     **{f"agree_{k}": "" if v_ is None else f"{v_}/{n}" for k, v_ in other.items()}, loci=",".join(x[1] for x in cur)))
+    sv = [snp(s, c, p, g, d) for p, _, g, d in cur]
+    called = {x for x in sv if x != "none"}
+    out[-1].update(snp=",".join(sv), snp_verdict="no SNP call" if not called else {"gn": "GN right at the SNPs", "single": "marker not diagnostic",
+                   "ours": "our DNA at the SNPs"}[called.pop()] if len(called) == 1 else "mixed at the SNPs")
 MW = collections.defaultdict(set)   # GN marker -> strains with a run on it
 for o in out:
     for m in o["loci"].split(","):
@@ -165,6 +185,7 @@ G = collections.Counter(o["dna_group"] for o in out if o["verdict"] == "DNA only
 if sum(G.values()) != sum(o["verdict"] == "DNA only" for o in out):
     sys.exit("FATAL: DNA-only groups do not add up")
 print("DNA-only groups: " + ", ".join(f"{k} {v}" for k, v in G.most_common()), file=sys.stderr)
+print("SNP verdicts (runs): " + ", ".join(f"{k} {v}" for k, v in collections.Counter(o["snp_verdict"] for o in out).most_common()), file=sys.stderr)
 with open(OUT, "w") as o:
     w = csv.DictWriter(o, fieldnames=list(out[0]), delimiter="\t", lineterminator="\n")
     w.writeheader(); w.writerows(out)

@@ -30,18 +30,14 @@ UNCHS013183	4	143301078	BXD131,BXD15,BXD33,BXD38	4	our DNA only: a short tract a
 rsm10000002083	4	143302101	BXD15,BXD33,BXD38	3	our DNA only: a short tract at a marker where GN agrees with both neighbours
 rsm10000002084	4	143302122	BXD15,BXD33,BXD38	3	our DNA only: a short tract at a marker where GN agrees with both neighbours
 rsm10000002115	4	154326749	BXD169,BXD171,BXD174,BXD22,BXD49,BXD66,BXD9	7	our DNA only: a short tract at a marker where GN agrees with both neighbours
-rsm10000002121	4	154799123	BXD62,BXD73,BXD73a,BXD73b	4	our DNA only: a short tract at a marker where GN agrees with both neighbours
 rsm10000002122	4	154910896	BXD177,BXD186,BXD191,BXD205,BXD5,BXD62,BXD73,BXD73a,BXD73b,BXD78,BXD9	11	our DNA only: a short tract at a marker where GN agrees with both neighbours
 rsm10000002400	5	52890763	BXD48,BXD48a,BXD55,BXD61,BXD63,BXD64,BXD83,BXD86,BXD95	9	our DNA only: a short tract at a marker where GN agrees with both neighbours
 rsm10000002402	5	53574542	BXD180,BXD183,BXD81	3	our DNA only: a short tract at a marker where GN agrees with both neighbours
 rsm10000002993	5	126383964	BXD216,BXD45,BXD55	3	our DNA only: a short tract at a marker where GN agrees with both neighbours
 rsm10000003489	6	116828727	BXD102,BXD127,BXD84	3	our DNA only: a short tract at a marker where GN agrees with both neighbours
 rsm10000004203	6	116828941	BXD102,BXD127,BXD84	3	our DNA only: a short tract at a marker where GN agrees with both neighbours
-rsm10000003941	6	137715071	BXD180,BXD69,BXD86	3	our DNA only: a short tract at a marker where GN agrees with both neighbours
-rsm10000003942	6	137715088	BXD180,BXD184,BXD69,BXD86	4	our DNA only: a short tract at a marker where GN agrees with both neighbours
-rsm10000003943	6	137715101	BXD180,BXD184,BXD69,BXD86	4	our DNA only: a short tract at a marker where GN agrees with both neighbours
-rsm10000003944	6	137715178	BXD180,BXD69,BXD86	3	our DNA only: a short tract at a marker where GN agrees with both neighbours
-rsm10000003945	6	137715308	BXD180,BXD69,BXD86	3	our DNA only: a short tract at a marker where GN agrees with both neighbours
+rsm10000003942	6	137715088	BXD180,BXD184,BXD69	3	our DNA only: a short tract at a marker where GN agrees with both neighbours
+rsm10000003943	6	137715101	BXD180,BXD184,BXD69	3	our DNA only: a short tract at a marker where GN agrees with both neighbours
 rsm10000004229	7	3283353	BXD197,BXD65,BXD65b	3	mixed: GN contradicts its neighbours in some strains only
 rsm10000005378	7	36702805	BXD172,BXD181,BXD98	3	our DNA only: a short tract at a marker where GN agrees with both neighbours
 rsm10000004407	7	40269026	BXD102,BXD45,BXD48,BXD65,BXD65a,BXD65b,BXD73	7	our DNA only: a short tract at a marker where GN agrees with both neighbours
@@ -58,6 +54,7 @@ rsm10000006853	9	81294630	BXD214,BXD33,BXD86	3	our DNA only: a short tract at a 
 rsm10000006392	9	83860265	BXD160,BXD172,BXD190,BXD8	4	our DNA only: a short tract at a marker where GN agrees with both neighbours
 rsm10000006503	9	94450015	BXD66,BXD73a,BXD86	3	mixed: GN contradicts its neighbours in some strains only
 rs13480386	9	103625468	BXD170,BXD176,BXD219,BXD56	4	mixed: GN contradicts its neighbours in some strains only
+rsm10000006796	9	121937073	BXD73,BXD73a,BXD73b	3	our DNA only: a short tract at a marker where GN agrees with both neighbours
 rsm10000007507	10	12952098	BXD171,BXD173,BXD64	3	our DNA only: a short tract at a marker where GN agrees with both neighbours
 rsm10000007175	10	89884794	BXD69,BXD75,BXD77	3	our DNA only: a short tract at a marker where GN agrees with both neighbours
 rsm10000007176	10	89884828	BXD69,BXD75,BXD77	3	our DNA only: a short tract at a marker where GN agrees with both neighbours
@@ -77,11 +74,11 @@ rs3166062	16	96348925	BXD18,BXD22,BXD9	3	our DNA only: a short tract at a marker
 rsm10000013427	18	38278209	BXD14,BXD15,BXD89	3	our DNA only: a short tract at a marker where GN agrees with both neighbours
 rsm10000013525	18	57259298	BXD1,BXD49,BXD75,BXD83,BXD86	5	our DNA only: a short tract at a marker where GN agrees with both neighbours
 rsm10000013526	18	57259548	BXD1,BXD161,BXD176,BXD49,BXD75,BXD83,BXD86,BXD91	8	our DNA only: a short tract at a marker where GN agrees with both neighbours
-rsm10000013617	18	71047715	BXD71,BXD84,BXD95	3	our DNA only: a short tract at a marker where GN agrees with both neighbours
+rsm10000013596	18	69098788	BXD215,BXD48,BXD48a	3	our DNA only: a short tract at a marker where GN agrees with both neighbours
 rsm10000013717	18	85681054	BXD22,BXD34,BXD49,BXD66,BXD73a,BXD73b	6	our DNA only: a short tract at a marker where GN agrees with both neighbours
 rsm10000014022	19	19868036	BXD169,BXD55,BXD56	3	our DNA only: a short tract at a marker where GN agrees with both neighbours
-rsm10000014023	19	19868180	BXD152,BXD155,BXD169,BXD55,BXD56	5	our DNA only: a short tract at a marker where GN agrees with both neighbours
-rs51110867	19	19868858	BXD152,BXD155,BXD169,BXD55,BXD56	5	our DNA only: a short tract at a marker where GN agrees with both neighbours
+rsm10000014023	19	19868180	BXD155,BXD169,BXD55,BXD56	4	our DNA only: a short tract at a marker where GN agrees with both neighbours
+rs51110867	19	19868858	BXD155,BXD169,BXD55,BXD56	4	our DNA only: a short tract at a marker where GN agrees with both neighbours
 rsm10000014192	19	42142612	BXD128a,BXD168,BXD174,BXD219	4	our DNA only: a short tract at a marker where GN agrees with both neighbours
 rsm10000014086	19	55283507	BXD13,BXD156,BXD53	3	our DNA only: a short tract at a marker where GN agrees with both neighbours
-rsm10000014099	19	58672542	BXD219,BXD66,BXD67,BXD68,BXD70,BXD71,BXD73,BXD73a,BXD73b,BXD74,BXD83,BXD85,BXD99	13	our DNA only: a short tract at a marker where GN agrees with both neighbours
+rsm10000014099	19	58672542	BXD219,BXD66,BXD67,BXD68,BXD71,BXD73,BXD73a,BXD73b,BXD74,BXD83,BXD85,BXD99	12	our DNA only: a short tract at a marker where GN agrees with both neighbours

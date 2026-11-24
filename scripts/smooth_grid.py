@@ -2,9 +2,10 @@
 
 bl    <tag> <coords> <out.json.gz> <scores>...           short-run sets per strain for maxlen 4, 8, 16 (all strains)
 grid  <tag> <coords> <bl.json.gz> <out_dir> <scores>...   n_eff 10/15/20/30 x blacklist 2/3/5/off x maxlen 4/8/16 x rate x0.5/1/2
-one   <tag> <coords> <bl.json.gz> <out_dir> <n> <b> <s> <r> <fnH|off> <scores>...   one variant; with fnH a third state H (both founders'
-                                                         k-mers seen, each missed at rate fnH), label n<n>_b<b>_s<s>_r<r>_h; off = the grid variant
-hfit  <tag> <coords> <gatk_dir> <scores>...               fnH: share of diagnostic k-mers missed in subchains where GATK calls H
+one   <tag> <coords> <bl.json.gz> <out_dir> <n> <b> <s> <r> <fnH|off> [dlocal=off] <scores>...   one variant; with fnH a third state H (both
+                                                         founders' k-mers seen, each missed at rate fnH), label n<n>_b<b>_s<s>_r<r>_h; off = the grid
+                                                         variant; dlocal=off drops D k-mers the reference sample carries here (label _nl)
+hfit  <tag> <coords> <gatk_dir> [dlocal=off] <scores>...  fnH: share of diagnostic k-mers missed in subchains where GATK calls H
 joint <out_dir> <strains,> <label=tag:coords:score_dir:bl.json.gz>...
                                                          per strain, subchains of every arm on one mm10 axis per contig, emissions
                                                          weighted 1 or 1/arms; n_eff 10/20 x blacklist 3/off, rate x1
@@ -83,8 +84,9 @@ elif mode == "one":
     tag, coords, blp, out, n, b, s, r, fh = sys.argv[2:11]
     n, b, s, r, fh = int(n), None if b == "off" else int(b), int(s), float(r), None if fh == "off" else float(fh)
     os.makedirs(out, exist_ok=True)
-    data, bl = load(tag, coords, sys.argv[11:], both=fh is not None), readbl(blp)
-    lab = f"n{n}_b{b or 'off'}_s{s}_r{r}" + ("_h" if fh is not None else "")
+    dl = "dlocal=off" not in sys.argv[11:]
+    data, bl = load(tag, coords, [x for x in sys.argv[11:] if x != "dlocal=off"], both=fh is not None, dlocal=dl), readbl(blp)
+    lab = f"n{n}_b{b or 'off'}_s{s}_r{r}" + ("_h" if fh is not None else "") + ("" if dl else "_nl")
     for nm, per in data.items():
         f = open(f"{out}/{tag}.{nm}.seg.tsv", "w")
         f.write("method\tchr\tstart\tend\tcall\n")
@@ -105,7 +107,7 @@ elif mode == "one":
 elif mode == "hfit":
     import bisect, glob
     tag, coords, gd = sys.argv[2:5]
-    data = load(tag, coords, sys.argv[5:], both=True)
+    data = load(tag, coords, [x for x in sys.argv[5:] if x != "dlocal=off"], both=True, dlocal="dlocal=off" not in sys.argv[5:])
     seen = np.zeros(4)
     for nm, per in data.items():
         G, gf = {}, f"{gd}/gatk.{nm}.seg.tsv"

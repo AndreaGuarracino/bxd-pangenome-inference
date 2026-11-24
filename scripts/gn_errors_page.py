@@ -33,7 +33,7 @@ for s_, d, *_ in LATER:
         if s_ not in f.readline().rstrip("\n").split("\t"):
             sys.exit(f"FATAL: later fix {s_} not a sample of {d}")
 print(f"expression fixes: sent {len(fixes)}, found later and applied {len(LATER)}", file=sys.stderr)
-GF = [r[:13] for r in (l.rstrip("\n").split("\t") for l in list(open(GFIX))[1:])]   # genotype fixes applied to our GN copy
+GF = [r[:14] for r in (l.rstrip("\n").split("\t") for l in list(open(GFIX))[1:])]   # genotype fixes applied to our GN copy
 if not any(f"genotype fixes {len(GF)} runs" in l for l in gzip.open(TRUTH, "rt") if l.startswith("#")):
     sys.exit(f"FATAL: {TRUTH} does not carry the {len(GF)} genotype fixes of {GFIX}")
 print(f"genotype fixes: {len(GF)} runs, {sum(int(r[4]) for r in GF)} markers", file=sys.stderr)

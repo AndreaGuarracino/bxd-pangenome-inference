@@ -103,8 +103,9 @@ def short_runs(call, maxlen=8):
     return out
 
 
-def load(TAG, COORDS, FILES, both=False):
-    """informative subchains per strain and chain, sorted by mm10 start; both: also keep subchains where both founders' k-mers are seen"""
+def load(TAG, COORDS, FILES, both=False, dlocal=True):
+    """informative subchains per strain and chain, sorted by mm10 start; both: also keep subchains where both founders' k-mers are seen;
+    dlocal=False: drop the D k-mers that the reference sample (the other B assembly) carries in this subchain"""
     coords = {}
     for r in csv.DictReader(open(COORDS), delimiter="\t"):
         if r.get("mm10_start") and r.get("mm10_end"):
@@ -122,7 +123,7 @@ def load(TAG, COORDS, FILES, both=False):
                             delimiter="\t", comments=None)
         raw.dtype.names = tuple(x.lstrip("#") for x in raw.dtype.names)
         g = lambda f, e, p: sum(raw[f"n{f}_{e}_{m}_para{p}"].astype(float)
-                                for m in ("local", "elsewhere", "novel"))
+                                for m in ("local", "elsewhere", "novel") if dlocal or f == "B" or m != "local")
         c0 = np.column_stack([g("B", "obs", 0), g("B", "missing", 0), g("D", "obs", 0), g("D", "missing", 0)])
         c1 = np.column_stack([g("B", "obs", 1), g("B", "missing", 1), g("D", "obs", 1), g("D", "missing", 1)])
         t = c0 + c1
