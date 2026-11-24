@@ -1,0 +1,5 @@
+group	markers	in_family_cluster	share	background	p_more	p_fewer	in_segdup	share_sd	background_sd	p_more_sd	p_fewer_sd	families
+doubtful markers (kept as GN says)	86	0	0.0000	0.0288	1	0.0808	0	0.0000	0.0236	1	0.129	
+GN marker errors (fixed)	27	3	0.1111	0.0288	0.0419	0.993	1	0.0370	0.0236	0.475	0.868	olfactory receptors 2; zinc fingers (Zfp) 1
+all fixed markers	180	3	0.0167	0.0288	0.894	0.235	2	0.0111	0.0236	0.927	0.202	olfactory receptors 2; zinc fingers (Zfp) 1
+markers of the runs left	537	7	0.0130	0.0288	0.995	0.0126	6	0.0112	0.0236	0.987	0.0303	olfactory receptors 4; vomeronasal receptors 3
