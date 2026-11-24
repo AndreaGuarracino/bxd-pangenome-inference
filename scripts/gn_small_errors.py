@@ -8,7 +8,8 @@ Each run gets MC/PGGB mm10 at its markers, the nearest gene, and between the fla
 one call per gene = majority of its datasets, ties dropped) and the confident loci.
 Verdict by genes: < 2 genes DNA only; >= 80% with the DNA GN error; >= 80% with GN sequenced animal differs; else conflict.
 DNA-only group, the first that holds: every marker of the run wrong in >= 3 strains; some are; BC-BXD (bcbxd= label, other animals)
-agrees with the DNA or with GN at more of the run's markers; one marker between two agreeing markers, no H end (GN double crossover); no second evidence.
+agrees with the DNA or with GN at more of the run's markers; one marker between two agreeing markers, no H end, by GN at the two flanks:
+both the DNA call (GN double crossover), both the GN call (short tract in our DNA), different (breakpoint one marker off); no second evidence.
 Usage: gn_small_errors.py <truth.txt[.gz]> <loci.tsv.gz> <votes.tsv.gz> <refGene.txt.gz> <out.tsv> <label=dir/prefix:method>...   (first two labels: GATK, consensus)
 Checks: consensus vs GN disagreements equal the page count (given as EXPECT_CONSENSUS env); no overlapping segments; runs add up to the disagreeing markers.
 """
@@ -155,9 +156,11 @@ for o, (s, c, cur, lo, hi, brk, brk0) in zip(out, runs):
     w = [len(MW[m]) >= 3 for m in o["loci"].split(",")]
     bc = [(at(SEG["bcbxd"][s], c, p), g) for p, _, g, _ in cur] if "bcbxd" in SEG and s in SEG["bcbxd"] else []
     bd, bg = sum(b == o["dna"] for b, _ in bc), sum(b == g for b, g in bc)
+    fl = gn_at(s, c, lo) + gn_at(s, c, hi) if lo and hi else ""   # GN at the two agreeing flank markers
     o["dna_group"] = "" if o["verdict"] != "DNA only" else "marker wrong in 3+ strains" if all(w) else "partly on such markers" if any(w) else \
         "BC-BXD agrees with our DNA" if bd > bg else "BC-BXD agrees with GN" if bg > bd else \
-        "one marker, GN double crossover" if len(cur) == 1 and lo and hi and not o["ends"] else "no second evidence"
+        (("one marker, GN double crossover" if fl == o["dna"] * 2 else "one marker, short tract in our DNA" if fl == o["gn"] * 2 else "one marker, breakpoint one marker off")
+         if len(cur) == 1 and lo and hi and not o["ends"] else "no second evidence")
 G = collections.Counter(o["dna_group"] for o in out if o["verdict"] == "DNA only")
 if sum(G.values()) != sum(o["verdict"] == "DNA only" for o in out):
     sys.exit("FATAL: DNA-only groups do not add up")

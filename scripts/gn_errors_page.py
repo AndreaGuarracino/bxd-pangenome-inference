@@ -1,6 +1,6 @@
 """GN errors tab data (mosaic.py gnerr=): the corrections applied to our copies of the inputs, the methods on them, and candidate smaller GN errors.
 
-Usage: gn_errors_page.py <brief.md> <expr_fixes.tsv> <truth.fixed.txt.gz> <bcbxd_windows.tsv.gz> <calls_dir: our renamed 10x calls> <methods.tsv>
+Usage: gn_errors_page.py <brief.md> <expr_fixes.tsv> <gn_genotype_fixes.tsv> <truth.fixed.txt.gz> <bcbxd_windows.tsv.gz> <calls_dir: our renamed 10x calls> <methods.tsv>
        <gatk_check.orig.log> <gatk_check.fixed.log> <gn_small_errors.tsv> <votes.tsv.gz> <expr_dir> <expr_identify.tsv> <expr_identify.json.gz> <call_bias.summary.tsv> <gn_errors_perm.tsv> <out.json>
 Per run: GN marker positions, strains sharing a marker, cis-eQTL votes near peak (-logP >= 7, >= 1 sd, not GN1051) within 2 Mb of the flanks;
 per voting probe set, every strain's expression (expr_dir/<dataset>.expr.tsv), by chromosome;
@@ -10,7 +10,7 @@ library renamed); cis-eQTL logs parse to the same methods; candidate runs add up
 """
 import collections, csv, glob, gzip, json, re, sys
 
-BRIEF, FIX, TRUTH, BCW, SEGK, METH, LOG0, LOG1, CAND, VOTES, EXPR, IDT, IDJ, BIAS, PERM, OUT = sys.argv[1:17]
+BRIEF, FIX, GFIX, TRUTH, BCW, SEGK, METH, LOG0, LOG1, CAND, VOTES, EXPR, IDT, IDJ, BIAS, PERM, OUT = sys.argv[1:18]
 
 
 def md_tables(p):
@@ -33,6 +33,10 @@ for s_, d, *_ in LATER:
         if s_ not in f.readline().rstrip("\n").split("\t"):
             sys.exit(f"FATAL: later fix {s_} not a sample of {d}")
 print(f"expression fixes: sent {len(fixes)}, found later and applied {len(LATER)}", file=sys.stderr)
+GF = [r[:13] for r in (l.rstrip("\n").split("\t") for l in list(open(GFIX))[1:])]   # genotype fixes applied to our GN copy
+if not any(f"genotype fixes {len(GF)} runs" in l for l in gzip.open(TRUTH, "rt") if l.startswith("#")):
+    sys.exit(f"FATAL: {TRUTH} does not carry the {len(GF)} genotype fixes of {GFIX}")
+print(f"genotype fixes: {len(GF)} runs, {sum(int(r[4]) for r in GF)} markers", file=sys.stderr)
 removed = next((l.split("removed columns", 1)[1].split() for l in gzip.open(TRUTH, "rt") if "removed columns" in l), [])
 runs = collections.defaultdict(set)
 for l in gzip.open(BCW, "rt"):
@@ -166,7 +170,7 @@ UNSENT = [[r["strain"], r["dataset"], int(r["votes"]), r["verdict"], r["best"], 
           for r in csv.DictReader(open(IDT), delimiter="\t") if r["verdict"] != "OK" and (r["strain"], r["dataset"]) not in FIXED]
 print(f"not OK on the corrected votes, not in the brief: {len(UNSENT)} strain x dataset pairs", file=sys.stderr)
 data = dict(ours=OURS, cis=[(k, *C0[k], *C1[k]) for k in C0], dna=[[k] + [M[k][c] for c in ("genome called", "agreement", "disagreeing pairs", "quality")] for k in KEEP],
-            cand=[{k: r[k] for k in r} for r in R], dsn=list(DSN), votes=[VO.get(k, []) for k in range(len(R))], gm=GMK, expr=dict(strains=list(ST), chr=EX), ident=dict(pairs=IDN, median=MED), unsent=UNSENT, later=LATER,
+            cand=[{k: r[k] for k in r} for r in R], dsn=list(DSN), votes=[VO.get(k, []) for k in range(len(R))], gm=GMK, expr=dict(strains=list(ST), chr=EX), ident=dict(pairs=IDN, median=MED), unsent=UNSENT, later=LATER, gfix=GF,
             bias=[l.rstrip("\n").split("\t") for l in open(BIAS)], perm=[l.rstrip("\n").split("\t") for l in open(PERM)])
 json.dump(data, open(OUT, "w"), separators=(",", ":"))
 V = collections.Counter(r["verdict"] for r in R)
