@@ -58,3 +58,4 @@ cis_eqtl/spleen/flips/
 cis_eqtl/spleen/best/*.tsv
 cis_eqtl/spleen/genes_dna.tsv
 cis_eqtl/spleen/explore.json
+calls/gatk_ad/ad_windows.tsv.gz

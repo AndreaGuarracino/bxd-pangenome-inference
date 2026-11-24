@@ -8,18 +8,24 @@ directory name of that strain when names.txt has one; the Tlr4 congenic is dropp
 Library 4512-JFI-0457 is labelled BXD151 in the BAMs but is BXD128a (BXD_extracted/BXD128a_RwwJ; 0.9994 with GeneNetwork BXD128a).
 Check: per strain, agreement with GeneNetwork at every marker where both call B or D; FATAL when the median is < 0.95.
 Usage: gatk_seg.py <sites_dir> <geno.txt> <win_bp> <min_calls> <min_frac> <out_dir> <names.txt>
+Mode ad: gatk_seg.py ad <sites_dir> <win_bp> <names.txt> <out.tsv>: from ad.chr*.tsv.gz (AD at the same founder SNPs), per strain and
+window the SNPs with reads, the reads with the B (mm10) allele and with the D allele. Checks: every AD field is ref,alt or missing.
 """
 import glob, gzip, os, re, statistics as st, sys
 from collections import defaultdict
 import builtins as _b, gzip as _gz
 open = lambda p, m="r", **k: _gz.open(p, m if "b" in m else m.replace("r", "rt").replace("w", "wt"), **k) if str(p).endswith(".gz") else _b.open(p, m, **k)   # .gz read and written transparently
-SD, G, WIN, MINN, MINF, OD = sys.argv[1], sys.argv[2], int(sys.argv[3]), int(sys.argv[4]), float(sys.argv[5]), sys.argv[6]
+AD = sys.argv[1] == "ad"
+if AD:
+    SD, WIN, NM, OUT = sys.argv[2], int(sys.argv[3]), sys.argv[4], sys.argv[5]
+else:
+    SD, G, WIN, MINN, MINF, OD, NM = sys.argv[1], sys.argv[2], int(sys.argv[3]), int(sys.argv[4]), float(sys.argv[5]), sys.argv[6], sys.argv[7]
+    os.makedirs(OD, exist_ok=True)
 NAME = {}                                         # truth name -> k-mer directory name
-for l in open(sys.argv[7]):
+for l in open(NM):
     n = l.strip()
     NAME["BXD24_Cep290" if "Cep290" in n else re.sub(r"^BXD0*", "BXD", n.split("_")[0])] = n
 METH = f"gatk_w{WIN // 1000}k"
-os.makedirs(OD, exist_ok=True)
 
 
 def strain_of(s):
@@ -31,6 +37,27 @@ def strain_of(s):
     return "BXD128a" if s.startswith("4512-JFI-0457_") else re.sub(r"^BXD0*", "BXD", n.split("_")[0])
 
 
+if AD:
+    with open(OUT, "w") as o:
+        o.write("strain\tchr\tstart\tsnps\tb_reads\td_reads\n")
+        for fn in sorted(glob.glob(f"{SD}/ad.chr*.tsv.gz")):
+            W, n = defaultdict(lambda: [0, 0, 0]), 0   # (strain, window) -> SNPs with reads, B reads, D reads
+            with gzip.open(fn, "rt") as f:
+                hdr = f.readline().rstrip("\n").split("\t")
+                cols = [(j + 2, s) for j, s in enumerate(strain_of(x) for x in hdr[2:]) if s]
+                for l in f:
+                    r = l.rstrip("\n").split("\t")
+                    w, n = int(r[1]) // WIN, n + 1
+                    for j, s in cols:
+                        if r[j] in (".", ".,."):
+                            continue
+                        a, b = r[j].split(",")
+                        if int(a) + int(b):
+                            v = W[(s, w)]; v[0] += 1; v[1] += int(a); v[2] += int(b)
+            c = r[0]
+            o.writelines(f"{NAME.get(s, s)}\t{c}\t{w * WIN}\t{k}\t{a}\t{b}\n" for (s, w), (k, a, b) in sorted(W.items()))
+            print(f"{fn}: SNPs {n}, strains {len(cols)}, strain x window {len(W)}, B reads {sum(v[1] for v in W.values())}, D reads {sum(v[2] for v in W.values())}", file=sys.stderr)
+    raise SystemExit(0)
 segs = defaultdict(list)                          # strain -> (chr, start, end, call)
 names = None
 for fn in sorted(glob.glob(f"{SD}/sites.chr*.tsv.gz")):
