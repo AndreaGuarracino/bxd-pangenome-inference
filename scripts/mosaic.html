@@ -112,7 +112,7 @@ tr.sel{background:#e3ebf5}
   <span class="key">Genotype:</span>
   <span data-g="0"><i class="sw" style="background:var(--B)"></i>B, C57BL/6J</span>
   <span data-g="1"><i class="sw" style="background:var(--D)"></i>D, DBA/2J</span>
-  <span data-g="2"><i class="sw" style="background:var(--H)"></i>H, heterozygous (GeneNetwork only)</span>
+  <span data-g="2"><i class="sw" style="background:var(--H)"></i>H, heterozygous (GeneNetwork, GATK, k-mer methods, consensus)</span>
   <span data-g="U"><i class="sw" style="background:var(--U)"></i>unknown: no evidence, or between a B and a D call</span>
   <span data-g="X"><i class="sw" style="background:var(--X)"></i>GeneNetwork marker that disagrees</span>
 </div>
@@ -310,11 +310,11 @@ document.addEventListener("click", e => { const g = e.target.closest(".legend [d
 let clu = {};
 const TIP = {
   "k-mer, MC graph, B = mhaESC": "k-mers: each strain's reads are cut into short words and matched to the two parents in the Minigraph-Cactus (MC) pangenome. Parent B is the mhaESC assembly, which is not exactly C57BL/6J.",
-  "k-mer, MC graph": "k-mers on the MC pangenome, with parent B taken from mm10, the C57BL/6J reference genome. Nothing needs fixing.",
+  "k-mer, MC graph": "k-mers on the MC pangenome, with parent B taken from mm10, the C57BL/6J reference genome. H where the reads hold the k-mers of both parents (residual heterozygosity).",
   "k-mer, PGGB graph, B = mhaESC": "k-mers: each strain's reads are cut into short words and matched to the two parents in the PGGB pangenome. Parent B is the mhaESC assembly, which is not exactly C57BL/6J.",
-  "k-mer, PGGB graph": "k-mers on the PGGB pangenome, with parent B taken from mm10, the C57BL/6J reference genome.",
+  "k-mer, PGGB graph": "k-mers on the PGGB pangenome, with parent B taken from mm10, the C57BL/6J reference genome. H where the reads hold the k-mers of both parents.",
   "node coverage": "Which pieces (nodes) of the pangenome the strain's reads cover: B where it has the B parent's pieces, D where it has the D parent's. Parent B is mhaESC.",
-  "GATK alignment": "Reads lined up on mm10 and variants called with GATK (David Ashbrook's calls of the same reads). B or D at sites where the two parents differ.",
+  "GATK alignment": "Reads lined up on mm10 and variants called with GATK (David Ashbrook's calls of the same reads). B, D or H at sites where the two parents differ.",
   "GeneNetwork": "The genotypes GeneNetwork uses for mapping. Everything else is compared to them.",
   "SNPs called": "GeneNetwork SNPs where the method says B or D.",
   "genome called": "Genome inside a B or D segment, mean over strains.",
@@ -322,8 +322,8 @@ const TIP = {
   "quality": "genome called x GeneNetwork agreement x BC-BXD agreement x min(1, GeneNetwork breakpoints / method breakpoints, F2 + AI medians): how much of the genome the method calls, right by GeneNetwork and by DNA of other animals, without more breakpoints than GeneNetwork. 1 is everything called, right, and no extra breakpoints.",
   "agreement": "Called SNPs that match GeneNetwork.",
   "disagreeing pairs": "SNP-strain pairs that differ from GeneNetwork (amber).",
-  "breakpoints F2": "Median B/D switches, F2-derived strains. Expected 46.",
-  "breakpoints AI": "Median B/D switches, advanced-intercross strains. Expected 92.",
+  "breakpoints F2": "Median B/D switches, F2-derived strains (an H tract in between is not a switch); compare with the GeneNetwork row.",
+  "breakpoints AI": "Median B/D switches, advanced-intercross strains (an H tract in between is not a switch); compare with the GeneNetwork row.",
   "breakpoints": "B/D switches. Expected 46 (F2) or 92 (AI).",
   "epoch": "Breeding epoch, 1 oldest.",
   "strain": "GeneNetwork strain name."

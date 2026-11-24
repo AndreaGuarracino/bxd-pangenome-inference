@@ -52,11 +52,13 @@ for s in strains:
 per = []
 for lab, _, m in ARMS:
     for s in strains:
-        seg = defaultdict(list)
+        seg, hbp = defaultdict(list), 0   # B/D segments; H counts as called, not as agreement or switch
         for l in list(open(files[lab][s]))[1:]:
             x, c, a, b, v = l.rstrip("\n").split("\t")
             if x == m and v in ("B", "D") and c in L:
                 seg[c].append((int(a), int(b), v))
+            elif x == m and v == "H" and c in L:
+                hbp += int(b) - int(a) + 1
         for c in seg:
             seg[c].sort()
             if any(y[0] <= x[1] for x, y in zip(seg[c], seg[c][1:])):
@@ -66,7 +68,7 @@ for lab, _, m in ARMS:
         for c in L:
             a_, n_ = walk(d.get(c, []), seg[c]); ga += a_; gn_n += n_
             a_, n_ = walk(w[c], seg[c]); ba += a_; bn += n_
-        per.append(dict(method=lab, strain=s, called=sum(b - a + 1 for v in seg.values() for a, b, _ in v) / G,
+        per.append(dict(method=lab, strain=s, called=(sum(b - a + 1 for v in seg.values() for a, b, _ in v) + hbp) / G,
                         gn=ga / gn_n if gn_n else None, bc=ba / bn if bn else None,
                         switches=sum(1 for v in seg.values() for x, y in zip(v, v[1:]) if x[2] != y[2])))
     print(f"{lab}: {len(strains)} strains", file=sys.stderr)

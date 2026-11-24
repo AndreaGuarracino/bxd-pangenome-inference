@@ -2,6 +2,9 @@
 
 bl    <tag> <coords> <out.json.gz> <scores>...           short-run sets per strain for maxlen 4, 8, 16 (all strains)
 grid  <tag> <coords> <bl.json.gz> <out_dir> <scores>...   n_eff 10/15/20/30 x blacklist 2/3/5/off x maxlen 4/8/16 x rate x0.5/1/2
+one   <tag> <coords> <bl.json.gz> <out_dir> <n> <b> <s> <r> <fnH|off> <scores>...   one variant; with fnH a third state H (both founders'
+                                                         k-mers seen, each missed at rate fnH), label n<n>_b<b>_s<s>_r<r>_h; off = the grid variant
+hfit  <tag> <coords> <gatk_dir> <scores>...               fnH: share of diagnostic k-mers missed in subchains where GATK calls H
 joint <out_dir> <strains,> <label=tag:coords:score_dir:bl.json.gz>...
                                                          per strain, subchains of every arm on one mm10 axis per contig, emissions
                                                          weighted 1 or 1/arms; n_eff 10/20 x blacklist 3/off, rate x1
@@ -12,7 +15,7 @@ Checks: no overlapping segments; grid n20_b3_s8_r1 must equal smooth_seg.py hmm_
 import gzip, json, os, sys
 import numpy as np
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from smooth_seg import load, shortsets, emis, trans, viterbi, segments, epoch_rate, RATES as R
+from smooth_seg import load, shortsets, emis, trans, viterbi, viterbi3, segments, epoch_rate, RATES as R
 
 env = lambda k, d, f: tuple(None if x == "off" else f(x) for x in os.environ[k].split(",")) if k in os.environ else d   # GRID_* overrides
 MAXLEN, NEFF, BLMIN, RATEF = env("GRID_MAXLEN", (4, 8, 16), int), env("GRID_NEFF", (10, 15, 20, 30), int), env("GRID_BLMIN", (2, 3, 5, None), int), env("GRID_RATEF", (0.5, 1, 2), float)
@@ -76,6 +79,52 @@ elif mode == "grid":
                         write(f, lab, d["contig"], sg)
         f.close()
         print(f"  {nm}: done", flush=True)
+elif mode == "one":
+    tag, coords, blp, out, n, b, s, r, fh = sys.argv[2:11]
+    n, b, s, r, fh = int(n), None if b == "off" else int(b), int(s), float(r), None if fh == "off" else float(fh)
+    os.makedirs(out, exist_ok=True)
+    data, bl = load(tag, coords, sys.argv[11:], both=fh is not None), readbl(blp)
+    lab = f"n{n}_b{b or 'off'}_s{s}_r{r}" + ("_h" if fh is not None else "")
+    for nm, per in data.items():
+        f = open(f"{out}/{tag}.{nm}.seg.tsv", "w")
+        f.write("method\tchr\tstart\tend\tcall\n")
+        nh = 0
+        for ch, d in per.items():
+            E = emis(d, R["fn"], R["fp_0"], R["rho_fn"], R["rho_fp_0"], R["fp_1"], R["rho_fp_1"], strat=True, fnH=fh)
+            keep = (d["ne"] >= n) & ~blmask(d, nm, bl, b, s)
+            v = np.zeros(len(keep), dtype=np.int8)
+            if keep.sum() >= 2:
+                st, sw = trans(((d["st"] + d["en"]) / 2.0)[keep], epoch_rate(nm) * r)
+                v[keep] = (viterbi if fh is None else viterbi3)(E[keep], st, sw)
+            if fh is not None:
+                keep &= d["unb"] | (v == 2)   # a subchain with both founders' k-mers counts only as H, never extends B or D
+            nh += int(((v == 2) & keep).sum())
+            write(f, lab, d["contig"], segments(d, v, keep))
+        f.close()
+        print(f"  {nm}: {lab}, subchains called H {nh}", flush=True)
+elif mode == "hfit":
+    import bisect, glob
+    tag, coords, gd = sys.argv[2:5]
+    data = load(tag, coords, sys.argv[5:], both=True)
+    seen = np.zeros(4)
+    for nm, per in data.items():
+        G, gf = {}, f"{gd}/gatk.{nm}.seg.tsv"
+        if not os.path.exists(gf):
+            print(f"  {nm}: no GATK calls, skipped", flush=True); continue
+        for l in list(open(gf))[1:]:
+            m, c, a, b_, v = l.rstrip("\n").split("\t")
+            G.setdefault(c, []).append((int(a), int(b_), v))
+        for ch, d in per.items():
+            L = sorted(G.get(d["contig"], [])); st = [x[0] for x in L]
+            for i, p in enumerate((d["st"] + d["en"]) // 2):
+                k = bisect.bisect_right(st, p) - 1
+                if k >= 0 and L[k][1] >= p and L[k][2] == "H":
+                    t = d["c0"][i] + d["c1"][i]
+                    seen += t
+    if seen[0] + seen[1] < 1000:
+        sys.exit(f"FATAL: only {seen[0] + seen[1]:.0f} B-diagnostic k-mers in GATK H subchains")
+    fb, fd = seen[1] / (seen[0] + seen[1]), seen[3] / (seen[2] + seen[3])
+    print(f"GATK H subchains: B-diagnostic missed {fb:.4f}, D-diagnostic missed {fd:.4f}; fnH {(fb + fd) / 2:.4f}", flush=True)
 elif mode == "joint":
     out, strains = sys.argv[2], sys.argv[3].split(",")
     arms = [(a.split("=")[0], *a.split("=")[1].split(":")) for a in sys.argv[4:]]

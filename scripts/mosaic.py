@@ -153,7 +153,8 @@ for lab, seg in arms:
         flat, mm, ok, n, brk, bp, pairs = [], [], 0, 0, 0, 0, 0
         for c in OFF:
             L = seg[s].get(c, [])
-            brk += sum(1 for x, y in zip(L, L[1:]) if x[2] != y[2])
+            bd = [x[2] for x in L if x[2] in ("B", "D")]   # breakpoints: B to D changes; an H tract in between is not one
+            brk += sum(1 for x, y in zip(bd, bd[1:]) if x != y)
             for a, b, v in L:
                 bp += b - a + 1
                 flat += [OFF[c] + a // 1000, OFF[c] + b // 1000, CODE[v]]
@@ -166,7 +167,7 @@ for lab, seg in arms:
                     continue
                 pairs += 1
                 k = bisect.bisect_right(idx[c], p) - 1
-                if k >= 0 and seg[s][c][k][1] >= p:
+                if k >= 0 and seg[s][c][k][1] >= p and seg[s][c][k][2] in ("B", "D"):   # an H call is not compared with GN's B or D
                     n += 1
                     if seg[s][c][k][2] == t:
                         ok += 1

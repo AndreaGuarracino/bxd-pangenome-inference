@@ -55,6 +55,24 @@ def viterbi(logE, stay, sw):
     return 1 - p            # state 0 is B; return 1 = B
 
 
+def viterbi3(logE, stay, sw):
+    """three states B, D, H; a change goes to either other state with half the switch probability; returns 1 = B, 0 = D, 2 = H"""
+    n = len(logE)
+    off = 1 - np.eye(3)
+    T = lambda i: np.eye(3) * stay[i] + off * (sw[i] - np.log(2))
+    d = np.log(np.full(3, 1 / 3)) + logE[0]
+    bk = np.zeros((n, 3), dtype=np.int8)
+    for i in range(1, n):
+        c = d[:, None] + T(i - 1)
+        bk[i] = np.argmax(c, axis=0)
+        d = c[bk[i], np.arange(3)] + logE[i]
+    p = np.zeros(n, dtype=np.int8)
+    p[-1] = np.argmax(d)
+    for i in range(n - 1, 0, -1):
+        p[i - 1] = bk[i, p[i]]
+    return np.array([1, 0, 2], dtype=np.int8)[p]
+
+
 def trans(mid, rate):
     if rate is None:
         pr = np.full(max(len(mid)-1, 0), 1e-3)
@@ -85,8 +103,8 @@ def short_runs(call, maxlen=8):
     return out
 
 
-def load(TAG, COORDS, FILES):
-    """informative subchains per strain and chain, sorted by mm10 start"""
+def load(TAG, COORDS, FILES, both=False):
+    """informative subchains per strain and chain, sorted by mm10 start; both: also keep subchains where both founders' k-mers are seen"""
     coords = {}
     for r in csv.DictReader(open(COORDS), delimiter="\t"):
         if r.get("mm10_start") and r.get("mm10_end"):
@@ -112,7 +130,8 @@ def load(TAG, COORDS, FILES):
         ne = kB + kD
         keys = list(zip(raw["chain"].astype(str), raw["subchain"].astype(int)))
         has = np.array([k in coords for k in keys])
-        inf = has & (ne >= 10) & (np.abs(kB - kD) >= ne / 3.0)
+        seenB = t[:, 0] / np.maximum(t[:, 0] + t[:, 1], 1); seenD = t[:, 2] / np.maximum(t[:, 2] + t[:, 3], 1)
+        inf = has & (ne >= 10) & ((np.abs(kB - kD) >= ne / 3.0) | (both & (seenB >= 0.5) & (seenD >= 0.5)))
         chains = {}
         for i in np.flatnonzero(inf):
             chains.setdefault(keys[i][0], []).append(i)
@@ -125,7 +144,8 @@ def load(TAG, COORDS, FILES):
             per[ch] = dict(contig=coords[keys[idx[0]]][0],
                            st=st[o], en=np.array([coords[keys[i]][2] for i in idx]),
                            key=np.array([f"{keys[i][0]}_{keys[i][1]}" for i in idx]),
-                           c0=c0[idx], c1=c1[idx], kB=kB[idx], kD=kD[idx], ne=ne[idx])
+                           c0=c0[idx], c1=c1[idx], kB=kB[idx], kD=kD[idx], ne=ne[idx],
+                           unb=(np.abs(kB - kD) >= ne / 3.0)[idx])   # informative for B or D; the others enter only as H evidence
         if has.sum() < 0.9 * len(raw) or inf.sum() == 0:
             sys.exit(f"FATAL: {name}: {has.sum()} of {len(raw)} subchains have coords, {inf.sum()} informative")
         data[name] = per
@@ -147,13 +167,16 @@ def shortsets(data, maxlen=8):
     return per_short, cnt
 
 
-def emis(d, fn, fp0, rfn, rf0, fp1, rf1, strat):
-    out = np.zeros((len(d["kB"]), 2))
+def emis(d, fn, fp0, rfn, rf0, fp1, rf1, strat, fnH=None):
+    """log emissions of B, D (and H when fnH is given: both founders' diagnostic k-mers seen, each missed at rate fnH)"""
+    out = np.zeros((len(d["kB"]), 2 if fnH is None else 3))
     sets = [(d["c0"], fp0, rf0)] + ([(d["c1"], fp1, rf1)] if strat else [])
     for cc, fp, rf in sets:
         bo, bm, do, dm = cc.T
         out[:, 0] += bb(bo, bo+bm, 1-fn, rfn) + bb(do, do+dm, fp, rf)
         out[:, 1] += bb(bo, bo+bm, fp, rf) + bb(do, do+dm, 1-fn, rfn)
+        if fnH is not None:
+            out[:, 2] += bb(bo, bo+bm, 1-fnH, rfn) + bb(do, do+dm, 1-fnH, rfn)
     return out
 
 
@@ -162,7 +185,7 @@ def segments(d, call, keep):
     idx = np.flatnonzero(keep)
     segs = []
     for i in idx:
-        c = "B" if call[i] == 1 else "D"
+        c = "B" if call[i] == 1 else "D" if call[i] == 0 else "H"
         if segs and segs[-1][2] == c:
             segs[-1][1] = max(segs[-1][1], d["en"][i])
         else:

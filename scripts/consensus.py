@@ -17,7 +17,7 @@ def read(p, m):
     d = defaultdict(list)
     for l in list(open(p))[1:]:
         x, c, a, b, v = l.rstrip("\n").split("\t")
-        if x == m and v in ("B", "D"):
+        if x == m and v in ("B", "D", "H"):
             d[c].append((int(a), int(b), v))
     return {c: sorted(L) for c, L in d.items()}
 
@@ -31,7 +31,7 @@ def rule(calls):   # calls[0] = base method
     return calls[0] or (o[0] if len(o) >= 2 and len(set(o)) == 1 else None)
 
 
-KNOWN = {("B", "D", "D", "D", None): "B", (None, "D", "D", None, None): "D", (None, "D", None, None, None): None, (None, "B", "D", None, None): None, (None, "B", "B", "D", None): None, (None, None, None, None, None): None}
+KNOWN = {("H", "B", "B", "B", None): "H", (None, "H", "H", None, None): "H", (None, "H", "B", None, None): None, ("B", "D", "D", "D", None): "B", (None, "D", "D", None, None): "D", (None, "D", None, None, None): None, (None, "B", "D", None, None): None, (None, "B", "B", "D", None): None, (None, None, None, None, None): None}
 for k, v in KNOWN.items():
     if rule(list(k)) != v:
         sys.exit(f"FATAL: rule {k} gives {rule(list(k))}, expected {v}")

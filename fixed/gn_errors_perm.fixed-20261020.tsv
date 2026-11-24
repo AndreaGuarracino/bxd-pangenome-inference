@@ -1,45 +1,45 @@
 group	runs	property	observed	null_mean	null_2.5%	null_97.5%	p
-all runs	658	genes_per_mb	7.3222	9.0762	8.3267	9.8571	0.0001
-all runs	658	gc	0.4264	0.4256	0.4231	0.4281	0.5171
-all runs	658	segdup	0.0106	0.0315	0.0198	0.0456	0.0023
-all runs	658	mb_from_start	81.0921	77.6157	74.6538	80.6172	0.0221
-all runs	658	LINE_cover	13.7587	14.6707	13.391	15.9559	0.1681
-all runs	658	SINE_cover	7.8953	9.0315	8.4563	9.5987	0.0002
-all runs	658	LTR_cover	9.7716	10.7474	9.9928	11.5449	0.014
-all runs	658	DNA_cover	1.2802	1.2984	1.1467	1.455	0.8115
-all runs	658	tandem_cover	3.4328	3.4278	3.2566	3.6148	0.9562
-all runs	658	pairs_within_1mb	1025	394.8632	347	449	0.0001
-all runs	658	runs_sharing_a_marker	447	51.2049	34	70	0.0001
-sequenced animal differs	2	genes_per_mb	11	12.1174	1.5	28.5	0.9114
-sequenced animal differs	2	gc	0.5046	0.4434	0.3889	0.5019	0.0238
-sequenced animal differs	2	segdup	0.5	0.0377	0.0	0.5	0.0747
-sequenced animal differs	2	mb_from_start	140.2217	95.765	26.2591	149.0773	0.1899
-sequenced animal differs	2	LINE_cover	1.5	11.0717	0.5	34.5	0.2614
-sequenced animal differs	2	SINE_cover	7.2692	11.8786	2.5	26.5	0.5052
-sequenced animal differs	2	LTR_cover	7.3077	10.0199	2	25	0.6148
-sequenced animal differs	2	DNA_cover	0.6538	1.321	0	4.9	0.5617
-sequenced animal differs	2	tandem_cover	4.0385	3.4287	1.2778	6.6429	0.6451
+all runs	655	genes_per_mb	7.2702	9.0775	8.3069	9.8534	0.0001
+all runs	655	gc	0.4264	0.4256	0.4232	0.4281	0.5572
+all runs	655	segdup	0.0107	0.0313	0.0183	0.0443	0.0011
+all runs	655	mb_from_start	81.1052	77.5262	74.5724	80.4858	0.0167
+all runs	655	LINE_cover	13.7506	14.6817	13.4227	15.994	0.1594
+all runs	655	SINE_cover	7.8603	9.0295	8.4653	9.604	0.0004
+all runs	655	LTR_cover	9.7616	10.7399	9.9689	11.5202	0.013
+all runs	655	DNA_cover	1.2803	1.2991	1.1506	1.4569	0.8155
+all runs	655	tandem_cover	3.432	3.4273	3.2557	3.6136	0.9521
+all runs	655	pairs_within_1mb	1025	391.7425	344	445	0.0001
+all runs	655	runs_sharing_a_marker	447	50.809	33	70	0.0001
+sequenced animal differs	2	genes_per_mb	11	12.1507	1.5	28.5	0.9119
+sequenced animal differs	2	gc	0.5046	0.4429	0.3888	0.5009	0.0217
+sequenced animal differs	2	segdup	0.5	0.0392	0.0	0.5	0.0777
+sequenced animal differs	2	mb_from_start	140.2217	95.5866	25.4916	149.2356	0.1952
+sequenced animal differs	2	LINE_cover	1.5	11.2428	0.5	36.0268	0.2598
+sequenced animal differs	2	SINE_cover	7.2692	11.8639	2.5	26.125	0.5087
+sequenced animal differs	2	LTR_cover	7.3077	9.9775	1.5	25	0.6274
+sequenced animal differs	2	DNA_cover	0.6538	1.3252	0	5	0.5717
+sequenced animal differs	2	tandem_cover	4.0385	3.4466	1.3	6.5	0.6592
 sequenced animal differs	2	pairs_within_1mb	0	0.0247	0	0	1.0
-sequenced animal differs	2	runs_sharing_a_marker	0	0.0072	0	0	1.0
-conflict	5	genes_per_mb	16.6	10.8399	3.2	21.4	0.2195
-conflict	5	gc	0.5024	0.4354	0.4023	0.4704	0.0001
-conflict	5	segdup	0.6	0.0605	0.0	0.4	0.0015
-conflict	5	mb_from_start	146.7272	91.88	52.332	128.6143	0.0029
-conflict	5	LINE_cover	2.1833	13.436	3.5414	28.6186	0.0639
-conflict	5	SINE_cover	9.4897	10.3166	4.5682	17.8508	0.8063
-conflict	5	LTR_cover	6.6026	10.3594	5.0111	19.1054	0.2389
-conflict	5	DNA_cover	1.0013	1.2063	0.3429	2.9093	0.7222
-conflict	5	tandem_cover	3.8295	3.3417	2.1212	5.0319	0.5036
-conflict	5	pairs_within_1mb	3	0.0908	0	1	0.0017
-conflict	5	runs_sharing_a_marker	3	0.0336	0	0	0.0001
-DNA only	650	genes_per_mb	7.2446	9.0552	8.3062	9.8246	0.0001
-DNA only	650	gc	0.4256	0.4255	0.423	0.428	0.9444
-DNA only	650	segdup	0.0046	0.0312	0.0185	0.0446	0.0001
-DNA only	650	mb_from_start	80.3443	77.4498	74.3824	80.5184	0.0637
-DNA only	650	LINE_cover	13.8861	14.6832	13.4248	15.9964	0.2272
-DNA only	650	SINE_cover	7.8823	9.0146	8.437	9.6032	0.0003
-DNA only	650	LTR_cover	9.7944	10.7427	9.9794	11.532	0.016
-DNA only	650	DNA_cover	1.285	1.302	1.1525	1.4626	0.8297
-DNA only	650	tandem_cover	3.4265	3.428	3.2536	3.6159	0.9849
-DNA only	650	pairs_within_1mb	957	386.194	339	439	0.0001
-DNA only	650	runs_sharing_a_marker	443	49.2679	32	67	0.0001
+sequenced animal differs	2	runs_sharing_a_marker	0	0.005	0	0	1.0
+conflict	5	genes_per_mb	16.6	10.9022	3.2	21.4	0.2261
+conflict	5	gc	0.5024	0.4355	0.4021	0.4709	0.0001
+conflict	5	segdup	0.6	0.0607	0.0	0.4	0.0017
+conflict	5	mb_from_start	146.7272	91.9775	52.3507	128.6896	0.0031
+conflict	5	LINE_cover	2.1833	13.4389	3.4744	28.1794	0.0604
+conflict	5	SINE_cover	9.4897	10.3081	4.5333	17.7488	0.8161
+conflict	5	LTR_cover	6.6026	10.4192	5.0146	19.0661	0.2379
+conflict	5	DNA_cover	1.0013	1.2079	0.3505	2.8696	0.7156
+conflict	5	tandem_cover	3.8295	3.3394	2.0918	5.0056	0.4949
+conflict	5	pairs_within_1mb	3	0.086	0	1	0.0012
+conflict	5	runs_sharing_a_marker	3	0.0346	0	0	0.0001
+DNA only	647	genes_per_mb	7.1917	9.063	8.2952	9.8686	0.0001
+DNA only	647	gc	0.4255	0.4256	0.423	0.428	0.9756
+DNA only	647	segdup	0.0046	0.0311	0.0185	0.0448	0.0002
+DNA only	647	mb_from_start	80.3541	77.3803	74.3352	80.3781	0.0544
+DNA only	647	LINE_cover	13.8785	14.6707	13.4016	15.9927	0.2278
+DNA only	647	SINE_cover	7.8468	9.0207	8.4562	9.6	0.0002
+DNA only	647	LTR_cover	9.7844	10.7423	9.9774	11.5256	0.0141
+DNA only	647	DNA_cover	1.2851	1.3002	1.1491	1.4583	0.8416
+DNA only	647	tandem_cover	3.4257	3.4318	3.2591	3.6234	0.9486
+DNA only	647	pairs_within_1mb	957	383.0312	335	436	0.0001
+DNA only	647	runs_sharing_a_marker	443	48.6516	32	67	0.0001
