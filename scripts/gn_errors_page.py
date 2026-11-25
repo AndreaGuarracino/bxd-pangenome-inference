@@ -7,7 +7,7 @@ Per run: GN marker positions, strains sharing a marker, cis-eQTL votes near peak
 per voting probe set, every strain's expression (expr_dir/<dataset>.expr.tsv), by chromosome;
 per candidate strain x voting dataset, the sample's genome-wide agreement with its label (expr_identify), none for fixed samples.
 Epoch markers (asm_check.tsv, scripts/asm_diff.py): per site, the GN marker there and its gene, the assemblies' base against mm10, and per breeding epoch
-the GATK call at the SNP (gn_markers_snp.tsv.gz) inside each consensus block call.
+the GATK call at the SNP (gn_markers_snp.tsv.gz) inside each consensus block call; regions of 100 kb or more, with their genes.
 Checks: every brief row gets a status proven from the files (column removed, votes fixed, BC-BXD run relabelled or absent,
 library renamed); cis-eQTL logs parse to the same methods; candidate runs add up.
 """
@@ -205,6 +205,16 @@ with gzip.open(SNPF, "rt") as f:
         if s in ASITE:
             b = BLK.get((x[0], s))
             EPT[(s, b[1] if b else "-", b[0] if b else "no consensus", x[3])] += 1
+AREG = {}   # regions of 100 kb or more (the 4 places where mm10 differs, the chr8 repeat): the refGene genes inside
+for r in AS:
+    m = re.fullmatch(r"(chr\w+)[_:](\d+)[_-](\d+)", r[2])
+    if r[0] in ("region", "copies") and m and int(m[3]) - int(m[2]) >= 100_000 and r[2] not in AREG:
+        c, a, b = m[1], int(m[2]), int(m[3])
+        g = [x[3] for x in json.load(open(f"{RANNO}/{c}.json"))["genes"] if x[0] <= b and x[1] >= a]
+        AREG[r[2]] = [c, a, b, ", ".join(g[:3]) + (f" and {len(g) - 3} more" if len(g) > 3 else "") if g else "no refGene gene"]
+if len(AREG) < 2:
+    sys.exit(f"FATAL: {ASM} has {len(AREG)} regions of 100 kb or more")
+print("assembly regions: " + "; ".join(f"{k} ({v[3]})" for k, v in AREG.items()), file=sys.stderr)
 if any(not any(k[0] == s for k in EPT) for s in SITE):
     sys.exit(f"FATAL: a site of {ASM} is not in {SNPF}")
 print(f"epoch markers: {len(AS)} assembly rows; " + "; ".join(f"{s} {ASITE[s][0]} ({ASITE[s][1]})" for s in SITE), file=sys.stderr)
@@ -213,7 +223,7 @@ for k in sorted(EPT):
 data = dict(ours=OURS, cis=[(k, *C0[k], *C1[k]) for k in C0], dna=[[k] + [M[k][c] for c in ("genome called", "agreement", "disagreeing pairs", "quality")] for k in KEEP],
             cand=[{k: r[k] for k in r} for r in R], dsn=list(DSN), votes=[VO.get(k, []) for k in range(len(R))], gm=GMK, expr=dict(strains=list(ST), chr=EX), ident=dict(pairs=IDN, median=MED), unsent=UNSENT, later=LATER, gfix=GF, doubt=DB,
             bias=[l.rstrip("\n").split("\t") for l in open(BIAS)], perm=[l.rstrip("\n").split("\t") for l in open(PERM)], fam=[l.rstrip("\n").split("\t") for l in open(FAMT)],
-            asm=AS, asite=ASITE, epo=[[*k, n] for k, n in sorted(EPT.items())])
+            asm=AS, asite=ASITE, areg=AREG, epo=[[*k, n] for k, n in sorted(EPT.items())])
 json.dump(data, open(OUT, "w"), separators=(",", ":"))
 V = collections.Counter(r["verdict"] for r in R)
 print(f"corrections {len(OURS)} ({sum(o[6].startswith('applied') for o in OURS)} applied); cis methods {len(C0)}; runs {len(R)}, markers {sum(int(r['markers']) for r in R)}; {dict(V)}; wrote {OUT}", file=sys.stderr)

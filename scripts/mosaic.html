@@ -526,6 +526,18 @@ const f4 = x => x == null ? "n/a" : x.toFixed(4), pct = x => (100 * x).toFixed(2
 { const A0 = D.arms.find(a => a.label !== "GeneNetwork"), n = A0.conc.filter(x => x !== null).length, X = D.anom;
   document.getElementById("sumnotes").innerHTML = `<li>Same ${n} strains and ${A0.tot[0].toLocaleString("en-US")} SNP-strain pairs for every method.</li>` +
     D.strains.filter((s, i) => A0.conc[i] === null).map(s => `<li>${s.name} has no GeneNetwork column, so it is not scored.</li>`).join("");
+  const AG = D.gnerr && D.gnerr.areg ? D.gnerr : null;
+  if (AG) {   // why the k-mer H calls leave out D k-mers that mhaESC carries: seven assemblies against mm10 at the places where mm10 differs
+    const A = [...new Set(AG.asm.map(r => r[1]))].sort(), RG = Object.keys(AG.areg).filter(k => AG.asm.some(r => r[0] === "region" && r[2] === k)).sort((x, y) => AG.areg[x][0].localeCompare(AG.areg[y][0], "en", { numeric: true }) || AG.areg[x][1] - AG.areg[y][1]);
+    const CP = Object.keys(AG.areg).filter(k => AG.asm.some(r => r[0] === "copies" && r[2] === k)), one = (a, k, f, kind) => (AG.asm.find(r => r[0] === kind && r[1] === a && r[2] === k && r[3] === f) || [])[4];
+    const es = s => String(s).replace(/[&<>"]/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;"}[c]));
+    const lab = k => { const g = AG.areg[k]; return `${g[0]} ${(g[1] / 1e6).toFixed(2)}-${(g[2] / 1e6).toFixed(2)} Mb (${g[3]})`; };
+    document.getElementById("sumnotes").innerHTML += `<li>H in the k-mer methods: D k-mers that mhaESC also carries in the subchain are left out, because where mm10 differs from mhaESC every strain, B or D, carries them, and the k-mer methods called H there. ` +
+      `Seven assemblies against mm10 (whole assemblies, minimap2 asm5, primary alignments; scripts/asm_diff.py, fixed/asm_check.tsv): mismatches in each region, and for the repeat region the alignments of 5 kb or more (query bp), a count of its copies. mm10 against itself is the known answer.` +
+      `<div class="tbl scroll"><table><thead><tr><th>Assembly</th>` + RG.map(k => `<th>mismatches ${es(lab(k))}</th>`).join("") + CP.map(k => `<th>copies ${es(lab(k))}</th>`).join("") + `</tr></thead><tbody>` +
+      A.map(a => `<tr><td style="text-align:left">${es(a)}</td>` + RG.map(k => `<td>${one(a, k, "mismatches", "region") ?? "-"}</td>`).join("") +
+        CP.map(k => `<td>${one(a, k, "alignments >= 5 kb", "copies") ?? "-"} (${(+(one(a, k, "query bp", "copies") || 0)).toLocaleString("en-US")})</td>`).join("") + "</tr>").join("") + "</tbody></table></div></li>";
+  }
   if (X) {
     document.getElementById("anomnote").textContent = `Each of our ${X.strains} strains (consensus) against all ${X.gn_columns} GeneNetwork columns (F1 left out); GeneNetwork column pairs agreeing at ${X.gn_min} or more; pairs of our strains differing at ${(100 * X.our_max).toFixed(0)}% or less of 100 kb bins (median nearest pair ${(100 * X.our_near_median).toFixed(2)}%).`;
     const rows = X.own.filter(r => r[1] === null || r[3] - r[1] > 0.002).map(r => [r[0], r[1] === null ? `No GeneNetwork column; best ${r[2]} ${r[3]}, then ${r[4]} ${r[5]}` : `Own column ${r[1]}; best ${r[2]} ${r[3]}, then ${r[4]} ${r[5]}`, r[1] === null ? "no column to compare" : "matches another GeneNetwork column better than its own"])
