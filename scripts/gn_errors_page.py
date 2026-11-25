@@ -2,19 +2,22 @@
 
 Usage: gn_errors_page.py <brief.md> <expr_fixes.tsv> <gn_genotype_fixes.tsv> <gn_doubtful_regions.tsv> <truth.fixed.txt.gz> <bcbxd_windows.tsv.gz> <calls_dir: our renamed 10x calls> <methods.tsv>
        <gatk_check.orig.log> <gatk_check.fixed.log> <gn_small_errors.tsv> <votes.tsv.gz> <expr_dir> <expr_identify.tsv> <expr_identify.json.gz> <call_bias.summary.tsv> <gn_errors_perm.tsv> <gene_family_test.tsv>
-       <asm_check.tsv> <gn_markers_snp.tsv.gz> <epochs.txt> <region_annot dir> <out.json>
+       <asm_check.tsv> <gn_markers_snp.tsv.gz> <epochs.txt> <region_annot dir> <gn_markers_asm.tsv.gz> <out.json>
 Per run: GN marker positions, strains sharing a marker, cis-eQTL votes near peak (-logP >= 7, >= 1 sd, not GN1051) within 2 Mb of the flanks;
 per voting probe set, every strain's expression (expr_dir/<dataset>.expr.tsv), by chromosome;
 per candidate strain x voting dataset, the sample's genome-wide agreement with its label (expr_identify), none for fixed samples.
 B/D bias per 1 Mb window: <call_bias prefix>.windows.tsv beside the summary.
 Epoch markers (asm_check.tsv, scripts/asm_diff.py): per site, the GN marker there and its gene, the assemblies' base against mm10, and per breeding epoch
 the GATK call at the SNP (gn_markers_snp.tsv.gz) inside each consensus block call; regions of 100 kb or more, with their genes.
+Every GN marker in the assemblies (gn_markers_asm.tsv.gz, asm_diff.py markers): per category, the GN markers, those with a GATK B/D SNP at
+the marker bp in any strain, the fix cells B to D and D to B, the doubtful markers, the marker cells of the runs left (open, GN right); per
+run left, the categories of its markers.
 Checks: every brief row gets a status proven from the files (column removed, votes fixed, BC-BXD run relabelled or absent,
 library renamed); cis-eQTL logs parse to the same methods; candidate runs add up.
 """
 import collections, csv, glob, gzip, json, re, sys
 
-BRIEF, FIX, GFIX, DOUBT, TRUTH, BCW, SEGK, METH, LOG0, LOG1, CAND, VOTES, EXPR, IDT, IDJ, BIAS, PERM, FAMT, ASM, SNPF, EPO, RANNO, OUT = sys.argv[1:24]
+BRIEF, FIX, GFIX, DOUBT, TRUTH, BCW, SEGK, METH, LOG0, LOG1, CAND, VOTES, EXPR, IDT, IDJ, BIAS, PERM, FAMT, ASM, SNPF, EPO, RANNO, AMK, OUT = sys.argv[1:25]
 
 
 def md_tables(p):
@@ -37,7 +40,8 @@ for s_, d, *_ in LATER:
         if s_ not in f.readline().rstrip("\n").split("\t"):
             sys.exit(f"FATAL: later fix {s_} not a sample of {d}")
 print(f"expression fixes: sent {len(fixes)}, found later and applied {len(LATER)}", file=sys.stderr)
-GF = [r[:14] for r in (l.rstrip("\n").split("\t") for l in list(open(GFIX))[1:])]   # genotype fixes applied to our GN copy
+GFR = [l.rstrip("\n").split("\t") for l in list(open(GFIX))[1:]]
+GF = [r[:15] for r in GFR]   # genotype fixes applied to our GN copy, without the loci
 if not any(f"genotype fixes {len(GF)} runs" in l for l in gzip.open(TRUTH, "rt") if l.startswith("#")):
     sys.exit(f"FATAL: {TRUTH} does not carry the {len(GF)} genotype fixes of {GFIX}")
 print(f"genotype fixes: {len(GF)} runs, {sum(int(r[4]) for r in GF)} markers", file=sys.stderr)
@@ -193,7 +197,7 @@ for f in glob.glob(f"{SEGK}/*.seg.tsv"):
         for s in SITE:
             if r["chr"] == s.split(":")[0] and int(r["start"]) <= int(s.split(":")[1]) <= int(r["end"]):
                 BLK[(q.split("_")[0], s)] = (r["call"], EPS[q])
-ASITE, EPT = {}, collections.Counter()
+ASITE, EPT, ATB = {}, collections.Counter(), set()
 for s in SITE:
     c, p = s.split(":")[0], int(s.split(":")[1])
     mk = [n for mb, n, _ in TCH[c[3:]] if round(mb * 1e6) == p]
@@ -207,6 +211,8 @@ with gzip.open(SNPF, "rt") as f:
     for l in f:
         x = l.split("\t", 4)
         s = f"chr{x[1]}:{x[2]}"
+        if x[3] in ("B", "D", "H"):
+            ATB.add(s)
         if s in ASITE:
             b = BLK.get((x[0], s))
             EPT[(s, b[1] if b else "-", b[0] if b else "no consensus", x[3])] += 1
@@ -225,10 +231,24 @@ if any(not any(k[0] == s for k in EPT) for s in SITE):
 print(f"epoch markers: {len(AS)} assembly rows; " + "; ".join(f"{s} {ASITE[s][0]} ({ASITE[s][1]})" for s in SITE), file=sys.stderr)
 for k in sorted(EPT):
     print(f"  {k}: {EPT[k]}", file=sys.stderr)
+AM = {r["marker"]: r["category"].split(":")[0] for r in csv.DictReader(gzip.open(AMK, "rt"), delimiter="\t")}   # every GN marker in the assemblies
+AMS = {r["marker"]: f"{r['chr']}:{r['pos']}" for r in csv.DictReader(gzip.open(AMK, "rt"), delimiter="\t")}
+if set(AM) != {n for c in TCH for _, n, _ in TCH[c]}:
+    sys.exit(f"FATAL: {AMK} and {TRUTH} hold different GN markers")
+open_ = lambda r: not r["snp_verdict"].startswith("GN right")
+for r in R:
+    r["asm"] = "; ".join(f"{k} {n}" for k, n in sorted(collections.Counter(AM[m] for m in r["loci"].split(",")).items()))
+FC = collections.Counter((AM[m], f[5] + f[6]) for f in GFR for m in f[-1].split(","))
+AMT = [[k, n, sum(AM[m] == k and AMS[m] in ATB for m in AM), FC[(k, "BD")], FC[(k, "DB")], sum(AM[d[0]] == k for d in DB),
+        sum(AM[m] == k for r in R if open_(r) for m in r["loci"].split(",")), sum(AM[m] == k for r in R if not open_(r) for m in r["loci"].split(","))]
+       for k, n in collections.Counter(AM.values()).most_common()]
+if sum(r[3] + r[4] for r in AMT) != sum(int(f[4]) for f in GFR) or sum(r[5] for r in AMT) != len(DB):
+    sys.exit("FATAL: assembly categories do not add up to the fix cells or the doubtful markers")
+print("GN markers in the assemblies (category, markers, GATK SNP at the bp, fix cells B>D, D>B, doubtful, runs left open, GN right): " + "; ".join(map(str, AMT)), file=sys.stderr)
 data = dict(ours=OURS, cis=[(k, *C0[k], *C1[k]) for k in C0], dna=[[k] + [M[k][c] for c in ("genome called", "agreement", "disagreeing pairs", "quality")] for k in KEEP],
             cand=[{k: r[k] for k in r} for r in R], dsn=list(DSN), votes=[VO.get(k, []) for k in range(len(R))], gm=GMK, expr=dict(strains=list(ST), chr=EX), ident=dict(pairs=IDN, median=MED), unsent=UNSENT, later=LATER, gfix=GF, doubt=DB,
             bias=[l.rstrip("\n").split("\t") for l in open(BIAS)], biasw=BW, perm=[l.rstrip("\n").split("\t") for l in open(PERM)], fam=[l.rstrip("\n").split("\t") for l in open(FAMT)],
-            asm=AS, asite=ASITE, areg=AREG, epo=[[*k, n] for k, n in sorted(EPT.items())])
+            asm=AS, asite=ASITE, areg=AREG, epo=[[*k, n] for k, n in sorted(EPT.items())], amk=AMT)
 json.dump(data, open(OUT, "w"), separators=(",", ":"))
 V = collections.Counter(r["verdict"] for r in R)
 print(f"corrections {len(OURS)} ({sum(o[6].startswith('applied') for o in OURS)} applied); cis methods {len(C0)}; runs {len(R)}, markers {sum(int(r['markers']) for r in R)}; {dict(V)}; wrote {OUT}", file=sys.stderr)

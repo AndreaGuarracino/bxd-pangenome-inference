@@ -1,12 +1,15 @@
 """GeneNetwork genotype fixes and doubtful markers, from the GN small-error runs found before any genotype fix.
 
-Usage: gn_fixes.py <truth.fixed.txt.gz> <gn_small_errors.tsv> <votes.tsv.gz> <date> <out_fixes.tsv> <out_doubtful.tsv> snp=<gn_markers_snp.tsv.gz> [reviewed=strain:chr:start,...]
+Usage: gn_fixes.py <truth.fixed.txt.gz> <gn_small_errors.tsv> <votes.tsv.gz> <date> <out_fixes.tsv> <out_doubtful.tsv> snp=<gn_markers_snp.tsv.gz> asm=<gn_markers_asm.tsv> [reviewed=strain:chr:start,...]
   truth: the GN copy with the BXD194 column removed and no genotype fix; gn_small_errors.tsv: its runs.
 No fix at a cell where GATK, read SNP by SNP (gatk_seg.py snp), sides with GN over 2 kb or more: the GN call holds at the marker (its SNP,
 or the nearest SNP on each side) and on consecutive SNPs spanning >= 2 kb; a crossover lies between the marker and the edge of our 100 kb
 window or segment (user 2026-11-24). A GN-like tract shorter than 2 kb inside our block is a single site and stays a fix, of kind
 "marker not diagnostic in this strain" (the SNP allele does not tell the parent there); a fix where GATK reads our call at the SNPs is a
-"GN genotype error"; kind per row: those two, "not checked at the SNPs" (no SNP call), or mixed (user 2026-11-24).
+"GN genotype error"; kind per row: those two, "not checked at the SNPs" (no SNP call), or mixed (user 2026-11-24). A marker where both DBA/2J
+assemblies carry the mm10 base (asm=, asm_diff.py markers on impg projections) is "marker not genotypable" whatever GATK reads: it is no
+B/D SNP, so its GN call says nothing (user 2026-11-25). Column assemblies: the assembly category of the markers of each row; the doubtful
+markers carry theirs too.
 Fixes, in this order, each on runs not already fixed:
   1. runs where the DNA and the expression agree against GN, sure by six rules: at most 1 cis-eQTL gene with GN (and then >= 10 with
      the DNA); the DNA side voted by >= 2 datasets and by >= 4 times as many datasets as the GN side; no k-mer method calling the GN
@@ -29,12 +32,16 @@ OPT = dict(a.split("=", 1) for a in sys.argv[7:])
 REV = {tuple(x.split(":")) for x in OPT.get("reviewed", "").split(",") if x}
 SNP = {(r["strain"], r["chr"], r["pos"]): (r["call"], r["tract_start"] or 0, r["tract_end"] or 0) for r in csv.DictReader(gzip.open(OPT["snp"], "rt"), delimiter="\t")}
 print(f"SNP calls at GN markers: {len(SNP)} cells", file=sys.stderr)
+ASM = {r["marker"]: r["category"].split(":")[0] for r in csv.DictReader(gzip.open(OPT["asm"], "rt"), delimiter="\t")}
 rows = [l.rstrip("\n").split("\t") for l in gzip.open(TRUTH, "rt") if l[0] not in "#@"]
 H, body = rows[0], rows[1:]
 if any("genotype fixes" in l for l in gzip.open(TRUTH, "rt") if l.startswith("#")):
     sys.exit(f"FATAL: {TRUTH} already carries genotype fixes; give the copy without them")
 idx = {r[1]: i for i, r in enumerate(body)}
 print(f"truth: markers {len(body)}, strains {len(H) - 4}", file=sys.stderr)
+if set(ASM) != set(idx):
+    sys.exit(f"FATAL: {OPT['asm']}: {len(set(idx) - set(ASM))} GN markers without an assembly category, {len(set(ASM) - set(idx))} unknown")
+print("GN markers by assembly category: " + "; ".join(f"{k} {n}" for k, n in collections.Counter(ASM.values()).most_common()), file=sys.stderr)
 
 
 def segs(d):
@@ -172,21 +179,24 @@ for m, v in sorted(W.items(), key=lambda t: idx[t[0]]):   # doubtful: >= 3 strai
     nxt = next(G[k] for k in range(i + 1, len(G)) if G[k][0] == c)
     sg = sum(prev[H.index(s)] == nxt[H.index(s)] != G[i][H.index(s)] for s in v)
     doubt.append([m, c, str(int(round(float(body[i][3]) * 1e6))), ",".join(sorted(v)), str(len(v)),
-                  "our DNA only: a short tract at a marker where GN agrees with both neighbours" if sg == 0 else "mixed: GN contradicts its neighbours in some strains only"])
+                  "our DNA only: a short tract at a marker where GN agrees with both neighbours" if sg == 0 else "mixed: GN contradicts its neighbours in some strains only", ASM[m]])
 for x in fixes:   # kind, before loci
-    k = collections.Counter("error" if c == x[6] else "not diagnostic" if c == x[5] else "not checked"
-                            for c in (SNP.get((x[0], body[idx[m]][0], str(int(round(float(body[idx[m]][3]) * 1e6)))), ("U",))[0] for m in x[13].split(",")))
-    x.insert(13, {"error": "GN genotype error", "not diagnostic": "marker not diagnostic in this strain", "not checked": "not checked at the SNPs"}[next(iter(k))]
+    L = x[13].split(",")
+    k = collections.Counter("not genotypable" if ASM[m] == "not a B/D SNP" else "error" if c == x[6] else "not diagnostic" if c == x[5] else "not checked"
+                            for m, c in ((m, SNP.get((x[0], body[idx[m]][0], str(int(round(float(body[idx[m]][3]) * 1e6)))), ("U",))[0]) for m in L))
+    x.insert(13, {"error": "GN genotype error", "not diagnostic": "marker not diagnostic in this strain", "not checked": "not checked at the SNPs",
+                  "not genotypable": "marker not genotypable: both DBA/2J assemblies carry the mm10 base"}[next(iter(k))]
              if len(k) == 1 else "mixed: " + ", ".join(f"{v} {n}" for n, v in sorted(k.items())))
+    x.insert(14, "; ".join(f"{a} {n}" for a, n in sorted(collections.Counter(ASM[m] for m in L).items())))
 fixes.sort(key=lambda x: (x[0], x[1], int(x[2])))
 if any(x[5] not in "BD" or x[6] not in "BD" or x[5] == x[6] for x in fixes):
     sys.exit("FATAL: a fix does not change B to D or D to B")
 with open(OUTF, "w") as o:
-    o.write("strain\tchr\tstart\tend\tmarkers\tfrom\tto\tgenes_dna\tgenes_gn\tdatasets_dna\tdatasets_gn\tapproved\tbasis\tkind\tloci\n")
+    o.write("strain\tchr\tstart\tend\tmarkers\tfrom\tto\tgenes_dna\tgenes_gn\tdatasets_dna\tdatasets_gn\tapproved\tbasis\tkind\tassemblies\tloci\n")
     o.writelines("\t".join(x) + "\n" for x in fixes)
 doubt.sort(key=lambda d: (d[1].zfill(2), int(d[2])))
 with open(OUTD, "w") as o:
-    o.write("marker\tchr\tpos\tstrains\tn_strains\treason\n")
+    o.write("marker\tchr\tpos\tstrains\tn_strains\treason\tassemblies\n")
     o.writelines("\t".join(d) + "\n" for d in doubt)
 for q, m, b in DROP:
     print(f"  no fix, GN right at the SNPs: {q} {m} (chr{body[idx[m]][0]} {body[idx[m]][3]} Mb), was {b}", file=sys.stderr)
@@ -194,3 +204,5 @@ print("kinds: " + "; ".join(f"{k} {v}" for k, v in collections.Counter(x[13] for
 C = collections.Counter(x[12] for x in fixes)
 print(f"fixes {len(fixes)} rows, {sum(int(x[4]) for x in fixes)} markers: " + "; ".join(f"{k} {v}" for k, v in C.items()), file=sys.stderr)
 print(f"GN markers wrong in >= 3 strains: marker errors {nA}, doubtful {len(doubt)}", file=sys.stderr)
+print("fix markers by assembly category: " + "; ".join(f"{k} {n}" for k, n in collections.Counter(ASM[m] for x in fixes for m in x[15].split(",")).most_common())
+      + "; doubtful markers: " + "; ".join(f"{k} {n}" for k, n in collections.Counter(d[6] for d in doubt).most_common()), file=sys.stderr)

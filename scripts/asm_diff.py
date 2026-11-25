@@ -6,12 +6,13 @@ Usage: asm_diff.py <paf_dir> [chr:pos ...] [copies=<dir of chr8.<assembly>.paf>]
 <region>.vs_<assembly>.paf). copies=: per assembly, alignments of 5 kb or more and their query bp. tsv=: every number above, long format
 (kind, assembly, item, field, value), for the page.
 Check: a PAF named *vs_mm10* must read "same as mm10" at every site it holds.
-impg <bedpe> <samtools> <mm10.fa> <out.tsv> <label:prefix:fasta>...: the same site rows from `impg query -o bedpe` of 1 bp mm10 sites
+impg <bedpe> <sites.bed> <samtools> <mm10.fa> <out.tsv> <label:prefix:fasta>...: the same site rows from `impg query -o bedpe` of the 1 bp mm10 sites
   (whole-assembly alignments to mm10): per assembly (query names <prefix>#...), the base at each projected site against mm10's, the number
   of copies, and "copies differ" when they disagree; a projection longer or shorter than 1 bp is "indel", no projection "not aligned".
 markers <site rows tsv>... sites=<chr:pos TAB marker> out=<tsv>: one row per marker: its category from both DBA/2J and the C57BL/6
-  assemblies (B/D SNP in all assemblies; not a B/D SNP, both DBA/2J carry the mm10 base; the two DBA/2J differ; a C57BL/6 carries the DBA/2J
-  base; a C57BL/6 carries a third base; not checked, with the reason) and the call of every assembly."""
+  assemblies (B/D SNP, every aligned C57BL/6 carries the mm10 base; not a B/D SNP, both DBA/2J carry the mm10 base; the two DBA/2J differ;
+  a C57BL/6 carries the DBA/2J base; a C57BL/6 carries a third base; not checked, with the reason: a DBA/2J without a 1 bp call) and the
+  call of every assembly. A C57BL/6 assembly without a 1 bp call at the site (C57BL_6J_T2T_v1 has no chrX) is left out of the category."""
 import collections, glob, re, subprocess, sys
 D2, B6 = ["DBA_2J_ours", "DBA_2J_v3"], ["mm39", "mhaESC", "C57BL_6J_T2T_v1", "C57BL_6NJ_v3"]   # mm10 is the reference
 
@@ -29,10 +30,12 @@ def faidx(st, fa, regions):   # base of every 1 bp region, upper case
 
 
 if sys.argv[1] == "impg":
-    BP, ST, M10, OUT = sys.argv[2:6]
-    LAB = [x.split(":", 2) for x in sys.argv[6:]]
+    BP, BED, ST, M10, OUT = sys.argv[2:7]
+    LAB = [x.split(":", 2) for x in sys.argv[7:]]
     rows = [l.rstrip("\n").split("\t") for l in open(BP)]
-    sites = sorted({(r[3], int(r[4])) for r in rows} | set())
+    sites = sorted({(c, int(a)) for c, a, *_ in (l.split("\t") for l in open(BED))})   # every site, projected or not
+    if not {(r[3], int(r[4])) for r in rows} <= set(sites):
+        sys.exit(f"FATAL: {BP} holds sites not in {BED}")
     hits = collections.defaultdict(list)   # (label, site) -> (seq, start, end, strand)
     pre = {p: l for l, p, _ in LAB}
     for r in rows:
@@ -56,7 +59,7 @@ if sys.argv[1] == "impg":
                 x = Bq[f"{s}:{a + 1}-{a + 1}"]
                 x = x.translate(CO) if sd == "-" else x
                 calls.append(("same as mm10", None) if x == ref[f"{c}:{p + 1}-{p + 1}"] else ("differs", x))
-            v = "not aligned" if not calls else calls[0] if len(set(calls)) == 1 else ("copies differ", None)
+            v = ("not aligned", None) if not calls else calls[0] if len(set(calls)) == 1 else ("copies differ", None)
             TSV += [("site", lab, key, "call", v[0]), ("site", lab, key, "copies", len(H))] + ([("site", lab, key, "base", v[1])] if v[1] else [])
     G = collections.defaultdict(dict)   # site -> base -> group, so no base leaves this script
     TSV = [r if r[3] != "base" else ("site", r[1], r[2], "base group", G[r[2]].setdefault(r[4], len(G[r[2]]) + 1)) for r in TSV]
@@ -82,13 +85,14 @@ if sys.argv[1] == "markers":
     for s, nm in ((s, m) for s, L in NM.items() for m in L):
         c = {a: V[s].get((a, "call"), "missing") for a in D2 + B6}
         g = {a: V[s].get((a, "base group")) for a in D2 + B6}
-        bad = [a for a in D2 + B6 if c[a] not in ("same as mm10", "differs")]
-        b6d = [a for a in B6 if c[a] == "differs" and g[a] == g["DBA_2J_v3"]]
+        bad = [a for a in D2 if c[a] not in ("same as mm10", "differs")]
+        b6 = [a for a in B6 if c[a] in ("same as mm10", "differs")]
+        b6d = [a for a in b6 if c[a] == "differs" and g[a] == g["DBA_2J_v3"]]
         k = (f"not checked: {', '.join(sorted({c[a] for a in bad}))} in {', '.join(bad)}" if bad else
              "not a B/D SNP: both DBA/2J carry the mm10 base" if all(c[a] == "same as mm10" for a in D2) else
              "the two DBA/2J differ" if c["DBA_2J_ours"] != c["DBA_2J_v3"] or g["DBA_2J_ours"] != g["DBA_2J_v3"] else
              f"a C57BL/6 carries the DBA/2J base: {', '.join(b6d)}" if b6d else
-             "B/D SNP in all assemblies" if all(c[a] == "same as mm10" for a in B6) else "a C57BL/6 carries a third base")
+             "B/D SNP: every aligned C57BL/6 carries the mm10 base" if all(c[a] == "same as mm10" for a in b6) else "a C57BL/6 carries a third base")
         out.append((nm, s.split(":")[0], s.split(":")[1], k, "; ".join(f"{a} {c[a]}" + (f" {g[a]}" if g[a] else "") for a in D2 + B6)))
     with open(OPT["out"], "w") as o:
         o.write("marker\tchr\tpos\tcategory\tassemblies\n"); o.writelines("\t".join(r) + "\n" for r in out)
