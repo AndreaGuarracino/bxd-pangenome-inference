@@ -1,89 +1,89 @@
 group	runs	property	observed	null_mean	null_2.5%	null_97.5%	p
-all runs	653	genes_per_mb	7.2481	9.0709	8.3078	9.8683	0.0001
-all runs	653	gc	0.4269	0.4257	0.4232	0.4282	0.3425
-all runs	653	segdup	0.0077	0.0304	0.0184	0.0444	0.0012
-all runs	653	mb_from_start	81.2567	77.55	74.5548	80.5384	0.0157
-all runs	653	LINE_cover	13.6359	14.6599	13.3856	15.9448	0.1245
-all runs	653	SINE_cover	7.8925	9.0444	8.4825	9.6313	0.0002
-all runs	653	LTR_cover	9.8032	10.7331	9.969	11.5416	0.0199
-all runs	653	DNA_cover	1.2602	1.3	1.1538	1.4589	0.6102
-all runs	653	tandem_cover	3.5227	3.4301	3.2593	3.6223	0.314
-all runs	653	pairs_within_1mb	1020	389.1596	341	443	0.0001
-all runs	653	runs_sharing_a_marker	445	49.8719	33	68	0.0001
-GN error, expression agrees	5	genes_per_mb	13.2	9.535	3	19.8	0.4243
+all runs	653	genes_per_mb	7.1991	9.078	8.3231	9.8515	0.0001
+all runs	653	gc	0.4269	0.4257	0.4232	0.4282	0.3875
+all runs	653	segdup	0.0077	0.0304	0.0184	0.0444	0.0011
+all runs	653	mb_from_start	81.1466	77.6183	74.6368	80.5629	0.0192
+all runs	653	LINE_cover	13.6214	14.6438	13.4029	15.9279	0.1192
+all runs	653	SINE_cover	7.9032	9.0511	8.5002	9.6225	0.0001
+all runs	653	LTR_cover	9.843	10.733	9.9721	11.5254	0.0254
+all runs	653	DNA_cover	1.2656	1.3016	1.1487	1.4609	0.6459
+all runs	653	tandem_cover	3.5188	3.4301	3.2603	3.6242	0.3331
+all runs	653	pairs_within_1mb	1017	389.5445	342	443	0.0001
+all runs	653	runs_sharing_a_marker	442	49.8878	33	69	0.0001
+GN error, expression agrees	5	genes_per_mb	13.2	9.5245	3	19.8	0.4222
 GN error, expression agrees	5	gc	0.476	0.4273	0.4029	0.4508	0.0001
-GN error, expression agrees	5	segdup	0.0	0.0127	0.0	0.2	1.0
-GN error, expression agrees	5	mb_from_start	121.4277	71.4675	45.9054	96.835	0.0001
-GN error, expression agrees	5	LINE_cover	3.0709	14.159	3.2	31.44	0.1063
-GN error, expression agrees	5	SINE_cover	10.1215	10.0512	4.2	18.2	0.9814
-GN error, expression agrees	5	LTR_cover	16.5468	10.2283	3.4	21.8	0.1442
-GN error, expression agrees	5	DNA_cover	0.1696	1.3346	0	3.7	0.158
-GN error, expression agrees	5	tandem_cover	13.6582	3.5984	1.8	5.8	0.006
-GN error, expression agrees	5	pairs_within_1mb	3	0.1925	0	1	0.0047
-GN error, expression agrees	5	runs_sharing_a_marker	3	0.009	0	0	0.0001
-sequenced animal differs	2	genes_per_mb	11	12.137	1.5	28.5	0.9147
-sequenced animal differs	2	gc	0.5046	0.4435	0.3896	0.5028	0.0235
-sequenced animal differs	2	segdup	0.5	0.0375	0.0	0.5	0.0742
-sequenced animal differs	2	mb_from_start	140.2217	96.0037	26.5794	149.3589	0.1967
-sequenced animal differs	2	LINE_cover	1.5	11.1385	0.5	34.9557	0.2594
-sequenced animal differs	2	SINE_cover	7.2692	11.9355	2.5122	26.5	0.4918
-sequenced animal differs	2	LTR_cover	7.3077	10.0349	2	24.5	0.6083
-sequenced animal differs	2	DNA_cover	0.6538	1.3151	0	4.8333	0.5665
-sequenced animal differs	2	tandem_cover	4.0385	3.4349	1.25	6.6429	0.6521
-sequenced animal differs	2	pairs_within_1mb	0	0.024	0	0	1.0
-sequenced animal differs	2	runs_sharing_a_marker	0	0.0062	0	0	1.0
-conflict	5	genes_per_mb	16.6	10.9182	3.2	21.4	0.2239
-conflict	5	gc	0.5024	0.4354	0.4022	0.47	0.0001
-conflict	5	segdup	0.2	0.0389	0.0	0.2	0.1835
-conflict	5	mb_from_start	146.7496	91.7124	52.1202	128.3022	0.0023
-conflict	5	LINE_cover	3.7833	12.6559	2.6947	28.6357	0.1697
-conflict	5	SINE_cover	10.4744	10.5484	4.3881	18.9149	0.986
-conflict	5	LTR_cover	11.9564	10.2094	4.1125	20.0842	0.6453
-conflict	5	DNA_cover	0.4782	1.2871	0.2	3.4	0.278
-conflict	5	tandem_cover	5.3987	3.3936	1.9123	5.4	0.0272
-conflict	5	pairs_within_1mb	3	0.0808	0	1	0.001
-conflict	5	runs_sharing_a_marker	3	0.0222	0	0	0.0001
-DNA only	641	genes_per_mb	7.117	9.0455	8.2902	9.8378	0.0001
-DNA only	641	gc	0.4257	0.4255	0.423	0.428	0.908
-DNA only	641	segdup	0.0047	0.0305	0.0187	0.0437	0.0001
-DNA only	641	mb_from_start	80.2485	77.4285	74.3572	80.5283	0.0718
-DNA only	641	LINE_cover	13.833	14.6809	13.4073	16.0236	0.2067
-DNA only	641	SINE_cover	7.8569	9.0142	8.4496	9.6002	0.0001
-DNA only	641	LTR_cover	9.7416	10.7504	9.9849	11.547	0.0133
-DNA only	641	DNA_cover	1.2767	1.3003	1.149	1.4629	0.7644
-DNA only	641	tandem_cover	3.4274	3.4281	3.2546	3.6204	0.9911
-DNA only	641	pairs_within_1mb	947	374.547	327	428	0.0001
-DNA only	641	runs_sharing_a_marker	438	47.8887	31	66	0.0001
-SNP check: our DNA at the SNPs	132	genes_per_mb	7.6818	9.0009	7.3712	10.7348	0.1282
-SNP check: our DNA at the SNPs	132	gc	0.4256	0.4248	0.4192	0.4304	0.801
-SNP check: our DNA at the SNPs	132	segdup	0.0152	0.0279	0.0076	0.0606	0.4387
-SNP check: our DNA at the SNPs	132	mb_from_start	72.6211	75.6393	69.3765	81.8457	0.3479
-SNP check: our DNA at the SNPs	132	LINE_cover	16.0822	15.2617	12.3517	18.3791	0.5883
-SNP check: our DNA at the SNPs	132	SINE_cover	7.7694	9.0876	7.8208	10.4392	0.0488
-SNP check: our DNA at the SNPs	132	LTR_cover	11.5235	10.7555	9.0221	12.635	0.4032
-SNP check: our DNA at the SNPs	132	DNA_cover	1.5419	1.2945	0.958	1.6748	0.1712
-SNP check: our DNA at the SNPs	132	tandem_cover	3.6402	3.4864	3.0904	3.9663	0.4556
-SNP check: our DNA at the SNPs	132	pairs_within_1mb	68	18.3476	10	29	0.0001
-SNP check: our DNA at the SNPs	132	runs_sharing_a_marker	63	1.6022	0	6	0.0001
-SNP check: marker not diagnostic	94	genes_per_mb	6.9255	9.6957	7.5638	12.0638	0.0152
-SNP check: marker not diagnostic	94	gc	0.4295	0.4273	0.4208	0.4337	0.505
-SNP check: marker not diagnostic	94	segdup	0.0	0.0561	0.0106	0.1064	0.0187
-SNP check: marker not diagnostic	94	mb_from_start	79.4836	76.6673	68.8565	84.4433	0.4824
-SNP check: marker not diagnostic	94	LINE_cover	10.7872	15.1175	12.1507	18.4297	0.0066
-SNP check: marker not diagnostic	94	SINE_cover	9.0957	9.3202	7.9273	10.8066	0.7679
-SNP check: marker not diagnostic	94	LTR_cover	8.5745	11.0477	9.2246	13.0785	0.0122
-SNP check: marker not diagnostic	94	DNA_cover	1.6702	1.3225	0.9905	1.7074	0.0579
-SNP check: marker not diagnostic	94	tandem_cover	3.0426	3.4303	3.0313	3.9025	0.0715
-SNP check: marker not diagnostic	94	pairs_within_1mb	83	13.9971	7	23	0.0001
-SNP check: marker not diagnostic	94	runs_sharing_a_marker	62	2.2911	0	7	0.0001
-SNP check: GN right at the SNPs	398	genes_per_mb	6.9975	8.9754	8.0251	9.9799	0.0003
-SNP check: GN right at the SNPs	398	gc	0.4271	0.4257	0.4225	0.4289	0.4127
-SNP check: GN right at the SNPs	398	segdup	0.005	0.0239	0.0101	0.0402	0.0115
-SNP check: GN right at the SNPs	398	mb_from_start	84.9918	78.4956	74.5884	82.4534	0.0012
-SNP check: GN right at the SNPs	398	LINE_cover	13.4041	14.2778	12.691	15.9695	0.2978
-SNP check: GN right at the SNPs	398	SINE_cover	7.5609	8.9938	8.2768	9.7284	0.0001
-SNP check: GN right at the SNPs	398	LTR_cover	9.3636	10.6328	9.69	11.6591	0.0107
-SNP check: GN right at the SNPs	398	DNA_cover	1.11	1.2997	1.1098	1.5034	0.0592
-SNP check: GN right at the SNPs	398	tandem_cover	3.5871	3.4097	3.1877	3.6562	0.1285
-SNP check: GN right at the SNPs	398	pairs_within_1mb	673	157.0442	129	189	0.0001
-SNP check: GN right at the SNPs	398	runs_sharing_a_marker	280	20.166	10	33	0.0001
+GN error, expression agrees	5	segdup	0.0	0.0129	0.0	0.2	1.0
+GN error, expression agrees	5	mb_from_start	121.4277	71.447	45.7032	96.8484	0.0001
+GN error, expression agrees	5	LINE_cover	3.0709	14.1182	3.2	31.32	0.1065
+GN error, expression agrees	5	SINE_cover	10.1215	10.0638	4.2	18.2	0.9929
+GN error, expression agrees	5	LTR_cover	16.5468	10.2217	3.4	21.7333	0.1423
+GN error, expression agrees	5	DNA_cover	0.1696	1.3318	0	3.7111	0.1564
+GN error, expression agrees	5	tandem_cover	13.6582	3.6044	1.8	5.8	0.0062
+GN error, expression agrees	5	pairs_within_1mb	3	0.1962	0	1	0.0054
+GN error, expression agrees	5	runs_sharing_a_marker	3	0.0092	0	0	0.0001
+sequenced animal differs	2	genes_per_mb	11	12.1262	1.5	28.5	0.916
+sequenced animal differs	2	gc	0.5046	0.4433	0.3891	0.5026	0.0228
+sequenced animal differs	2	segdup	0.5	0.0383	0.0	0.5	0.0758
+sequenced animal differs	2	mb_from_start	140.2217	95.8899	26.7465	149.0505	0.1926
+sequenced animal differs	2	LINE_cover	1.5	11.1919	0.5	34.9	0.2629
+sequenced animal differs	2	SINE_cover	7.2692	11.8921	2.5385	26.5	0.4978
+sequenced animal differs	2	LTR_cover	7.3077	10.0185	2	24.75	0.6116
+sequenced animal differs	2	DNA_cover	0.6538	1.3147	0	4.9	0.5671
+sequenced animal differs	2	tandem_cover	4.0385	3.4348	1.2778	6.6429	0.6494
+sequenced animal differs	2	pairs_within_1mb	0	0.0239	0	0	1.0
+sequenced animal differs	2	runs_sharing_a_marker	0	0.0064	0	0	1.0
+conflict	5	genes_per_mb	16.6	10.8797	3.2	21.4	0.2152
+conflict	5	gc	0.5024	0.4354	0.4022	0.4701	0.0001
+conflict	5	segdup	0.2	0.039	0.0	0.2	0.184
+conflict	5	mb_from_start	146.7496	91.7023	51.993	128.3508	0.0021
+conflict	5	LINE_cover	3.7833	12.6484	2.7	28.54	0.1683
+conflict	5	SINE_cover	10.4744	10.5379	4.3782	18.9411	0.9879
+conflict	5	LTR_cover	11.9564	10.2144	4.1	20.1286	0.6457
+conflict	5	DNA_cover	0.4782	1.2847	0.2	3.4	0.2774
+conflict	5	tandem_cover	5.3987	3.3943	1.9123	5.4	0.0269
+conflict	5	pairs_within_1mb	3	0.0809	0	1	0.0012
+conflict	5	runs_sharing_a_marker	3	0.0214	0	0	0.0001
+DNA only	641	genes_per_mb	7.0671	9.0444	8.2761	9.8596	0.0001
+DNA only	641	gc	0.4256	0.4256	0.4231	0.4281	0.9748
+DNA only	641	segdup	0.0047	0.0306	0.0187	0.0437	0.0002
+DNA only	641	mb_from_start	80.1364	77.4957	74.4566	80.5516	0.087
+DNA only	641	LINE_cover	13.8182	14.6634	13.4067	15.9975	0.2069
+DNA only	641	SINE_cover	7.8679	9.0168	8.4464	9.5957	0.0001
+DNA only	641	LTR_cover	9.7822	10.7425	9.9642	11.5372	0.0172
+DNA only	641	DNA_cover	1.2822	1.3018	1.1529	1.4618	0.8064
+DNA only	641	tandem_cover	3.4235	3.4297	3.2551	3.6192	0.942
+DNA only	641	pairs_within_1mb	944	374.2502	328	427	0.0001
+DNA only	641	runs_sharing_a_marker	435	47.5482	30	66	0.0001
+SNP check: our DNA at the SNPs	132	genes_per_mb	7.6818	8.9988	7.3636	10.7197	0.1309
+SNP check: our DNA at the SNPs	132	gc	0.4256	0.4249	0.4193	0.4304	0.8117
+SNP check: our DNA at the SNPs	132	segdup	0.0152	0.0278	0.0076	0.0606	0.4393
+SNP check: our DNA at the SNPs	132	mb_from_start	72.6211	75.6544	69.3215	82.0052	0.3449
+SNP check: our DNA at the SNPs	132	LINE_cover	16.0822	15.2559	12.3748	18.3627	0.5915
+SNP check: our DNA at the SNPs	132	SINE_cover	7.7694	9.0831	7.8216	10.452	0.0502
+SNP check: our DNA at the SNPs	132	LTR_cover	11.5235	10.7455	9.0225	12.6622	0.3939
+SNP check: our DNA at the SNPs	132	DNA_cover	1.5419	1.2943	0.9652	1.6739	0.1708
+SNP check: our DNA at the SNPs	132	tandem_cover	3.6402	3.4875	3.0972	3.9749	0.4626
+SNP check: our DNA at the SNPs	132	pairs_within_1mb	68	18.325	10	29	0.0001
+SNP check: our DNA at the SNPs	132	runs_sharing_a_marker	63	1.6241	0	6	0.0001
+SNP check: marker not diagnostic	94	genes_per_mb	6.9255	9.7012	7.5532	12.0532	0.0151
+SNP check: marker not diagnostic	94	gc	0.4295	0.4273	0.4208	0.4337	0.5108
+SNP check: marker not diagnostic	94	segdup	0.0	0.0561	0.0106	0.1064	0.0183
+SNP check: marker not diagnostic	94	mb_from_start	79.4836	76.6801	68.8789	84.4319	0.4898
+SNP check: marker not diagnostic	94	LINE_cover	10.7872	15.1156	12.1117	18.5004	0.0082
+SNP check: marker not diagnostic	94	SINE_cover	9.0957	9.3152	7.9169	10.8082	0.7688
+SNP check: marker not diagnostic	94	LTR_cover	8.5745	11.0504	9.2158	13.0751	0.0117
+SNP check: marker not diagnostic	94	DNA_cover	1.6702	1.3212	0.9888	1.7075	0.057
+SNP check: marker not diagnostic	94	tandem_cover	3.0426	3.4296	3.0324	3.9034	0.0735
+SNP check: marker not diagnostic	94	pairs_within_1mb	83	13.9811	7	23	0.0001
+SNP check: marker not diagnostic	94	runs_sharing_a_marker	62	2.2827	0	7	0.0001
+SNP check: GN right at the SNPs	398	genes_per_mb	6.9171	8.9787	8.0402	9.9497	0.0002
+SNP check: GN right at the SNPs	398	gc	0.427	0.4258	0.4225	0.429	0.4625
+SNP check: GN right at the SNPs	398	segdup	0.005	0.0241	0.0101	0.0402	0.0111
+SNP check: GN right at the SNPs	398	mb_from_start	84.8111	78.6231	74.6778	82.6166	0.002
+SNP check: GN right at the SNPs	398	LINE_cover	13.3802	14.2681	12.673	15.9685	0.2885
+SNP check: GN right at the SNPs	398	SINE_cover	7.5785	8.9993	8.2806	9.7388	0.0002
+SNP check: GN right at the SNPs	398	LTR_cover	9.429	10.6286	9.6564	11.6714	0.0187
+SNP check: GN right at the SNPs	398	DNA_cover	1.1188	1.3022	1.1089	1.5113	0.074
+SNP check: GN right at the SNPs	398	tandem_cover	3.5808	3.4113	3.1909	3.657	0.145
+SNP check: GN right at the SNPs	398	pairs_within_1mb	670	156.6502	129	189	0.0001
+SNP check: GN right at the SNPs	398	runs_sharing_a_marker	277	20.0161	10	32	0.0001

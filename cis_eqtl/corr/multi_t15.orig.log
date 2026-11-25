@@ -1,4 +1,4 @@
-strain x chr 2565, votes 2751348, excluded ['GN1051']
-loci (strain x locus) 51656, confident (>= 2 datasets, none against) 25592
+strain x chr 2565, votes 2751308, excluded ['GN1051']
+loci (strain x locus) 51657, confident (>= 2 datasets, none against) 25592
   gatk: compared 21640, against 59 (0.0027)
 candidate loci (every vote, -logP >= 7.00, >= 1.00 sd) 61168; datasets 76

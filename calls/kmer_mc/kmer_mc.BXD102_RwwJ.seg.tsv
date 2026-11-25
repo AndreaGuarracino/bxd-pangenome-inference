@@ -1,7 +1,6 @@
 method	chr	start	end	call
 kmer_mc	chr10	3100354	18897378	B
-kmer_mc	chr10	18898615	18908180	H
-kmer_mc	chr10	18908203	19339848	D
+kmer_mc	chr10	18898615	19339848	D
 kmer_mc	chr10	19340729	20394664	B
 kmer_mc	chr10	20429261	20852178	D
 kmer_mc	chr10	27565971	46912949	B

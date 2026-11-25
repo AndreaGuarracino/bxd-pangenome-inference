@@ -1,6 +1,6 @@
 id	name	tissue	type	full_name	set	samples	sequenced	kept	votes
 7	HC_U_0304_R	Hematopoietic Cells mRNA	mRNA expression	GNF Stem Cells U74Av2 (Mar04) RMA	main	30	28	yes	60
-10	gn10	Eye mRNA	mRNA expression	Eye M430v2 No Mutant/Mutant (Aug12) RMA	main	59	54	yes	49975
+10	gn10	Eye mRNA	mRNA expression	Eye M430v2 No Mutant/Mutant (Aug12) RMA	main	59	54	yes	49997
 35	LV_G_0704_A	Liver mRNA	mRNA expression	UNC Agilent G4121A Liver Database (Jul04) AFE v6.1	main	37	32	yes	1224
 46	CB_M_1004_R	Cerebellum mRNA	mRNA expression	SJUT Cerebellum mRNA M430 (Oct04) RMA	main	29	24	no	1040
 56	CB_M_0305_R	Cerebellum mRNA	mRNA expression	SJUT Cerebellum mRNA M430 (Mar05) RMA	main	48	41	yes	11035
@@ -8,7 +8,7 @@ id	name	tissue	type	full_name	set	samples	sequenced	kept	votes
 72	GCB_M2_0505_R	Cerebellum mRNA	mRNA expression	GE-INIAAA Cerebellum mRNA M430v2 (May05) RMA	main	40	26	yes	1726
 82	BR_U_0805_R	Brain mRNA	mRNA expression	UTHSC Brain mRNA U74Av2 (Aug05) RMA	main	35	30	yes	0
 102	IBR_M_0106_R	Brain mRNA	mRNA expression	INIA Brain mRNA M430 (Jan06) RMA	main	43	35	yes	3668
-110	HC_M2_0606_R	Hippocampus mRNA	mRNA expression	Hippocampus Consortium M430v2 (Jun06) RMA	main	91	61	yes	47497
+110	HC_M2_0606_R	Hippocampus mRNA	mRNA expression	Hippocampus Consortium M430v2 (Jun06) RMA	main	91	61	yes	47493
 115	MA_M2_0706_R	Kidney mRNA	mRNA expression	Mouse Kidney M430v2 (Jul06) RMA	main	66	49	yes	3962
 122	RTC_1106_R	T Cell (regulatory) mRNA	mRNA expression	HZI Treg M430v2 (Feb11) RMA	main	33	31	yes	1188
 123	BR_M2_1106_R	Brain mRNA	mRNA expression	UCHSC BXD Whole Brain M430 2.0 (Nov06) RMA	main	49	29	yes	690
@@ -72,7 +72,7 @@ id	name	tissue	type	full_name	set	samples	sequenced	kept	votes
 851	NIA-AgBXD-Liv_CDHFD-0818	Liver mRNA	mRNA expression	NIA Aging BXD CD+HFD Liver Affy Clariom S Gene Level (Aug18) RMA	main	38	32	yes	714
 854	NIA-AgBXD-Liv_CDHFD-rna-seq-0818	Liver mRNA	mRNA expression	NIA Aging BXD CD+HFD Liver RNA-Seq (Aug18) RPKM Log2	main	54	48	yes	11396
 883	DOD-BXD-PFC-CD-RNA-Seq-1019	Prefrontal Cortex mRNA	mRNA expression	DOD BXD PFC GWI CD RNA-Seq (Oct19) TPM Log2	main	30	26	yes	2683
-887	EPFL-ETHZ-BXD-LivProtAvg-CD-HF-1119	Liver Proteome	mRNA expression	EPFL/ETHZ BXD Liver Proteome CD+HFD (Nov19)	main	57	51	yes	17551
+887	EPFL-ETHZ-BXD-LivProtAvg-CD-HF-1119	Liver Proteome	mRNA expression	EPFL/ETHZ BXD Liver Proteome CD+HFD (Nov19)	main	57	51	yes	17552
 1012	UTHSC-BXD-Harv_Liv_TPM_log2_1019	Liver mRNA	mRNA expression	UTHSC BXD Liver RNA-Seq Avg (Oct19) TPM Log2	main	54	48	yes	18053
 1013	Riken-Wu_BXD_CDHF_WAdip_0920	Adipose Proteome	mRNA expression	Riken-Wu BXD CD-HF White Adipose Proteome (Sep20)	main	47	41	yes	301
 1040	UTHSC_BXD_Hip_PostD7CtrlBS_1121	Hippocampus mRNA	mRNA expression	UTHSC BXD Hippocampus Postnatal Day 7 Control Both Sexes Affy Clarion S (Nov21) RMA	main	8	6	no	0
