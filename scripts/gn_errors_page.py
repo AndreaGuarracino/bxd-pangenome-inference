@@ -6,6 +6,7 @@ Usage: gn_errors_page.py <brief.md> <expr_fixes.tsv> <gn_genotype_fixes.tsv> <gn
 Per run: GN marker positions, strains sharing a marker, cis-eQTL votes near peak (-logP >= 7, >= 1 sd, not GN1051) within 2 Mb of the flanks;
 per voting probe set, every strain's expression (expr_dir/<dataset>.expr.tsv), by chromosome;
 per candidate strain x voting dataset, the sample's genome-wide agreement with its label (expr_identify), none for fixed samples.
+B/D bias per 1 Mb window: <call_bias prefix>.windows.tsv beside the summary.
 Epoch markers (asm_check.tsv, scripts/asm_diff.py): per site, the GN marker there and its gene, the assemblies' base against mm10, and per breeding epoch
 the GATK call at the SNP (gn_markers_snp.tsv.gz) inside each consensus block call; regions of 100 kb or more, with their genes.
 Checks: every brief row gets a status proven from the files (column removed, votes fixed, BC-BXD run relabelled or absent,
@@ -174,6 +175,10 @@ UNSENT = [[r["strain"], r["dataset"], int(r["votes"]), r["verdict"], r["best"], 
            round(int(r["votes"]) * (float(r["best_agree"]) - float(r["expected_agree"])))]
           for r in csv.DictReader(open(IDT), delimiter="\t") if r["verdict"] != "OK" and (r["strain"], r["dataset"]) not in FIXED]
 print(f"not OK on the corrected votes, not in the brief: {len(UNSENT)} strain x dataset pairs", file=sys.stderr)
+if not BIAS.endswith(".summary.tsv"):
+    sys.exit(f"FATAL: {BIAS} is not a call_bias.py summary")
+BW = [l.rstrip("\n").split("\t") for l in open(BIAS[:-len(".summary.tsv")] + ".windows.tsv")]   # per 1 Mb window, beside the summary
+print(f"bias windows: {len(BW) - 1} rows, q < 0.05: {sum(float(r[7]) < 0.05 for r in BW[1:])}", file=sys.stderr)
 AS = [l.rstrip("\n").split("\t") for l in list(open(ASM))[1:]]   # assemblies against mm10 (scripts/asm_diff.py)
 SITE = sorted({r[2] for r in AS if r[0] == "site"})
 EPS = {r["sample"]: r["epoch"] for r in csv.DictReader(open(EPO), delimiter="\t")}
@@ -222,7 +227,7 @@ for k in sorted(EPT):
     print(f"  {k}: {EPT[k]}", file=sys.stderr)
 data = dict(ours=OURS, cis=[(k, *C0[k], *C1[k]) for k in C0], dna=[[k] + [M[k][c] for c in ("genome called", "agreement", "disagreeing pairs", "quality")] for k in KEEP],
             cand=[{k: r[k] for k in r} for r in R], dsn=list(DSN), votes=[VO.get(k, []) for k in range(len(R))], gm=GMK, expr=dict(strains=list(ST), chr=EX), ident=dict(pairs=IDN, median=MED), unsent=UNSENT, later=LATER, gfix=GF, doubt=DB,
-            bias=[l.rstrip("\n").split("\t") for l in open(BIAS)], perm=[l.rstrip("\n").split("\t") for l in open(PERM)], fam=[l.rstrip("\n").split("\t") for l in open(FAMT)],
+            bias=[l.rstrip("\n").split("\t") for l in open(BIAS)], biasw=BW, perm=[l.rstrip("\n").split("\t") for l in open(PERM)], fam=[l.rstrip("\n").split("\t") for l in open(FAMT)],
             asm=AS, asite=ASITE, areg=AREG, epo=[[*k, n] for k, n in sorted(EPT.items())])
 json.dump(data, open(OUT, "w"), separators=(",", ":"))
 V = collections.Counter(r["verdict"] for r in R)

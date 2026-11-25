@@ -74,6 +74,16 @@ def num(s):
     return int(re.match(r"BXD(\d+)", s).group(1))
 
 
+def dsyear(name):   # the month-year GeneNetwork puts in a dataset name, e.g. "(Mar04)", "Oct19", "(Dec10v2)"; None without one
+    m = re.findall(r"(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)(\d{2})(?!\d)", name)
+    if len(set(m)) > 1:
+        sys.exit(f"FATAL: dataset name with two years: {name}")
+    return (2000 + int(m[0]) if int(m[0]) < 50 else 1900 + int(m[0])) if m else None
+
+
+BLKBIN = [10_000, 100_000, 500_000, 1_000_000, 2_000_000, 5_000_000, 10_000_000, 20_000_000, 50_000_000]   # block size bins, bp
+
+
 def load(src, method, path):
     seg = defaultdict(lambda: defaultdict(list))
     for f in glob.glob(f"{path}/{src}.*.seg.tsv"):
@@ -134,7 +144,7 @@ for s in strains:
 arms.append(("GeneNetwork", gn))
 
 data = dict(dnalab=DNA[0][0] if DNA else None, chroms=[[c, L // 1000, OFF[c]] for c, L in CH], strains=[], arms=[], anom=json.load(open(ANOM[0])) if ANOM else None, lab=json.load(open(LAB[0])) if LAB else None,
-            ds={r["name"]: [r["id"], r["tissue"], r["full_name"], r["set"], r["samples"] or "0", r["sequenced"] or "0", r["kept"], int(r["votes"])] for r in csv.DictReader(open(DS[0]), delimiter="\t")} if DS else None,
+            ds={r["name"]: [r["id"], r["tissue"], r["full_name"], r["set"], r["samples"] or "0", r["sequenced"] or "0", r["kept"], int(r["votes"]), dsyear(r["full_name"])] for r in csv.DictReader(open(DS[0]), delimiter="\t")} if DS else None,
             loci=json.load(open(LOCI[0])) if LOCI else None, mh=json.load(open(MH[0])) if MH else None, rule=json.load(open(RULE[0])) if RULE else None, ids=[x for a in IDS for x in ids_load(*a)])
 for s in strains:
     n = num(s)
@@ -149,12 +159,20 @@ if DNA:
     print(f"{DNA[0][0]}: B/D windows {sum(map(len, DW.values()))} in {len(DW)} strains", file=sys.stderr)
 for lab, seg in arms:
     A = dict(label=lab, segs=[], mism=[], conc=[], brk=[], called=[], tot=[0, 0, 0], files=FILES.get(lab), dna=[0, 0])
+    BL = defaultdict(list)   # group -> interior block sizes: B/D segments merged while the call stays, both ends at a B/D switch
     for s in strains:
         flat, mm, ok, n, brk, bp, pairs = [], [], 0, 0, 0, 0, 0
         for c in OFF:
             L = seg[s].get(c, [])
             bd = [x[2] for x in L if x[2] in ("B", "D")]   # breakpoints: B to D changes; an H tract in between is not one
             brk += sum(1 for x, y in zip(bd, bd[1:]) if x != y)
+            bl = []
+            for a, b, v in (x for x in L if x[2] in ("B", "D")):
+                if bl and bl[-1][2] == v:
+                    bl[-1][1] = b
+                else:
+                    bl.append([a, b, v])
+            BL[data["strains"][strains.index(s)]["group"]] += [b - a + 1 for a, b, _ in bl[1:-1]]
             for a, b, v in L:
                 bp += b - a + 1
                 flat += [OFF[c] + a // 1000, OFF[c] + b // 1000, CODE[v]]
@@ -183,6 +201,10 @@ for lab, seg in arms:
             k = bisect.bisect_right([x[0] for x in L], p) - 1
             if k >= 0 and L[k][1] >= p and L[k][2] in ("B", "D"):
                 A["dna"][0] += 1; A["dna"][1] += L[k][2] == t
+    A["blk"] = {g: [len(v), sorted(v)[len(v) // 2] if v else None, [sum(1 for x in v if lo <= x < hi) for lo, hi in zip([0] + BLKBIN, BLKBIN + [10 ** 10])]] for g, v in sorted(BL.items())}
+    if any(sum(h) != n for n, _, h in A["blk"].values()):
+        sys.exit(f"FATAL: {lab}: block size bins do not add up")
+    print(f"{lab}: interior blocks " + "; ".join(f"{g} {n}, median {m / 1e6 if m else 0:.2f} Mb" for g, (n, m, _) in A["blk"].items()), file=sys.stderr)
     data["arms"].append(A)
     print(f"{lab}: {len(strains)} strains, {sum(len(x) for x in A['segs']) // 3} segments, "
           f"{sum(len(x) for x in A['mism'])} disagreements" + (f"; {DNA[0][0]} {A['dna'][1]} of {A['dna'][0]}" if DNA else ""), file=sys.stderr)
@@ -221,6 +243,15 @@ if CIS:
     print(f"wrote {cisname}: {os.path.getsize(os.path.join(os.path.dirname(OUT), cisname))} bytes, {len(cj['probes'])} probe sets", file=sys.stderr)
 data["annot"] = json.load(open(ANNOT[0])) if ANNOT else None   # centromeres, segdups, complex loci (genome_annot.py)
 data["gnerr"] = json.load(open(GNERR[0])) if GNERR else None   # GN errors tab: corrections applied, candidates
+if GNERR and DS:   # per run: years of the datasets voting with the DNA and with GN between the flanks
+    for r, V in zip(data["gnerr"]["cand"], data["gnerr"]["votes"]):
+        f0, f1 = int(r["prev_agree"] or r["start"]) / 1e6, int(r["next_agree"] or r["end"]) / 1e6
+        Y = {k: sorted({data["ds"][data["gnerr"]["dsn"][v[0]]][8] for v in V if f0 <= v[2] <= f1 and v[3] == r[k]} - {None}) for k in ("dna", "gn")}
+        if any(v[3] not in ("B", "D") for v in V):
+            sys.exit(f"FATAL: a vote call is not B or D in run {r['strain']} chr{r['chr']}")
+        r["years"] = " / ".join((f"{y[0]}-{y[-1]}" if len(y) > 1 and y[0] != y[-1] else str(y[0])) if y else "-" for y in (Y["dna"], Y["gn"])) if Y["dna"] or Y["gn"] else ""
+    print(f"dataset years: {sum(v[8] is not None for v in data['ds'].values())} of {len(data['ds'])} datasets dated; runs with dated votes "
+          f"{sum(bool(r['years']) for r in data['gnerr']['cand'])}; undated: {[k for k, v in data['ds'].items() if v[8] is None]}", file=sys.stderr)
 if GNERR:   # per-run cis-eQTL votes beside the page, fetched on the first row click
     gv = os.path.basename(OUT).replace(".html", ".gnvotes.json")
     json.dump(dict(dsn=data["gnerr"].pop("dsn"), votes=data["gnerr"].pop("votes"), gm=data["gnerr"].pop("gm")), open(os.path.join(os.path.dirname(OUT), gv), "w"), separators=(",", ":"))
