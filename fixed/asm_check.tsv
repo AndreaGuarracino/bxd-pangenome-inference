@@ -1,0 +1,245 @@
+kind	assembly	item	field	value
+region	C57BL_6J_T2T_v1	chr10_7450000_7650000	primary alignments	2
+region	C57BL_6J_T2T_v1	chr10_7450000_7650000	mm10 bp aligned	125057
+region	C57BL_6J_T2T_v1	chr10_7450000_7650000	mismatches	238
+region	C57BL_6J_T2T_v1	chr10_7450000_7650000	bp only in mm10	613
+region	C57BL_6J_T2T_v1	chr10_7450000_7650000	bp only in the other	18
+region	C57BL_6NJ_v3	chr10_7450000_7650000	primary alignments	2
+region	C57BL_6NJ_v3	chr10_7450000_7650000	mm10 bp aligned	125057
+region	C57BL_6NJ_v3	chr10_7450000_7650000	mismatches	236
+region	C57BL_6NJ_v3	chr10_7450000_7650000	bp only in mm10	625
+region	C57BL_6NJ_v3	chr10_7450000_7650000	bp only in the other	25
+region	DBA_2J_ours	chr10_7450000_7650000	primary alignments	2
+region	DBA_2J_ours	chr10_7450000_7650000	mm10 bp aligned	125057
+region	DBA_2J_ours	chr10_7450000_7650000	mismatches	840
+region	DBA_2J_ours	chr10_7450000_7650000	bp only in mm10	12502
+region	DBA_2J_ours	chr10_7450000_7650000	bp only in the other	912
+region	DBA_2J_v3	chr10_7450000_7650000	primary alignments	2
+region	DBA_2J_v3	chr10_7450000_7650000	mm10 bp aligned	125057
+region	DBA_2J_v3	chr10_7450000_7650000	mismatches	840
+region	DBA_2J_v3	chr10_7450000_7650000	bp only in mm10	12501
+region	DBA_2J_v3	chr10_7450000_7650000	bp only in the other	917
+region	mhaESC	chr10_7450000_7650000	primary alignments	2
+region	mhaESC	chr10_7450000_7650000	mm10 bp aligned	125057
+region	mhaESC	chr10_7450000_7650000	mismatches	220
+region	mhaESC	chr10_7450000_7650000	bp only in mm10	625
+region	mhaESC	chr10_7450000_7650000	bp only in the other	13
+region	mm10	chr10_7450000_7650000	primary alignments	3
+region	mm10	chr10_7450000_7650000	mm10 bp aligned	124591
+region	mm10	chr10_7450000_7650000	mismatches	0
+region	mm10	chr10_7450000_7650000	bp only in mm10	0
+region	mm10	chr10_7450000_7650000	bp only in the other	0
+region	mm39	chr10_7450000_7650000	primary alignments	2
+region	mm39	chr10_7450000_7650000	mm10 bp aligned	124950
+region	mm39	chr10_7450000_7650000	mismatches	222
+region	mm39	chr10_7450000_7650000	bp only in mm10	605
+region	mm39	chr10_7450000_7650000	bp only in the other	13
+region	C57BL_6J_T2T_v1	chr13_63386552_63396552	primary alignments	1
+region	C57BL_6J_T2T_v1	chr13_63386552_63396552	mm10 bp aligned	10001
+region	C57BL_6J_T2T_v1	chr13_63386552_63396552	mismatches	0
+region	C57BL_6J_T2T_v1	chr13_63386552_63396552	bp only in mm10	0
+region	C57BL_6J_T2T_v1	chr13_63386552_63396552	bp only in the other	0
+site	C57BL_6J_T2T_v1	chr13:63391552	call	same as mm10
+region	C57BL_6NJ_v3	chr13_63386552_63396552	primary alignments	1
+region	C57BL_6NJ_v3	chr13_63386552_63396552	mm10 bp aligned	10001
+region	C57BL_6NJ_v3	chr13_63386552_63396552	mismatches	0
+region	C57BL_6NJ_v3	chr13_63386552_63396552	bp only in mm10	0
+region	C57BL_6NJ_v3	chr13_63386552_63396552	bp only in the other	0
+site	C57BL_6NJ_v3	chr13:63391552	call	same as mm10
+region	DBA_2J_ours	chr13_63386552_63396552	primary alignments	1
+region	DBA_2J_ours	chr13_63386552_63396552	mm10 bp aligned	10001
+region	DBA_2J_ours	chr13_63386552_63396552	mismatches	7
+region	DBA_2J_ours	chr13_63386552_63396552	bp only in mm10	24
+region	DBA_2J_ours	chr13_63386552_63396552	bp only in the other	11
+site	DBA_2J_ours	chr13:63391552	call	differs
+site	DBA_2J_ours	chr13:63391552	base group	1
+region	DBA_2J_v3	chr13_63386552_63396552	primary alignments	1
+region	DBA_2J_v3	chr13_63386552_63396552	mm10 bp aligned	10001
+region	DBA_2J_v3	chr13_63386552_63396552	mismatches	7
+region	DBA_2J_v3	chr13_63386552_63396552	bp only in mm10	24
+region	DBA_2J_v3	chr13_63386552_63396552	bp only in the other	11
+site	DBA_2J_v3	chr13:63391552	call	differs
+site	DBA_2J_v3	chr13:63391552	base group	1
+region	mhaESC	chr13_63386552_63396552	primary alignments	1
+region	mhaESC	chr13_63386552_63396552	mm10 bp aligned	10001
+region	mhaESC	chr13_63386552_63396552	mismatches	0
+region	mhaESC	chr13_63386552_63396552	bp only in mm10	0
+region	mhaESC	chr13_63386552_63396552	bp only in the other	0
+site	mhaESC	chr13:63391552	call	same as mm10
+region	mm10	chr13_63386552_63396552	primary alignments	1
+region	mm10	chr13_63386552_63396552	mm10 bp aligned	10001
+region	mm10	chr13_63386552_63396552	mismatches	0
+region	mm10	chr13_63386552_63396552	bp only in mm10	0
+region	mm10	chr13_63386552_63396552	bp only in the other	0
+site	mm10	chr13:63391552	call	same as mm10
+region	mm39	chr13_63386552_63396552	primary alignments	1
+region	mm39	chr13_63386552_63396552	mm10 bp aligned	10001
+region	mm39	chr13_63386552_63396552	mismatches	0
+region	mm39	chr13_63386552_63396552	bp only in mm10	0
+region	mm39	chr13_63386552_63396552	bp only in the other	0
+site	mm39	chr13:63391552	call	same as mm10
+region	C57BL_6J_T2T_v1	chr1_183000000_183600000	primary alignments	5
+region	C57BL_6J_T2T_v1	chr1_183000000_183600000	mm10 bp aligned	509613
+region	C57BL_6J_T2T_v1	chr1_183000000_183600000	mismatches	689
+region	C57BL_6J_T2T_v1	chr1_183000000_183600000	bp only in mm10	1217
+region	C57BL_6J_T2T_v1	chr1_183000000_183600000	bp only in the other	1574
+region	C57BL_6NJ_v3	chr1_183000000_183600000	primary alignments	5
+region	C57BL_6NJ_v3	chr1_183000000_183600000	mm10 bp aligned	509613
+region	C57BL_6NJ_v3	chr1_183000000_183600000	mismatches	696
+region	C57BL_6NJ_v3	chr1_183000000_183600000	bp only in mm10	1228
+region	C57BL_6NJ_v3	chr1_183000000_183600000	bp only in the other	1636
+region	DBA_2J_ours	chr1_183000000_183600000	primary alignments	12
+region	DBA_2J_ours	chr1_183000000_183600000	mm10 bp aligned	508220
+region	DBA_2J_ours	chr1_183000000_183600000	mismatches	1631
+region	DBA_2J_ours	chr1_183000000_183600000	bp only in mm10	18241
+region	DBA_2J_ours	chr1_183000000_183600000	bp only in the other	17245
+region	DBA_2J_v3	chr1_183000000_183600000	primary alignments	12
+region	DBA_2J_v3	chr1_183000000_183600000	mm10 bp aligned	508220
+region	DBA_2J_v3	chr1_183000000_183600000	mismatches	1634
+region	DBA_2J_v3	chr1_183000000_183600000	bp only in mm10	18236
+region	DBA_2J_v3	chr1_183000000_183600000	bp only in the other	17270
+region	mhaESC	chr1_183000000_183600000	primary alignments	5
+region	mhaESC	chr1_183000000_183600000	mm10 bp aligned	509613
+region	mhaESC	chr1_183000000_183600000	mismatches	691
+region	mhaESC	chr1_183000000_183600000	bp only in mm10	1217
+region	mhaESC	chr1_183000000_183600000	bp only in the other	1565
+region	mm10	chr1_183000000_183600000	primary alignments	6
+region	mm10	chr1_183000000_183600000	mm10 bp aligned	509161
+region	mm10	chr1_183000000_183600000	mismatches	0
+region	mm10	chr1_183000000_183600000	bp only in mm10	0
+region	mm10	chr1_183000000_183600000	bp only in the other	0
+region	mm39	chr1_183000000_183600000	primary alignments	5
+region	mm39	chr1_183000000_183600000	mm10 bp aligned	509613
+region	mm39	chr1_183000000_183600000	mismatches	610
+region	mm39	chr1_183000000_183600000	bp only in mm10	1277
+region	mm39	chr1_183000000_183600000	bp only in the other	957
+region	C57BL_6J_T2T_v1	chr1_74911505_74921505	primary alignments	1
+region	C57BL_6J_T2T_v1	chr1_74911505_74921505	mm10 bp aligned	10001
+region	C57BL_6J_T2T_v1	chr1_74911505_74921505	mismatches	0
+region	C57BL_6J_T2T_v1	chr1_74911505_74921505	bp only in mm10	2
+region	C57BL_6J_T2T_v1	chr1_74911505_74921505	bp only in the other	0
+site	C57BL_6J_T2T_v1	chr1:74916505	call	same as mm10
+region	C57BL_6NJ_v3	chr1_74911505_74921505	primary alignments	1
+region	C57BL_6NJ_v3	chr1_74911505_74921505	mm10 bp aligned	10001
+region	C57BL_6NJ_v3	chr1_74911505_74921505	mismatches	1
+region	C57BL_6NJ_v3	chr1_74911505_74921505	bp only in mm10	0
+region	C57BL_6NJ_v3	chr1_74911505_74921505	bp only in the other	1
+site	C57BL_6NJ_v3	chr1:74916505	call	differs
+site	C57BL_6NJ_v3	chr1:74916505	base group	1
+region	DBA_2J_ours	chr1_74911505_74921505	primary alignments	1
+region	DBA_2J_ours	chr1_74911505_74921505	mm10 bp aligned	10001
+region	DBA_2J_ours	chr1_74911505_74921505	mismatches	49
+region	DBA_2J_ours	chr1_74911505_74921505	bp only in mm10	86
+region	DBA_2J_ours	chr1_74911505_74921505	bp only in the other	24
+site	DBA_2J_ours	chr1:74916505	call	differs
+site	DBA_2J_ours	chr1:74916505	base group	1
+region	DBA_2J_v3	chr1_74911505_74921505	primary alignments	1
+region	DBA_2J_v3	chr1_74911505_74921505	mm10 bp aligned	10001
+region	DBA_2J_v3	chr1_74911505_74921505	mismatches	49
+region	DBA_2J_v3	chr1_74911505_74921505	bp only in mm10	86
+region	DBA_2J_v3	chr1_74911505_74921505	bp only in the other	24
+site	DBA_2J_v3	chr1:74916505	call	differs
+site	DBA_2J_v3	chr1:74916505	base group	1
+region	mhaESC	chr1_74911505_74921505	primary alignments	1
+region	mhaESC	chr1_74911505_74921505	mm10 bp aligned	10001
+region	mhaESC	chr1_74911505_74921505	mismatches	1
+region	mhaESC	chr1_74911505_74921505	bp only in mm10	0
+region	mhaESC	chr1_74911505_74921505	bp only in the other	1
+site	mhaESC	chr1:74916505	call	differs
+site	mhaESC	chr1:74916505	base group	1
+region	mm10	chr1_74911505_74921505	primary alignments	1
+region	mm10	chr1_74911505_74921505	mm10 bp aligned	10001
+region	mm10	chr1_74911505_74921505	mismatches	0
+region	mm10	chr1_74911505_74921505	bp only in mm10	0
+region	mm10	chr1_74911505_74921505	bp only in the other	0
+site	mm10	chr1:74916505	call	same as mm10
+region	mm39	chr1_74911505_74921505	primary alignments	1
+region	mm39	chr1_74911505_74921505	mm10 bp aligned	10001
+region	mm39	chr1_74911505_74921505	mismatches	0
+region	mm39	chr1_74911505_74921505	bp only in mm10	0
+region	mm39	chr1_74911505_74921505	bp only in the other	0
+site	mm39	chr1:74916505	call	same as mm10
+region	C57BL_6J_T2T_v1	chr7_3000000_3300000	primary alignments	8
+region	C57BL_6J_T2T_v1	chr7_3000000_3300000	mm10 bp aligned	289325
+region	C57BL_6J_T2T_v1	chr7_3000000_3300000	mismatches	386
+region	C57BL_6J_T2T_v1	chr7_3000000_3300000	bp only in mm10	1737
+region	C57BL_6J_T2T_v1	chr7_3000000_3300000	bp only in the other	717
+region	C57BL_6NJ_v3	chr7_3000000_3300000	primary alignments	37
+region	C57BL_6NJ_v3	chr7_3000000_3300000	mm10 bp aligned	259515
+region	C57BL_6NJ_v3	chr7_3000000_3300000	mismatches	2542
+region	C57BL_6NJ_v3	chr7_3000000_3300000	bp only in mm10	3588
+region	C57BL_6NJ_v3	chr7_3000000_3300000	bp only in the other	25239
+region	DBA_2J_ours	chr7_3000000_3300000	primary alignments	15
+region	DBA_2J_ours	chr7_3000000_3300000	mm10 bp aligned	284187
+region	DBA_2J_ours	chr7_3000000_3300000	mismatches	764
+region	DBA_2J_ours	chr7_3000000_3300000	bp only in mm10	3239
+region	DBA_2J_ours	chr7_3000000_3300000	bp only in the other	2022
+region	DBA_2J_v3	chr7_3000000_3300000	primary alignments	15
+region	DBA_2J_v3	chr7_3000000_3300000	mm10 bp aligned	284187
+region	DBA_2J_v3	chr7_3000000_3300000	mismatches	764
+region	DBA_2J_v3	chr7_3000000_3300000	bp only in mm10	3235
+region	DBA_2J_v3	chr7_3000000_3300000	bp only in the other	2044
+region	mhaESC	chr7_3000000_3300000	primary alignments	8
+region	mhaESC	chr7_3000000_3300000	mm10 bp aligned	289325
+region	mhaESC	chr7_3000000_3300000	mismatches	384
+region	mhaESC	chr7_3000000_3300000	bp only in mm10	1744
+region	mhaESC	chr7_3000000_3300000	bp only in the other	721
+region	mm10	chr7_3000000_3300000	primary alignments	5
+region	mm10	chr7_3000000_3300000	mm10 bp aligned	290859
+region	mm10	chr7_3000000_3300000	mismatches	0
+region	mm10	chr7_3000000_3300000	bp only in mm10	0
+region	mm10	chr7_3000000_3300000	bp only in the other	0
+region	mm39	chr7_3000000_3300000	primary alignments	8
+region	mm39	chr7_3000000_3300000	mm10 bp aligned	289325
+region	mm39	chr7_3000000_3300000	mismatches	383
+region	mm39	chr7_3000000_3300000	bp only in mm10	1749
+region	mm39	chr7_3000000_3300000	bp only in the other	244
+region	C57BL_6J_T2T_v1	chr8_19950000_20150000	primary alignments	1
+region	C57BL_6J_T2T_v1	chr8_19950000_20150000	mm10 bp aligned	200001
+region	C57BL_6J_T2T_v1	chr8_19950000_20150000	mismatches	2
+region	C57BL_6J_T2T_v1	chr8_19950000_20150000	bp only in mm10	2
+region	C57BL_6J_T2T_v1	chr8_19950000_20150000	bp only in the other	3
+region	C57BL_6NJ_v3	chr8_19950000_20150000	primary alignments	17
+region	C57BL_6NJ_v3	chr8_19950000_20150000	mm10 bp aligned	147526
+region	C57BL_6NJ_v3	chr8_19950000_20150000	mismatches	2461
+region	C57BL_6NJ_v3	chr8_19950000_20150000	bp only in mm10	19356
+region	C57BL_6NJ_v3	chr8_19950000_20150000	bp only in the other	25048
+region	DBA_2J_ours	chr8_19950000_20150000	primary alignments	2
+region	DBA_2J_ours	chr8_19950000_20150000	mm10 bp aligned	197880
+region	DBA_2J_ours	chr8_19950000_20150000	mismatches	1259
+region	DBA_2J_ours	chr8_19950000_20150000	bp only in mm10	6015
+region	DBA_2J_ours	chr8_19950000_20150000	bp only in the other	10448
+region	DBA_2J_v3	chr8_19950000_20150000	primary alignments	2
+region	DBA_2J_v3	chr8_19950000_20150000	mm10 bp aligned	197880
+region	DBA_2J_v3	chr8_19950000_20150000	mismatches	1260
+region	DBA_2J_v3	chr8_19950000_20150000	bp only in mm10	6014
+region	DBA_2J_v3	chr8_19950000_20150000	bp only in the other	10450
+region	mhaESC	chr8_19950000_20150000	primary alignments	1
+region	mhaESC	chr8_19950000_20150000	mm10 bp aligned	200001
+region	mhaESC	chr8_19950000_20150000	mismatches	4
+region	mhaESC	chr8_19950000_20150000	bp only in mm10	5
+region	mhaESC	chr8_19950000_20150000	bp only in the other	2
+region	mm10	chr8_19950000_20150000	primary alignments	1
+region	mm10	chr8_19950000_20150000	mm10 bp aligned	200001
+region	mm10	chr8_19950000_20150000	mismatches	0
+region	mm10	chr8_19950000_20150000	bp only in mm10	0
+region	mm10	chr8_19950000_20150000	bp only in the other	0
+region	mm39	chr8_19950000_20150000	primary alignments	1
+region	mm39	chr8_19950000_20150000	mm10 bp aligned	200001
+region	mm39	chr8_19950000_20150000	mismatches	0
+region	mm39	chr8_19950000_20150000	bp only in mm10	0
+region	mm39	chr8_19950000_20150000	bp only in the other	0
+copies	C57BL_6J_T2T_v1	chr8:19950000-20150000	alignments >= 5 kb	17
+copies	C57BL_6J_T2T_v1	chr8:19950000-20150000	query bp	3210241
+copies	C57BL_6NJ_v3	chr8:19950000-20150000	alignments >= 5 kb	8
+copies	C57BL_6NJ_v3	chr8:19950000-20150000	query bp	354939
+copies	DBA_2J_ours	chr8:19950000-20150000	alignments >= 5 kb	39
+copies	DBA_2J_ours	chr8:19950000-20150000	query bp	7320614
+copies	DBA_2J_v3	chr8:19950000-20150000	alignments >= 5 kb	39
+copies	DBA_2J_v3	chr8:19950000-20150000	query bp	7320614
+copies	mhaESC	chr8:19950000-20150000	alignments >= 5 kb	17
+copies	mhaESC	chr8:19950000-20150000	query bp	3210241
+copies	mm10	chr8:19950000-20150000	alignments >= 5 kb	3
+copies	mm10	chr8:19950000-20150000	query bp	432480
+copies	mm39	chr8:19950000-20150000	alignments >= 5 kb	2
+copies	mm39	chr8:19950000-20150000	query bp	386808

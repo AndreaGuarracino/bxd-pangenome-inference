@@ -216,6 +216,9 @@ tr.sel{background:#e3ebf5}
 <h2>3. GeneNetwork genotype corrections</h2>
 <p class="note" id="gefixn"></p>
 <div class="tbl scroll gew"><table id="gefix"></table></div>
+<p class="note" id="geasmn"></p>
+<div class="tbl scroll gew"><table id="geasm"></table></div>
+<div class="tbl scroll gew"><table id="geepo"></table></div>
 <p class="note" id="gedoubtn"></p>
 <div class="tbl scroll gew"><table id="gedoubt"></table></div>
 <h2>Found, not applied: to decide</h2>
@@ -871,6 +874,18 @@ else {
         (t ? `<td>${t[2]}</td><td>${t[3].toFixed(4)}</td><td>${esc(t[4])}</td><td>${t[5].toFixed(4)}</td><td>${esc(t[6])}</td>` : "<td colspan=5>fewer than 20 barcode votes</td>") + "</tr>"; }).join("") + "</tbody>"; }
   { const nb = Object.entries(G.gfix.reduce((n, r) => (n[r[12]] = (n[r[12]] || 0) + 1, n), {})).map(([b, k]) => `${b} ${k}`).join("; ");
     $g("gefixn").textContent = `Applied to our copy of the GeneNetwork genotype file: ${G.gfix.length} rows, ${G.gfix.reduce((t, r) => t + +r[4], 0)} markers (${nb}). Runs where our DNA (GATK and consensus) and the expression of GeneNetwork's own animals agree against GeneNetwork: sure by six rules (at most 1 cis-eQTL gene with GeneNetwork, and then at least 10 with the DNA; the DNA side voted by 2 or more datasets and by at least 4 times as many datasets as the GeneNetwork side; no k-mer method calling the GeneNetwork genotype; BC-BXD not siding with GeneNetwork; no H at the ends), or reviewed with the user. DNA-only runs of 0.5 Mb or more, and GeneNetwork markers that contradict both GeneNetwork neighbours in every strain where our DNA disagrees (Rob Williams, call 2026-11-12). All chosen by scripts/gn_fixes.py; they no longer appear in the GN small errors tab. GEMMA scans not rerun. SNP check (GATK read SNP by SNP at each marker, scripts/gatk_seg.py snp): ${Object.entries(G.gfix.reduce((n, r) => (n[r[13]] = (n[r[13]] || 0) + 1, n), {})).map(([b, k]) => `${b} ${k}`).join("; ")}. A GN genotype error: GATK reads our call at the marker. A marker not diagnostic in this strain: GATK reads GeneNetwork's allele at the marker SNP only (a tract under 2 kb) inside our block, so GeneNetwork read the allele right, but there the allele does not tell the parent; the fix gives the parent's block, which is what mapping tests. A marker where GATK reads GeneNetwork's call over 2 kb or more is never fixed: the crossover falls inside our 100 kb window.`; }
+  if (G.asm) {   // why a marker is not diagnostic: the base of seven assemblies at two GN markers, and the GATK call there by breeding epoch
+    const S = Object.keys(G.asite).sort(), A = [...new Set(G.asm.map(r => r[1]))].sort();
+    const one = (a, s, f) => (G.asm.find(r => r[0] === "site" && r[1] === a && r[2] === s && r[3] === f) || [])[4];
+    const lab = s => `${G.asite[s][0]} (${G.asite[s][1]}) ${s}`;
+    $g("geasmn").textContent = `Why a marker is not diagnostic in a strain: two GeneNetwork markers whose call follows the breeding epoch, checked in ${A.length} assemblies (mm10 with 5 kb on each side aligned with minimap2 asm5, primary alignments; scripts/asm_diff.py, fixed/asm_check.tsv). "differs" carries a base group: the same group is the same base, no base is shown. Then the GATK call at the marker SNP inside each consensus block call, by epoch (scripts/gn_errors_page.py). Where C57BL/6 assemblies disagree, the marker tells B from D only in the strains bred from a colony that carried the mm10 base; where the DBA/2J side varies, only in those bred from a colony with the DBA/2J base.`;
+    $g("geasm").innerHTML = "<thead><tr><th>Assembly</th>" + S.map(s => `<th>${esc(lab(s))}</th>`).join("") + "</tr></thead><tbody>" +
+      A.map(a => `<tr><td style="text-align:left">${esc(a)}</td>` + S.map(s => { const c = one(a, s, "call"), g = one(a, s, "base group"); return `<td>${esc(c === undefined ? "-" : c + (g ? ", base group " + g : ""))}</td>`; }).join("") + "</tr>").join("") + "</tbody>";
+    const E = [...new Set(G.epo.map(r => r[1]))].sort(), K = [...new Set(G.epo.map(r => r[2] + " block, GATK " + r[3]))].sort();
+    $g("geepo").innerHTML = "<thead><tr><th>Marker</th><th>Epoch</th>" + K.map(k => `<th>${esc(k)}</th>`).join("") + "</tr></thead><tbody>" +
+      S.flatMap(s => E.filter(e => G.epo.some(r => r[0] === s && r[1] === e)).map(e => `<tr><td style="text-align:left">${esc(lab(s))}</td><td>${esc(e)}</td>` +
+        K.map(k => { const r = G.epo.find(r => r[0] === s && r[1] === e && r[2] + " block, GATK " + r[3] === k); return `<td>${r ? r[4] : ""}</td>`; }).join("") + "</tr>")).join("") + "</tbody>";
+  }
   $g("gedoubtn").textContent = `Kept as GeneNetwork says, flagged: ${G.doubt.length} GeneNetwork markers wrong in 3 or more strains where GeneNetwork agrees with its own neighbours, so the short tract is in our DNA only (or mixed). Rob Williams (call 2026-11-12): smooth over blocks under 0.5 Mb.`;
   $g("gedoubt").innerHTML = "<thead><tr><th>Marker</th><th>Chr</th><th>Mb</th><th>Strains</th><th>Strain names</th><th>Reason</th></tr></thead><tbody>" +
     G.doubt.map(d => `<tr><td>${esc(d[0])}</td><td>${esc(d[1])}</td><td>${(d[2] / 1e6).toFixed(3)}</td><td>${d[4]}</td><td style="text-align:left">${esc(d[3])}</td><td style="text-align:left">${esc(d[5])}</td></tr>`).join("") + "</tbody>";
