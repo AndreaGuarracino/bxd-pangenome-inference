@@ -10,7 +10,8 @@ B/D bias per 1 Mb window: <call_bias prefix>.windows.tsv beside the summary.
 Epoch markers (asm_check.tsv, scripts/asm_diff.py): per site, the GN marker there and its gene, the assemblies' base against mm10, and per breeding epoch
 the GATK call at the SNP (gn_markers_snp.tsv.gz) inside each consensus block call; regions of 100 kb or more, with their genes.
 Every GN marker in the assemblies (gn_markers_asm.tsv.gz, asm_diff.py markers): per category, the GN markers, those with a GATK B/D SNP at
-the marker bp in any strain, the fix cells B to D and D to B, the doubtful markers, the marker cells of the runs left (open, GN right); per
+the marker bp in any strain, the fix cells B to D and D to B, the doubtful markers, the marker cells of the runs left (open, GN right, marker not
+genotypable and kept as GN says); per
 run left, the categories of its markers.
 Checks: every brief row gets a status proven from the files (column removed, votes fixed, BC-BXD run relabelled or absent,
 library renamed); cis-eQTL logs parse to the same methods; candidate runs add up.
@@ -235,16 +236,16 @@ AM = {r["marker"]: r["category"].split(":")[0] for r in csv.DictReader(gzip.open
 AMS = {r["marker"]: f"{r['chr']}:{r['pos']}" for r in csv.DictReader(gzip.open(AMK, "rt"), delimiter="\t")}
 if set(AM) != {n for c in TCH for _, n, _ in TCH[c]}:
     sys.exit(f"FATAL: {AMK} and {TRUTH} hold different GN markers")
-open_ = lambda r: not r["snp_verdict"].startswith("GN right")
+kind_ = lambda r: 1 if r["snp_verdict"].startswith("GN right") else 2 if r["snp_verdict"].startswith("marker not genotypable") else 0   # open, GN right, kept as GN
 for r in R:
     r["asm"] = "; ".join(f"{k} {n}" for k, n in sorted(collections.Counter(AM[m] for m in r["loci"].split(",")).items()))
 FC = collections.Counter((AM[m], f[5] + f[6]) for f in GFR for m in f[-1].split(","))
 AMT = [[k, n, sum(AM[m] == k and AMS[m] in ATB for m in AM), FC[(k, "BD")], FC[(k, "DB")], sum(AM[d[0]] == k for d in DB),
-        sum(AM[m] == k for r in R if open_(r) for m in r["loci"].split(",")), sum(AM[m] == k for r in R if not open_(r) for m in r["loci"].split(","))]
+        *(sum(AM[m] == k for r in R if kind_(r) == i for m in r["loci"].split(",")) for i in (0, 1, 2))]
        for k, n in collections.Counter(AM.values()).most_common()]
 if sum(r[3] + r[4] for r in AMT) != sum(int(f[4]) for f in GFR) or sum(r[5] for r in AMT) != len(DB):
     sys.exit("FATAL: assembly categories do not add up to the fix cells or the doubtful markers")
-print("GN markers in the assemblies (category, markers, GATK SNP at the bp, fix cells B>D, D>B, doubtful, runs left open, GN right): " + "; ".join(map(str, AMT)), file=sys.stderr)
+print("GN markers in the assemblies (category, markers, GATK SNP at the bp, fix cells B>D, D>B, doubtful, runs left open, GN right, not genotypable): " + "; ".join(map(str, AMT)), file=sys.stderr)
 data = dict(ours=OURS, cis=[(k, *C0[k], *C1[k]) for k in C0], dna=[[k] + [M[k][c] for c in ("genome called", "agreement", "disagreeing pairs", "quality")] for k in KEEP],
             cand=[{k: r[k] for k in r} for r in R], dsn=list(DSN), votes=[VO.get(k, []) for k in range(len(R))], gm=GMK, expr=dict(strains=list(ST), chr=EX), ident=dict(pairs=IDN, median=MED), unsent=UNSENT, later=LATER, gfix=GF, doubt=DB,
             bias=[l.rstrip("\n").split("\t") for l in open(BIAS)], biasw=BW, perm=[l.rstrip("\n").split("\t") for l in open(PERM)], fam=[l.rstrip("\n").split("\t") for l in open(FAMT)],

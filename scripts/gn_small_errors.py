@@ -12,15 +12,20 @@ agrees with the DNA or with GN at more of the run's markers; one marker between 
 both the DNA call (GN double crossover), both the GN call (short tract in our DNA), different (breakpoint one marker off); no second evidence.
 SNP check (snp=, gatk_seg.py snp, user 2026-11-24): per marker, GATK read SNP by SNP at the marker: gn = GN's call on a tract >= 2 kb
 (a crossover inside our 100 kb window or segment: GN right), single = GN's call on a tract < 2 kb inside our block (the marker allele
-does not tell the parent in this strain), ours = our DNA call, none = no SNP call; snp_verdict sums the run.
-Usage: gn_small_errors.py <truth.txt[.gz]> <loci.tsv.gz> <votes.tsv.gz> <refGene.txt.gz> <out.tsv> snp=<gn_markers_snp.tsv.gz> <label=dir/prefix:method>...   (first two labels: GATK, consensus)
+does not tell the parent in this strain), ours = our DNA call, none = no SNP call; snp_verdict sums the run. A run with no SNP call whose markers are
+all no B/D SNP (asm=, asm_diff.py markers: both DBA/2J assemblies carry the mm10 base), where GN changes parent between the two agreeing
+flank markers (a crossover in GN and in our DNA) and the GATK SNPs on each side of every marker disagree, is "marker not genotypable": the
+crossover lies between those SNPs, the marker cannot place it, kept as GN says (user 2026-11-25). Inside a block (GN flanks alike) one
+discordant SNP beside the marker is no crossover, so the label does not apply.
+Usage: gn_small_errors.py <truth.txt[.gz]> <loci.tsv.gz> <votes.tsv.gz> <refGene.txt.gz> <out.tsv> snp=<gn_markers_snp.tsv.gz> asm=<gn_markers_asm.tsv.gz> <label=dir/prefix:method>...   (first two labels: GATK, consensus)
 Checks: consensus vs GN disagreements equal the page count (given as EXPECT_CONSENSUS env); no overlapping segments; runs add up to the disagreeing markers.
 """
 import bisect, collections, csv, glob, gzip, os, re, sys
 
 TRUTH, LOCI, VOTES, GENES, OUT = sys.argv[1:6]
-ARMS = [(a.split("=", 1)[0], *a.split("=", 1)[1].rsplit(":", 1)) for a in sys.argv[6:] if not a.startswith("snp=")]
+ARMS = [(a.split("=", 1)[0], *a.split("=", 1)[1].rsplit(":", 1)) for a in sys.argv[6:] if not a.startswith(("snp=", "asm="))]
 SNPF = next(a[4:] for a in sys.argv[6:] if a.startswith("snp="))
+ASMF = next(a[4:] for a in sys.argv[6:] if a.startswith("asm="))
 op = lambda p: gzip.open(p, "rt") if p.endswith(".gz") else open(p)
 CH = [str(c) for c in range(1, 20)] + ["X"]
 rows = [l.rstrip("\n").split("\t") for l in op(TRUTH) if not l.startswith(("#", "@"))]
@@ -89,12 +94,14 @@ def gene(c, p):
 SNP = {}
 with gzip.open(SNPF, "rt") as f:
     for r in csv.DictReader(f, delimiter="\t"):
-        SNP[(r["strain"], r["chr"], int(r["pos"]))] = (r["call"], int(r["tract_end"] or 0) - int(r["tract_start"] or 0))
+        SNP[(r["strain"], r["chr"], int(r["pos"]))] = (r["call"], int(r["tract_end"] or 0) - int(r["tract_start"] or 0), r["left"], r["right"])
 print(f"SNP calls at GN markers {len(SNP)}", file=sys.stderr)
+NOBD = {r["marker"] for r in csv.DictReader(gzip.open(ASMF, "rt"), delimiter="\t") if r["category"].startswith("not a B/D SNP")}
+print(f"GN markers that are no B/D SNP in the assemblies: {len(NOBD)}", file=sys.stderr)
 
 
 def snp(s, c, p, g, dna):
-    x, sz = SNP.get((s, c, p), ("U", 0))
+    x, sz, *_ = SNP.get((s, c, p), ("U", 0))
     return "gn" if x == g and sz >= 2000 else "single" if x == g else "ours" if x == dna else "none"
 
 
@@ -168,6 +175,8 @@ for s, c, cur, lo, hi, brk, brk0 in runs:
     called = {x for x in sv if x != "none"}
     out[-1].update(snp=",".join(sv), snp_verdict="no SNP call" if not called else {"gn": "GN right at the SNPs: our breakpoint, not a GN error", "single": "marker not diagnostic",
                    "ours": "our DNA at the SNPs"}[called.pop()] if len(called) == 1 else "mixed at the SNPs")
+    if set(sv) == {"none"} and lo and hi and gn_at(s, c, lo) != gn_at(s, c, hi) and all(n in NOBD and SNP.get((s, c, p), ("U", 0, "", ""))[2:] in (("B", "D"), ("D", "B")) for p, n, _, _ in cur):
+        out[-1]["snp_verdict"] = "marker not genotypable: crossover between the GATK SNPs around it, kept as GN says"
 MW = collections.defaultdict(set)   # GN marker -> strains with a run on it
 for o in out:
     for m in o["loci"].split(","):
