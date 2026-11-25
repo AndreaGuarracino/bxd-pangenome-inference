@@ -13,8 +13,13 @@ Fixes, in this order, each on runs not already fixed:
      genotype; BC-BXD not siding with GN; no H at the ends;
   2. the runs named in reviewed= (reviewed with the user);
   3. DNA-only runs of 0.5 Mb or more, first to last marker (Rob Williams, call 2026-11-12);
-  4. GN markers wrong in >= 3 strains that contradict both GN neighbours in every disagreeing strain: one fix per strain and marker.
-Doubtful: the other GN markers wrong in >= 3 strains (GN agrees with its neighbours: a short tract in our DNA only; or mixed).
+  4. GN markers wrong in >= 3 strains that contradict both GN neighbours in every disagreeing strain: one fix per strain and marker;
+  5. GN blocks under 0.5 Mb inside our block: DNA-only runs whose GN flanks both carry our call, where GATK at the SNPs does not side
+     with GN over 2 kb (SNP check: our DNA, marker not diagnostic, or no SNP call) (Rob Williams, call 2026-11-12: smooth blocks under
+     0.5 Mb; user 2026-11-25);
+  6. GN breakpoints off: DNA-only runs whose GN flanks differ, where GATK reads our call at the SNPs of the run (user 2026-11-25).
+Doubtful: the other GN markers wrong in >= 3 strains, counted on the cells still unfixed (GN agrees with its neighbours: a short tract
+in our DNA only; or mixed).
 Votes and segments are read as gn_small_errors.py does (cis votes, -logP >= 10, >= 1 sd, not GN1051, between the agreeing flanks).
 """
 import bisect, collections, csv, glob, gzip, os, sys
@@ -83,13 +88,16 @@ def gn_right(q, m):
     return x is not None and x[0] == g and int(x[2]) - int(x[1]) >= 2000
 
 
-def add(r, basis, loci=None, dsd="", dsg=""):
+R56 = "2026-11-25"   # the day the user approved rules 5 and 6; rules 1-4 carry <date>
+
+
+def add(r, basis, loci=None, dsd="", dsg="", day=DATE):
     L = [m for m in (loci or r["loci"].split(",")) if not (gn_right(r["strain"], m) and not DROP.append((r["strain"], m, basis)))]
     if not L:
         return
     p = [int(round(float(body[idx[m]][3]) * 1e6)) for m in L]
     fixes.append([r["strain"], r["chr"], str(p[0]), str(p[-1]), str(len(L)), body[idx[L[0]]][H.index(r["strain"])], r["dna"],
-                  r["genes_dna"], r["genes_gn"], str(dsd), str(dsg), DATE, basis, ",".join(L)])
+                  r["genes_dna"], r["genes_gn"], str(dsd), str(dsg), day, basis, ",".join(L)])
     done.update((r["strain"], m) for m in L)
 
 
@@ -142,9 +150,29 @@ for m, v in sorted(W.items(), key=lambda t: idx[t[0]]):
         for s, r in sorted(v.items()):
             if (s, m) not in done:
                 add(r, "GN marker error: contradicts both GN neighbours in every disagreeing strain", loci=[m])
-    else:
-        doubt.append([m, c, str(int(round(float(body[i][3]) * 1e6))), ",".join(sorted(v)), str(len(v)),
-                      "our DNA only: a short tract at a marker where GN agrees with both neighbours" if sg == 0 else "mixed: GN contradicts its neighbours in some strains only"])
+# 5 and 6: DNA-only runs < 0.5 Mb left, by their GN flanks (GN islands, then GN breakpoints off)
+n5 = n6 = 0
+for r in left:
+    if r["verdict"] != "DNA only" or int(r["end"]) - int(r["start"]) >= 500000 or not (r["prev_agree"] and r["next_agree"]) \
+            or any((r["strain"], m) in done for m in r["loci"].split(",")):
+        continue
+    j = H.index(r["strain"])
+    fl = [next(x for pp, x in GM[r["chr"]] if pp == int(r[k]))[j] for k in ("prev_agree", "next_agree")]
+    if fl[0] == fl[1] == r["dna"] and r["snp_verdict"] in ("our DNA at the SNPs", "marker not diagnostic", "no SNP call"):
+        add(r, "GN block under 0.5 Mb inside our block, GATK not siding with GN (Rob Williams, call 2026-11-12: smooth blocks under 0.5 Mb)", day=R56); n5 += 1
+    elif fl[0] != fl[1] and r["snp_verdict"] == "our DNA at the SNPs":
+        add(r, "GN breakpoint off: GATK reads our call at the SNPs of the run", day=R56); n6 += 1
+print(f"GN blocks under 0.5 Mb smoothed: {n5} runs; GN breakpoints moved: {n6} runs", file=sys.stderr)
+for m, v in sorted(W.items(), key=lambda t: idx[t[0]]):   # doubtful: >= 3 strains still unfixed at the marker
+    v = {s: r for s, r in v.items() if (s, m) not in done}
+    if len(v) < 3:
+        continue
+    i, c = idx[m], body[idx[m]][0]
+    prev = next(G[k] for k in range(i - 1, -1, -1) if G[k][0] == c)
+    nxt = next(G[k] for k in range(i + 1, len(G)) if G[k][0] == c)
+    sg = sum(prev[H.index(s)] == nxt[H.index(s)] != G[i][H.index(s)] for s in v)
+    doubt.append([m, c, str(int(round(float(body[i][3]) * 1e6))), ",".join(sorted(v)), str(len(v)),
+                  "our DNA only: a short tract at a marker where GN agrees with both neighbours" if sg == 0 else "mixed: GN contradicts its neighbours in some strains only"])
 for x in fixes:   # kind, before loci
     k = collections.Counter("error" if c == x[6] else "not diagnostic" if c == x[5] else "not checked"
                             for c in (SNP.get((x[0], body[idx[m]][0], str(int(round(float(body[idx[m]][3]) * 1e6)))), ("U",))[0] for m in x[13].split(",")))

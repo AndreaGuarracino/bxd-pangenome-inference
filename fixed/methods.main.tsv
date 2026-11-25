@@ -1,9 +1,9 @@
 method	SNPs called	genome called	agreement	disagreeing pairs	breakpoints F2	breakpoints AI	BC-BXD agreement	quality
-GeneNetwork	reference	94.65%			49	92	0.9844	0.9317
-k-mer, MC graph, B = mhaESC	97.69%	89.20%	0.99457	15,535	78	106	0.9751	0.6629
-k-mer, PGGB graph, B = mhaESC	95.97%	88.27%	0.99431	15,988	77	106	0.9723	0.6575
-k-mer, MC graph	98.61%	92.11%	0.99851	4,303	52	88	0.9849	0.9058
-k-mer, PGGB graph	96.28%	88.63%	0.99866	3,792	47	86	0.9848	0.8716
-node coverage	99.95%	97.57%	0.98822	34,483	75	99	0.9645	0.7536
-GATK alignment	86.14%	49.77%	0.99917	2,091	43	80	0.9863	0.4904
-consensus	99.04%	93.24%	0.99839	4,659	46	83	0.9847	0.9167
+GeneNetwork	reference	94.64%			47	89	0.9844	0.9317
+k-mer, MC graph, B = mhaESC	97.69%	89.20%	0.99468	15,213	78	106	0.9751	0.6395
+k-mer, PGGB graph, B = mhaESC	95.97%	88.27%	0.99442	15,686	77	106	0.9723	0.6343
+k-mer, MC graph	98.61%	92.11%	0.99862	3,979	52	88	0.9849	0.8800
+k-mer, PGGB graph	96.28%	88.63%	0.99876	3,487	47	86	0.9848	0.8717
+node coverage	99.95%	97.57%	0.98833	34,167	75	99	0.9645	0.7269
+GATK alignment	86.14%	49.77%	0.99930	1,763	43	80	0.9863	0.4905
+consensus	99.04%	93.24%	0.99851	4,331	46	83	0.9847	0.9168

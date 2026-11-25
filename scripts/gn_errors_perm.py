@@ -101,7 +101,7 @@ def draw(r):
 
 
 groups = [("all runs", R)] + [(v, [r for r in R if r["verdict"] == v]) for v in ("GN error, expression agrees", "sequenced animal differs", "conflict", "DNA only")] + \
-    [(f"SNP check: {v}", [r for r in R if r["snp_verdict"] == v]) for v in ("our DNA at the SNPs", "marker not diagnostic", "GN right at the SNPs")]
+    [(f"SNP check: {v}", [r for r in R if r["snp_verdict"] == v]) for v in ("our DNA at the SNPs", "marker not diagnostic", "GN right at the SNPs: our breakpoint, not a GN error")]
 res = []
 for g, G in groups:
     if len(G) < 2:

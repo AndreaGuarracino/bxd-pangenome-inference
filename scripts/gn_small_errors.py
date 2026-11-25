@@ -166,7 +166,7 @@ for s, c, cur, lo, hi, brk, brk0 in runs:
                     **{f"agree_{k}": "" if v_ is None else f"{v_}/{n}" for k, v_ in other.items()}, loci=",".join(x[1] for x in cur)))
     sv = [snp(s, c, p, g, d) for p, _, g, d in cur]
     called = {x for x in sv if x != "none"}
-    out[-1].update(snp=",".join(sv), snp_verdict="no SNP call" if not called else {"gn": "GN right at the SNPs", "single": "marker not diagnostic",
+    out[-1].update(snp=",".join(sv), snp_verdict="no SNP call" if not called else {"gn": "GN right at the SNPs: our breakpoint, not a GN error", "single": "marker not diagnostic",
                    "ours": "our DNA at the SNPs"}[called.pop()] if len(called) == 1 else "mixed at the SNPs")
 MW = collections.defaultdict(set)   # GN marker -> strains with a run on it
 for o in out:
