@@ -69,7 +69,7 @@ rows = [["group", "markers", "in_family_cluster", "share", "background", "p_more
 for g, M in groups.items():
     n = len(M); kf = sum(1 for m in M if fam[m]); ks = sum(sd[m] for m in M)
     rows.append([g, n, kf, f"{kf / n:.4f}", f"{p_f:.4f}", f"{binom(kf, n, p_f):.3g}", f"{binom(kf, n, p_f, False):.3g}", ks, f"{ks / n:.4f}", f"{p_s:.4f}",
-                 f"{binom(ks, n, p_s):.3g}", f"{binom(ks, n, p_s, False):.3g}", "; ".join(f"{f} {k}" for f, k in collections.Counter(fam[m] for m in M if fam[m]).most_common())])
+                 f"{binom(ks, n, p_s):.3g}", f"{binom(ks, n, p_s, False):.3g}", "; ".join(f"{f} {k}" for f, k in sorted(collections.Counter(fam[m] for m in M if fam[m]).items(), key=lambda t: (-t[1], t[0])))])   # ties by name: the order of a set changes between runs
 with open(OUT, "w") as o:
     o.writelines("\t".join(map(str, r)) + "\n" for r in rows)
 print(f"background: {N} GN markers, in family clusters {p_f:.4f}, in segdups {p_s:.4f}", file=sys.stderr)

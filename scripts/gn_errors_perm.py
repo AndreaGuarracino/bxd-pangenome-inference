@@ -1,16 +1,19 @@
 """Are GN small-error runs placed at random? Permutation test against runs drawn with the same strain, chromosome and marker count.
 
 Null run: the same number of consecutive markers, at a random start among the GN markers where that strain has a DNA call
-(GATK and the consensus agree), on the same chromosome. Properties of a run (at its span; a one-marker run is a point):
+(GATK and the consensus agree; where the GATK window has no call, the GATK SNPs at the marker reading the consensus call on a tract
+>= 2 kb stand in, as in gn_small_errors.py), on the same chromosome. Properties of a run (at its span; a one-marker run is a point):
 gene density (genes per Mb, 1 Mb bin), GC (1 Mb bin), segdup overlap, repeat cover by class (10 kb bins), distance from the
 chromosome start (centromere end), and clustering: pairs of runs of different strains within 1 Mb, runs sharing a GN marker.
-Usage: gn_errors_perm.py <truth.txt[.gz]> <gn_small_errors.tsv> <mm10.annot.json> <region_dir> <gatk=dir/prefix:method> <consensus=dir/prefix:method> <N> <seed> <out.tsv>
+Usage: gn_errors_perm.py <truth.txt[.gz]> <gn_small_errors.tsv> <mm10.annot.json> <region_dir> <gatk=dir/prefix:method> <consensus=dir/prefix:method> <N> <seed> <out.tsv> snp=<gn_markers_snp.tsv.gz>
 Two-sided empirical p = (1 + null draws at least as far from the null mean as observed) / (N + 1). Groups: all runs, each verdict, each SNP check.
 Checks: every observed run is a valid draw of its own null (its markers are eligible and consecutive).
 """
-import bisect, collections, glob, gzip, json, os, random, re, statistics as st, sys
+import bisect, collections, csv, glob, gzip, json, os, random, re, statistics as st, sys
 
 TRUTH, CAND, ANN, REG, GKS, CNS, N, SEED, OUT = sys.argv[1:10]
+if len(sys.argv) != 11 or not sys.argv[10].startswith("snp="):
+    sys.exit("FATAL: give snp=<gn_markers_snp.tsv.gz> as the last argument")
 N = int(N); random.seed(int(SEED))
 op = lambda p: gzip.open(p, "rt") if p.endswith(".gz") else open(p)
 CH = [str(c) for c in range(1, 20)] + ["X"]
@@ -48,10 +51,19 @@ for c in MK:
     MK[c].sort()
 CL = [l.rstrip("\n").split("\t") for l in open(CAND)]
 R = [dict(zip(CL[0], x)) for x in CL[1:]]
+SNP = {(r["strain"], r["chr"], int(r["pos"])): (r["call"], int(r["tract_end"] or 0) - int(r["tract_start"] or 0)) for r in csv.DictReader(op(sys.argv[10][4:]), delimiter="\t")}
+
+
+def dna(s, c, p):   # a DNA call at the marker: GATK window = consensus (B or D), or no window and the GATK SNPs read the consensus call over >= 2 kb
+    g, f = at(GK[s], c, p), at(FL[s], c, p)
+    x, sz = SNP.get((s, c, p), ("U", 0))
+    return f in ("B", "D") and (g == f or g == "U" and x == f and sz >= 2000)
+
+
 EL = {}   # (strain, chr) -> eligible markers [(bp, name)]
 for s, c in {(r["strain"], r["chr"]) for r in R}:
     j = H.index(s)
-    EL[(s, c)] = [(p, n) for p, n, i in MK[c] if rows[i][j] in ("B", "D") and at(GK[s], c, p) in ("B", "D") and at(GK[s], c, p) == at(FL[s], c, p)]
+    EL[(s, c)] = [(p, n) for p, n, i in MK[c] if rows[i][j] in ("B", "D") and dna(s, c, p)]
 for r in R:
     names = [n for _, n in EL[(r["strain"], r["chr"])]]
     L = r["loci"].split(",")

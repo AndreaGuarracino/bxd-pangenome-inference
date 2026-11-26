@@ -169,9 +169,9 @@ for m, v in sorted(W.items(), key=lambda t: idx[t[0]]):
     if len(v) < 3:
         continue
     i, c = idx[m], body[idx[m]][0]
-    prev = next(G[k] for k in range(i - 1, -1, -1) if G[k][0] == c)
-    nxt = next(G[k] for k in range(i + 1, len(G)) if G[k][0] == c)
-    sg = sum(prev[H.index(s)] == nxt[H.index(s)] != G[i][H.index(s)] for s in v)
+    prev = next((G[k] for k in range(i - 1, -1, -1) if G[k][0] == c), None)   # None: the marker ends its chromosome
+    nxt = next((G[k] for k in range(i + 1, len(G)) if G[k][0] == c), None)
+    sg = -1 if prev is None or nxt is None else sum(prev[H.index(s)] == nxt[H.index(s)] != G[i][H.index(s)] for s in v)
     if sg == len(v):
         nA += 1
         for s, r in sorted(v.items()):
@@ -195,11 +195,11 @@ for m, v in sorted(W.items(), key=lambda t: idx[t[0]]):   # doubtful: >= 3 strai
     if len(v) < 3:
         continue
     i, c = idx[m], body[idx[m]][0]
-    prev = next(G[k] for k in range(i - 1, -1, -1) if G[k][0] == c)
-    nxt = next(G[k] for k in range(i + 1, len(G)) if G[k][0] == c)
-    sg = sum(prev[H.index(s)] == nxt[H.index(s)] != G[i][H.index(s)] for s in v)
+    prev = next((G[k] for k in range(i - 1, -1, -1) if G[k][0] == c), None)   # None: the marker ends its chromosome
+    nxt = next((G[k] for k in range(i + 1, len(G)) if G[k][0] == c), None)
+    sg = -1 if prev is None or nxt is None else sum(prev[H.index(s)] == nxt[H.index(s)] != G[i][H.index(s)] for s in v)
     doubt.append([m, c, str(int(round(float(body[i][3]) * 1e6))), ",".join(sorted(v)), str(len(v)),
-                  "our DNA only: a short tract at a marker where GN agrees with both neighbours" if sg == 0 else "mixed: GN contradicts its neighbours in some strains only", ASM[m]])
+                  "our DNA only: a short tract at a marker where GN agrees with both neighbours" if sg == 0 else "marker at a chromosome end" if sg < 0 else "mixed: GN contradicts its neighbours in some strains only", ASM[m]])
 for x in fixes:   # kind, before loci
     L = x[13].split(",")
     k = collections.Counter("not genotypable" if ASM[m] == "not a B/D SNP" else "error" if c == x[6] else "not diagnostic" if c == x[5] else "not checked"

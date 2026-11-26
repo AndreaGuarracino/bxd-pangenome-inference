@@ -1,6 +1,7 @@
 """GeneNetwork genotype errors smaller than a sample: markers and short tracts where GN contradicts the DNA.
 
-DNA call at a GN marker = GATK and consensus agree (B or D); GATK H = residual heterozygosity, not an error.
+DNA call at a GN marker = GATK and consensus agree (B or D); GATK H = residual heterozygosity, not an error. Where the GATK 100 kb window has
+no call, the GATK SNPs at the marker (snp=) stand in when they read the consensus call on a tract >= 2 kb (user 2026-11-26).
 Runs: consecutive disagreeing markers of one strain, broken by an agreeing marker (GATK or consensus = GN, neither against), a GATK H or a GN H;
 markers where the two DNA calls differ or are both missing are skipped.
 Each run gets MC/PGGB mm10 at its markers, the nearest gene, and between the flanking agreeing markers (1 Mb if none) the cis-eQTL genes
@@ -112,7 +113,7 @@ for i, r in enumerate(rows):
     MK[r[0]].append((int(round(float(r[3]) * 1e6)), r[1], i))
 for c in MK:
     MK[c].sort()
-runs, tot, fl_dis, cnt = [], 0, 0, collections.Counter()
+runs, tot, fl_dis, cnt, nsnp = [], 0, 0, collections.Counter(), 0
 for s in strains:
     j = H.index(s)
     for c in CH:
@@ -121,6 +122,9 @@ for s in strains:
         for k, (p, n, g) in enumerate(M + [(None, None, None)]):
             if p is not None:
                 gk, f = at(SEG[GK][s], c, p), at(SEG[FL][s], c, p)
+                x, sz = SNP.get((s, c, p), ("U", 0))[:2]
+                if gk == "U" and f in ("B", "D") and x == f and sz >= 2000:   # no GATK window: the GATK SNPs read the consensus call over >= 2 kb
+                    gk, nsnp = f, nsnp + 1
                 fl_dis += g != "H" and f in "BD" and f != g
                 dn = {x for x in (gk, f) if x in ("B", "D")}   # DNA calls present at the marker
                 st = "gnh" if g == "H" else "het" if gk == "H" else "dis" if gk == f and gk in ("B", "D") and gk != g else "agree" if dn == {g} else "none"
@@ -137,7 +141,7 @@ for s in strains:
             if p is not None:
                 prev_ok, prev_st = p, st
 EXP = int(os.environ.get("EXPECT_CONSENSUS", "-1"))
-print(f"markers: {dict(cnt)}; {FL} vs GN disagreeing {fl_dis} (expected {EXP})", file=sys.stderr)
+print(f"markers: {dict(cnt)}; {FL} vs GN disagreeing {fl_dis} (expected {EXP}); GATK window none, GATK SNPs read the consensus (>= 2 kb): {nsnp}", file=sys.stderr)
 if EXP >= 0 and fl_dis != EXP:
     sys.exit(f"FATAL: {FL} vs GN {fl_dis} != {EXP}")
 if sum(len(r[2]) for r in runs) != tot:

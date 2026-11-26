@@ -3,6 +3,8 @@ BXD1	2	31465514	31465514	1	1	B	D	DNA only	0	0	0	0		Ass1	31460000	31687033		1/1	1
 BXD1	12	9742519	9742519	1	1	D	B	DNA only	0	0	0	0		Osr1		9748445		0/1	1/1	1/1	rs29157735	ours	our DNA at the SNPs	BC-BXD agrees with our DNA
 BXD1	18	57259298	57259548	2	2-5	B	D	DNA only	0	0	0	1	Aldh7a1	Megf10	57257998	57388000		2/2	2/2	0/2	rsm10000013525,rsm10000013526	gn,gn	GN right at the SNPs: our breakpoint, not a GN error	marker wrong in 3+ strains
 BXD2	2	57864072	57864928	2	2-5	D	B	DNA only	0	0	0	0		Galnt5	57863508	58009358		2/2	2/2		rsm10000001380,rs48958172	gn,gn	GN right at the SNPs: our breakpoint, not a GN error	marker wrong in 3+ strains
+BXD2	8	3500000	3500000	1	1	D	B	DNA only	0	0	0	0		Zfp358		7256011		0/1	1/1		rsm10000005399	ours	our DNA at the SNPs	marker wrong in 3+ strains
+BXD2	17	12162949	12162949	1	1	D	B	conflict	3	2	0	0		Agpat4	12113555	12315222		1/1	1/1		rs108375027	ours	our DNA at the SNPs	
 BXD5	2	99795024	99797031	2	2-5	B	D	DNA only	0	0	0	0		Iftap	99794474	99825315		2/2	2/2		rsm10000001013,rsm10000001014	gn,gn	GN right at the SNPs: our breakpoint, not a GN error	marker wrong in 3+ strains
 BXD5	4	140595191	140595191	1	1	D	B	DNA only	0	0	0	0		Arhgef10l	140595159	140605078		1/1	0/1		rsm10000002067	gn	GN right at the SNPs: our breakpoint, not a GN error	marker wrong in 3+ strains
 BXD5	4	154910896	154914078	2	2-5	D	B	DNA only	0	0	0	0		Tnfrsf14	154837278	154914410		2/2	2/2		rsm10000002122,rsm10000002123	gn,gn	GN right at the SNPs: our breakpoint, not a GN error	partly on such markers
@@ -10,13 +12,17 @@ BXD5	8	74969951	74969951	1	1	B	D	DNA only	0	0	0	0		Hmgxb4	74965210	75009904		1/1
 BXD5	9	77301174	77301865	2	2-5	D	B	DNA only	0	0	0	0		Mlip	77202288	77303081		2/2	1/2		rs29937483,rsm10000006838	gn,gn	GN right at the SNPs: our breakpoint, not a GN error	no second evidence
 BXD5	13	110166493	110166493	1	1	D	B	DNA only	0	0	1	0	Pde4d	Rab3c	110162492	110277297		1/1	1/1		rsm10000010203	gn	GN right at the SNPs: our breakpoint, not a GN error	one marker, breakpoint one marker off
 BXD6	2	65295147	65295147	1	1	B	D	DNA only	0	0	0	0		Slc38a11	65292405	65345848		1/1	1/1		rsm10000001417	gn	GN right at the SNPs: our breakpoint, not a GN error	one marker, breakpoint one marker off
+BXD6	5	110515858	110515858	1	1	B	D	conflict	3	1	0	0		Galnt9	110479038	110582881		1/1	1/1		rs33083878	ours	our DNA at the SNPs	
 BXD9	4	154326749	154326749	1	1	D	B	DNA only	0	0	0	1	Gltpd1	Arhgef16	154325879	154633523	left GN H	1/1	1/1		rsm10000002115	single	marker not diagnostic	marker wrong in 3+ strains
 BXD9	4	154910896	154910896	1	1	D	B	DNA only	0	0	0	1	Gltpd1	Prxl2b	154837278	154914078		1/1	1/1		rsm10000002122	gn	GN right at the SNPs: our breakpoint, not a GN error	marker wrong in 3+ strains
 BXD9	6	37780396	37780396	1	1	B	D	DNA only	0	0	0	0		Trim24	37689578	37854985		0/1	1/1		rsm10000003210	gn	GN right at the SNPs: our breakpoint, not a GN error	one marker, breakpoint one marker off
+BXD9	8	120516856	120516856	1	1	B	D	sequenced animal differs	0	7	0	1	Mlycd	Gse1	117545016	121124475		1/1	1/1		rsm10000005789	ours	our DNA at the SNPs	
 BXD12	4	88039053	88039053	1	1	B	D	DNA only	0	0	0	0		Mllt3	87718137	88042055		1/1	0/1		rsm10000002004	gn	GN right at the SNPs: our breakpoint, not a GN error	one marker, breakpoint one marker off
+BXD12	8	3500000	3500000	1	1	D	B	DNA only	0	0	0	0		Zfp358		7256011		0/1	1/1		rsm10000005399	ours	our DNA at the SNPs	marker wrong in 3+ strains
 BXD13	13	107526700	107526700	1	1	D	B	DNA only	0	0	0	0		Zswim6	107277670	107526790		1/1	1/1		rsm10000010152	gn	GN right at the SNPs: our breakpoint, not a GN error	marker wrong in 3+ strains
 BXD13	19	55283507	55283507	1	1	D	B	DNA only	0	0	0	0		Acsl5	55282076	55341476		1/1	0/1		rsm10000014086	gn	GN right at the SNPs: our breakpoint, not a GN error	marker wrong in 3+ strains
 BXD14	5	64693911	64694179	2	2-5	D	B	DNA only	0	0	0	1	Nsun7	Klf3	64682535	64746930		2/2	0/2		rsm10000002500,rsm10000002501	gn,gn	GN right at the SNPs: our breakpoint, not a GN error	no second evidence
+BXD14	7	3078244	3078244	1	1	B	D	DNA only	0	0	0	0		AU018091		3164922		1/1	0/1		rs47865777	ours	our DNA at the SNPs	marker wrong in 3+ strains
 BXD14	18	38278209	38278209	1	1	D	B	DNA only	0	0	0	0		Pcdh12	38276132	38612202		1/1	1/1		rsm10000013427	gn	GN right at the SNPs: our breakpoint, not a GN error	marker wrong in 3+ strains
 BXD15	2	181008980	181008980	1	1	B	D	DNA only	0	0	1	0	Ppdpf	Col20a1	180808601	181010932		1/1	1/1		rs27680502	gn	GN right at the SNPs: our breakpoint, not a GN error	one marker, breakpoint one marker off
 BXD15	3	129482611	129482611	1	1	D	B	DNA only	0	0	0	0		Elovl6	129291933	129483519		1/1	1/1		rs31332466	gn	GN right at the SNPs: our breakpoint, not a GN error	marker wrong in 3+ strains
@@ -31,6 +37,8 @@ BXD20	1	15490096	15490096	1	1	B	D	DNA only	0	0	0	0		Kcnb2	15488082	15508184		1/1
 BXD20	1	192134271	192134271	1	1	B	D	DNA only	0	1	0	1	Ints7	Rcor3	192092748	192136311		1/1	1/1		rsm10000000831	gn	GN right at the SNPs: our breakpoint, not a GN error	marker wrong in 3+ strains
 BXD20	2	40303843	40303843	1	1	B	D	DNA only	0	0	0	0		Ppp6c	40012587	40304366		1/1	0/1		rsm10000001213	gn	GN right at the SNPs: our breakpoint, not a GN error	one marker, breakpoint one marker off
 BXD20	2	114093703	114093703	1	1	B	D	DNA only	0	0	0	0		Actc1	114090939	114158546		1/1	1/1		rsm10000001474	gn	GN right at the SNPs: our breakpoint, not a GN error	one marker, breakpoint one marker off
+BXD20	6	65040686	65040686	1	1	B	D	DNA only	0	0	0	0		Smarcad1	65012465	71068177		1/1	0/1		rsm10000003309	ours	our DNA at the SNPs	one marker, short tract in our DNA
+BXD20	8	3500000	3500000	1	1	D	B	DNA only	0	0	0	0		Zfp358		7256011		0/1	1/1		rsm10000005399	ours	our DNA at the SNPs	marker wrong in 3+ strains
 BXD20	8	74969951	74969951	1	1	D	B	DNA only	0	0	0	0		Hmgxb4	74965210	75009904		1/1	1/1		rsm10000005482	gn	GN right at the SNPs: our breakpoint, not a GN error	one marker, breakpoint one marker off
 BXD20	11	42798962	42798962	1	1	B	D	DNA only	0	0	0	1	Pttg1	Gabrb2	42798784	42818376		1/1	1/1		rsm10000008001	gn	GN right at the SNPs: our breakpoint, not a GN error	marker wrong in 3+ strains
 BXD22	1	73100762	73100762	1	1	B	D	DNA only	0	0	0	0		Tnp1	73027227	73103298		1/1	0/1		rsm10000000584	gn	GN right at the SNPs: our breakpoint, not a GN error	one marker, breakpoint one marker off
@@ -39,11 +47,14 @@ BXD22	17	78290580	78291002	2	2-5	B	D	DNA only	0	0	0	0		Crim1	78274325	78311460		
 BXD22	18	85681054	85681054	1	1	B	D	DNA only	0	0	0	0		Fbxo15	85520123	85754209		1/1	1/1		rsm10000013717	gn	GN right at the SNPs: our breakpoint, not a GN error	marker wrong in 3+ strains
 BXD24	11	90578429	90578429	1	1	D	B	DNA only	0	0	0	0		Stxbp4	90577943	90637106		1/1	1/1		rsm10000008676	gn	GN right at the SNPs: our breakpoint, not a GN error	marker wrong in 3+ strains
 BXD24	19	15562098	15562098	1	1	B	D	DNA only	0	0	0	0		Psat1	15559231	15766879		1/1	0/1		rsm10000013795	gn	GN right at the SNPs: our breakpoint, not a GN error	one marker, breakpoint one marker off
+BXD27	8	3500000	3500000	1	1	D	B	DNA only	0	0	0	0		Zfp358		7256011		0/1	1/1		rsm10000005399	ours	our DNA at the SNPs	marker wrong in 3+ strains
 BXD28	2	99795024	99797031	2	2-5	D	B	DNA only	0	0	0	0		Iftap	99794474	99825315		2/2	2/2		rsm10000001013,rsm10000001014	gn,gn	GN right at the SNPs: our breakpoint, not a GN error	marker wrong in 3+ strains
+BXD28	8	3500000	3500000	1	1	D	B	DNA only	0	0	0	0		Zfp358		7256011		0/1	1/1		rsm10000005399	ours	our DNA at the SNPs	marker wrong in 3+ strains
+BXD29	7	3078244	3078244	1	1	D	B	DNA only	0	0	0	0		AU018091		3164922		1/1	1/1	0/1	rs47865777	ours	our DNA at the SNPs	marker wrong in 3+ strains
 BXD29	9	85994604	85995347	2	2-5	B	D	DNA only	0	0	0	1	Mrap2	Tpbg	85977999	86220966		2/2	0/2	0/2	rsm10000006445,rs49669580	gn,gn	GN right at the SNPs: our breakpoint, not a GN error	no second evidence
 BXD29	11	29805591	29805591	1	1	D	B	DNA only	0	0	0	0		Fem1al	29797365	30151673		1/1	1/1	0/1	rsm10000007834	gn	GN right at the SNPs: our breakpoint, not a GN error	one marker, breakpoint one marker off
 BXD29	11	103391282	103391282	1	1	D	B	DNA only	0	0	1	0	Coa3	Plekhm1	103338140	103415327		1/1	1/1	0/1	rsm10000008764	gn	GN right at the SNPs: our breakpoint, not a GN error	one marker, breakpoint one marker off
-BXD31	14	120357366	121135104	2	2-5	B	D	GN error, expression agrees	2	0	0	0		Ipo5	119357049			2/2	2/2		rs3691815,rs46397554	ours,ours	our DNA at the SNPs	
+BXD31	14	119984934	121135104	3	2-5	B	D	GN error, expression agrees	2	0	0	0		Rap2a	119357049			3/3	3/3		rs30792453,rs3691815,rs46397554	ours,ours,ours	our DNA at the SNPs	
 BXD32	1	45503258	45503258	1	1	B	D	DNA only	0	0	0	0		Col5a2	45439946	45504151		1/1	0/1		rsm10000000862	gn	GN right at the SNPs: our breakpoint, not a GN error	one marker, breakpoint one marker off
 BXD32	13	71352395	71361830	3	2-5	D	B	DNA only	0	0	0	0		Adamts16	71002096	71507756		3/3	3/3		rs45644585,rsm10000010013,rs29569546	ours,gn,gn	mixed at the SNPs	no second evidence
 BXD33	4	143301078	143302122	3	2-5	D	B	DNA only	0	0	0	0		Pdpn	143189882	143303057		3/3	0/3		UNCHS013183,rsm10000002083,rsm10000002084	gn,gn,gn	GN right at the SNPs: our breakpoint, not a GN error	marker wrong in 3+ strains
@@ -78,6 +89,7 @@ BXD48	18	69083226	69098788	2	2-5	B	D	DNA only	0	0	0	0		Tcf4	68988433	69167352		1
 BXD48a	2	55096784	55096784	1	1	D	B	DNA only	0	0	0	0		Galnt13	55092447	55413921		1/1	1/1		rsm10000001252	gn	GN right at the SNPs: our breakpoint, not a GN error	one marker, breakpoint one marker off
 BXD48a	3	129482611	129482611	1	1	D	B	DNA only	0	0	0	0		Elovl6	129291933	129483519		1/1	1/1		rs31332466	gn	GN right at the SNPs: our breakpoint, not a GN error	marker wrong in 3+ strains
 BXD48a	5	52890763	52890763	1	1	D	B	DNA only	0	0	0	1	Rbpj	Anapc4	52890223	52917342		1/1	1/1		rsm10000002400	gn	GN right at the SNPs: our breakpoint, not a GN error	marker wrong in 3+ strains
+BXD48a	7	3078244	3078244	1	1	D	B	DNA only	0	0	0	0		AU018091		3164922		1/1	1/1		rs47865777	ours	our DNA at the SNPs	marker wrong in 3+ strains
 BXD48a	9	34966796	34966796	1	1	B	D	DNA only	0	0	0	0		St3gal4	34922586	35001127		1/1	1/1		rsm10000005944	gn	GN right at the SNPs: our breakpoint, not a GN error	one marker, breakpoint one marker off
 BXD48a	18	69083226	69098788	2	2-5	B	D	DNA only	0	0	0	1	Tcf4	Tcf4	68988433	69167352		1/2	1/2		rsm10000013595,rsm10000013596	gn,gn	GN right at the SNPs: our breakpoint, not a GN error	partly on such markers
 BXD49	2	52655599	52655599	1	1	D	B	DNA only	0	0	1	0	Arl5a	Stam2	52655031	52767186		1/1	1/1		rsm10000001244	gn	GN right at the SNPs: our breakpoint, not a GN error	one marker, breakpoint one marker off
@@ -94,7 +106,6 @@ BXD50	1	6203226	6203226	1	1	D	B	DNA only	0	0	0	0		Rb1cc1	6114173	6203969		0/1	1/
 BXD50	1	186345099	186345099	1	1	D	B	DNA only	0	0	0	0		Lyplal1	186343782	186628812		1/1	1/1		rsm10000000476	gn	GN right at the SNPs: our breakpoint, not a GN error	one marker, breakpoint one marker off
 BXD50	5	16371812	16371812	1	1	D	B	DNA only	0	0	0	0		Hgf	16284223	16401956		1/1	0/1		rs33446800	gn	GN right at the SNPs: our breakpoint, not a GN error	one marker, breakpoint one marker off
 BXD50	15	39063943	39064938	2	2-5	D	B	DNA only	1	0	0	0		Cthrc1	38986550	39603272		2/2	2/2		rsm10000011833,rs227732235	gn,gn	GN right at the SNPs: our breakpoint, not a GN error	no second evidence
-BXD50	16	5606907	5845624	2	2-5	B	D	DNA only	0	0	0	0		Eef2kmt		5881564		2/2	2/2		rs4153128,rs4153643	ours,ours	our DNA at the SNPs	partly on such markers
 BXD51	1	146991390	146991390	1	1	B	D	DNA only	0	0	0	0		Brinp3	146988141	147050364		1/1	1/1	0/1	rsm10000000307	gn	GN right at the SNPs: our breakpoint, not a GN error	one marker, breakpoint one marker off
 BXD51	6	36759275	36759275	1	1	D	B	DNA only	0	0	0	0		Ptn	36747332	37272019		1/1	1/1	0/1	rsm10000003205	gn	GN right at the SNPs: our breakpoint, not a GN error	one marker, breakpoint one marker off
 BXD51	18	68856305	68859572	2	2-5	D	B	DNA only	0	0	0	0		Mc2r	68854331	68914646		2/2	1/2	0/2	rsm10000013592,rsm10000013593	gn,gn	GN right at the SNPs: our breakpoint, not a GN error	no second evidence
@@ -206,7 +217,7 @@ BXD75	18	57259298	57259548	2	2-5	D	B	DNA only	0	0	1	0	Aldh7a1	Megf10	57257998	57
 BXD77	1	189053610	189053610	1	1	B	D	DNA only	0	0	0	0		Kctd3	189053121	189136357		1/1	1/1		rsm10000000491	gn	GN right at the SNPs: our breakpoint, not a GN error	marker wrong in 3+ strains
 BXD77	2	80042332	80042332	1	1	D	B	DNA only	0	0	0	0		Pde1a	79805428	80044713		1/1	1/1		rsm10000001495	gn	GN right at the SNPs: our breakpoint, not a GN error	one marker, breakpoint one marker off
 BXD77	13	115858435	115858435	1	1	B	D	DNA only	0	0	0	0		Isl1	115766127	115867314		1/1	1/1		rsm10000010228	gn	GN right at the SNPs: our breakpoint, not a GN error	marker wrong in 3+ strains
-BXD77	16	5606907	5606907	1	1	D	B	DNA only	0	0	0	0		Eef2kmt		5845624		1/1	1/1		rs4153128	none	no SNP call	marker wrong in 3+ strains
+BXD77	16	5606907	5606907	1	1	D	B	DNA only	0	0	0	0		Eef2kmt		5845624		1/1	1/1		rs4153128	none	no SNP call	no second evidence
 BXD77	19	16796571	16796571	1	1	D	B	DNA only	0	0	0	0		Foxb2	16490814	16796775		1/1	1/1		rsm10000014001	gn	GN right at the SNPs: our breakpoint, not a GN error	one marker, breakpoint one marker off
 BXD77	19	17209563	17209563	1	1	B	D	DNA only	0	0	0	0		Prune2	17156208	17209641		0/1	1/1		rsm10000014009	gn	GN right at the SNPs: our breakpoint, not a GN error	one marker, breakpoint one marker off
 BXD78	2	179208083	179208083	1	1	B	D	DNA only	0	0	0	0		4930591A17Rik	176000000	179214835	left GN H	1/1	1/1	0/1	rs13476936	gn	GN right at the SNPs: our breakpoint, not a GN error	no second evidence
@@ -254,6 +265,7 @@ BXD87	19	52791339	52791339	1	1	D	B	DNA only	0	0	0	0		Xpnpep1	52789540	52801833		
 BXD88	13	107526700	107526700	1	1	B	D	DNA only	0	0	0	0		Zswim6	107277670	107526790		1/1	1/1		rsm10000010152	gn	GN right at the SNPs: our breakpoint, not a GN error	marker wrong in 3+ strains
 BXD89	13	80886418	80886418	1	1	D	B	DNA only	0	0	0	0		Arrdc3	80885195	80920707		1/1	1/1	1/1	rsm10000010033	gn	GN right at the SNPs: our breakpoint, not a GN error	BC-BXD agrees with our DNA
 BXD89	18	38278209	38278209	1	1	B	D	DNA only	0	0	0	0		Pcdh12	38276132	38612202		1/1	1/1	0/1	rsm10000013427	gn	GN right at the SNPs: our breakpoint, not a GN error	marker wrong in 3+ strains
+BXD89	19	21574646	21589186	2	2-5	D	B	GN error, expression agrees	2	0	0	0		1110059E24Rik	21519282	21809324		2/2	1/2	0/2	rsm10000014037,rsm10000014038	ours,ours	our DNA at the SNPs	
 BXD91	1	18171977	18171977	1	1	D	B	DNA only	0	0	0	0		Crisp4	18170552	18496617		1/1	0/1		rsm10000000047	gn	GN right at the SNPs: our breakpoint, not a GN error	one marker, breakpoint one marker off
 BXD91	1	150017091	150017091	1	1	D	B	DNA only	0	0	0	0		Ptgs2	149982532	150018607		0/1	1/1		rsm10000000706	gn	GN right at the SNPs: our breakpoint, not a GN error	one marker, breakpoint one marker off
 BXD91	5	48505810	48505810	1	1	B	D	DNA only	0	0	0	0		Kcnip4	48039689	48506243		1/1	1/1		rsm10000002361	gn	GN right at the SNPs: our breakpoint, not a GN error	one marker, breakpoint one marker off
@@ -261,6 +273,7 @@ BXD91	9	111886375	111886375	1	1	D	B	DNA only	0	0	0	0		Arpp21	111816371	111919199
 BXD91	16	10812157	10812157	1	1	B	D	DNA only	0	0	0	0		Prm1	10796828	10816368		1/1	1/1		rs4161249	gn	GN right at the SNPs: our breakpoint, not a GN error	marker wrong in 3+ strains
 BXD91	18	57259548	57259548	1	1	D	B	DNA only	0	0	0	0		Megf10	57259298	57388000		1/1	1/1		rsm10000013526	gn	GN right at the SNPs: our breakpoint, not a GN error	marker wrong in 3+ strains
 BXD95	2	115440997	115440997	1	1	B	D	DNA only	0	0	0	0		BC052040	115436291	115505784		1/1	1/1		rsm10000001478	none	marker not genotypable: crossover between the GATK SNPs around it, kept as GN says	one marker, breakpoint one marker off
+BXD95	2	162692979	162891287	2	2-5	D	B	DNA only	0	0	0	0		Srsf6	162233294	163152539		2/2	2/2		rs27300581,rs28245692	ours,ours	our DNA at the SNPs	no second evidence
 BXD95	4	105243150	105243150	1	1	D	B	DNA only	0	0	0	0		Plpp3	105216310	105243637		1/1	1/1		rsm10000002179	none	marker not genotypable: crossover between the GATK SNPs around it, kept as GN says	one marker, breakpoint one marker off
 BXD95	5	52890763	52890763	1	1	B	D	DNA only	0	0	0	1	Rbpj	Anapc4	52890223	52917342		1/1	1/1		rsm10000002400	gn	GN right at the SNPs: our breakpoint, not a GN error	marker wrong in 3+ strains
 BXD98	7	36702805	36702805	1	1	D	B	DNA only	0	0	0	0		Tshz3	36693524	36703606		1/1	1/1		rsm10000005378	gn	GN right at the SNPs: our breakpoint, not a GN error	marker wrong in 3+ strains
@@ -360,7 +373,6 @@ BXD171	19	51189490	51189490	1	1	D	B	DNA only	0	0	0	0		Sorcs1	51183022	51373914		
 BXD172	2	147805390	147805390	1	1	B	D	DNA only	0	0	0	0		Foxa2	147679429	147805690		1/1	1/1		rsm10000001134	gn	GN right at the SNPs: our breakpoint, not a GN error	one marker, breakpoint one marker off
 BXD172	7	36702805	36702805	1	1	B	D	DNA only	0	0	0	0		Tshz3	36693524	36703606		1/1	1/1		rsm10000005378	gn	GN right at the SNPs: our breakpoint, not a GN error	marker wrong in 3+ strains
 BXD172	12	45128516	45128516	1	1	D	B	DNA only	0	0	0	0		Stxbp6	44920618	45129156		1/1	1/1		rsm10000009248	gn	GN right at the SNPs: our breakpoint, not a GN error	one marker, breakpoint one marker off
-BXD172	16	5606907	5606907	1	1	B	D	DNA only	0	0	0	0		Eef2kmt		5881564		1/1	1/1		rs4153128	ours	our DNA at the SNPs	marker wrong in 3+ strains
 BXD173	1	73979786	73979786	1	1	D	B	DNA only	0	0	0	0		Tns1	73979278	74030343		0/1	0/1		rsm10000000591	gn	GN right at the SNPs: our breakpoint, not a GN error	one marker, breakpoint one marker off
 BXD173	3	17691499	17691499	1	1	D	B	DNA only	0	0	0	0		Cypt12	17686929	17871988		1/1	0/1		rsm10000001546	gn	GN right at the SNPs: our breakpoint, not a GN error	one marker, breakpoint one marker off
 BXD173	3	56472761	56472761	1	1	B	D	DNA only	0	0	0	0		Nbea	56469294	56707841		1/1	1/1		rsm10000001622	gn	GN right at the SNPs: our breakpoint, not a GN error	marker wrong in 3+ strains
@@ -389,6 +401,7 @@ BXD178	13	110020393	110020393	1	1	D	B	DNA only	0	0	0	0		Rab3c	109936669	11002201
 BXD178	13	115858435	115858435	1	1	D	B	DNA only	0	0	0	0		Isl1	115766127	115867314		1/1	1/1		rsm10000010228	gn	GN right at the SNPs: our breakpoint, not a GN error	marker wrong in 3+ strains
 BXD180	5	53574542	53574542	1	1	B	D	DNA only	0	1	0	1	Rbpj	Rbpj	53090025	53611846		1/1	1/1		rsm10000002402	gn	GN right at the SNPs: our breakpoint, not a GN error	marker wrong in 3+ strains
 BXD180	5	90371632	90373324	2	2-5	B	D	DNA only	0	0	0	0		Ankrd17	90371405	90404862		2/2	2/2		rsm10000002679,rs47992579	gn,gn	GN right at the SNPs: our breakpoint, not a GN error	no second evidence
+BXD180	5	150597426	150597426	1	1	D	B	DNA only	0	0	0	0		N4bp2l1	147729966			1/1	0/1		rsm10000003094	ours	our DNA at the SNPs	no second evidence
 BXD180	6	137715071	137715308	5	2-5	B	D	DNA only	0	0	0	0		Strap	137714901	138406601		5/5	5/5		rsm10000003941,rsm10000003942,rsm10000003943,rsm10000003944,rsm10000003945	gn,gn,gn,gn,gn	GN right at the SNPs: our breakpoint, not a GN error	no second evidence
 BXD180	15	39063943	39064938	2	2-5	D	B	DNA only	0	0	0	0		Cthrc1	38986550	39603272		2/2	2/2		rsm10000011833,rs227732235	gn,gn	GN right at the SNPs: our breakpoint, not a GN error	no second evidence
 BXD181	3	56472761	56472761	1	1	D	B	DNA only	0	0	0	0		Nbea	56469294	56707841		1/1	0/1		rsm10000001622	gn	GN right at the SNPs: our breakpoint, not a GN error	marker wrong in 3+ strains
@@ -429,12 +442,13 @@ BXD209	13	110602330	110602330	1	1	B	D	DNA only	0	0	0	0		Plk2	110551961	110603773
 BXD209	15	72409859	72409859	1	1	D	B	DNA only	0	0	0	0		Kcnk9	72005561	72410575		0/1	1/1		rsm10000012400	gn	GN right at the SNPs: our breakpoint, not a GN error	one marker, breakpoint one marker off
 BXD209	15	96169087	96169087	1	1	D	B	DNA only	0	0	0	0		Arid2	95997006	96169362		1/1	1/1		rsm10000012272	gn	GN right at the SNPs: our breakpoint, not a GN error	one marker, breakpoint one marker off
 BXD210	4	103619910	103640707	4	2-5	B	D	DNA only	0	0	0	0		Oma1	99320080	103682035		3/4	3/4	4/4	rsm10000002170,rsm10000002171,rs28186732,rs13477881	gn,ours,ours,ours	mixed at the SNPs	partly on such markers
+BXD210	18	3178994	3178994	1	1	D	B	DNA only	0	0	0	0		Vmn1r238		3284197		1/1	1/1	0/1	rsm10000013285	ours	our DNA at the SNPs	no second evidence
 BXD211	3	137330795	137330795	1	1	B	D	DNA only	0	0	0	0		Emcn	137206578	137331458		1/1	1/1		rsm10000001757	gn	GN right at the SNPs: our breakpoint, not a GN error	marker wrong in 3+ strains
 BXD213	5	42995206	42995321	2	2-5	D	B	DNA only	0	0	0	0		Cpeb2	42986254	43169798		2/2	0/2		rsm10000002325,rs33647749	none,gn	GN right at the SNPs: our breakpoint, not a GN error	no second evidence
 BXD213	11	90577848	90578429	4	2-5	D	B	DNA only	0	0	0	0		Stxbp4	90577529	90637106		4/4	4/4		rsm10000008930,rsm10000008675,rsm10000008931,rsm10000008676	none,gn,gn,gn	GN right at the SNPs: our breakpoint, not a GN error	partly on such markers
 BXD214	9	81294046	81294630	2	2-5	B	D	DNA only	0	0	0	0		Htr1b	81293963	81387736		2/2	2/2	2/2	rsm10000006852,rsm10000006853	ours,gn	mixed at the SNPs	partly on such markers
 BXD214	11	97978912	97978912	1	1	D	B	DNA only	0	0	0	0		Arl5c	97037568	97979536		1/1	1/1	0/1	rsm10000008689	gn	GN right at the SNPs: our breakpoint, not a GN error	one marker, breakpoint one marker off
-BXD214	16	5606907	5606907	1	1	B	D	DNA only	0	0	0	0		Eef2kmt		5845624		1/1	1/1	0/1	rs4153128	ours	our DNA at the SNPs	marker wrong in 3+ strains
+BXD214	16	5606907	5606907	1	1	B	D	DNA only	0	0	0	0		Eef2kmt		5845624		1/1	1/1	0/1	rs4153128	ours	our DNA at the SNPs	no second evidence
 BXD215	3	58489681	58489681	1	1	D	B	DNA only	0	0	0	0		Serp1	58341315	58489919		0/1	0/1		rsm10000001883	gn	GN right at the SNPs: our breakpoint, not a GN error	marker wrong in 3+ strains
 BXD215	18	69098788	69098788	1	1	B	D	DNA only	0	0	0	0		Tcf4	69083226	69167352		0/1	0/1		rsm10000013596	gn	GN right at the SNPs: our breakpoint, not a GN error	marker wrong in 3+ strains
 BXD216	1	192134271	192136373	3	2-5	D	B	DNA only	0	0	0	0		Rcor3	192092748	192137088		3/3	3/3		rsm10000000831,rsm10000000505,rsm10000000506	gn,gn,gn	GN right at the SNPs: our breakpoint, not a GN error	partly on such markers
