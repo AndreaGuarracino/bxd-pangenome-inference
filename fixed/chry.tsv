@@ -1,153 +1,153 @@
-strain	epoch	sex	x_ratio	y_ratio	consensus_y	kmer_mc_y	gatk_y	flag
-BXD1_TyJ	1	male	0.466	0.396	D 1.0	D 1.0	D 1.0	
-BXD2_TyJ	1	male	0.459	0.394	D 1.0	D 1.0	D 1.0	
-BXD5_TyJ	1	male	0.468	0.446	D 1.0	D 1.0	D 1.0	
-BXD6_TyJ	1	male	0.471	0.39	D 1.0	D 1.0	D 1.0	
-BXD8_TyJ	1	male	0.481	0.344	D 1.0	D 1.0	D 1.0	
-BXD9_TyJ	1	male	0.497	0.565	D 1.0	D 1.0	D 1.0	
-BXD11_TyJ	1	male	0.481	0.412	D 1.0	D 1.0	D 1.0	
-BXD12_TyJ	1	male	0.46	0.439	D 1.0	D 1.0	D 1.0	
-BXD13_TyJ	1	male	0.469	0.276	D 1.0	D 1.0	D 1.0	
-BXD14_TyJ	1	male	0.472	0.389	D 1.0	D 1.0	D 1.0	
-BXD15_TyJ	1	male	0.478	0.372	D 1.0	D 1.0	D 1.0	
-BXD16_TyJ	1	male	0.475	0.401	D 1.0	D 1.0	D 1.0	
-BXD18_TyJ	1	male	0.479	0.366	D 1.0	D 1.0	D 1.0	
-BXD19_TyJ	1	male	0.462	0.383	D 1.0	D 1.0	D 1.0	
-BXD20_TyJ	1	male	0.487	0.386	D 1.0	D 1.0	D 1.0	
-BXD21_TyJ	1	male	0.474	0.406	D 1.0	D 1.0	D 1.0	
-BXD22_TyJ	1	male	0.481	0.397	D 1.0	D 1.0	D 1.0	
-BXD24_TyJ	1	male	0.468	0.196	D 1.0	D 1.0	D 1.0	
-BXD24_TyJ-Cep290_J	1	male	0.479	0.318	D 1.0	D 1.0	D 1.0	
-BXD27_TyJ	1	male	0.482	0.237	D 1.0	D 1.0	D 1.0	
-BXD28_TyJ	1	male	0.487	0.408	D 1.0	D 1.0	D 1.0	
-BXD29_Ty	1	male	0.471	0.415	D 1.0	D 1.0	D 1.0	
-BXD31_TyJ	1	female	0.89	0.025	D 0.565	D 0.565		female: no Y, calls are noise; B and D in the trusted part: consensus, kmer_mc
-BXD32_TyJ	1.5	male	0.472	0.355	D 1.0	D 0.999	D 1.0	B and D in the trusted part: kmer_mc
-BXD33_TyJ	2	male	0.487	0.397	D 1.0	D 1.0	D 1.0	
-BXD34_TyJ	2	male	0.486	0.404	D 1.0	D 1.0	D 1.0	
-BXD36_TyJ	2	male	0.488	0.432	D 1.0	D 1.0	D 1.0	
-BXD38_TyJ	2	male	0.473	0.389	D 1.0	D 1.0	D 1.0	
-BXD39_TyJ	2	male	0.474	0.408	D 1.0	D 1.0	D 1.0	
-BXD40_TyJ	2	male	0.481	0.422	D 1.0	D 1.0	D 1.0	
-BXD42_TyJ	2	male	0.492	0.426	D 1.0	D 1.0	D 1.0	
-BXD43_RwwJ	3	male	0.448	0.391	D 1.0	D 1.0	D 1.0	
-BXD44	3	male	0.476	0.406			D 1.0	
-BXD45_RwwJ	3	male	0.478	0.356	D 1.0	D 1.0	D 1.0	
-BXD48_RwwJ	3	male	0.499	0.41	D 1.0	D 1.0	D 1.0	
-BXD48a_RwwJ	3	male	0.499	0.429	D 1.0	D 1.0	D 1.0	
-BXD49_RwwJ	3	male	0.45	0.368	D 1.0	D 1.0	D 1.0	
-BXD50_RwwJ	3	male	0.483	0.412	D 1.0	D 1.0	D 1.0	
-BXD51_RwwJ	3	male	0.481	0.38	D 1.0	D 1.0	D 1.0	
-BXD53_2RwwJ	3	male	0.473	0.411	D 1.0	D 1.0	D 1.0	
-BXD55_RwwJ	3	male	0.482	0.382	D 1.0	D 1.0	D 1.0	
-BXD56_RwwJ	3	male	0.474	0.406	D 1.0	D 1.0	D 1.0	
-BXD60_RwwJ	3	male	0.465	0.405	D 1.0	D 1.0	D 1.0	
-BXD61_RwwJ	3	male	0.46	0.397	D 1.0	D 1.0	D 1.0	
-BXD62_RwwJ	3	male	0.505	0.307	D 1.0	D 1.0	D 1.0	
-BXD63_RwwJ	3	male	0.461	0.389	D 1.0	D 1.0	D 1.0	
-BXD64_RwwJ	3	male	0.457	0.376	D 1.0	D 1.0	D 1.0	
-BXD65_RwwJ	3	male	0.5	0.431	D 1.0	D 1.0	D 1.0	
-BXD65a_RwwJ	3	male	0.491	0.439	D 1.0	D 1.0	D 1.0	
-BXD65b_RwwJ	3	male	0.475	0.405	D 1.0	D 1.0	D 1.0	
-BXD66_RwwJ	3	male	0.466	0.406	D 1.0	D 1.0	D 1.0	
-BXD67_RwwJ	3	male	0.481	0.425	D 1.0	D 1.0	D 1.0	
-BXD68_RwwJ	3	male	0.475	0.405	D 1.0	D 1.0	D 1.0	
-BXD69_RwwJ	3	male	0.465	0.349	D 1.0	D 1.0	D 1.0	
-BXD70_RwwJ	3	male	0.489	0.422	D 1.0	D 1.0	D 1.0	
-BXD71_RwwJ	3	male	0.469	0.484	B 0.877	B 0.987	B 1.0	
-BXD73_RwwJ	3	male	0.471	0.475	B 0.865	B 0.928	B 1.0	
-BXD73a_RwwJ	3	male	0.483	0.504	B 0.865	B 0.938	B 1.0	
-BXD73b_RwwJ	3	male	0.478	0.5	B 0.755	B 0.935	B 1.0	
-BXD74_RwwJ	3	male	0.483	0.416	D 1.0	D 1.0	D 1.0	
-BXD75_RwwJ	3	male	0.487	0.499	B 0.865	B 0.928	B 1.0	
-BXD77_RwwJ	3	male	0.494	0.501	B 0.865	B 0.938	B 1.0	
-BXD78_2RwwJ	3	male	0.459	0.384	D 1.0	D 1.0	D 1.0	
-BXD79_RwwJ	3	male	0.482	0.566	B 0.729	B 0.877	B 1.0	
-BXD81_RwwJ	3	male	0.49	0.418	D 1.0	D 1.0	D 1.0	
-BXD83_RwwJ	3	male	0.482	0.402	B 0.864	B 0.938	B 1.0	
-BXD84_RwwJ	3	male	0.471	0.493	B 0.87	B 0.938	B 1.0	
-BXD85_RwwJ	3	male	0.462	0.473	B 0.865	B 0.938	B 1.0	
-BXD86_RwwJ	3	male	0.465	0.384	D 1.0	D 1.0	D 1.0	
-BXD87_RwwJ	3	male	0.466	0.488	B 0.877	B 0.987	B 1.0	
-BXD88_2RwwJ	3	male	0.468	0.483	B 0.877	B 0.987	B 1.0	
-BXD89_RwwJ	3	male	0.485	0.457	D 1.0	D 1.0	D 1.0	
-BXD90	3	male	0.479	0.357			D 1.0	
-BXD91_2RwwJ	3	male	0.464	0.385	D 1.0	D 1.0	D 1.0	
-BXD95_RwwJ	3	male	0.474	0.402	B 0.865	B 0.938	B 1.0	
-BXD98_RwwJ	3	male	0.488	0.426	D 1.0	D 1.0	D 1.0	
-BXD99_RwwJ	3	male	0.457	0.358	D 1.0	D 1.0	D 1.0	
-BXD100_RwwJ	3	male	0.484	0.426	D 1.0	D 1.0	D 1.0	
-BXD101_RwwJ	3	male	0.486	0.455	D 1.0	D 1.0	D 1.0	
-BXD102_RwwJ	3	male	0.485	0.493	B 0.865	B 0.938	B 1.0	
-BXD111_RwwJ	4	male	0.494	0.347	D 1.0	D 1.0	D 1.0	
-BXD113_RwwJ	4	male	0.473	0.325	D 1.0	D 1.0	D 1.0	
-BXD114	4	male	0.428	0.295	D 1.0	D 1.0	D 1.0	
-BXD122_RwwJ	4	male	0.47	0.345	D 1.0	D 1.0	D 1.0	
-BXD123_RwwJ	4	male	0.468	0.327	D 1.0	D 1.0	D 1.0	
-BXD124_RwwJ	4	male	0.458	0.325	D 1.0	D 1.0	D 1.0	
-BXD125_RwwJ	4	male	0.485	0.341	D 1.0	D 1.0	D 1.0	
-BXD127	4	male	0.481	0.33	D 1.0	D 1.0	D 1.0	
-BXD128_RwwJ	4	male	0.466	0.314	D 1.0	D 1.0	D 1.0	
-BXD128a_RwwJ	4	male	0.485	0.341	D 1.0	D 1.0	D 1.0	
-BXD131_RwwJ	4	male	0.473	0.338	D 1.0	D 1.0	D 1.0	
-BXD137	4	male	0.484	0.345	D 1.0	D 1.0	D 1.0	
-BXD141_RwwJ	4	male	0.488	0.35	D 1.0	D 1.0	D 1.0	
-BXD144_RwwJ	4	male	0.491	0.342	D 1.0	D 1.0	D 1.0	
-BXD147	4	male	0.47	0.327	D 1.0	D 1.0	D 1.0	
-BXD148_RwwJ	4	male	0.477	0.333	D 1.0	D 1.0	D 1.0	
-BXD149	4	male	0.484	0.345	D 1.0	D 1.0	D 1.0	
-BXD150_RwwJ	4	male	0.498	0.323	D 1.0	D 1.0	D 1.0	
-BXD152_RwwJ	4	male	0.501	0.421	D 1.0	D 1.0	D 1.0	
-BXD154_RwwJ	4	male	0.517	0.383	D 1.0	D 1.0	D 1.0	
-BXD155_RwwJ	4	male	0.482	0.456	D 1.0	D 1.0	D 1.0	
-BXD156_RwwJ	4	male	0.48	0.332	D 1.0	D 1.0	D 1.0	
-BXD157_RwwJ	4	male	0.456	0.197	D 1.0	D 1.0	D 1.0	
-BXD160_RwwJ	5	male	0.471	0.326	D 1.0	D 1.0	D 1.0	
-BXD161_RwwJ	5	male	0.477	0.399	D 1.0	D 1.0	D 1.0	
-BXD162	5	male	0.495	0.349	D 1.0	D 1.0	D 1.0	
-BXD168_RwwJ	5	male	0.468	0.331	D 1.0	D 1.0	D 1.0	
-BXD169_RwwJ	5	male	0.502	0.364	D 1.0	D 1.0	D 1.0	
-BXD170_RwwJ	5	male	0.48	0.313	D 1.0	D 1.0	D 1.0	
-BXD171_RwwJ	5	male	0.475	0.337	D 1.0	D 1.0	D 1.0	
-BXD172_RwwJ	5	male	0.505	0.362	D 1.0	D 1.0	D 1.0	
-BXD173	5	male	0.471	0.328	D 1.0	D 1.0	D 1.0	
-BXD174_RwwJ	5	male	0.492	0.343	D 1.0	D 1.0	D 1.0	
-BXD175	5	male	0.495	0.35	D 1.0	D 1.0	D 1.0	
-BXD176	5	male	0.478	0.334	D 1.0	D 1.0	D 1.0	
-BXD177_RwwJ	5	male	0.477	0.336	D 1.0	D 1.0	D 1.0	
-BXD178_RwwJ	5	male	0.476	0.331	D 1.0	D 1.0	D 1.0	
-BXD180_RwwJ	5	male	0.461	0.311	D 1.0	D 1.0	D 1.0	
-BXD181	5	male	0.47	0.332	D 1.0	D 1.0	D 1.0	
-BXD183_RwwJ	5	male	0.454	0.312	D 1.0	D 1.0	D 1.0	
-BXD184_RwwJ	5	male	0.478	0.345	D 1.0	D 1.0	D 1.0	
-BXD186_RwwJ	5	male	0.471	0.337	D 1.0	D 1.0	D 1.0	
-BXD187_RwwJ	6	male	0.479	0.334	D 1.0	D 1.0	D 1.0	
-BXD190_RwwJ	6	male	0.482	0.387	D 1.0	D 1.0	D 1.0	
-BXD191_RwwJ	6	male	0.488	0.35	D 1.0	D 1.0	D 1.0	
-BXD194_RwwJ	6	male	0.487	0.342	D 1.0	D 1.0	D 1.0	
-BXD195_RwwJ	6	male	0.483	0.332	D 1.0	D 1.0	D 1.0	
-BXD196	6	male	0.471	0.336	D 1.0	D 1.0	D 1.0	
-BXD197_RwwJ	6	male	0.48	0.326	D 1.0	D 1.0	D 1.0	
-BXD198	6	male	0.479	0.33	D 1.0	D 1.0	D 1.0	
-BXD199_RwwJ	6	male	0.497	0.352	D 1.0	D 1.0	D 1.0	
-BXD201	6	male	0.459	0.309	D 1.0	D 1.0	D 1.0	
-BXD202_RwwJ	6	male	0.477	0.327	D 1.0	D 1.0	D 1.0	
-BXD204	6	male	0.469	0.284	D 1.0	D 1.0	D 1.0	
-BXD205	6	male	0.489	0.339	D 1.0	D 1.0	D 1.0	
-BXD209	6	male	0.494	0.346	D 1.0	D 1.0	D 1.0	
-BXD210	6	male	0.48	0.341	D 1.0	D 1.0	D 1.0	
-BXD211	6	male	0.494	0.31	D 1.0	D 1.0	D 1.0	
-BXD213_RwwJ	6	male	0.466	0.329	D 1.0	D 1.0	D 1.0	
-BXD214_RwwJ	6	male	0.474	0.34	D 1.0	D 1.0	D 1.0	
-BXD215_RwwJ	6	male	0.489	0.337	D 1.0	D 1.0	D 1.0	
-BXD216_RwwJ	6	male	0.483	0.341	D 1.0	D 1.0	D 1.0	
-BXD217	6	male	0.486	0.336	D 1.0	D 1.0	D 1.0	
-BXD218	6	male	0.446	0.321	D 1.0	D 1.0	D 1.0	
-BXD219	6	male	0.464	0.331	D 1.0	D 1.0	D 1.0	
-BXD221	6	male	0.481	0.347			D 1.0	
-BXD222	6	male	0.483	0.342			D 1.0	
-BXD223	6	male	0.48	0.343			D 1.0	
-BXD224	6	male	0.476	0.33			D 1.0	
-BXD225	6	male	0.47	0.324			D 1.0	
-BXD226	6	male	0.472	0.341			D 1.0	
-BXD227	6	male	0.489	0.33			D 1.0	
+strain	epoch	sex	x_ratio	y_ratio	consensus_y	kmer_mc_y	kmer_pggb_y	gatk_y	flag
+BXD1_TyJ	1	male	0.466	0.396	D 1.0	D 1.0	D 1.0	D 1.0	
+BXD2_TyJ	1	male	0.459	0.394	D 1.0	D 1.0	D 1.0	D 1.0	
+BXD5_TyJ	1	male	0.468	0.446	D 1.0	D 1.0	D 1.0	D 1.0	
+BXD6_TyJ	1	male	0.471	0.39	D 1.0	D 1.0	D 1.0	D 1.0	
+BXD8_TyJ	1	male	0.481	0.344	D 1.0	D 1.0	D 1.0	D 1.0	
+BXD9_TyJ	1	male	0.497	0.565	D 1.0	D 1.0	D 1.0	D 1.0	
+BXD11_TyJ	1	male	0.481	0.412	D 1.0	D 1.0	D 1.0	D 1.0	
+BXD12_TyJ	1	male	0.46	0.439	D 1.0	D 1.0	D 1.0	D 1.0	
+BXD13_TyJ	1	male	0.469	0.276	D 1.0	D 1.0	D 1.0	D 1.0	
+BXD14_TyJ	1	male	0.472	0.389	D 1.0	D 1.0	D 1.0	D 1.0	
+BXD15_TyJ	1	male	0.478	0.372	D 1.0	D 1.0	D 1.0	D 1.0	
+BXD16_TyJ	1	male	0.475	0.401	D 1.0	D 1.0	D 1.0	D 1.0	
+BXD18_TyJ	1	male	0.479	0.366	D 1.0	D 1.0	D 1.0	D 1.0	
+BXD19_TyJ	1	male	0.462	0.383	D 1.0	D 1.0	D 1.0	D 1.0	
+BXD20_TyJ	1	male	0.487	0.386	D 1.0	D 1.0	D 1.0	D 1.0	
+BXD21_TyJ	1	male	0.474	0.406	D 1.0	D 1.0	D 1.0	D 1.0	
+BXD22_TyJ	1	male	0.481	0.397	D 1.0	D 1.0	D 1.0	D 1.0	
+BXD24_TyJ	1	male	0.468	0.196	D 1.0	D 1.0	D 1.0	D 1.0	
+BXD24_TyJ-Cep290_J	1	male	0.479	0.318	D 1.0	D 1.0	D 1.0	D 1.0	
+BXD27_TyJ	1	male	0.482	0.237	D 1.0	D 1.0	D 1.0	D 1.0	
+BXD28_TyJ	1	male	0.487	0.408	D 1.0	D 1.0	D 1.0	D 1.0	
+BXD29_Ty	1	male	0.471	0.415	D 1.0	D 1.0	D 1.0	D 1.0	
+BXD31_TyJ	1	female	0.89	0.025	D 0.565	D 0.565	D 1.0		female: no Y, calls are noise; B and D in the trusted part: consensus, kmer_mc
+BXD32_TyJ	1.5	male	0.472	0.355	D 1.0	D 0.999	D 1.0	D 1.0	B and D in the trusted part: kmer_mc
+BXD33_TyJ	2	male	0.487	0.397	D 1.0	D 1.0	D 1.0	D 1.0	
+BXD34_TyJ	2	male	0.486	0.404	D 1.0	D 1.0	D 1.0	D 1.0	
+BXD36_TyJ	2	male	0.488	0.432	D 1.0	D 1.0	D 1.0	D 1.0	
+BXD38_TyJ	2	male	0.473	0.389	D 1.0	D 1.0	D 1.0	D 1.0	
+BXD39_TyJ	2	male	0.474	0.408	D 1.0	D 1.0	D 1.0	D 1.0	
+BXD40_TyJ	2	male	0.481	0.422	D 1.0	D 1.0	D 1.0	D 1.0	
+BXD42_TyJ	2	male	0.492	0.426	D 1.0	D 1.0	D 1.0	D 1.0	
+BXD43_RwwJ	3	male	0.448	0.391	D 1.0	D 1.0	D 1.0	D 1.0	
+BXD44	3	male	0.476	0.406				D 1.0	
+BXD45_RwwJ	3	male	0.478	0.356	D 1.0	D 1.0	D 1.0	D 1.0	
+BXD48_RwwJ	3	male	0.499	0.41	D 1.0	D 1.0	D 1.0	D 1.0	
+BXD48a_RwwJ	3	male	0.499	0.429	D 1.0	D 1.0	D 1.0	D 1.0	
+BXD49_RwwJ	3	male	0.45	0.368	D 1.0	D 1.0	D 1.0	D 1.0	
+BXD50_RwwJ	3	male	0.483	0.412	D 1.0	D 1.0	D 1.0	D 1.0	
+BXD51_RwwJ	3	male	0.481	0.38	D 1.0	D 1.0	D 1.0	D 1.0	
+BXD53_2RwwJ	3	male	0.473	0.411	D 1.0	D 1.0	D 1.0	D 1.0	
+BXD55_RwwJ	3	male	0.482	0.382	D 1.0	D 1.0	D 1.0	D 1.0	
+BXD56_RwwJ	3	male	0.474	0.406	D 1.0	D 1.0	D 1.0	D 1.0	
+BXD60_RwwJ	3	male	0.465	0.405	D 1.0	D 1.0	D 1.0	D 1.0	
+BXD61_RwwJ	3	male	0.46	0.397	D 1.0	D 1.0	D 1.0	D 1.0	
+BXD62_RwwJ	3	male	0.505	0.307	D 1.0	D 1.0	D 1.0	D 1.0	
+BXD63_RwwJ	3	male	0.461	0.389	D 1.0	D 1.0	D 1.0	D 1.0	
+BXD64_RwwJ	3	male	0.457	0.376	D 1.0	D 1.0	D 1.0	D 1.0	
+BXD65_RwwJ	3	male	0.5	0.431	D 1.0	D 1.0	D 1.0	D 1.0	
+BXD65a_RwwJ	3	male	0.491	0.439	D 1.0	D 1.0	D 1.0	D 1.0	
+BXD65b_RwwJ	3	male	0.475	0.405	D 1.0	D 1.0	D 1.0	D 1.0	
+BXD66_RwwJ	3	male	0.466	0.406	D 1.0	D 1.0	D 1.0	D 1.0	
+BXD67_RwwJ	3	male	0.481	0.425	D 1.0	D 1.0	D 1.0	D 1.0	
+BXD68_RwwJ	3	male	0.475	0.405	D 1.0	D 1.0	D 1.0	D 1.0	
+BXD69_RwwJ	3	male	0.465	0.349	D 1.0	D 1.0	D 1.0	D 1.0	
+BXD70_RwwJ	3	male	0.489	0.422	D 1.0	D 1.0	D 1.0	D 1.0	
+BXD71_RwwJ	3	male	0.469	0.484	B 1.0	B 0.987	B 0.997	B 1.0	
+BXD73_RwwJ	3	male	0.471	0.475	B 1.0	B 0.928	B 0.997	B 1.0	
+BXD73a_RwwJ	3	male	0.483	0.504	B 1.0	B 0.938	B 0.997	B 1.0	
+BXD73b_RwwJ	3	male	0.478	0.5	B 0.887	B 0.935	B 0.997	B 1.0	
+BXD74_RwwJ	3	male	0.483	0.416	D 1.0	D 1.0	D 1.0	D 1.0	
+BXD75_RwwJ	3	male	0.487	0.499	B 1.0	B 0.928	B 0.997	B 1.0	
+BXD77_RwwJ	3	male	0.494	0.501	B 1.0	B 0.938	B 0.997	B 1.0	
+BXD78_2RwwJ	3	male	0.459	0.384	D 1.0	D 1.0	D 1.0	D 1.0	
+BXD79_RwwJ	3	male	0.482	0.566	B 0.875	B 0.877	B 0.997	B 1.0	
+BXD81_RwwJ	3	male	0.49	0.418	D 1.0	D 1.0	D 1.0	D 1.0	
+BXD83_RwwJ	3	male	0.482	0.402	B 1.0	B 0.938	B 0.997	B 1.0	
+BXD84_RwwJ	3	male	0.471	0.493	B 1.0	B 0.938	B 0.997	B 1.0	
+BXD85_RwwJ	3	male	0.462	0.473	B 1.0	B 0.938	B 0.997	B 1.0	
+BXD86_RwwJ	3	male	0.465	0.384	D 1.0	D 1.0	D 1.0	D 1.0	
+BXD87_RwwJ	3	male	0.466	0.488	B 1.0	B 0.987	B 0.997	B 1.0	
+BXD88_2RwwJ	3	male	0.468	0.483	B 1.0	B 0.987	B 0.997	B 1.0	
+BXD89_RwwJ	3	male	0.485	0.457	D 1.0	D 1.0	D 1.0	D 1.0	
+BXD90	3	male	0.479	0.357				D 1.0	
+BXD91_2RwwJ	3	male	0.464	0.385	D 1.0	D 1.0	D 1.0	D 1.0	
+BXD95_RwwJ	3	male	0.474	0.402	B 1.0	B 0.938	B 0.998	B 1.0	
+BXD98_RwwJ	3	male	0.488	0.426	D 1.0	D 1.0	D 1.0	D 1.0	
+BXD99_RwwJ	3	male	0.457	0.358	D 1.0	D 1.0	D 1.0	D 1.0	
+BXD100_RwwJ	3	male	0.484	0.426	D 1.0	D 1.0	D 1.0	D 1.0	
+BXD101_RwwJ	3	male	0.486	0.455	D 1.0	D 1.0	D 1.0	D 1.0	
+BXD102_RwwJ	3	male	0.485	0.493	B 1.0	B 0.938	B 0.997	B 1.0	
+BXD111_RwwJ	4	male	0.494	0.347	D 1.0	D 1.0	D 1.0	D 1.0	
+BXD113_RwwJ	4	male	0.473	0.325	D 1.0	D 1.0	D 1.0	D 1.0	
+BXD114	4	male	0.428	0.295	D 1.0	D 1.0	D 1.0	D 1.0	
+BXD122_RwwJ	4	male	0.47	0.345	D 1.0	D 1.0	D 1.0	D 1.0	
+BXD123_RwwJ	4	male	0.468	0.327	D 1.0	D 1.0	D 1.0	D 1.0	
+BXD124_RwwJ	4	male	0.458	0.325	D 1.0	D 1.0	D 1.0	D 1.0	
+BXD125_RwwJ	4	male	0.485	0.341	D 1.0	D 1.0	D 1.0	D 1.0	
+BXD127	4	male	0.481	0.33	D 1.0	D 1.0	D 1.0	D 1.0	
+BXD128_RwwJ	4	male	0.466	0.314	D 1.0	D 1.0	D 1.0	D 1.0	
+BXD128a_RwwJ	4	male	0.485	0.341	D 1.0	D 1.0	D 1.0	D 1.0	
+BXD131_RwwJ	4	male	0.473	0.338	D 1.0	D 1.0	D 1.0	D 1.0	
+BXD137	4	male	0.484	0.345	D 1.0	D 1.0	D 1.0	D 1.0	
+BXD141_RwwJ	4	male	0.488	0.35	D 1.0	D 1.0	D 1.0	D 1.0	
+BXD144_RwwJ	4	male	0.491	0.342	D 1.0	D 1.0	D 1.0	D 1.0	
+BXD147	4	male	0.47	0.327	D 1.0	D 1.0	D 1.0	D 1.0	
+BXD148_RwwJ	4	male	0.477	0.333	D 1.0	D 1.0	D 1.0	D 1.0	
+BXD149	4	male	0.484	0.345	D 1.0	D 1.0	D 1.0	D 1.0	
+BXD150_RwwJ	4	male	0.498	0.323	D 1.0	D 1.0	D 1.0	D 1.0	
+BXD152_RwwJ	4	male	0.501	0.421	D 1.0	D 1.0	D 1.0	D 1.0	
+BXD154_RwwJ	4	male	0.517	0.383	D 1.0	D 1.0	D 1.0	D 1.0	
+BXD155_RwwJ	4	male	0.482	0.456	D 1.0	D 1.0	D 1.0	D 1.0	
+BXD156_RwwJ	4	male	0.48	0.332	D 1.0	D 1.0	D 1.0	D 1.0	
+BXD157_RwwJ	4	male	0.456	0.197	D 1.0	D 1.0	D 1.0	D 1.0	
+BXD160_RwwJ	5	male	0.471	0.326	D 1.0	D 1.0	D 1.0	D 1.0	
+BXD161_RwwJ	5	male	0.477	0.399	D 1.0	D 1.0	D 1.0	D 1.0	
+BXD162	5	male	0.495	0.349	D 1.0	D 1.0	D 1.0	D 1.0	
+BXD168_RwwJ	5	male	0.468	0.331	D 1.0	D 1.0	D 1.0	D 1.0	
+BXD169_RwwJ	5	male	0.502	0.364	D 1.0	D 1.0	D 1.0	D 1.0	
+BXD170_RwwJ	5	male	0.48	0.313	D 1.0	D 1.0	D 1.0	D 1.0	
+BXD171_RwwJ	5	male	0.475	0.337	D 1.0	D 1.0	D 1.0	D 1.0	
+BXD172_RwwJ	5	male	0.505	0.362	D 1.0	D 1.0	D 1.0	D 1.0	
+BXD173	5	male	0.471	0.328	D 1.0	D 1.0	D 1.0	D 1.0	
+BXD174_RwwJ	5	male	0.492	0.343	D 1.0	D 1.0	D 1.0	D 1.0	
+BXD175	5	male	0.495	0.35	D 1.0	D 1.0	D 1.0	D 1.0	
+BXD176	5	male	0.478	0.334	D 1.0	D 1.0	D 1.0	D 1.0	
+BXD177_RwwJ	5	male	0.477	0.336	D 1.0	D 1.0	D 1.0	D 1.0	
+BXD178_RwwJ	5	male	0.476	0.331	D 1.0	D 1.0	D 1.0	D 1.0	
+BXD180_RwwJ	5	male	0.461	0.311	D 1.0	D 1.0	D 1.0	D 1.0	
+BXD181	5	male	0.47	0.332	D 1.0	D 1.0	D 1.0	D 1.0	
+BXD183_RwwJ	5	male	0.454	0.312	D 1.0	D 1.0	D 1.0	D 1.0	
+BXD184_RwwJ	5	male	0.478	0.345	D 1.0	D 1.0	D 1.0	D 1.0	
+BXD186_RwwJ	5	male	0.471	0.337	D 1.0	D 1.0	D 1.0	D 1.0	
+BXD187_RwwJ	6	male	0.479	0.334	D 1.0	D 1.0	D 1.0	D 1.0	
+BXD190_RwwJ	6	male	0.482	0.387	D 1.0	D 1.0	D 1.0	D 1.0	
+BXD191_RwwJ	6	male	0.488	0.35	D 1.0	D 1.0	D 1.0	D 1.0	
+BXD194_RwwJ	6	male	0.487	0.342	D 1.0	D 1.0	D 1.0	D 1.0	
+BXD195_RwwJ	6	male	0.483	0.332	D 1.0	D 1.0	D 1.0	D 1.0	
+BXD196	6	male	0.471	0.336	D 1.0	D 1.0	D 1.0	D 1.0	
+BXD197_RwwJ	6	male	0.48	0.326	D 1.0	D 1.0	D 1.0	D 1.0	
+BXD198	6	male	0.479	0.33	D 1.0	D 1.0	D 1.0	D 1.0	
+BXD199_RwwJ	6	male	0.497	0.352	D 1.0	D 1.0	D 1.0	D 1.0	
+BXD201	6	male	0.459	0.309	D 1.0	D 1.0	D 1.0	D 1.0	
+BXD202_RwwJ	6	male	0.477	0.327	D 1.0	D 1.0	D 1.0	D 1.0	
+BXD204	6	male	0.469	0.284	D 1.0	D 1.0	D 1.0	D 1.0	
+BXD205	6	male	0.489	0.339	D 1.0	D 1.0	D 1.0	D 1.0	
+BXD209	6	male	0.494	0.346	D 1.0	D 1.0	D 1.0	D 1.0	
+BXD210	6	male	0.48	0.341	D 1.0	D 1.0	D 1.0	D 1.0	
+BXD211	6	male	0.494	0.31	D 1.0	D 1.0	D 1.0	D 1.0	
+BXD213_RwwJ	6	male	0.466	0.329	D 1.0	D 1.0	D 1.0	D 1.0	
+BXD214_RwwJ	6	male	0.474	0.34	D 1.0	D 1.0	D 1.0	D 1.0	
+BXD215_RwwJ	6	male	0.489	0.337	D 1.0	D 1.0	D 1.0	D 1.0	
+BXD216_RwwJ	6	male	0.483	0.341	D 1.0	D 1.0	D 1.0	D 1.0	
+BXD217	6	male	0.486	0.336	D 1.0	D 1.0	D 1.0	D 1.0	
+BXD218	6	male	0.446	0.321	D 1.0	D 1.0	D 1.0	D 1.0	
+BXD219	6	male	0.464	0.331	D 1.0	D 1.0	D 1.0	D 1.0	
+BXD221	6	male	0.481	0.347				D 1.0	
+BXD222	6	male	0.483	0.342				D 1.0	
+BXD223	6	male	0.48	0.343				D 1.0	
+BXD224	6	male	0.476	0.33				D 1.0	
+BXD225	6	male	0.47	0.324				D 1.0	
+BXD226	6	male	0.472	0.341				D 1.0	
+BXD227	6	male	0.489	0.33				D 1.0	

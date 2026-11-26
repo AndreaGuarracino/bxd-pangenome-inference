@@ -134,3 +134,6 @@ kmer_pggb	chr19	52162611	61331223	D
 kmer_pggb	chrX	46905552	53166335	B
 kmer_pggb	chrX	57259853	117150972	D
 kmer_pggb	chrX	117307202	167401923	B
+kmer_pggb	chrY	1056001	2394349	B
+kmer_pggb	chrY	2433663	2443024	H
+kmer_pggb	chrY	2470179	90718672	B
