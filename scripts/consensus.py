@@ -4,7 +4,7 @@ when at least 2 of them call and all that call agree. No truth enters the calls.
 Elementary intervals come from the union of segment edges; contiguous equal calls are joined.
 Islands (island=<bp>, confirm=dir/prefix:method, gn=<geno.txt>, gnskip=<GN columns>): a block shorter than <bp> with the same other call on both
 sides (one side at a chromosome end) takes that call unless a second source agrees with the island (Rob Williams, call
-2026-11-12): the confirming method calls the island's call on more bp of it than the sides' call (GATK calls half of the genome,
+2026-11-12), the shortest block first, then the next on the merged calls (user 2026-11-26): the confirming method calls the island's call on more bp of it than the sides' call (GATK calls half of the genome,
 so its gaps count for neither), or more GN markers inside it say the island's call than the sides' call (GN as published, other animals;
 gnskip: columns that hold another strain). GN only keeps a DNA call, never makes one.
 Usage: consensus.py <out_dir> <name> <base=dir/prefix:method> <other=dir/prefix:method>... [island=<bp> confirm=dir/prefix:method gn=<geno.txt> gnskip=<a,b>]
@@ -47,29 +47,33 @@ for k, v in KNOWN.items():
 
 
 def islands(segs, minlen, confirmed):
-    """segs: merged (chr, start, end, call); a short block flanked by one same other call takes it unless confirmed(chr, a, b, call, side call)"""
-    out, n = list(segs), defaultdict(int)
-    for c in dict.fromkeys(x[0] for x in segs):
-        idx = [i for i, x in enumerate(segs) if x[0] == c]
-        blocks = []   # [first index, last index, start, end, call], same-call segments joined across gaps
-        for i in idx:
-            if blocks and blocks[-1][4] == segs[i][3]:
-                blocks[-1][1], blocks[-1][3] = i, segs[i][2]
-            else:
-                blocks.append([i, i, segs[i][1], segs[i][2], segs[i][3]])
-        for k in range(len(blocks)):
-            i0, i1, a, b, v = blocks[k]
-            side = {blocks[j][4] for j in (k - 1, k + 1) if 0 <= j < len(blocks)}   # one side at a chromosome end
-            f = side.pop() if len(side) == 1 else None
-            if b - a + 1 < minlen and f not in (None, v):
-                why = confirmed(c, a, b, v, f)
-                if why:
-                    n[f"{v} island kept, {why}"] += 1
+    """segs: merged (chr, start, end, call); the shortest block flanked by one same other call takes it unless confirmed(chr, a, b, call, side call);
+    merge, then the next shortest, until none is left to judge (all at once, a short block between two short islands swapped with them)"""
+    out, n, kept = merge(list(segs)), defaultdict(int), set()
+    while True:
+        best = None
+        for c in dict.fromkeys(x[0] for x in out):
+            blocks = []   # [first index, last index, start, end, call], same-call segments joined across gaps
+            for i in (i for i, x in enumerate(out) if x[0] == c):
+                if blocks and blocks[-1][4] == out[i][3]:
+                    blocks[-1][1], blocks[-1][3] = i, out[i][2]
                 else:
-                    n[f"{v} island to {f}"] += 1
-                    for i in range(i0, i1 + 1):
-                        out[i] = out[i][:3] + (f,)
-    return merge(out), n
+                    blocks.append([i, i, out[i][1], out[i][2], out[i][3]])
+            for k, (i0, i1, a, b, v) in enumerate(blocks):
+                side = {blocks[j][4] for j in (k - 1, k + 1) if 0 <= j < len(blocks)}   # one side at a chromosome end
+                f = side.pop() if len(side) == 1 else None
+                if b - a + 1 < minlen and f not in (None, v) and (c, a, b, v) not in kept and (best is None or b - a < best[2] - best[1]):
+                    best = (c, a, b, v, f, i0, i1)
+        if best is None:
+            return out, n
+        c, a, b, v, f, i0, i1 = best
+        why = confirmed(c, a, b, v, f)
+        if why:
+            n[f"{v} island kept, {why}"] += 1
+            kept.add((c, a, b, v))
+        else:
+            n[f"{v} island to {f}"] += 1
+            out = merge(out[:i0] + [x[:3] + (f,) for x in out[i0:i1 + 1]] + out[i1 + 1:])
 
 
 def merge(L):
@@ -89,8 +93,9 @@ def at(d, c, p):
 
 
 T0 = [("1", 1, 9_999_999, "B"), ("1", 10_000_000, 10_099_999, "D"), ("1", 10_100_000, 20_000_000, "B"), ("1", 20_000_001, 20_100_000, "H")]
-if islands(T0, 500000, lambda *a: None)[0] != [("1", 1, 20_100_000, "B")] or \
-        islands(T0, 500000, lambda *a: "test")[0] != T0:
+T1 = [("1", 1, 9_999_999, "B"), ("1", 10_000_000, 10_019_999, "H"), ("1", 10_020_000, 10_419_999, "B"), ("1", 10_420_000, 10_599_999, "H"), ("1", 10_600_000, 20_000_000, "B")]   # chrY of BXD73b: B between two short H islands
+if islands(T0, 500000, lambda *a: None)[0] != [("1", 1, 20_100_000, "B")] or islands(T0, 500000, lambda *a: "test")[0] != T0 or \
+        islands(T1, 500000, lambda *a: None)[0] != [("1", 1, 20_000_000, "B")]:
     sys.exit("FATAL: island step fails its known table")
 if OPT:
     cp, cm = OPT["confirm"].rsplit(":", 1)

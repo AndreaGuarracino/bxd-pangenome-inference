@@ -14,7 +14,8 @@ Fixes, in this order, each on runs not already fixed:
   1. runs where the DNA and the expression agree against GN, sure by six rules: at most 1 cis-eQTL gene with GN (and then >= 10 with
      the DNA); the DNA side voted by >= 2 datasets and by >= 4 times as many datasets as the GN side; no k-mer method calling the GN
      genotype; BC-BXD not siding with GN; no H at the ends;
-  2. the runs named in reviewed= (reviewed with the user);
+  2. the runs named in reviewed= (reviewed with the user): expression-confirmed runs; DNA-only runs where GATK reads our call at the SNPs
+     of every marker, fixed with the GN markers inside that GATK tract where GN, the consensus and the SNPs read as in the run (user 2026-11-26);
   3. DNA-only runs of 0.5 Mb or more, first to last marker (Rob Williams, call 2026-11-12);
   4. GN markers wrong in >= 3 strains that contradict both GN neighbours in every disagreeing strain: one fix per strain and marker;
   5. GN blocks under 0.5 Mb inside our block: DNA-only runs whose GN flanks both carry our call, where GATK at the SNPs does not side
@@ -126,11 +127,30 @@ for r in (r for r in R if r["verdict"] == "GN error, expression agrees"):
         add(r, "sure by the six rules", dsd=len(DS[dna]), dsg=len(DS[gn]))
     elif key(r) in REV:
         add(r, "reviewed with the user")
-missing = REV - {key(r) for r in R if r["verdict"] == "GN error, expression agrees"}
-if missing:
-    sys.exit(f"FATAL: reviewed runs not found among the expression-confirmed runs: {sorted(missing)}")
 left = [r for r in R if not any((r["strain"], m) in done for m in r["loci"].split(","))]
 print(f"expression-confirmed fixes: {len(fixes)}; runs left {len(left)} of {len(R)}", file=sys.stderr)
+
+
+def tract(r):   # the run's markers and the GN markers inside the GATK SNP tract of its markers where GN, the consensus and the SNPs read as in the run
+    q, c, j = r["strain"], r["chr"], H.index(r["strain"])
+    T = [SNP.get((q, c, str(int(round(float(body[idx[m]][3]) * 1e6))))) for m in r["loci"].split(",")]
+    if any(x is None or x[0] != r["dna"] for x in T):
+        sys.exit(f"FATAL: reviewed DNA-only run {key(r)}: GATK does not read {r['dna']} at every marker: {T}")
+    lo, hi = min(int(x[1]) for x in T), max(int(x[2]) for x in T)
+    L = [b[1] for p, b in GM[c] if lo <= p <= hi and b[j] == r["gn"] and at(CO, q, c, p) == r["dna"] and (SNP.get((q, c, str(p))) or ("",))[0] == r["dna"]]
+    if not set(r["loci"].split(",")) <= set(L):
+        sys.exit(f"FATAL: reviewed DNA-only run {key(r)}: run markers outside its GATK tract {lo}-{hi}")
+    print(f"reviewed DNA-only run {key(r)}: GATK tract {lo}-{hi}, run markers {len(r['loci'].split(','))}, fixed markers {len(L)}", file=sys.stderr)
+    return L
+
+
+for r in (r for r in left if r["verdict"] == "DNA only" and key(r) in REV):   # 2b. reviewed short tracts in our DNA (user 2026-11-26)
+    add(r, "reviewed with the user", loci=tract(r), day="2026-11-26")
+missing = REV - {key(r) for r in R if r["verdict"] in ("GN error, expression agrees", "DNA only")}
+if missing:
+    sys.exit(f"FATAL: reviewed runs not found among the expression-confirmed or DNA-only runs: {sorted(missing)}")
+left = [r for r in left if not any((r["strain"], m) in done for m in r["loci"].split(","))]
+print(f"after the reviewed runs: fixes {len(fixes)}; runs left {len(left)} of {len(R)}", file=sys.stderr)
 # 3: long DNA-only runs
 for r in left:
     if r["verdict"] == "DNA only" and int(r["end"]) - int(r["start"]) >= 500000:
