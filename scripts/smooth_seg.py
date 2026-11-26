@@ -5,7 +5,9 @@ one scorer judges all methods and all arms on the same SNPs. No method may
 drop positions from the denominator: masked subchains just do not vote, and
 a gap between two different calls stays unknown.
 
-Usage: smooth_seg.py <tag> <coords.tsv> <out_dir> <scores.tsv>...
+Usage: smooth_seg.py <tag> <coords.tsv> <out_dir> [blfrom=<strains.txt>] <scores.tsv>...
+  blfrom=: the recurrence blacklist counts the short runs of these strains only (inbred lines; user 2026-11-26: the
+  heterozygous BXD221-227 animals have short runs from their H regions, which are no artefact); default every strain.
 """
 import csv, os, re, sys
 from collections import Counter
@@ -196,9 +198,13 @@ def segments(d, call, keep):
 
 if __name__ == "__main__":
     TAG, COORDS, OUT = sys.argv[1:4]
+    BF = [l.strip() for l in open(sys.argv[4][7:]) if l.strip()] if sys.argv[4].startswith("blfrom=") else None
     os.makedirs(OUT, exist_ok=True)
-    data = load(TAG, COORDS, sys.argv[4:])
-    per_short, cnt = shortsets(data)
+    data = load(TAG, COORDS, sys.argv[5 if BF else 4:])
+    if BF and (set(BF) - set(data) or len(set(BF)) != len(BF)):
+        sys.exit(f"FATAL: blfrom strains missing from the scores or repeated: {sorted(set(BF) - set(data))}")
+    per_short, cnt = shortsets({nm: data[nm] for nm in (BF or data)})
+    print(f"blacklist from {len(per_short)} of {len(data)} strains; subchains in short runs of >= 3 of them: {sum(1 for v in cnt.values() if v >= 3)}", flush=True)
     R = RATES
     for nm, per in data.items():
         rate = epoch_rate(nm)
@@ -211,7 +217,7 @@ if __name__ == "__main__":
             mid = (d["st"] + d["en"]) / 2.0
             E_fix = emis(d, 0.03, 0.03, 0.2, 0.2, 0.03, 0.2, strat=False)
             E_mea = emis(d, R["fn"], R["fp_0"], R["rho_fn"], R["rho_fp_0"], R["fp_1"], R["rho_fp_1"], strat=True)
-            bl = np.array([cnt[k] - (k in per_short[nm]) >= 3 for k in d["key"]])
+            bl = np.array([cnt[k] - (k in per_short.get(nm, ())) >= 3 for k in d["key"]])
             m20 = d["ne"] >= 20
             V = {"raw": (rc, allk), "median5": (median(rc, 5), allk), "median11": (median(rc, 11), allk)}
             s, w = trans(mid, None)
