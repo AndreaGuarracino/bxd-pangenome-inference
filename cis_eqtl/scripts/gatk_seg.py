@@ -10,7 +10,7 @@ Check: per strain, agreement with GeneNetwork at every marker where both call B 
 Usage: gatk_seg.py <sites_dir> <geno.txt> <win_bp> <min_calls> <min_frac> <out_dir> <names.txt>
 Mode ad: gatk_seg.py ad <sites_dir> <win_bp> <names.txt> <out.tsv>: from ad.chr*.tsv.gz (AD at the same founder SNPs), per strain and
 window the SNPs with reads, the reads with the B (mm10) allele and with the D allele. Checks: every AD field is ref,alt or missing.
-Mode snp: gatk_seg.py snp <sites_dir> <names.txt> <geno.txt> <out.tsv>: per cell (every GN marker on chr1-19 x every GN column that is a
+Mode snp: gatk_seg.py snp <sites_dir> <names.txt> <geno.txt> <out.tsv>: per cell (every GN marker on chr1-19 and X x every GN column that is a
 GATK strain), the GATK call of that strain at the founder SNP at the same bp, and at the nearest called SNP on each side; call = the SNP at the bp, else both sides when
 they agree, else U; the tract of that call around the marker (consecutive called SNPs with that call, uncalled SNPs skipped): first and
 last SNP and their number. Checks: every cell strain is a GATK strain.
@@ -55,7 +55,7 @@ if SNP:
         if hd is None:
             hd = [q for q in f[4:] if q in GS]
             print(f"GN columns {len(f) - 4}, GATK strains among them {len(hd)}", file=sys.stderr)
-        elif f[0] in [str(i) for i in range(1, 20)]:
+        elif f[0] in [str(i) for i in range(1, 20)] + ["X"]:
             cells += [(q, f[0], int(round(float(f[3]) * 1e6))) for q in hd]
     G3 = {"0/0": "B", "1/1": "D", "0/1": "H"}
     with open(OUT, "w") as o:
