@@ -187,11 +187,16 @@ print(f"bias windows: {len(BW) - 1} rows, q < 0.05: {sum(float(r[7]) < 0.05 for 
 AS = [l.rstrip("\n").split("\t") for l in list(open(ASM))[1:]]   # assemblies against mm10 (scripts/asm_diff.py)
 SITE = sorted({r[2] for r in AS if r[0] == "site"})
 EPS = {r["sample"]: r["epoch"] for r in csv.DictReader(open(EPO), delimiter="\t")}
+EPB = collections.defaultdict(set)   # epoch by the name before the first '_', for a strain listed under that name only (BXD224 for BXD224_RwwJ), as mosaic.py
+for k, v in EPS.items():
+    EPB[k.split("_")[0]].add(v)
 BLK = {}   # (GN name, site) -> (consensus call, epoch); BXD24 is BXD24_TyJ, as in mosaic.py
 for f in glob.glob(f"{SEGK}/*.seg.tsv"):
     q = f.split("/")[-1].split(".")[1]
     if "Cep290" in q:
         continue
+    if q not in EPS and len(EPB.get(q.split("_")[0], ())) == 1:
+        EPS[q] = next(iter(EPB[q.split("_")[0]]))
     if q not in EPS:
         sys.exit(f"FATAL: {q} has no epoch in {EPO}")
     for r in csv.DictReader(open(f), delimiter="\t"):

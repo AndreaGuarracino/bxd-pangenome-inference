@@ -39,9 +39,9 @@ consensus	chrY	165638	79884498	D
 consensus	chrY	80475978	80736917	B
 consensus	chrY	80787155	80947791	B
 consensus	chrY	80967852	81250019	B
-consensus	chrY	81350777	82960540	D
-consensus	chrY	83100663	84983794	B
-consensus	chrY	84983796	90402488	D
+consensus	chrY	81350777	81934109	D
+consensus	chrY	81954167	84983794	B
+consensus	chrY	85003830	90402488	D
 consensus	chr10	3100354	28743091	B
 consensus	chr10	28744080	31025794	D
 consensus	chr10	46678717	46912949	B

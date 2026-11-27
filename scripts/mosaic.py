@@ -22,6 +22,7 @@ GNERR = [a[6:] for a in sys.argv[5:] if a.startswith("gnerr=")]
 ANNOT = [a[6:] for a in sys.argv[5:] if a.startswith("annot=")]
 RANNO = [a[6:] for a in sys.argv[5:] if a.startswith("ranno=")]
 CHRY = [a[5:] for a in sys.argv[5:] if a.startswith("chry=")]
+NOGN = {x for a in sys.argv[5:] if a.startswith("nogn=") for x in a[5:].split(",")}   # strains GeneNetwork has no column for (user 2026-11-27: BXD221-227)
 
 
 def ids_calls(spec, runs):   # B/D/H calls per run: windows table, or one segment file per run
@@ -56,10 +57,13 @@ def ids_load(lab, idf, runf, calls):   # identity rows not OK, with project, spe
     if any(not x["calls"] for x in out):   # listed, shown as text only
         print(f"WARNING: {lab}: runs without calls in {calls}: {[x['run'] for x in out if not x['calls']]}", file=sys.stderr)
     return out
-SPECS = [s.split("|") for s in sys.argv[5:] if not s.startswith(("cis=", "anom=", "lab=", "ds=", "loci=", "mh=", "rule=", "ids=", "dna=", "gnerr=", "annot=", "ranno=", "chry="))]
+SPECS = [s.split("|") for s in sys.argv[5:] if not s.startswith(("cis=", "anom=", "lab=", "ds=", "loci=", "mh=", "rule=", "ids=", "dna=", "gnerr=", "annot=", "ranno=", "chry=", "nogn="))]
 FILES = {x[0]: os.path.basename(x[4]) for x in SPECS if len(x) > 4}   # delivery file prefix
 SPECS = [x[:4] for x in SPECS]
 EP = dict(l.split()[:2] for l in open(EPO) if not l.startswith("sample"))
+EPB = defaultdict(set)   # epoch by the name before the first '_', for a strain listed under that name only (BXD224 for BXD224_RwwJ)
+for k, v in EP.items():
+    EPB[k.split("_")[0]].add(v)
 CH = [("chr%s" % c, L) for c, L in zip(list(range(1, 20)) + ["X"], (
     195471971, 182113224, 160039680, 156508116, 151834684, 149736546, 145441459, 129401213,
     124595110, 130694993, 122082543, 120129022, 120421639, 124902244, 104043685, 98207768,
@@ -124,9 +128,15 @@ for lab, a in arms:                               # extra strains of a method ar
 strains = sorted(sets[0], key=lambda s: (num(s), s))
 print(f"columns removed from the truth: {sorted(REMOVED)}", file=sys.stderr)
 tcol = {s: None if "Cep290" in s else col.get(s.split("_")[0]) for s in strains}
-bad = [s for s in strains if s not in EP or (tcol[s] is None and "Cep290" not in s and s.split("_")[0] not in REMOVED)]
+for s in strains:
+    if s not in EP and len(EPB.get(s.split("_")[0], ())) == 1:
+        EP[s] = next(iter(EPB[s.split("_")[0]]))
+bad = [s for s in strains if s not in EP or (tcol[s] is None and "Cep290" not in s and s.split("_")[0] not in REMOVED | NOGN)]
 if bad:
     sys.exit(f"FATAL: no epoch or no GeneNetwork column for {bad}")
+if NOGN - {s.split("_")[0] for s in strains if tcol[s] is None}:
+    sys.exit(f"FATAL: nogn= names a strain that is not shown or has a GeneNetwork column: {sorted(NOGN - {s.split('_')[0] for s in strains if tcol[s] is None})}")
+print(f"strains without a GeneNetwork column (nogn=): {sorted(s for s in strains if s.split('_')[0] in NOGN)}", file=sys.stderr)
 
 # GeneNetwork as one more arm: runs of equal calls between markers
 gn = defaultdict(lambda: defaultdict(list))
@@ -151,7 +161,7 @@ data = dict(dnalab=DNA[0][0] if DNA else None, chroms=[[c, L // 1000, OFF[c]] fo
 for s in strains:
     n = num(s)
     data["strains"].append(dict(id=s, name="BXD24-Cep290" if "Cep290" in s else s.split("_")[0],
-                                group="AI" if any(a <= n <= b for a, b in AI) else "F2", epoch=EP.get(s)))
+                                group="AI" if any(a <= n <= b for a, b in AI) else "F2", epoch=EP.get(s), gn=tcol[s] is not None))
 # independent DNA (other animals): B/D windows per strain
 DW = defaultdict(list)
 if DNA:

@@ -116,9 +116,7 @@ kmer_pggb_mhaesc	chr19	36212114	36718904	D
 kmer_pggb_mhaesc	chr19	36765309	54691983	B
 kmer_pggb_mhaesc	chr19	54751955	61331223	D
 kmer_pggb_mhaesc	chrX	35986830	52948772	B
-kmer_pggb_mhaesc	chrX	52983411	117801166	D
-kmer_pggb_mhaesc	chrX	117967245	117972834	B
-kmer_pggb_mhaesc	chrX	118209197	131850300	D
+kmer_pggb_mhaesc	chrX	52983411	131850300	D
 kmer_pggb_mhaesc	chrX	133521058	167401923	B
 kmer_pggb_mhaesc	chr1	3005139	15115425	D
 kmer_pggb_mhaesc	chr1	15125673	18170552	B

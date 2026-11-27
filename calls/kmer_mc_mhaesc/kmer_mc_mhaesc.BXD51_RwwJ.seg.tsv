@@ -124,6 +124,4 @@ kmer_mc_mhaesc	chr9	33739723	106578162	B
 kmer_mc_mhaesc	chr9	107689053	124149059	D
 kmer_mc_mhaesc	chrX	9306745	93486170	B
 kmer_mc_mhaesc	chrX	102138841	108538031	D
-kmer_mc_mhaesc	chrX	113383961	117792847	B
-kmer_mc_mhaesc	chrX	117967245	117972834	D
-kmer_mc_mhaesc	chrX	118209197	167406907	B
+kmer_mc_mhaesc	chrX	113383961	167406907	B
