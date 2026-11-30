@@ -114,6 +114,7 @@ tr.sel{background:#e3ebf5}
   <span data-g="1"><i class="sw" style="background:var(--D)"></i>D, DBA/2J</span>
   <span data-g="2"><i class="sw" style="background:var(--H)"></i>H, heterozygous (GeneNetwork, GATK, k-mer methods, consensus)</span>
   <span data-g="U"><i class="sw" style="background:var(--U)"></i>unknown: no evidence, or between a B and a D call</span>
+  <span><i class="sw" style="background:#c2410c"></i>founder SNP strip (top): under 50 per Mb, C57BL/6J and DBA/2J nearly identical</span>
   <span data-g="X"><i class="sw" style="background:var(--X)"></i>GeneNetwork marker that disagrees</span>
 </div>
 <div class="legend" id="eplegend"><span class="key">Epoch:</span></div>
@@ -346,7 +347,7 @@ const COL = ["B","D","H"].map(k => css.getPropertyValue("--"+k).trim());
 const UNK = css.getPropertyValue("--U").trim(), XC = css.getPropertyValue("--X").trim();
 const PANEL = css.getPropertyValue("--panel").trim(), INK = css.getPropertyValue("--ink").trim(), INK2 = css.getPropertyValue("--ink2").trim(), LINE = css.getPropertyValue("--line").trim();
 const GEN = D.chroms.reduce((s, c) => s + c[1], 0);
-const LW = 100, TOP = 22, RH = 6, EPX = 80, EPW = 12;
+const LW = 100, TOP = 34, RH = 6, EPX = 80, EPW = 12, FSY = 21, FSH = 9, FSLOW = 50;   // FSY..FSY+FSH: founder SNP strip
 const EPK = ["1","1.5","2","3","4","5","6"], EPC = Object.fromEntries(EPK.map((k, i) => [k, ["#d3d0e6","#c3bfdd","#b1acd4","#9e9ac8","#807dba","#6a51a3","#4a1486"][i]]));
 let gsel = null, esel = null;   // legend filters: one genotype class, one epoch
 const eleg = document.getElementById("eplegend");
@@ -477,6 +478,11 @@ function draw() {
     cx.fillStyle = INK2; if (b - a > 14) cx.fillText(c[0].slice(3), (a + b) / 2 - 4, 15);
   }
   if (v1 - v0 < GEN) { cx.fillStyle = INK2; cx.fillText(`${(v0 / 1000).toFixed(1)}-${(v1 / 1000).toFixed(1)} Mb genome coordinate`, W - 250, 15); }
+  { const F = (D.annot || {}).fsnp || {}, FM = Math.log10(1 + Math.max(1, ...Object.values(F).flat()));   // founder SNPs per 1 Mb, the same for every strain
+    for (const c of D.chroms) (F[c[0]] || []).forEach((n, k) => { const g0 = c[2] + k * 1000, g1 = Math.min(g0 + 1000, c[2] + c[1]); if (g1 < v0 || g0 > v1) return;
+      const a = Math.max(x0, X(g0, W)), b = Math.min(x1, X(g1, W));
+      cx.fillStyle = n < FSLOW ? "#c2410c" : `rgba(16,110,100,${(0.12 + 0.88 * Math.log10(1 + n) / FM).toFixed(3)})`; cx.fillRect(a, FSY, Math.max(0.6, b - a), FSH); });
+    cx.fillStyle = INK2; cx.font = '10px "IBM Plex Sans", sans-serif'; cx.fillText("founder SNPs", 4, FSY + FSH - 1); cx.font = '11px "IBM Plex Mono", monospace'; }
   if (drag && drag.b != null) { cx.fillStyle = "rgba(33,102,172,.12)"; cx.fillRect(Math.min(drag.a, drag.b), TOP, Math.abs(drag.b - drag.a), H - TOP); }
   drawStrain();
 }
@@ -524,7 +530,7 @@ cvs.addEventListener("mouseleave", () => { tip.hidden = true; });
 function at(e) {
   const r = cv.getBoundingClientRect(), W = r.width, x = e.clientX - r.left, y = e.clientY - r.top;
   const row = Math.floor((y - TOP) / RH), g = v0 + (x - LW) / (W - LW - 8) * (v1 - v0);
-  return { x, row, g };
+  return { x, y, row, g };
 }
 function callAt(s, g) { for (let k = 0; k < s.length; k += 3) if (s[k] <= g && g <= s[k + 1] + 1) return "BDH"[s[k + 2]]; return "U"; }
 function where(g) { for (const c of D.chroms) if (g >= c[2] && g < c[2] + c[1]) return `${c[0]}:${((g - c[2]) / 1000).toFixed(3)} Mb`; return ""; }
@@ -534,6 +540,11 @@ cv.addEventListener("mousemove", e => {
   const onName = p.x < EPX && p.row >= 0 && p.row < order.length;
   cv.style.cursor = onName ? "pointer" : "";
   if (onName) { tip.hidden = true; if (hi !== p.row) { hi = p.row; draw(); } return; }
+  if (p.y >= FSY && p.y <= FSY + FSH && p.x >= LW) {   // founder SNP strip
+    const c = D.chroms.find(c => p.g >= c[2] && p.g < c[2] + c[1]), k = c ? Math.floor((p.g - c[2]) / 1000) : -1, n = c ? (((D.annot || {}).fsnp || {})[c[0]] || [])[k] : undefined;
+    if (n === undefined) { tip.hidden = true; return; }
+    tip.textContent = `${c[0]} ${k}-${k + 1} Mb: ${n} founder SNPs (GATK sites where C57BL/6J and DBA/2J differ)` + (n < FSLOW ? `\nunder ${FSLOW}: the founders are nearly identical here, so no method can tell B from D` : "");
+    tip.hidden = false; tip.style.left = Math.min(e.clientX + 14, innerWidth - 300) + "px"; tip.style.top = (e.clientY + 14) + "px"; return; }
   if (p.row < 0 || p.row >= order.length || p.x < LW) { tip.hidden = true; if (hi !== -1) { hi = -1; draw(); } return; }
   const i = order[p.row], s = D.strains[i], A = D.arms[arm], G = D.arms[D.arms.length - 1];
   if (hi !== p.row) { hi = p.row; draw(); }

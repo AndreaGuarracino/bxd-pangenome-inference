@@ -1,13 +1,14 @@
 """mm10 annotation for the genome maps: centromeres, merged segmental duplications, complex loci from refGene gene families,
-and gene density: protein-coding genes (refGene NM_, one per name and chromosome, at its midpoint) per 1 Mb bin.
+and gene density: protein-coding genes (refGene NM_, one per name and chromosome, at its midpoint) per 1 Mb bin;
+founder SNPs per 1 Mb bin: the GATK sites where C57BL/6J and DBA/2J differ (gatk_seg.py sites tables), so a bin with few marks where the founders are nearly identical.
 
-Usage: genome_annot.py <gap.txt.gz> <genomicSuperDups.txt.gz> <refGene.txt.gz> <gc1mb.tsv> <out.json>   (UCSC mm10 tables; gc from gc_bins.py)
+Usage: genome_annot.py <gap.txt.gz> <genomicSuperDups.txt.gz> <refGene.txt.gz> <gc1mb.tsv> <gatk_sites_dir> <out.json>   (UCSC mm10 tables; gc from gc_bins.py)
 Loci: span from the first to the last refGene transcript of the family on its chromosome.
-Checks: one centromere per chromosome (chr1-19, X); merged segdups do not overlap; every locus family found.
+Checks: one centromere per chromosome (chr1-19, X); founder SNP bins add up to the sites; merged segdups do not overlap; every locus family found.
 """
 import collections, gzip, json, re, sys
 
-GAP, SD, RG, GC, OUT = sys.argv[1:6]
+GAP, SD, RG, GC, SITES, OUT = sys.argv[1:7]
 CH = [f"chr{c}" for c in list(range(1, 20)) + ["X"]]
 LOCI = {"MHC (H2)": ("chr17", r"^H2-"), "NK complex (Klr)": ("chr6", r"^Klr[abcdehik]"), "rDNA (Rn45s, the one copy in mm10)": ("chr17", r"^Rn45s$")}
 cen = {}
@@ -59,6 +60,13 @@ for l in list(open(GC))[1:]:
 if set(gc) != set(CH):
     sys.exit(f"FATAL: GC missing on {sorted(set(CH) - set(gc))}")
 gc = {c: [gc[c].get(k) for k in range(max(gc[c]) + 1)] for c in CH}
-json.dump(dict(centromere=cen, segdup=sd, loci=loci, density=dens, gc=gc), open(OUT, "w"), separators=(",", ":"))
+fs, nfs = {}, 0
+for c in CH:
+    b = collections.Counter(int(l.split("\t", 2)[1]) // 1_000_000 for l in gzip.open(f"{SITES}/sites.{c}.tsv.gz", "rt") if not l.startswith("#"))
+    fs[c] = [b.get(k, 0) for k in range(max(len(gc[c]), max(b) + 1))]; nfs += sum(b.values())
+if sum(sum(v) for v in fs.values()) != nfs:
+    sys.exit("FATAL: founder SNP bins do not add up")
+print(f"founder SNPs {nfs}; 1 Mb bins under 50: {sum(x < 50 for v in fs.values() for x in v)} of {sum(len(v) for v in fs.values())}", file=sys.stderr)
+json.dump(dict(centromere=cen, segdup=sd, loci=loci, density=dens, gc=gc, fsnp=fs), open(OUT, "w"), separators=(",", ":"))
 G = [v for L in gc.values() for v in L if v is not None]
 print(f"GC per Mb {min(G)}-{max(G)} over {len(G)} bins; protein-coding genes {len(gmid)}, max per Mb {max(max(v) for v in dens.values())}; centromeres {len(cen)}; segdups merged {sum(map(len, sd.values()))} intervals, {sum(b - a for v in sd.values() for a, b in v)} bp; loci {loci}", file=sys.stderr)

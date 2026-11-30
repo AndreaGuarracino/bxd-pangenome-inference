@@ -11,7 +11,7 @@ date '+%F %T start'
 python3 scripts/consensus.py $O/consensus_pre consensus "kmer_mc=calls/kmer_mc/kmer_mc:kmer_mc" "kmer_mc_mhaesc=calls/kmer_mc_mhaesc/kmer_mc_mhaesc:kmer_mc_mhaesc" "kmer_pggb_mhaesc=calls/kmer_pggb_mhaesc/kmer_pggb_mhaesc:kmer_pggb_mhaesc" "kmer_pggb=calls/kmer_pggb/kmer_pggb:kmer_pggb" "node_coverage=calls/node_coverage/node_coverage:node_coverage" island=500000 confirm=calls/gatk/gatk:gatk gn=$GENO gnskip=BXD194
 python3 scripts/gatk_bp.py $O/consensus_pre calls/gatk_sites $O/consensus 500000 1 100000 0.2
 python3 scripts/per_strain.py $T calls/bcbxd/windows.tsv.gz $O/per_strain.tsv $O/per_strain_summary.tsv "kmer_mc=calls/kmer_mc/kmer_mc:kmer_mc" "kmer_pggb=calls/kmer_pggb/kmer_pggb:kmer_pggb" "node_coverage=calls/node_coverage/node_coverage:node_coverage" "consensus=calls/consensus/consensus:consensus" "gatk=calls/gatk/gatk:gatk"
-python3 scripts/genome_annot.py annot/mm10.gap.txt.gz annot/mm10.genomicSuperDups.txt.gz cis_eqtl/data/refGene.txt.gz annot/mm10.gc1mb.tsv $O/mm10.annot.json
+python3 scripts/genome_annot.py annot/mm10.gap.txt.gz annot/mm10.genomicSuperDups.txt.gz cis_eqtl/data/refGene.txt.gz annot/mm10.gc1mb.tsv calls/gatk_sites $O/mm10.annot.json
 python3 scripts/region_annot.py cis_eqtl/data/refGene.txt.gz annot/mm10.annot.json annot/mm10.rmsk.txt.gz $O/region
 cd $R/cis_eqtl
 A=('kmer_mc=../calls/kmer_mc:kmer_mc:kmer_mc' 'kmer_pggb=../calls/kmer_pggb:kmer_pggb:kmer_pggb' 'node_coverage=../calls/node_coverage:node_coverage:node_coverage' 'consensus=../calls/consensus:consensus:consensus')
