@@ -91,6 +91,9 @@ def flush(c, rows):
 
 cur, rows, si, drop = None, [], None, collections.Counter()
 for l in gzip.open(VCF, "rt"):
+    if l.startswith("##contig=<ID="):   # contig lines carried over without the mm10#0# prefix, so bcftools reads the output
+        o.write("##contig=<ID=" + l[len("##contig=<ID="):].split("#")[-1])
+        continue
     if l.startswith("##"):
         continue
     f = l.rstrip("\n").split("\t")

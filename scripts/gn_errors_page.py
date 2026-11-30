@@ -2,11 +2,11 @@
 
 Usage: gn_errors_page.py <brief.md> <expr_fixes.tsv> <gn_genotype_fixes.tsv> <gn_doubtful_regions.tsv> <truth.fixed.txt.gz> <bcbxd_windows.tsv.gz> <calls_dir: our renamed 10x calls> <methods.tsv>
        <gatk_check.orig.log> <gatk_check.fixed.log> <gn_small_errors.tsv> <votes.tsv.gz> <expr_dir> <expr_identify.tsv> <expr_identify.json.gz> <call_bias.summary.tsv> <gn_errors_perm.tsv> <gene_family_test.tsv>
-       <asm_check.tsv> <gn_markers_snp.tsv.gz> <epochs.txt> <region_annot dir> <gn_markers_asm.tsv.gz> <out.json>
+       <asm_check.tsv> <gn_markers_snp.tsv.gz> <epochs.txt> <region_annot dir> <gn_markers_asm.tsv.gz> <bam_align_date.tsv> <out.json>
 Per run: GN marker positions, strains sharing a marker, cis-eQTL votes near peak (-logP >= 7, >= 1 sd, not GN1051) within 2 Mb of the flanks;
 per voting probe set, every strain's expression (expr_dir/<dataset>.expr.tsv), by chromosome;
 per candidate strain x voting dataset, the sample's genome-wide agreement with its label (expr_identify), none for fixed samples.
-B/D bias per 1 Mb window: <call_bias prefix>.windows.tsv beside the summary.
+B/D bias per 1 Mb window and per chromosome: <call_bias prefix>.windows.tsv and .chroms.tsv beside the summary.
 Epoch markers (asm_check.tsv, scripts/asm_diff.py): per site, the GN marker there and its gene, the assemblies' base against mm10, and per breeding epoch
 the GATK call at the SNP (gn_markers_snp.tsv.gz) inside each consensus block call; regions of 100 kb or more, with their genes.
 Every GN marker in the assemblies (gn_markers_asm.tsv.gz, asm_diff.py markers): per category, the GN markers, those with a GATK B/D SNP at
@@ -18,7 +18,7 @@ library renamed); cis-eQTL logs parse to the same methods; candidate runs add up
 """
 import collections, csv, glob, gzip, json, re, sys
 
-BRIEF, FIX, GFIX, DOUBT, TRUTH, BCW, SEGK, METH, LOG0, LOG1, CAND, VOTES, EXPR, IDT, IDJ, BIAS, PERM, FAMT, ASM, SNPF, EPO, RANNO, AMK, OUT = sys.argv[1:25]
+BRIEF, FIX, GFIX, DOUBT, TRUTH, BCW, SEGK, METH, LOG0, LOG1, CAND, VOTES, EXPR, IDT, IDJ, BIAS, PERM, FAMT, ASM, SNPF, EPO, RANNO, AMK, BAMD, OUT = sys.argv[1:26]
 
 
 def md_tables(p):
@@ -183,10 +183,18 @@ print(f"not OK on the corrected votes, not in the brief: {len(UNSENT)} strain x 
 if not BIAS.endswith(".summary.tsv"):
     sys.exit(f"FATAL: {BIAS} is not a call_bias.py summary")
 BW = [l.rstrip("\n").split("\t") for l in open(BIAS[:-len(".summary.tsv")] + ".windows.tsv")]   # per 1 Mb window, beside the summary
+BC = [l.rstrip("\n").split("\t") for l in open(BIAS[:-len(".summary.tsv")] + ".chroms.tsv")]   # per chromosome, beside the summary
 print(f"bias windows: {len(BW) - 1} rows, q < 0.05: {sum(float(r[7]) < 0.05 for r in BW[1:])}", file=sys.stderr)
 AS = [l.rstrip("\n").split("\t") for l in list(open(ASM))[1:]]   # assemblies against mm10 (scripts/asm_diff.py)
 SITE = sorted({r[2] for r in AS if r[0] == "site"})
 EPS = {r["sample"]: r["epoch"] for r in csv.DictReader(open(EPO), delimiter="\t")}
+BAD = collections.defaultdict(set)   # strain -> Long Ranger alignment dates of its 10x BAMs (the @RG DT; strain from the BAM name as gatk_seg.py)
+for r in csv.DictReader(open(BAMD), delimiter="\t"):
+    n = re.sub(r"^4512-JFI-\d+_", "", r["bam"])
+    if "Tlr4" in n or n.startswith(("C57BL", "DBA")):
+        continue
+    q = "BXD24_Cep290" if "Cep290" in n else "BXD128a" if r["bam"].startswith("4512-JFI-0457_") else re.sub(r"^BXD0*", "BXD", n.split("_")[0])
+    BAD[q].add(r["longranger_rg_date"])
 EPB = collections.defaultdict(set)   # epoch by the name before the first '_', for a strain listed under that name only (BXD224 for BXD224_RwwJ), as mosaic.py
 for k, v in EPS.items():
     EPB[k.split("_")[0]].add(v)
@@ -252,9 +260,13 @@ if sum(r[3] + r[4] for r in AMT) != sum(int(f[4]) for f in GFR) or sum(r[5] for 
     sys.exit("FATAL: assembly categories do not add up to the fix cells or the doubtful markers")
 print("GN markers in the assemblies (category, markers, GATK SNP at the bp, fix cells B>D, D>B, doubtful, runs left open, GN right, not genotypable): " + "; ".join(map(str, AMT)), file=sys.stderr)
 data = dict(ours=OURS, cis=[(k, *C0[k], *C1[k]) for k in C0], dna=[[k] + [M[k][c] for c in ("genome called", "agreement", "disagreeing pairs", "quality")] for k in KEEP],
-            cand=[{k: r[k] for k in r} for r in R], dsn=list(DSN), votes=[VO.get(k, []) for k in range(len(R))], gm=GMK, expr=dict(strains=list(ST), chr=EX), ident=dict(pairs=IDN, median=MED), unsent=UNSENT, later=LATER, gfix=GF, doubt=DB,
-            bias=[l.rstrip("\n").split("\t") for l in open(BIAS)], biasw=BW, perm=[l.rstrip("\n").split("\t") for l in open(PERM)], fam=[l.rstrip("\n").split("\t") for l in open(FAMT)],
+            cand=[{**{k: r[k] for k in r}, "aligned": ", ".join(sorted(BAD[r["strain"]]))} for r in R], dsn=list(DSN), votes=[VO.get(k, []) for k in range(len(R))], gm=GMK, expr=dict(strains=list(ST), chr=EX), ident=dict(pairs=IDN, median=MED), unsent=UNSENT, later=LATER, gfix=GF, doubt=DB,
+            bias=[l.rstrip("\n").split("\t") for l in open(BIAS)], biasw=BW, biasc=BC, perm=[l.rstrip("\n").split("\t") for l in open(PERM)], fam=[l.rstrip("\n").split("\t") for l in open(FAMT)],
             asm=AS, asite=ASITE, areg=AREG, epo=[[*k, n] for k, n in sorted(EPT.items())], amk=AMT)
+nod = sorted({r["strain"] for r in R if not BAD[r["strain"]]})
+if nod:
+    sys.exit(f"FATAL: runs of strains without a 10x BAM date: {nod}")
+print(f"BAM alignment dates: {len(BAD)} strains; runs by year " + str(collections.Counter(min(BAD[r['strain']])[:4] for r in R)), file=sys.stderr)
 json.dump(data, open(OUT, "w"), separators=(",", ":"))
 V = collections.Counter(r["verdict"] for r in R)
 print(f"corrections {len(OURS)} ({sum(o[6].startswith('applied') for o in OURS)} applied); cis methods {len(C0)}; runs {len(R)}, markers {sum(int(r['markers']) for r in R)}; {dict(V)}; wrote {OUT}", file=sys.stderr)

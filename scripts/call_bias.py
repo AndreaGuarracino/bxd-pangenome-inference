@@ -5,7 +5,7 @@ Test: two-sided exact binomial on the discordant pairs (McNemar), genome-wide an
 Markers of one discordant stretch are not independent, so the tests count runs: consecutive discordant points of one strain
 in the same direction (an agreeing point or a change of direction starts a new run); a window gets a run by its first point.
 Usage: call_bias.py <truth.txt[.gz]> <bcbxd_windows.tsv.gz> <out_prefix> <label=dir/prefix:method>... [@truth=dir/prefix:method]...
-Writes <out_prefix>.summary.tsv and <out_prefix>.windows.tsv. Checks: discordant counts add up; known answer of the binomial test.
+Writes <out_prefix>.summary.tsv, <out_prefix>.windows.tsv and <out_prefix>.chroms.tsv (per chromosome, the runs of its windows; Benjamini-Hochberg q over chromosomes). Checks: discordant counts, windows and chromosomes add up; known answer of the binomial test.
 """
 import bisect, collections, glob, gzip, math, os, re, sys
 
@@ -62,7 +62,7 @@ for l in op(BCW):
         BCP[x[2]].append((x[3].replace("chr", ""), (int(x[4]) + int(x[5])) // 2, x[9]))
 M = {lab: seg_load(p, m) for lab, _, p, m in SRC}
 TR = [("GeneNetwork", None), ("BC-BXD", None)] + [(lab, M[lab]) for lab, t, _, _ in SRC if t]
-summ, win = [], []
+summ, win, chro = [], [], []
 for lab, is_t, _, _ in SRC:
     if is_t:
         continue
@@ -91,6 +91,16 @@ for lab, is_t, _, _ in SRC:
         for i in range(m_ - 1, -1, -1):   # Benjamini-Hochberg
             prev = min(prev, ws[i][4] * m_ / (i + 1)); q[i] = prev
         win += [(lab, tl, c, k, b2, d2, f"{p2:.3g}", f"{q2:.3g}") for (c, k, b2, d2, p2), q2 in zip(ws, q)]
+        C = collections.defaultdict(collections.Counter)   # per chromosome: the runs of its windows
+        for (c, k), v in W.items():
+            C[c].update(v)
+        if sum(v["mB_tD"] for v in C.values()) != rb or sum(v["mD_tB"] for v in C.values()) != rd:
+            sys.exit(f"FATAL: {lab} vs {tl}: chromosomes do not add up")
+        cs = [(c, C[c]["mB_tD"], C[c]["mD_tB"], binom_p(C[c]["mB_tD"], C[c]["mB_tD"] + C[c]["mD_tB"])) for c in CH if C[c]["mB_tD"] + C[c]["mD_tB"]]
+        o_ = sorted(range(len(cs)), key=lambda i: cs[i][3]); qc, prev = [0.0] * len(cs), 1.0
+        for r in range(len(o_) - 1, -1, -1):   # Benjamini-Hochberg over chromosomes
+            prev = min(prev, cs[o_[r]][3] * len(cs) / (r + 1)); qc[o_[r]] = prev
+        chro += [(lab, tl, c, b2, d2, f"{b2 / (b2 + d2):.4f}", f"{p2:.3g}", f"{q2:.3g}") for (c, b2, d2, p2), q2 in zip(cs, qc)]
         print(f"{lab} vs {tl}: pairs {sum(n.values())}, discordant {b + d} (method B / truth D {b}, D / B {d}); runs {rb} / {rd}; windows q < 0.05: {sum(x < 0.05 for x in q)} of {m_}", file=sys.stderr)
 with open(OUT + ".summary.tsv", "w") as o:
     o.write("method\ttruth\tpoints\tagree\tpoints_method_B_truth_D\tpoints_method_D_truth_B\tpoints_share_B\truns_method_B_truth_D\truns_method_D_truth_B\truns_share_B\tp_runs\n")
@@ -98,4 +108,7 @@ with open(OUT + ".summary.tsv", "w") as o:
 with open(OUT + ".windows.tsv", "w") as o:
     o.write("method\ttruth\tchr\tbin_mb\truns_method_B_truth_D\truns_method_D_truth_B\tp\tq\n")
     o.writelines("\t".join(map(str, r)) + "\n" for r in win)
-print(f"wrote {OUT}.summary.tsv, {OUT}.windows.tsv", file=sys.stderr)
+with open(OUT + ".chroms.tsv", "w") as o:
+    o.write("method\ttruth\tchr\truns_method_B_truth_D\truns_method_D_truth_B\truns_share_B\tp\tq\n")
+    o.writelines("\t".join(map(str, r)) + "\n" for r in chro)
+print(f"wrote {OUT}.summary.tsv, {OUT}.windows.tsv, {OUT}.chroms.tsv", file=sys.stderr)
