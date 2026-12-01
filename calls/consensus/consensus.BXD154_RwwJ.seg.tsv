@@ -1,7 +1,7 @@
 method	chr	start	end	call
 consensus	chr1	3000019	87279111	B
 consensus	chr1	87290758	168158443	D
-consensus	chr1	171028787	185783187	B
+consensus	chr1	171040421	185783187	B
 consensus	chr1	185784250	185795073	H
 consensus	chr1	185795074	195371969	D
 consensus	chr2	3050016	3057757	D

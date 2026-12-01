@@ -5,18 +5,21 @@ left segment's end, to the right segment's middle, at most W bp after the right 
 with the fewest SNPs on the wrong side; the breakpoint moves only when that is at least MIN fewer than at the current breakpoint (ties: the cut
 closest to the current gap). After a move the left segment ends at the last SNP left of the cut and the right one starts at the first SNP
 right of it; the bp between them stay uncalled. H segments and their edges are never moved.
-Breakpoints whose gap (uncalled bp between the two segments) is over GAPMAX are kept: filling a long gap is another step; so are breakpoints
-whose window has an H share over HMAX among the called GATK SNPs (residual heterozygosity there).
-Usage: gatk_bp.py <consensus_in_dir> <gatk_sites_dir> <out_dir> <W> <MIN> <GAPMAX> <HMAX>
-Writes <out_dir>/consensus.<strain>.seg.tsv (same names as the input) and <out_dir>/gatk_bp.tsv (one row per moved breakpoint).
+Breakpoints whose gap (uncalled bp between the two segments) is over GAPMAX are kept (the founders are nearly identical in such gaps); so are
+breakpoints whose window has an H share over HMAX among the called GATK SNPs (residual heterozygosity there).
+Edges facing a gap over GAPMAX (or a chromosome end with no segment beyond): within W bp of the edge, the GATK SNPs nearest the edge that read the
+other founder (at least TRIM of them) are cut off, up to the first SNP that reads the segment's call, which becomes the new edge; the cut part stays uncalled (user
+2026-11-30: where the founders are identical we assign neither B nor D). No SNP with the segment's call in the window: kept.
+Usage: gatk_bp.py <consensus_in_dir> <gatk_sites_dir> <out_dir> <W> <MIN> <GAPMAX> <HMAX> <TRIM>
+Writes <out_dir>/consensus.<strain>.seg.tsv (same names as the input) and <out_dir>/gatk_bp.tsv (one row per moved breakpoint or trimmed edge).
 Checks: known answer of the cut search; every output sorted and not overlapping; called bp per call change only near moved breakpoints;
 GATK SNPs on the wrong side never increase.
 """
 import bisect, collections, glob, gzip, os, re, sys, time
 
-IN, SD, OUT, W, MIN, GAPMAX, HMAX = sys.argv[1], sys.argv[2], sys.argv[3], int(sys.argv[4]), int(sys.argv[5]), int(sys.argv[6]), float(sys.argv[7])
+IN, SD, OUT, W, MIN, GAPMAX, HMAX, TRIM = sys.argv[1], sys.argv[2], sys.argv[3], int(sys.argv[4]), int(sys.argv[5]), int(sys.argv[6]), float(sys.argv[7]), int(sys.argv[8])
 log = lambda m: print(f"{time.strftime('%F %T')} {m}", file=sys.stderr, flush=True)
-log(f"inputs {IN} {SD}; out {OUT}; window {W} bp; min gain {MIN} SNPs; max gap {GAPMAX} bp; max H share {HMAX}")
+log(f"inputs {IN} {SD}; out {OUT}; window {W} bp; min gain {MIN} SNPs; max gap {GAPMAX} bp; max H share {HMAX}; edge trim from {TRIM} SNPs")
 os.makedirs(OUT, exist_ok=True)
 
 
@@ -78,6 +81,7 @@ for c in CH:
     if c == CH[0]:
         log(f"strains without a GATK sample (kept): {sorted(set(SEG) - set(col))}")
     W_ = collections.defaultdict(list)   # strain -> windows [(lo, hi, seg index)]
+    E_ = collections.defaultdict(list)   # strain -> edge windows [(lo, hi, seg index, side)] of B/D segments facing a long gap
     for k in col:
         L = SEG[k].get(c, [])
         for i in range(len(L) - 1):
@@ -86,17 +90,31 @@ for c in CH:
                 st["kept: gap over GAPMAX"] += 1
             elif {a[2], b[2]} == {"B", "D"}:
                 W_[k].append((max((a[0] + a[1]) // 2, a[1] - W), min((b[0] + b[1]) // 2, b[0] + W), i))
-    lo = min((w[0] for v in W_.values() for w in v), default=None)
+        for i, a in enumerate(L):
+            if a[2] not in ("B", "D"):
+                continue
+            if i == 0 or a[0] - L[i - 1][1] - 1 > GAPMAX:
+                E_[k].append((a[0], min(a[1], a[0] + W), i, "start"))
+            if i == len(L) - 1 or L[i + 1][0] - a[1] - 1 > GAPMAX:
+                E_[k].append((max(a[0], a[1] - W), a[1], i, "end"))
+    lo = min((w[0] for v in list(W_.values()) + list(E_.values()) for w in v), default=None)
     if lo is None:
         continue
-    hi = max(w[1] for v in W_.values() for w in v)
-    SN = {k: collections.defaultdict(list) for k in W_}
+    hi = max(w[1] for v in list(W_.values()) + list(E_.values()) for w in v)
+    SN = {k: collections.defaultdict(list) for k in set(W_) | set(E_)}
     G = {"0/0": "B", "1/1": "D", "0/1": "H"}
     for l in fh:
         f = l.split("\t", 2); p_ = int(f[1])
         if p_ < lo or p_ > hi:
             continue
         f = l.rstrip("\n").split("\t")
+        for k, ws in E_.items():
+            g = G.get(f[col[k]])
+            if g is None:
+                continue
+            for w in ws:
+                if w[0] <= p_ <= w[1]:
+                    SN[k][(w[2], w[3])].append((p_, g))
         for k, ws in W_.items():
             g = G.get(f[col[k]])
             if g is None:
@@ -128,7 +146,34 @@ for c in CH:
                 sys.exit(f"FATAL: {k} {c} move past a segment: {a} {b} -> {ne} {ns}")
             rows.append((NAME[k], c, a[2], b[2], a[1], b[0], ne, ns, ne - a[1], c0, cost, len(S)))
             a[1], b[0] = ne, ns; st["moved"] += 1
-    log(f"{c}: breakpoints so far {st['breakpoints']}, moved {st['moved']}")
+    for k, ws in E_.items():   # edges facing a long gap, after the moves
+        L = SEG[k][c]
+        for _, _, i, side in ws:
+            a = L[i]; st["edges facing a long gap"] += 1
+            S = sorted(x for x in SN[k][(i, side)] if a[0] <= x[0] <= a[1])
+            if side == "end":
+                S = S[::-1]
+            n = 0
+            while n < len(S) and S[n][1] != a[2]:
+                n += 1
+            bad = sum(g in ("B", "D") for _, g in S[:n])
+            if bad == 0:
+                continue
+            if bad < TRIM:
+                st["edge kept: fewer than TRIM SNPs against it"] += 1
+                continue
+            if n == len(S):
+                st["edge kept: no SNP with the segment's call within W"] += 1
+                continue
+            if any(g == "H" for _, g in S[:n]):
+                st["edge kept: H between"] += 1
+                continue
+            old = a[1] if side == "end" else a[0]; new = S[n][0]
+            rows.append((NAME[k], c, a[2], "uncalled", old, "", new, "", new - old, bad, 0, len(S)) if side == "end" else (NAME[k], c, "uncalled", a[2], "", old, "", new, new - old, bad, 0, len(S)))
+            if side == "end": a[1] = new
+            else: a[0] = new
+            st["edges trimmed"] += 1
+    log(f"{c}: breakpoints so far {st['breakpoints']}, moved {st['moved']}, edges trimmed {st['edges trimmed']}")
 for k, d in SEG.items():   # output and its checks
     with open(f"{OUT}/consensus.{NAME[k]}.seg.tsv", "w") as o:
         o.write("method\tchr\tstart\tend\tcall\n")

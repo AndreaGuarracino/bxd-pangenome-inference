@@ -30,7 +30,8 @@ import bisect, collections, csv, glob, gzip, os, sys
 
 TRUTH, RUNS, VOTES, DATE, OUTF, OUTD = sys.argv[1:7]
 OPT = dict(a.split("=", 1) for a in sys.argv[7:])
-REV = {tuple(x.split(":")) for x in OPT.get("reviewed", "").split(",") if x}
+REVD = {tuple(x.split(":")[:3]): (x.split(":")[3] if x.count(":") == 3 else None) for x in OPT.get("reviewed", "").split(",") if x}   # strain:chr:start[:date reviewed]
+REV = set(REVD)
 SNP = {(r["strain"], r["chr"], r["pos"]): (r["call"], r["tract_start"] or 0, r["tract_end"] or 0) for r in csv.DictReader(gzip.open(OPT["snp"], "rt"), delimiter="\t")}
 print(f"SNP calls at GN markers: {len(SNP)} cells", file=sys.stderr)
 ASM = {r["marker"]: r["category"].split(":")[0] for r in csv.DictReader(gzip.open(OPT["asm"], "rt"), delimiter="\t")}
@@ -126,7 +127,7 @@ for r in (r for r in R if r["verdict"] == "GN error, expression agrees"):
     if sure:
         add(r, "sure by the six rules", dsd=len(DS[dna]), dsg=len(DS[gn]))
     elif key(r) in REV:
-        add(r, "reviewed with the user")
+        add(r, "reviewed with the user", day=REVD[key(r)] or DATE)
 left = [r for r in R if not any((r["strain"], m) in done for m in r["loci"].split(","))]
 print(f"expression-confirmed fixes: {len(fixes)}; runs left {len(left)} of {len(R)}", file=sys.stderr)
 
@@ -145,7 +146,7 @@ def tract(r):   # the run's markers and the GN markers inside the GATK SNP tract
 
 
 for r in (r for r in left if r["verdict"] == "DNA only" and key(r) in REV):   # 2b. reviewed short tracts in our DNA (user 2026-11-26)
-    add(r, "reviewed with the user", loci=tract(r), day="2026-11-26")
+    add(r, "reviewed with the user", loci=tract(r), day=REVD[key(r)] or "2026-11-26")
 missing = REV - {key(r) for r in R if r["verdict"] in ("GN error, expression agrees", "DNA only")}
 if missing:
     sys.exit(f"FATAL: reviewed runs not found among the expression-confirmed or DNA-only runs: {sorted(missing)}")

@@ -1,13 +1,6 @@
 marker	chr	pos	strains	n_strains	reason	assemblies
-rsm10000000412	1	171039789	BXD154,BXD67,BXD70	3	our DNA only: a short tract at a marker where GN agrees with both neighbours	B/D SNP
-rsm10000001883	3	58489681	BXD156,BXD215,BXD86	3	our DNA only: a short tract at a marker where GN agrees with both neighbours	B/D SNP
 rs31332466	3	129482611	BXD131,BXD148,BXD15,BXD173,BXD176,BXD48,BXD48a,BXD62,BXD66,BXD75,BXD83	11	our DNA only: a short tract at a marker where GN agrees with both neighbours	B/D SNP
 rsm10000002170	4	103619910	BXD160,BXD169,BXD171,BXD174,BXD183,BXD186,BXD210	7	our DNA only: a short tract at a marker where GN agrees with both neighbours	a C57BL/6 carries the DBA/2J base
 rsm10000002122	4	154910896	BXD62,BXD73,BXD73a,BXD73b	4	our DNA only: a short tract at a marker where GN agrees with both neighbours	B/D SNP
 rsm10000002993	5	126383964	BXD216,BXD45,BXD55	3	our DNA only: a short tract at a marker where GN agrees with both neighbours	not a B/D SNP
-rs47865777	7	3078244	BXD14,BXD29,BXD48a	3	marker at a chromosome end	not a B/D SNP
-rsm10000005362	7	139734653	BXD60,BXD71,BXD73a,BXD73b	4	our DNA only: a short tract at a marker where GN agrees with both neighbours	B/D SNP
-rsm10000005399	8	3500000	BXD12,BXD2,BXD20,BXD27,BXD28	5	marker at a chromosome end	not a B/D SNP
-rs13480386	9	103625468	BXD170,BXD176,BXD56	3	our DNA only: a short tract at a marker where GN agrees with both neighbours	B/D SNP
 rsm10000011987	15	69105389	BXD128,BXD128a,BXD154,BXD49,BXD81,BXD98	6	our DNA only: a short tract at a marker where GN agrees with both neighbours	B/D SNP
-rsm10000013427	18	38278209	BXD14,BXD15,BXD89	3	our DNA only: a short tract at a marker where GN agrees with both neighbours	B/D SNP
