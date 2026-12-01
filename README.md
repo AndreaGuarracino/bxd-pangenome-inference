@@ -23,5 +23,5 @@ Download `delivery/bxd-typer.html` and open it in a browser (Chrome, Firefox, Sa
 - `cis_eqtl/`: expression data checks.
 - `fixed/`: our corrected copy of the GeneNetwork genotypes, the corrections, and results on them.
 - `annot/`: mm10 annotation used by the page.
-- `delivery/`: the page and the documents sent to collaborators.
+- `delivery/`: the page (`bxd-typer.html`) and the files it offers for download.
 - `scripts/`: every script that makes the results.
