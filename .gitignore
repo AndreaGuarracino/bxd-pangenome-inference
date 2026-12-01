@@ -62,3 +62,4 @@ calls/gatk_ad/ad_windows.tsv.gz
 calls/gatk_sites/sites.chr*.tsv.gz
 calls/gatk_sites/gn_markers_snp.tsv.gz
 calls/gatk_sites/gn_cells.tsv
+delivery/bxd-consensus.geno.txt

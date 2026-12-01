@@ -141,7 +141,7 @@ tr.sel{background:#e3ebf5}
 <div class="tbl"><table id="anom"></table></div>
 </details>
 <details id="dlbox"><summary class="lab" style="cursor:pointer;margin-top:12px">Downloads</summary>
-<p class="note">Rename .geno.txt to .geno for GeneNetwork.</p>
+<p class="note">Our calls at the 21,056 GeneNetwork markers, in the GeneNetwork genotype format (B, D, H, U); rename .geno.txt to .geno for GeneNetwork. U where we make no call, including the markers in 1 Mb bins with fewer than 50 GATK founder SNPs, where C57BL/6J and DBA/2J are nearly identical (listed in the .tsv).</p>
 <div id="dl" style="display:grid;gap:8px"></div>
 </details>
 <details><summary class="lab" style="cursor:pointer;margin-top:12px">Strains, one row each</summary>
@@ -638,7 +638,7 @@ table();
 (async () => {
   document.getElementById("dlbox").hidden = !arms.some(A => A.files);   // shown only when a method has files to download
   const box = document.getElementById("dl"), dl = window.claude?.use ? await claude.use("downloads") : null;
-  const kinds = [["genotypes .geno", ".geno.txt"], ["strain table .csv", ".strains.csv"], ["figure .png", ".strains.png"]];
+  const kinds = [["genotypes .geno", ".geno.txt"], ["markers where the founders are nearly identical .tsv", ".founder_identical.tsv"]];
   for (const A of arms) {
     if (!A.files) continue;
     const row = document.createElement("div"); row.className = "dl";
