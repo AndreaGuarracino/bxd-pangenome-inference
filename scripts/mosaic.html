@@ -172,7 +172,7 @@ tr.sel{background:#e3ebf5}
 <p class="note one" id="lah" style="color:var(--ink);font-weight:600;margin-top:12px;max-width:none"></p>
 <p class="note" style="margin:2px 0;max-width:none">One row per experiment with this sample, worst fit to its label first: what its expression says gene by gene; orange below = GeneNetwork of the label says the other parent. Numbers: genes read, the share that fit the label, and the share between the B and D means (mixed or heterozygous sample). Click a row to open it above.</p>
 <div class="wrap"><canvas id="lac"></canvas></div>
-<details style="margin-top:8px"><summary class="lab" id="lidn" style="cursor:pointer">Sample identity</summary><p class="note" id="lidno"></p><div class="tbl scroll"><table id="lidt"></table></div></details>
+<details style="margin-top:8px"><summary class="lab" id="lidn" style="cursor:pointer">Sample identity</summary><p class="note" id="lidno"></p><label style="font-size:12px"><input type="checkbox" id="lidmid"> only samples with 35% or more genes between the B and D means</label><div class="tbl scroll"><table id="lidt"></table></div></details>
 <details style="margin-top:8px"><summary class="lab" id="ldsn" style="cursor:pointer">Datasets</summary><div class="tbl scroll"><table id="ldst"></table></div></details>
 </div>
 <details id="spx"><summary class="lab" style="cursor:pointer;margin-top:8px">Spleen explorer: UTHSC Affy MoGene 1.0 ST Spleen (Dec10) RMA, GN283, every method, corrected data (BXD65b sample removed, GeneNetwork without the BXD194 column)</summary>
@@ -895,12 +895,13 @@ if (D.lab && D.lab.pairs.length) {
     let k = 3, sd = 1;
     $("lidn").textContent = `Sample identity: ${T.length.toLocaleString("en")} strain x experiment pairs, ${T.filter(t => t[6] !== "OK").length} not OK`;
     $("lidno").textContent = `Every strain x experiment pair with 20 or more barcode votes (rule 10): the share of genes that fit its label, the strain that fits best, and the share of genes where the expression sits between the B and D means (0.25 to 0.75 of the way; median ${bm.toFixed(3)}), high in a mixed or heterozygous sample. Old names (BXD96, BXD80, BXD103, BXD92, BXD97) are compared with the GeneNetwork column of their new name (BXD48a, BXD73a, BXD73b, BXD65b, BXD65a). Click a column to sort, a row not OK to open it above.`;
-    const idt = () => { const v = t => k === 1 ? dsTis(t[1]) + t[1] : t[k], rows = T.slice().sort((a, b) => sd * (v(a) < v(b) ? -1 : v(a) > v(b) ? 1 : 0));
+    const idt = () => { const v = t => k === 1 ? dsTis(t[1]) + t[1] : t[k], rows = T.filter(t => !$("lidmid").checked || t[7] >= 0.35).sort((a, b) => sd * (v(a) < v(b) ? -1 : v(a) > v(b) ? 1 : 0));
       $("lidt").innerHTML = "<thead><tr>" + CO.map((c, j) => `<th data-j="${j}" style="cursor:pointer">${c}${j === k ? (sd > 0 ? " ↑" : " ↓") : ""}</th>`).join("") + "</tr></thead><tbody>" +
         rows.map(t => `<tr data-s="${t[0]}" data-d="${t[1]}"${t[6] === "OK" ? "" : ' style="cursor:pointer"'}><td>${t[0]}</td><td style="text-align:left">${dsTis(t[1])}: ${t[1]}</td><td>${t[2]}</td><td class="${t[6] === "OK" ? "" : "bad"}">${t[3].toFixed(4)}</td><td>${t[4]}</td><td>${t[5].toFixed(4)}</td><td>${t[6]}</td><td>${t[7].toFixed(3)}</td></tr>`).join("") + "</tbody>"; };
     $("lidt").addEventListener("click", e => { const th = e.target.closest("th"), tr = e.target.closest("tr[data-s]");
       if (th) { const j = +th.dataset.j; sd = j === k ? -sd : 1; k = j; idt(); }
       else if (tr && L.some(r => r.s === tr.dataset.s && r.d === tr.dataset.d)) labPick(tr.dataset.s, tr.dataset.d, true); });
+    $("lidmid").addEventListener("input", () => { if ($("lidmid").checked) { k = 7; sd = -1; } idt(); });
     idt(); }
   // datasets table: what was downloaded, what votes
   if (D.ds) { const R = Object.entries(D.ds).filter(([, v]) => +v[4] > 0).sort((a, b) => b[1][7] - a[1][7] || a[1][1].localeCompare(b[1][1]));
@@ -986,6 +987,7 @@ else {
   const tiles = () => { $g("getiles").innerHTML = VER.map(([v, c]) => { const rs = G.cand.filter(r => r.verdict === v);
       return `<button type="button" class="${c}" data-v="${esc(v)}" aria-pressed="${on.has(v)}"><b>${fm(rs.length)}</b><span>${esc(v)}</span><small>${fm(mk(rs))} markers, ${pc(rs.length, G.cand.length)} of runs</small><em class="gewhy">${WHY[v]}</em></button>`; }).join(""); };
   $g("getiles").onclick = e => { const b = e.target.closest("button[data-v]"); if (!b) return; on.has(b.dataset.v) ? on.delete(b.dataset.v) : on.add(b.dataset.v); tiles(); gnerrDraw(); };
+  const TODEC = ["marker not diagnostic", "no SNP call", "mixed at the SNPs"];   // SNP checks no rule decides
   const COLS = [["strain", "Strain"], ["epoch", "Epoch"], ["aligned", "10x reads aligned"], ["chr", "Chr"], ["start", "Start Mb", 1], ["end", "End Mb", 1], ["len", "Length Mb", 1], ["markers", "Markers", 1], ["gn", "GN"], ["dna", "DNA"], ["verdict", "Verdict"], ["years", "Dataset years DNA / GN"], ["snp_verdict", "SNP check"], ["asm", "Assemblies at the markers"], ["dna_group", "DNA-only group"],
     ["genes_dna", "cis-eQTL genes with DNA", 1], ["genes_gn", "cis-eQTL genes with GN", 1], ["expr_dna", "confident loci with DNA", 1], ["expr_gn", "confident loci with GN", 1], ["expr_genes", "cis-eQTL genes"], ["gene", "Nearest gene"], ["agree_kmer_mc", "k-mer, MC graph = DNA", 1], ["agree_bcbxd", "BC-BXD = DNA", 1], ["agree_kmer_pggb", "k-mer, PGGB graph = DNA", 1],
     ["prev_agree", "Flank left Mb", 1], ["next_agree", "Flank right Mb", 1], ["shared", "Strains sharing a marker", 1], ["ends", "Run ends at an H"], ["loci", "GN markers"]];
@@ -1070,7 +1072,7 @@ else {
   addEventListener("resize", () => { if (!$g("tgnerr").hidden) geMap(); });
   gnerrDraw = () => {
     const z = $g("gesize").value, sh = $g("geshared").value, dg = $g("gedg").value, sv = $g("gesnp").value, s = $g("gestrain").value.trim().toLowerCase(), c = $g("gechr").value.trim().toLowerCase(), ge = $g("gegene").value.trim().toLowerCase(), col = COLS.find(x => x[0] === sk);
-    shown = G.cand.filter(r => on.has(r.verdict) && (!z || r.size === z) && (!dg || r.dna_group === dg) && (!sv || r.snp_verdict === sv) && (!sh || (sh === "3" ? r.shared >= 3 : r.shared === +sh)) && (!s || r.strain.toLowerCase() === s) && (!c || r.chr.toLowerCase() === c) && (!ge || (r.gene + "," + r.expr_genes).toLowerCase().includes(ge)))
+    shown = G.cand.filter(r => on.has(r.verdict) && (!z || r.size === z) && (!dg || r.dna_group === dg) && (!sv || (sv === "@decide" ? TODEC.includes(r.snp_verdict.split(":")[0]) : r.snp_verdict === sv)) && (!sh || (sh === "3" ? r.shared >= 3 : r.shared === +sh)) && (!s || r.strain.toLowerCase() === s) && (!c || r.chr.toLowerCase() === c) && (!ge || (r.gene + "," + r.expr_genes).toLowerCase().includes(ge)))
       .sort((a, b) => sdir * (col[2] ? num(a[sk]) - num(b[sk]) : String(a[sk]).localeCompare(String(b[sk]), "en", {numeric: true})));
     setTimeout(geMap, 0);
     $g("gecount").textContent = `${fm(shown.length)} of ${fm(G.cand.length)} runs, ${fm(mk(shown))} markers`;
@@ -1240,7 +1242,8 @@ else {
   { const n = {}; G.cand.forEach(r => { if (r.dna_group) n[r.dna_group] = (n[r.dna_group] || 0) + 1; });   // DNA-only groups, largest first
     $g("gedg").innerHTML += Object.entries(n).sort((a, b) => b[1] - a[1]).map(([g, k]) => `<option value="${esc(g)}">${esc(g)} (${k})</option>`).join(""); }
   { const n = {}; G.cand.forEach(r => { n[r.snp_verdict] = (n[r.snp_verdict] || 0) + 1; });   // SNP check, largest first
-    $g("gesnp").innerHTML += Object.entries(n).sort((a, b) => b[1] - a[1]).map(([g, k]) => `<option value="${esc(g)}">${esc(g)} (${k})</option>`).join(""); }
+    const nd = G.cand.filter(r => TODEC.includes(r.snp_verdict.split(":")[0])).length;   // the runs no rule decides: one by one
+    $g("gesnp").innerHTML += (nd ? `<option value="@decide">to decide one by one: not diagnostic, no SNP call, mixed (${nd})</option>` : "") + Object.entries(n).sort((a, b) => b[1] - a[1]).map(([g, k]) => `<option value="${esc(g)}">${esc(g)} (${k})</option>`).join(""); }
   ["gesize", "geshared", "gedg", "gesnp", "gestrain", "gechr", "gegene"].forEach(id => $g(id).addEventListener("input", gnerrDraw));
   $g("gecopy").onclick = async () => { const keys = Object.keys(G.cand[0]), b = $g("gecopy");
     try { await navigator.clipboard.writeText([keys.join("\t"), ...shown.map(r => keys.map(k => r[k]).join("\t"))].join("\n")); b.textContent = `Copied ${shown.length} rows`; }
