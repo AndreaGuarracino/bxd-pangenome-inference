@@ -1,6 +1,6 @@
 """Interactive B/D mosaic page: strains on rows, genome on x, one tab per method.
 
-Usage: mosaic.py <truth.txt> <epochs.txt> <template.html> <out.html> <label|src|method|seg_dir|delivery_prefix>... [cis=<explore.json>] [anom=<anomalies.json>] [lab=<expr_identify.json>] [ds=<gn_dataset_info.tsv>] [loci=<case_loci.json.gz>] [mh=<manhattan.json.gz>] [gnerr=<gn_errors.json>] [annot=<mm10.annot.json>] [ranno=<region_annot dir>] [rule=<roles.rule.json>] [chry=<chry.json>] [ids=<label>|<identify.tsv>|<runs.tsv>|<windows.tsv.gz or seg_dir:src:method>]... [dna=<label>|<windows.tsv.gz>]
+Usage: mosaic.py <truth.txt> <epochs.txt> <template.html> <out.html> <label|src|method|seg_dir|page_prefix>... [cis=<explore.json>] [anom=<anomalies.json>] [lab=<expr_identify.json>] [ds=<gn_dataset_info.tsv>] [loci=<case_loci.json.gz>] [mh=<manhattan.json.gz>] [gnerr=<gn_errors.json>] [annot=<mm10.annot.json>] [ranno=<region_annot dir>] [rule=<roles.rule.json>] [chry=<chry.json>] [ids=<label>|<identify.tsv>|<runs.tsv>|<windows.tsv.gz or seg_dir:src:method>]... [dna=<label>|<windows.tsv.gz>]
 Coordinates are kept in kb; GeneNetwork is shown as a method, runs of equal markers.
 """
 import csv, bisect, glob, json, os, re, shutil, subprocess, sys
@@ -58,7 +58,7 @@ def ids_load(lab, idf, runf, calls):   # identity rows not OK, with project, spe
         print(f"WARNING: {lab}: runs without calls in {calls}: {[x['run'] for x in out if not x['calls']]}", file=sys.stderr)
     return out
 SPECS = [s.split("|") for s in sys.argv[5:] if not s.startswith(("cis=", "anom=", "lab=", "ds=", "loci=", "mh=", "rule=", "ids=", "dna=", "gnerr=", "annot=", "ranno=", "chry=", "nogn="))]
-FILES = {x[0]: os.path.basename(x[4]) for x in SPECS if len(x) > 4}   # delivery file prefix
+FILES = {x[0]: os.path.basename(x[4]) for x in SPECS if len(x) > 4}   # page file prefix
 SPECS = [x[:4] for x in SPECS]
 EP = dict(l.split()[:2] for l in open(EPO) if not l.startswith("sample"))
 EPB = defaultdict(set)   # epoch by the name before the first '_', for a strain listed under that name only (BXD224 for BXD224_RwwJ)

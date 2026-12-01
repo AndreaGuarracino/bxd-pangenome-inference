@@ -10,7 +10,7 @@ gnskip: columns that hold another strain). GN only keeps a DNA call, never makes
 Usage: consensus.py <out_dir> <name> <base=dir/prefix:method> <other=dir/prefix:method>... [island=<bp> confirm=dir/prefix:method gn=<geno.txt> gnskip=<a,b>]
 Checks: same strain set in every method; output not overlapping; the rule and the island step on known tables.
 """
-import bisect, glob, os, re, sys
+import bisect, glob, gzip, os, re, sys
 from collections import defaultdict
 
 OUT, NAME = sys.argv[1:3]
@@ -102,7 +102,7 @@ if OPT:
     CONF = strains(cp)
     GN, skip = defaultdict(lambda: defaultdict(list)), set(OPT["gnskip"].split(","))
     head = None
-    for l in open(OPT["gn"]):
+    for l in (gzip.open(OPT["gn"], "rt") if OPT["gn"].endswith(".gz") else open(OPT["gn"])):
         if l.startswith(("#", "@")):
             continue
         f = l.rstrip("\n").split("\t")

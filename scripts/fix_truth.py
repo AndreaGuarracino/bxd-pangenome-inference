@@ -4,12 +4,12 @@ Usage: fix_truth.py <truth.txt> <out.txt> <tag> <column>... [fixes=<gn_genotype_
 Adds one '#' line naming the tag and the removed columns, and one for the genotype fixes. Checks: every column found once,
 same marker rows; every fixed marker found once and holding the 'from' call; every other cell unchanged.
 """
-import sys
+import gzip, sys
 
 IN, OUT, TAG = sys.argv[1:4]
 DROP = [a for a in sys.argv[4:] if "=" not in a]
 FIXES = dict(a.split("=", 1) for a in sys.argv[4:] if "=" in a).get("fixes")
-lines = open(IN).read().split("\n")
+lines = (gzip.open(IN, "rt") if IN.endswith(".gz") else open(IN)).read().split("\n")
 if lines[-1] == "":
     lines.pop()
 meta = [l for l in lines if l.startswith(("#", "@"))]

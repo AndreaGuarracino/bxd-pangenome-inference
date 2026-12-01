@@ -1,0 +1,737 @@
+[
+{
+"Id": 20,
+"ProbeFreezeId": 7,
+"Short_Abbreviation": "BR_U_1203_R",
+"FullName": "UTHSC Brain mRNA U74Av2 (Dec03) RMA",
+"DataScale": "log2"
+},
+{
+"Id": 40,
+"ProbeFreezeId": 6,
+"Short_Abbreviation": "CB_M_0104_R",
+"FullName": "SJUT Cerebellum mRNA M430 (Jan04) RMA",
+"DataScale": "log2"
+},
+{
+"Id": 59,
+"ProbeFreezeId": 17,
+"Short_Abbreviation": "IBR_M_0405_R",
+"FullName": "INIA Brain mRNA M430 (Apr05) RMA",
+"DataScale": "log2"
+},
+{
+"Id": 62,
+"ProbeFreezeId": 18,
+"Short_Abbreviation": "SA_M2_0405_R",
+"FullName": "HBP Rosen Striatum M430V2 (Apr05) RMA",
+"DataScale": "log2"
+},
+{
+"Id": 96,
+"ProbeFreezeId": 7,
+"Short_Abbreviation": "BR_U_1105_R",
+"FullName": "UTHSC Brain mRNA U74Av2 (Nov05) RMA",
+"DataScale": "log2"
+},
+{
+"Id": 103,
+"ProbeFreezeId": 12,
+"Short_Abbreviation": "LV_G_0106_M",
+"FullName": "UNC Agilent G4121A Liver LOWESS Stanford (Jan06) Males",
+"DataScale": "log2"
+},
+{
+"Id": 105,
+"ProbeFreezeId": 12,
+"Short_Abbreviation": "LV_G_0106_B",
+"FullName": "UNC Agilent G4121A Liver LOWESS Stanford (Jan06) Both Sexes",
+"DataScale": "log2"
+},
+{
+"Id": 106,
+"ProbeFreezeId": 7,
+"Short_Abbreviation": "BR_U_0304_R",
+"FullName": "UTHSC Brain mRNA U74Av2 (Mar04) RMA",
+"DataScale": "log2"
+},
+{
+"Id": 113,
+"ProbeFreezeId": 17,
+"Short_Abbreviation": "IBR_M_0606_R",
+"FullName": "INIA Brain mRNA M430 (Jun06) RMA",
+"DataScale": "log2"
+},
+{
+"Id": 118,
+"ProbeFreezeId": 32,
+"Short_Abbreviation": "MA_M2_0806_R",
+"FullName": "Mouse kidney M430v2 Sex Balanced (Aug06) RMA",
+"DataScale": "log2"
+},
+{
+"Id": 136,
+"ProbeFreezeId": 41,
+"Short_Abbreviation": "VCUEtOH_1206_R",
+"FullName": "VCU BXD PFC EtOH M430 2.0 (Dec06) RMA",
+"DataScale": "log2"
+},
+{
+"Id": 145,
+"ProbeFreezeId": 43,
+"Short_Abbreviation": "UMCG_0907_HemaStem",
+"FullName": "UMCG Stem Cells ILM6v1.1 (Apr09) transformed",
+"DataScale": "log2"
+},
+{
+"Id": 146,
+"ProbeFreezeId": 43,
+"Short_Abbreviation": "UMCG_0907_Eryth",
+"FullName": "UMCG Erythroid Cells ILM6v1.1 (Apr09) transformed",
+"DataScale": "log2"
+},
+{
+"Id": 147,
+"ProbeFreezeId": 43,
+"Short_Abbreviation": "UMCG_0907_Pro",
+"FullName": "UMCG Progenitor Cells ILM6v1.1 (Apr09) transformed",
+"DataScale": "log2"
+},
+{
+"Id": 152,
+"ProbeFreezeId": 44,
+"Short_Abbreviation": "UTHSC_1107_RankInv",
+"FullName": "HQF BXD Striatum ILM6.1 (Nov07) RankInv",
+"DataScale": "log2"
+},
+{
+"Id": 157,
+"ProbeFreezeId": 49,
+"Short_Abbreviation": "HQFNeoc_0208_RankInv",
+"FullName": "HQF BXD Neocortex ILM6v1.1 (Feb08) RankInv",
+"DataScale": "log2"
+},
+{
+"Id": 204,
+"ProbeFreezeId": 67,
+"Short_Abbreviation": "UCLA_BXDBXH_CARTILAGE",
+"FullName": "UCLA BXD and BXH Cartilage",
+"DataScale": "log2"
+},
+{
+"Id": 207,
+"ProbeFreezeId": 69,
+"Short_Abbreviation": "Eye_M2_0908_R",
+"FullName": "Eye M430v2 (Sep08) RMA",
+"DataScale": "log2"
+},
+{
+"Id": 229,
+"ProbeFreezeId": 86,
+"Short_Abbreviation": "VCUEtOH_0609_R",
+"FullName": "VCU BXD VTA EtOH M430 2.0 (Jun09) RMA",
+"DataScale": "log2"
+},
+{
+"Id": 242,
+"ProbeFreezeId": 92,
+"Short_Abbreviation": "UT_ILM_BXD_hipp_NON_0909",
+"FullName": "UTHSC Hippocampus Illumina v6.1 NON (Sep09) RankInv",
+"DataScale": "log2"
+},
+{
+"Id": 243,
+"ProbeFreezeId": 92,
+"Short_Abbreviation": "UT_ILM_BXD_hipp_NOS_0909",
+"FullName": "UTHSC Hippocampus Illumina v6.1 NOS (Sep09) RankInv",
+"DataScale": "log2"
+},
+{
+"Id": 244,
+"ProbeFreezeId": 92,
+"Short_Abbreviation": "UT_ILM_BXD_hipp_RSS_0909",
+"FullName": "UTHSC Hippocampus Illumina v6.1 RSS (Sep09) RankInv",
+"DataScale": "log2"
+},
+{
+"Id": 245,
+"ProbeFreezeId": 92,
+"Short_Abbreviation": "UT_ILM_BXD_hipp_RSE_0909",
+"FullName": "UTHSC Hippocampus Illumina v6.1 RSE (Sep09) RankInv",
+"DataScale": "log2"
+},
+{
+"Id": 246,
+"ProbeFreezeId": 92,
+"Short_Abbreviation": "UT_ILM_BXD_hipp_NOE_0909",
+"FullName": "UTHSC Hippocampus Illumina v6.1 NOE (Sep09) RankInv",
+"DataScale": "log2"
+},
+{
+"Id": 261,
+"ProbeFreezeId": 69,
+"Short_Abbreviation": "Eye_M2_0908_R_NB",
+"FullName": "Eye M430v2 Mutant Gpnmb (Sep08) RMA",
+"DataScale": "log2"
+},
+{
+"Id": 262,
+"ProbeFreezeId": 69,
+"Short_Abbreviation": "Eye_M2_0908_R_ND",
+"FullName": "Eye M430v2 WT Gpnmb (Sep08) RMA",
+"DataScale": "log2"
+},
+{
+"Id": 271,
+"ProbeFreezeId": 106,
+"Short_Abbreviation": "UTHSC_SPL_RMA_1010",
+"FullName": "UTHSC Affy MoGene 1.0 ST Spleen (Oct10) RMA",
+"DataScale": "log2"
+},
+{
+"Id": 274,
+"ProbeFreezeId": 109,
+"Short_Abbreviation": "DevNeocortex_ILM6.2P3RInv_1110",
+"FullName": "BIDMC/UTHSC Dev Neocortex P3 ILMv6.2 (Nov10) RankInv",
+"DataScale": "log2"
+},
+{
+"Id": 275,
+"ProbeFreezeId": 109,
+"Short_Abbreviation": "DevNeocortex_ILM6.2P14RInv_1110",
+"FullName": "BIDMC/UTHSC Dev Neocortex P14 ILMv6.2 (Nov10) RankInv",
+"DataScale": "log2"
+},
+{
+"Id": 276,
+"ProbeFreezeId": 110,
+"Short_Abbreviation": "DevStriatum_ILM6.2P3RInv_1110",
+"FullName": "BIDMC/UTHSC Dev Striatum P3 ILMv6.2 (Nov10) RankInv",
+"DataScale": "log2"
+},
+{
+"Id": 277,
+"ProbeFreezeId": 110,
+"Short_Abbreviation": "DevStriatum_ILM6.2P14RInv_1110",
+"FullName": "BIDMC/UTHSC Dev Striatum P14 ILMv6.2 (Nov10) RankInv",
+"DataScale": "log2"
+},
+{
+"Id": 278,
+"ProbeFreezeId": 69,
+"Short_Abbreviation": "Eye_M2_0908_R_MT",
+"FullName": "Eye M430v2 Mutant Tyrp1 (Sep08) RMA",
+"DataScale": "log2"
+},
+{
+"Id": 279,
+"ProbeFreezeId": 69,
+"Short_Abbreviation": "Eye_M2_0908_R_WT",
+"FullName": "Eye M430v2 WT Tyrp1 (Sep08) RMA",
+"DataScale": "log2"
+},
+{
+"Id": 284,
+"ProbeFreezeId": 49,
+"Short_Abbreviation": "HQFNeoc_1210v2_RankInv",
+"FullName": "HQF BXD Neocortex ILM6v1.1 (Dec10v2) RankInv",
+"DataScale": "log2"
+},
+{
+"Id": 286,
+"ProbeFreezeId": 106,
+"Short_Abbreviation": "UTHSC_SPL_RMA_1210M",
+"FullName": "UTHSC Affy MoGene 1.0 ST Spleen (Dec10) RMA Males",
+"DataScale": "log2"
+},
+{
+"Id": 292,
+"ProbeFreezeId": 92,
+"Short_Abbreviation": "UT_ILM_BXD_hipp_NON_1112",
+"FullName": "UTHSC Hippocampus Illumina v6.1 NON (Nov12) RankInv",
+"DataScale": "log2"
+},
+{
+"Id": 293,
+"ProbeFreezeId": 92,
+"Short_Abbreviation": "UT_ILM_BXD_hipp_NOS_1112",
+"FullName": "UTHSC Hippocampus Illumina v6.1 NOS (Nov12) RankInv",
+"DataScale": "log2"
+},
+{
+"Id": 294,
+"ProbeFreezeId": 92,
+"Short_Abbreviation": "UT_ILM_BXD_hipp_NOE_1112",
+"FullName": "UTHSC Hippocampus Illumina v6.1 NOE (Nov12) RankInv",
+"DataScale": "log2"
+},
+{
+"Id": 295,
+"ProbeFreezeId": 92,
+"Short_Abbreviation": "UT_ILM_BXD_hipp_RSS_1112",
+"FullName": "UTHSC Hippocampus Illumina v6.1 RSS (Nov12) RankInv",
+"DataScale": "log2"
+},
+{
+"Id": 296,
+"ProbeFreezeId": 92,
+"Short_Abbreviation": "UT_ILM_BXD_hipp_RSE_1112",
+"FullName": "UTHSC Hippocampus Illumina v6.1 RSE (Nov12) RankInv",
+"DataScale": "log2"
+},
+{
+"Id": 298,
+"ProbeFreezeId": 44,
+"Short_Abbreviation": "UTHSC_Str_RankInv_1210",
+"FullName": "HQF BXD Striatum ILM6.1 (Dec10) RankInv",
+"DataScale": "log2"
+},
+{
+"Id": 300,
+"ProbeFreezeId": 41,
+"Short_Abbreviation": "VCU_PF_Et_0111_R",
+"FullName": "VCU BXD PFC CIE EtOH M430 2.0 (Jan11) RMA",
+"DataScale": "log2"
+},
+{
+"Id": 301,
+"ProbeFreezeId": 41,
+"Short_Abbreviation": "VCU_PF_Air_0111_R",
+"FullName": "VCU BXD PFC CIE Air M430 2.0 (Jan11) RMA",
+"DataScale": "log2"
+},
+{
+"Id": 302,
+"ProbeFreezeId": 102,
+"Short_Abbreviation": "G2NEI_ILM_Retina_BXD_RI0410",
+"FullName": "HEI Normal Retina Illumina V6.2 (Apr10) RankInv",
+"DataScale": "log2"
+},
+{
+"Id": 308,
+"ProbeFreezeId": 113,
+"Short_Abbreviation": "GenEx_BXD_liverEt_RMA_M_0211",
+"FullName": "GenEx BXD EtOH Liver Affy M430 2.0 (Feb11) RMA Males",
+"DataScale": "log2"
+},
+{
+"Id": 310,
+"ProbeFreezeId": 113,
+"Short_Abbreviation": "GenEx_BXD_liverSal_RMA_0211",
+"FullName": "GenEx BXD Sal Liver Affy M430 2.0 (Feb11) RMA Both Sexes",
+"DataScale": "log2"
+},
+{
+"Id": 311,
+"ProbeFreezeId": 113,
+"Short_Abbreviation": "GenEx_BXD_liverSal_RMA_M_0211",
+"FullName": "GenEx BXD Sal Liver Affy M430 2.0 (Feb11) RMA Males",
+"DataScale": "log2"
+},
+{
+"Id": 323,
+"ProbeFreezeId": 111,
+"Short_Abbreviation": "INIA_AmgCoh_0311",
+"FullName": "INIA Amygdala Cohort Affy MoGene 1.0 ST (Mar11) RMA",
+"DataScale": "log2"
+},
+{
+"Id": 372,
+"ProbeFreezeId": 102,
+"Short_Abbreviation": "G2HEIONCRetILM6_0911",
+"FullName": "HEI G2 ONC Retina Illumina V6.2 (Sep11) RankInv",
+"DataScale": "log2"
+},
+{
+"Id": 375,
+"ProbeFreezeId": 109,
+"Short_Abbreviation": "DevNeocortex_ILM6.2P14RInv_1111",
+"FullName": "BIDMC/UTHSC Dev Neocortex P14 ILMv6.2 (Nov11) RankInv",
+"DataScale": "log2"
+},
+{
+"Id": 377,
+"ProbeFreezeId": 110,
+"Short_Abbreviation": "DevStriatum_ILM6.2P14RInv_1111",
+"FullName": "BIDMC/UTHSC Dev Striatum P14 ILMv6.2 (Nov11) RankInv",
+"DataScale": "log2"
+},
+{
+"Id": 379,
+"ProbeFreezeId": 154,
+"Short_Abbreviation": "EPFLMouseMuscleCDRMA1211",
+"FullName": "EPFL/LISP BXD CD Muscle Affy Mouse Gene 1.0 ST (Dec11) RMA",
+"DataScale": "log2"
+},
+{
+"Id": 380,
+"ProbeFreezeId": 154,
+"Short_Abbreviation": "EPFLMouseMuscleHFDRMA1211",
+"FullName": "EPFL/LISP BXD HFD Muscle Affy Mouse Gene 1.0 ST (Dec11) RMA",
+"DataScale": "log2"
+},
+{
+"Id": 382,
+"ProbeFreezeId": 69,
+"Short_Abbreviation": "Eye_M2_0908_WTWT",
+"FullName": "Eye M430v2 WT WT (Sep08) RMA",
+"DataScale": "log2"
+},
+{
+"Id": 385,
+"ProbeFreezeId": 102,
+"Short_Abbreviation": "ONCRetILM6_0412",
+"FullName": "HEI ONC Retina Illumina V6.2 (Apr12) RankInv",
+"DataScale": "log2"
+},
+{
+"Id": 400,
+"ProbeFreezeId": 152,
+"Short_Abbreviation": "DBA2J-ONH-1212",
+"FullName": "Howell et al. 2011, DBA/2J Glaucoma Optic Nerve Head M430 2.0 (Dec12) RMA",
+"DataScale": "log2"
+},
+{
+"Id": 408,
+"ProbeFreezeId": 171,
+"Short_Abbreviation": "VCU_NAc_Et_0113_R",
+"FullName": "VCU BXD NAc CIE EtOH M430 2.0 (Jan13) RMA",
+"DataScale": "log2"
+},
+{
+"Id": 409,
+"ProbeFreezeId": 171,
+"Short_Abbreviation": "VCU_NAc_Air_0113_R",
+"FullName": "VCU BXD NAc CIE Air M430 2.0 (Jan13) RMA",
+"DataScale": "log2"
+},
+{
+"Id": 414,
+"ProbeFreezeId": 172,
+"Short_Abbreviation": "UCLA_BXD-on_Femur_0113_RSN",
+"FullName": "UCLA GSE27483 BXD Only Bone Femur ILM Mouse WG-6 v1.1 (Jan13) RSN",
+"DataScale": "log2"
+},
+{
+"Id": 417,
+"ProbeFreezeId": 178,
+"Short_Abbreviation": "GenEx_BXD_CerebEt_RMA_M_0213",
+"FullName": "GenEx BXD EtOH Cerebellum Affy M430 2.0 (Feb13) RMA Males",
+"DataScale": "log2"
+},
+{
+"Id": 418,
+"ProbeFreezeId": 178,
+"Short_Abbreviation": "GenEx_BXD_CerebSal_RMA_0213",
+"FullName": "GenEx BXD Sal Cerebellum Affy M430 2.0 (Feb13) RMA Both Sexes",
+"DataScale": "log2"
+},
+{
+"Id": 420,
+"ProbeFreezeId": 178,
+"Short_Abbreviation": "GenEx_BXD_CerebSal_RMA_M_0213",
+"FullName": "GenEx BXD Sal Cerebellum Affy M430 2.0 (Feb13) RMA Males",
+"DataScale": "log2"
+},
+{
+"Id": 425,
+"ProbeFreezeId": 158,
+"Short_Abbreviation": "INIA_Adrenal_RMA_M_0612",
+"FullName": "INIA Adrenal Affy MoGene 1.0ST (Jun12) RMA Males",
+"DataScale": "log2"
+},
+{
+"Id": 428,
+"ProbeFreezeId": 159,
+"Short_Abbreviation": "INIA_Pituitary_RMA_M_0612",
+"FullName": "INIA Pituitary Affy MoGene 1.0ST (Jun12) RMA Males",
+"DataScale": "log2"
+},
+{
+"Id": 430,
+"ProbeFreezeId": 181,
+"Short_Abbreviation": "EPFLMouseLiverRMA0413",
+"FullName": "EPFL/LISP BXD CD+HFD Liver Affy Mouse Gene 1.0 ST (Apr13) RMA",
+"DataScale": "log2"
+},
+{
+"Id": 431,
+"ProbeFreezeId": 181,
+"Short_Abbreviation": "EPFLMouseLiverHFDRMA0413",
+"FullName": "EPFL/LISP BXD HFD Liver Affy Mouse Gene 1.0 ST (Apr13) RMA",
+"DataScale": "log2"
+},
+{
+"Id": 432,
+"ProbeFreezeId": 181,
+"Short_Abbreviation": "EPFLMouseLiverCDRMA0413",
+"FullName": "EPFL/LISP BXD CD Liver Affy Mouse Gene 1.0 ST (Apr13) RMA",
+"DataScale": "log2"
+},
+{
+"Id": 434,
+"ProbeFreezeId": 182,
+"Short_Abbreviation": "ONCRetMoGene2_0413",
+"FullName": "DoD Retina Normal Affy MoGene 2.0 ST (Oct13) RMA Gene Level",
+"DataScale": "log2"
+},
+{
+"Id": 437,
+"ProbeFreezeId": 183,
+"Short_Abbreviation": "CMMTUBCBXDP00CerILM0513",
+"FullName": "UBC/CMMT BXD P0 Cerebellum ILM Mouse WG-6 v2.0 (May13) RankInv",
+"DataScale": "log2"
+},
+{
+"Id": 438,
+"ProbeFreezeId": 183,
+"Short_Abbreviation": "CMMTUBCBXDP03CerILM0513",
+"FullName": "UBC/CMMT BXD P3 Cerebellum ILM Mouse WG-6 v2.0 (May13) RankInv",
+"DataScale": "log2"
+},
+{
+"Id": 439,
+"ProbeFreezeId": 183,
+"Short_Abbreviation": "CMMTUBCBXDP06CerILM0513",
+"FullName": "UBC/CMMT BXD P6 Cerebellum ILM Mouse WG-6 v2.0 (May13) RankInv",
+"DataScale": "log2"
+},
+{
+"Id": 440,
+"ProbeFreezeId": 183,
+"Short_Abbreviation": "CMMTUBCBXDP09CerILM0513",
+"FullName": "UBC/CMMT BXD P9 Cerebellum ILM Mouse WG-6 v2.0 (May13) RankInv",
+"DataScale": "log2"
+},
+{
+"Id": 441,
+"ProbeFreezeId": 183,
+"Short_Abbreviation": "CMMTUBCBXDG12CerILM0513",
+"FullName": "UBC/CMMT BXD E12 Cerebellum ILM Mouse WG-6 v2.0 (May13) RankInv",
+"DataScale": "log2"
+},
+{
+"Id": 442,
+"ProbeFreezeId": 183,
+"Short_Abbreviation": "CMMTUBCBXDG15CerILM0513",
+"FullName": "UBC/CMMT BXD E15 Cerebellum ILM Mouse WG-6 v2.0 (May13) RankInv",
+"DataScale": "log2"
+},
+{
+"Id": 443,
+"ProbeFreezeId": 183,
+"Short_Abbreviation": "CMMTUBCBXDG18CerILM0513",
+"FullName": "UBC/CMMT BXD E18 Cerebellum ILM Mouse WG-6 v2.0 (May13) RankInv",
+"DataScale": "log2"
+},
+{
+"Id": 471,
+"ProbeFreezeId": 182,
+"Short_Abbreviation": "DoDTATRCRetMoGene2_1313",
+"FullName": "DoD Retina Normal Affy MoGene 2.0 ST (Dec13) RMA Gene Level",
+"DataScale": "log2"
+},
+{
+"Id": 479,
+"ProbeFreezeId": 182,
+"Short_Abbreviation": "DoDTATRCRetBLMoGene2_1213",
+"FullName": "DoD Retina After Blast Affy MoGene 2.0 ST (Dec13) RMA Gene Level",
+"DataScale": "log2"
+},
+{
+"Id": 486,
+"ProbeFreezeId": 198,
+"Short_Abbreviation": "EPFL-LISPBXDHeHFD0114",
+"FullName": "EPFL/LISP BXD HFD Heart Affy Mouse Gene 2.0 ST Gene Level (Jan14) RMA",
+"DataScale": "log2"
+},
+{
+"Id": 589,
+"ProbeFreezeId": 167,
+"Short_Abbreviation": "UTHSC_BXD_WB_RNASeqtrim1112",
+"FullName": "UTHSC Mouse BXD Whole Brain RNA Sequence (Nov12) RPKM Trimmed 1.0v2",
+"DataScale": "log2"
+},
+{
+"Id": 707,
+"ProbeFreezeId": 182,
+"Short_Abbreviation": "DoDTATRCRetMoGene2_0315",
+"FullName": "DoD Retina Normal Affy MoGene 2.0 ST (Mar15) RMA Gene Level",
+"DataScale": "log2"
+},
+{
+"Id": 711,
+"ProbeFreezeId": 166,
+"Short_Abbreviation": "UTHSC_BXD_AgeHipp0515",
+"FullName": "UTHSC BXD Aged Hippocampus Affy MoGene1.0 ST (May15) RMA Gene Level",
+"DataScale": "log2"
+},
+{
+"Id": 773,
+"ProbeFreezeId": 106,
+"Short_Abbreviation": "UTHSC_SPLs1_RMA_1210",
+"FullName": "UTHSC Affy MoGene 1.0 ST Spleen (Dec10) RMA Set1",
+"DataScale": "log2"
+},
+{
+"Id": 774,
+"ProbeFreezeId": 106,
+"Short_Abbreviation": "UTHSC_SPLs2_RMA_1210",
+"FullName": "UTHSC Affy MoGene 1.0 ST Spleen (Dec10) RMA Set2",
+"DataScale": "log2"
+},
+{
+"Id": 778,
+"ProbeFreezeId": 313,
+"Short_Abbreviation": "EL_BXDHFDScWAT_0216",
+"FullName": "EPFL/LISP BXD HFD Subcutaneous WAT Affy MTA 1.0 Gene Level (Feb16) RMA",
+"DataScale": "log2"
+},
+{
+"Id": 779,
+"ProbeFreezeId": 313,
+"Short_Abbreviation": "EL_BXDCDScWAT_0216",
+"FullName": "EPFL/LISP BXD CD Subcutaneous WAT Affy MTA 1.0 Gene Level (Feb16) RMA",
+"DataScale": "log2"
+},
+{
+"Id": 780,
+"ProbeFreezeId": 92,
+"Short_Abbreviation": "UTHSC_ILM_BXD_hipp_NOEb_0216",
+"FullName": "UTHSC BXD Hippocampus ILM v6.1 NOE Balanced (Feb16) RankInv",
+"DataScale": "log2"
+},
+{
+"Id": 781,
+"ProbeFreezeId": 92,
+"Short_Abbreviation": "UTHSC_ILM_BXD_hipp_RSEb_0216",
+"FullName": "UTHSC BXD Hippocampus ILM v6.1 RSE Balanced (Feb16) RankInv",
+"DataScale": "log2"
+},
+{
+"Id": 782,
+"ProbeFreezeId": 92,
+"Short_Abbreviation": "UTHSC_ILM_BXD_hipp_RSSb_0216",
+"FullName": "UTHSC BXD Hippocampus ILM v6.1 RSS Balanced (Feb16) RankInv",
+"DataScale": "log2"
+},
+{
+"Id": 785,
+"ProbeFreezeId": 182,
+"Short_Abbreviation": "DoDTATRCRetBLMoGene2_0316",
+"FullName": "DoD Retina After Blast Affy MoGene 2.0 ST (Mar16) RMA Gene Level",
+"DataScale": "log2"
+},
+{
+"Id": 788,
+"ProbeFreezeId": 41,
+"Short_Abbreviation": "VCU_BXD_PFC_CIE_Air_0416",
+"FullName": "VCU BXD PFC CIE Air Masked ComBat M430 2.0 (Apr16) RMA",
+"DataScale": "log2"
+},
+{
+"Id": 790,
+"ProbeFreezeId": 41,
+"Short_Abbreviation": "VCU_BXD_PFC_CIE_Et_0416",
+"FullName": "VCU BXD PFC CIE EtOH Masked ComBat M430 2.0 (Apr16) RMA",
+"DataScale": "log2"
+},
+{
+"Id": 794,
+"ProbeFreezeId": 171,
+"Short_Abbreviation": "VCU_BXD_Nac_CIE_Et_0416",
+"FullName": "VCU BXD NAc CIE EtOH Masked ComBat M430 2.0 (Apr16) RMA",
+"DataScale": "log2"
+},
+{
+"Id": 814,
+"ProbeFreezeId": 92,
+"Short_Abbreviation": "UTHSC_ILM_BXD_hipp_NOSb_0217",
+"FullName": "UTHSC BXD Hippocampus ILM v6.1 NOS Balanced (Feb17) RankInv",
+"DataScale": "log2"
+},
+{
+"Id": 815,
+"ProbeFreezeId": 92,
+"Short_Abbreviation": "UTHSC_ILM_BXD_hipp_NOEb_0217",
+"FullName": "UTHSC BXD Hippocampus ILM v6.1 NOE Balanced (Feb17) RankInv",
+"DataScale": "log2"
+},
+{
+"Id": 816,
+"ProbeFreezeId": 92,
+"Short_Abbreviation": "UTHSC_ILM_BXD_hipp_RSSb_0217",
+"FullName": "UTHSC BXD Hippocampus ILM v6.1 RSS Balanced (Feb17) RankInv",
+"DataScale": "log2"
+},
+{
+"Id": 817,
+"ProbeFreezeId": 92,
+"Short_Abbreviation": "UTHSC_ILM_BXD_hipp_RSEb_0217",
+"FullName": "UTHSC BXD Hippocampus ILM v6.1 RSE Balanced (Feb17) RankInv",
+"DataScale": "log2"
+},
+{
+"Id": 840,
+"ProbeFreezeId": 338,
+"Short_Abbreviation": "EPFL-LISP_BXD_Col-CD0917",
+"FullName": "EPFL/LISP BXD CD Gastrointestinal Affy Clariom S GeneLevel Main (Sep17) RMA",
+"DataScale": "log2"
+},
+{
+"Id": 841,
+"ProbeFreezeId": 338,
+"Short_Abbreviation": "EPFL-LISP_BXD_Col-HFD0917",
+"FullName": "EPFL/LISP BXD HFD Gastrointestinal Affy Clariom S GeneLevel Main (Sep17) RMA",
+"DataScale": "log2"
+},
+{
+"Id": 852,
+"ProbeFreezeId": 345,
+"Short_Abbreviation": "NIA-AgBXD-Liv_HFD-0818",
+"FullName": "NIA Aging BXD HFD Liver Affy Clariom S Gene Level (Aug18) RMA",
+"DataScale": "log2"
+},
+{
+"Id": 853,
+"ProbeFreezeId": 345,
+"Short_Abbreviation": "NIA-AgBXD-Liv_CD-0818",
+"FullName": "NIA Aging BXD CD Liver Affy Clariom S Gene Level (Aug18) RMA",
+"DataScale": "log2"
+},
+{
+"Id": 858,
+"ProbeFreezeId": 181,
+"Short_Abbreviation": "EPFLMouseLiverHFDRMA0818",
+"FullName": "EPFL/LISP BXD HFD Liver Affy Mouse Gene 1.0 ST (Aug18) RMA",
+"DataScale": "log2"
+},
+{
+"Id": 859,
+"ProbeFreezeId": 181,
+"Short_Abbreviation": "EPFLMouseLiverCDRMA0818",
+"FullName": "EPFL/LISP BXD CD Liver Affy Mouse Gene 1.0 ST (Aug18) RMA",
+"DataScale": "log2"
+},
+{
+"Id": 1041,
+"ProbeFreezeId": 432,
+"Short_Abbreviation": "UTHSC_BXD_Hip_PostD7EtohBS_1121",
+"FullName": "UTHSC BXD Hippocampus Postnatal Day 7 Ethanol Both Sexes Affy Clarion S (Nov21) RMA",
+"DataScale": "log2"
+},
+{
+"Id": 1049,
+"ProbeFreezeId": 433,
+"Short_Abbreviation": "UTHSC_BXD_MamGland_cpmNtum_0322",
+"FullName": "UTHSC BXD Triple Negative Breast Cancer Model RNA-Seq (Mar22) CPM Norm Tumor Only",
+"DataScale": "log2"
+},
+{
+"Id": 1059,
+"ProbeFreezeId": 437,
+"Short_Abbreviation": "UTHSC_BXD_MamGland_tpmLog2_0124",
+"FullName": "UTHSC BXD Triple Negative Breast Cancer Model RNA-Seq (Jan24) TPM Log2 All Samples",
+"DataScale": "log2"
+}
+]

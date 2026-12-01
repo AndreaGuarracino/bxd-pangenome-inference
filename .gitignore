@@ -5,7 +5,10 @@ calls/nodecov_v1/
 calls/kmer_mhaesc_patched/
 lift/
 *concordance.tsv
-cis_eqtl/data/
+cis_eqtl/data/*
+!cis_eqtl/data/refGene.txt.gz
+!cis_eqtl/data/ena/
+!cis_eqtl/data/gn_catalog/
 cis_eqtl/dna/
 cis_eqtl/flips/
 cis_eqtl/explore_*.json
@@ -14,7 +17,8 @@ cis_eqtl/corr/spl_*.tsv
 cis_eqtl/corr/amg_*.tsv
 seg_v2/
 calls/v2/
-calls/rna_ena/
+calls/rna_ena/*
+!calls/rna_ena/rna_windows.tsv.gz
 cis_eqtl/corr/*.votes.tsv.gz
 calls/mc_mm10_v1/
 seg_mbint/
@@ -27,13 +31,13 @@ cis_eqtl/corr/*.loci.tsv
 cis_eqtl/corr/proposals.tsv
 cis_eqtl/corr/recal_tiles.tsv
 cis_eqtl/corr/tiles_dna142.tsv
-delivery/*/*.geno
-delivery/bxdtyper-v1-mosaic.html
-delivery/bxdtyper-v1-mosaic.cis.json
+page/*/*.geno
+page/bxdtyper-v1-mosaic.html
+page/bxdtyper-v1-mosaic.cis.json
 calls/pggb_mm10_v1/
 # page and its data: rebuilt by scripts/mosaic.py, published as the artifact
-delivery/bxdtyper-v1-mosaic.html.gz
-delivery/bxdtyper-v1-mosaic.cis.json.gz
+page/bxdtyper-v1-mosaic.html.gz
+page/bxdtyper-v1-mosaic.cis.json.gz
 cis_eqtl/corr/roles.loci.tsv.gz
 
 # methods comparison pages under fixed/: rebuilt by scripts/mosaic.py
@@ -41,12 +45,12 @@ fixed/mosaic.*.html
 cis_eqtl/corr/*.votes.fixed-*.tsv.gz
 cis_eqtl/corr/roles.loci.orig.tsv.gz
 cis_eqtl/corr/roles.loci.fixed-*.tsv.gz
-delivery/*.gnvotes.json
-delivery/*.gnexpr.*.json
+page/*.gnvotes.json
+page/*.gnexpr.*.json
 cis_eqtl/corr/multi_t15.loci.fixed-*.tsv.gz
 annot/mm10.genomicSuperDups.txt.gz
 annot/mm10.rmsk.txt.gz
-delivery/*.ranno.*.json
+page/*.ranno.*.json
 cis_eqtl/corr/votes.tsv.gz
 calls/gatk_w100k_old/
 calls/bcbxd_rna_old/
@@ -57,9 +61,4 @@ cis_eqtl/spleen/dna/
 cis_eqtl/spleen/flips/
 cis_eqtl/spleen/best/*.tsv
 cis_eqtl/spleen/genes_dna.tsv
-cis_eqtl/spleen/explore.json
-calls/gatk_ad/ad_windows.tsv.gz
-calls/gatk_sites/sites.chr*.tsv.gz
-calls/gatk_sites/gn_markers_snp.tsv.gz
-calls/gatk_sites/gn_cells.tsv
-delivery/bxd-consensus.geno.txt
+page/bxd-consensus.geno.txt
