@@ -1100,7 +1100,6 @@ else {
   const geLoad = () => geV ? Promise.resolve(geV) : fetch(G.votes_url, { cache: "no-store" }).then(r => { if (!r.ok) throw new Error(`HTTP ${r.status}`); return r.json(); })
     .then(v => { geV = v; console.log(`GN errors votes: ${v.votes.reduce((a, x) => a + x.length, 0)} in ${v.votes.length} runs`); return v; })
     .catch(e => { console.error("GN errors votes failed to load", G.votes_url, e); $g("gedh").textContent = "Votes failed to load, reload the page"; throw e; });
-  const ROWS = ["GeneNetwork", "GATK alignment", "consensus", "k-mer, MC graph", "k-mer, PGGB graph"];
   const gecv = $g("gecv"), gecx = gecv.getContext("2d");
   const geWin = r => { const w = +$g("gewin").value, f0 = (+(r.prev_agree || r.start)) / 1e6, f1 = (+(r.next_agree || r.end)) / 1e6; return [f0, f1, Math.max(0, f0 - w), f1 + w]; };
   const geVotes = () => { const r = geSel; if (!r || !geV) return []; const [, , a, b] = geWin(r); return geV.votes[G.cand.indexOf(r)].filter(v => v[2] >= a && v[2] <= b); };
@@ -1118,13 +1117,13 @@ else {
     $g("getab").onclick = e => { const tr = e.target.closest("tr[data-gd]"); if (tr) geShow(asVote(rows[+tr.dataset.gd].best)); };
     const gsum = (k, v) => `<span>${k} <b>${v}</b></span>`;
     $g("gesum").innerHTML = [gsum("GeneNetwork", r.gn), gsum("our DNA", r.dna), gsum("markers", r.markers), gsum("verdict", esc(r.verdict)), gsum("cis-eQTL genes with DNA / with GN", `${r.genes_dna} / ${r.genes_gn}`), gsum("confident loci with DNA / with GN", `${r.expr_dna} / ${r.expr_gn}`),
-      gsum("k-mer, MC graph = DNA", r.agree_kmer_mc), gsum("k-mer, PGGB graph = DNA", r.agree_kmer_pggb), gsum("strains sharing a marker", r.shared), gsum("flanks Mb", `${mbs(r.prev_agree) || "none"} - ${mbs(r.next_agree) || "none"}`),
+      gsum("k-mer, MC graph = DNA", r.agree_kmer_mc), gsum("k-mer, PGGB graph = DNA", r.agree_kmer_pggb), gsum("BC-BXD = DNA", r.agree_bcbxd || "no BC-BXD data"), gsum("strains sharing a marker", r.shared), gsum("flanks Mb", `${mbs(r.prev_agree) || "none"} - ${mbs(r.next_agree) || "none"}`),
       gsum("nearest gene", esc(r.gene)), gsum("GN markers", esc(r.loci.replace(/,/g, ", ")))].join("") + (r.ends ? gsum("run ends at an H", esc(r.ends)) : "");
   };
   geDraw = () => {   // barcodes as in Expression check: one tick per cis gene, orange below = disagrees with the expression
     const W = Math.max(gecv.parentElement.clientWidth - 4, 360), dpr = devicePixelRatio || 1, RH = 26, DRH = 15, LW2 = 300, T = 22, r = geSel;
     const V = r && geV ? geVotes() : [], dsI = [...new Set(V.map(v => v[0]))].sort((p, q) => geV.dsn[p].localeCompare(geV.dsn[q])), row = Object.fromEntries(dsI.map((d, j) => [d, j]));
-    const SRC = r ? [[`expression, ${dsI.length} datasets`, null], [`GeneNetwork ${r.strain}`, "GeneNetwork"], [`DNA ${r.strain} (GATK)`, "GATK alignment"], ["consensus", "consensus"], ["k-mer, MC graph", "k-mer, MC graph"], ["k-mer, PGGB graph", "k-mer, PGGB graph"]] : [];
+    const SRC = r ? [[`expression, ${dsI.length} datasets`, null], [`GeneNetwork ${r.strain}`, "GeneNetwork"], [`DNA ${r.strain} (GATK)`, "GATK alignment"], ["consensus", "consensus"], ["k-mer, MC graph", "k-mer, MC graph"], ["k-mer, PGGB graph", "k-mer, PGGB graph"], ["k-mer, MC graph, B = mhaESC", "k-mer, MC graph, B = mhaESC"], ["k-mer, PGGB graph, B = mhaESC", "k-mer, PGGB graph, B = mhaESC"], ["node coverage", "node coverage"]] : [];   // every method the consensus is made from
     const RA = r ? geRA[r.chr] : null, ANH = RA ? 30 + 12 + 5 * 11 + 8 : 0;   // annotation tracks: genes, segdups, repeats
     const H = r ? T + SRC.length * RH + 10 + ANH + dsI.length * DRH + 24 : 40;
     gecv.width = W * dpr; gecv.height = H * dpr; gecv.style.width = W + "px"; gecv.style.height = H + "px";
