@@ -92,10 +92,10 @@ tr.sel{background:#e3ebf5}
 .tabs{display:flex;gap:2px;border-bottom:1px solid var(--line);margin:0 0 6px}
 .tabs button{border:1px solid transparent;border-bottom:none;border-radius:6px 6px 0 0;padding:4px 12px;font-size:14px;background:transparent;color:var(--ink2);margin-bottom:-1px}
 .tabs button[aria-selected="true"]{background:var(--panel);border-color:var(--line);color:var(--ink);font-weight:600}
-table.optab{width:auto}table.optab td,table.optab th{padding:2px 14px 2px 0;text-align:left}details.more{margin:-2px 0 8px}details.more>summary{cursor:pointer;color:var(--ink2);font-size:12px}details.more>div{margin-top:4px}
+.opwhy{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 10px}.opwhy button{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;max-width:320px;padding:8px 10px;border:1px solid var(--line);border-radius:6px;background:var(--panel);color:var(--ink);cursor:pointer}.opwhy button[aria-pressed=true]{outline:2px solid var(--ink)}.opwhy small{color:var(--ink2);font-size:12px}details.more{margin:-2px 0 8px}details.more>summary{cursor:pointer;color:var(--ink2);font-size:12px}details.more>div{margin-top:4px}
 </style>
 
-<nav class="tabs" role="tablist"><button role="tab" data-tab="tgeno" aria-selected="true">Genotypes</button><button role="tab" data-tab="cis" aria-selected="false">Expression check</button><button role="tab" data-tab="tgnerr" aria-selected="false">GN small errors</button><button role="tab" data-tab="tgedet" aria-selected="false">Error detail</button><button role="tab" data-tab="topen" aria-selected="false">Open errors</button><button role="tab" data-tab="tcorr" aria-selected="false">Corrections</button></nav>
+<nav class="tabs" role="tablist"><button role="tab" data-tab="tgeno" aria-selected="true">Genotypes</button><button role="tab" data-tab="cis" aria-selected="false">Expression check</button><button role="tab" data-tab="tgnerr" aria-selected="false">Open errors</button><button role="tab" data-tab="tgedet" aria-selected="false">Error detail</button><button role="tab" data-tab="tcorr" aria-selected="false">Corrections</button></nav>
 <aside id="cases" hidden></aside>
 <div id="tgeno" role="tabpanel">
 <p class="sub">Each BXD strain descends from two mouse strains, C57BL/6J (B, blue) and DBA/2J (D, red); each piece of its genome comes from one of them.</p>
@@ -247,8 +247,9 @@ table.optab{width:auto}table.optab td,table.optab th{padding:2px 14px 2px 0;text
 <div class="tbl"><table id="gecis"></table></div>
 </section>
 <section id="tgnerr" role="tabpanel" hidden>
-<p class="sub">GeneNetwork genotype errors: runs of markers where our DNA contradicts GeneNetwork, judged by the cis-eQTL of GeneNetwork expression.</p>
-<h2>Candidates</h2>
+<p class="sub" id="opsum"></p>
+<div class="opwhy" id="opwhy"></div>
+<h2>Runs</h2>
 <p class="note" data-lead="Each candidate: GeneNetwork markers where our DNA disagrees with GeneNetwork, judged by gene expression nearby.">A candidate is a run of GeneNetwork markers where our two DNA calls (GATK and consensus) agree with each other and contradict GeneNetwork. The cis-eQTL between the flanking agreeing markers say who is right: the expression comes from other animals of the same strain. Click a verdict to show or hide it; click a row to open it in the Error detail tab.</p>
 <p class="note gemma" data-lead="Expression evidence comes from our GEMMA scans of the original GeneNetwork data.">GEMMA scans: the -logP of every gene, and which genes count as cis-eQTL, come from our GEMMA scans of the original GeneNetwork expression on GeneNetwork and on k-mer, MC graph genotypes (the higher -logP of the two), before the corrections of 2026-10-20 (Corrections tab); the corrected samples were still in them, and the scans were not rerun. Votes and B and D group means use the corrected expression.</p>
 <div class="getiles" id="getiles"></div>
@@ -290,10 +291,6 @@ table.optab{width:auto}table.optab td,table.optab th{padding:2px 14px 2px 0;text
 <li>SNP check (GATK read SNP by SNP, scripts/gatk_seg.py snp): at each marker of a run, the GATK call at the marker SNP (or at the nearest SNP on each side) and the length of the tract with that call. <b>GN right at the SNPs: our breakpoint, not a GN error</b>: GeneNetwork's call over 2 kb or more, a crossover inside our 100 kb window or at a segment edge. <b>marker not diagnostic</b>: GeneNetwork's allele at the marker SNP only (under 2 kb) inside our block; GeneNetwork read it right, but there the allele does not tell the parent. <b>our DNA at the SNPs</b>: GATK reads our call. <b>marker not genotypable</b>: GATK has no call at the marker, both DBA/2J assemblies carry the mm10 base there, and the GATK SNPs on each side carry different parents, so the crossover lies between them and the marker cannot place it; kept as GeneNetwork says (user 2026-11-25). Mixed when the markers of a run differ.</li>
 <li>Built by <code>scripts/gn_small_errors.py</code> and <code>scripts/gn_errors_page.py</code>; table <code>fixed/gn_small_errors.fixed-20261020.tsv</code>.</li>
 </ul>
-</section>
-<section id="topen" role="tabpanel" hidden>
-<p class="sub" id="opsum"></p>
-<div id="opgroups"></div>
 </section>
 <section id="tgedet" role="tabpanel" hidden>
 <div class="bar"><button id="geback" type="button">Back to the list</button><button id="geprev" type="button">Previous error</button><button id="genext" type="button">Next error</button>
@@ -998,6 +995,12 @@ else {
       return `<button type="button" class="${c}" data-v="${esc(v)}" aria-pressed="${on.has(v)}"><b>${fm(rs.length)}</b><span>${esc(v)}</span><small>${fm(mk(rs))} markers, ${pc(rs.length, G.cand.length)} of runs</small><em class="gewhy">${WHY[v]}</em></button>`; }).join(""); };
   $g("getiles").onclick = e => { const b = e.target.closest("button[data-v]"); if (!b) return; on.has(b.dataset.v) ? on.delete(b.dataset.v) : on.add(b.dataset.v); tiles(); gnerrDraw(); };
   const TODEC = ["marker not diagnostic", "no SNP call", "mixed at the SNPs"];   // SNP checks no rule decides
+  const OPWHY = [["GN right at the SNPs", "our crossover is off", "GATK gives GeneNetwork's genotype at the marker; our crossover sits next to it, where too few SNPs place it better."],
+    ["marker not genotypable", "the marker cannot tell the parents apart", "Both DBA/2J assemblies carry the mm10 base here. Kept as GeneNetwork says."],
+    ["our DNA at the SNPs", "our DNA and the expression disagree", "GATK reads our genotype, but GeneNetwork's own expression sides with GeneNetwork. Kept as GeneNetwork says."],
+    ["@decide", "to decide one by one", "The marker does not tell the parent here, GATK has no SNP call, or the calls are mixed."]];
+  const opWhy = r => { const v = r.snp_verdict.split(":")[0]; return TODEC.includes(v) ? "@decide" : v; };
+  let opR = "";
   const COLS = [["strain", "Strain"], ["epoch", "Epoch"], ["aligned", "10x reads aligned"], ["chr", "Chr"], ["start", "Start Mb", 1], ["end", "End Mb", 1], ["len", "Length Mb", 1], ["markers", "Markers", 1], ["gn", "GN"], ["dna", "DNA"], ["verdict", "Verdict"], ["years", "Dataset years DNA / GN"], ["snp_verdict", "SNP check"], ["asm", "Assemblies at the markers"], ["dna_group", "DNA-only group"],
     ["genes_dna", "cis-eQTL genes with DNA", 1], ["genes_gn", "cis-eQTL genes with GN", 1], ["expr_dna", "confident loci with DNA", 1], ["expr_gn", "confident loci with GN", 1], ["expr_genes", "cis-eQTL genes"], ["gene", "Nearest gene"], ["agree_kmer_mc", "k-mer, MC graph = DNA", 1], ["agree_bcbxd", "BC-BXD = DNA", 1], ["agree_kmer_pggb", "k-mer, PGGB graph = DNA", 1],
     ["prev_agree", "Flank left Mb", 1], ["next_agree", "Flank right Mb", 1], ["shared", "Strains sharing a marker", 1], ["ends", "Run ends at an H"], ["loci", "GN markers"]];
@@ -1082,7 +1085,7 @@ else {
   addEventListener("resize", () => { if (!$g("tgnerr").hidden) geMap(); });
   gnerrDraw = () => {
     const z = $g("gesize").value, sh = $g("geshared").value, dg = $g("gedg").value, sv = $g("gesnp").value, s = $g("gestrain").value.trim().toLowerCase(), c = $g("gechr").value.trim().toLowerCase(), ge = $g("gegene").value.trim().toLowerCase(), col = COLS.find(x => x[0] === sk);
-    shown = G.cand.filter(r => on.has(r.verdict) && (!z || r.size === z) && (!dg || r.dna_group === dg) && (!sv || (sv === "@decide" ? TODEC.includes(r.snp_verdict.split(":")[0]) : r.snp_verdict === sv)) && (!sh || (sh === "3" ? r.shared >= 3 : r.shared === +sh)) && (!s || r.strain.toLowerCase() === s) && (!c || r.chr.toLowerCase() === c) && (!ge || (r.gene + "," + r.expr_genes).toLowerCase().includes(ge)))
+    shown = G.cand.filter(r => on.has(r.verdict) && (!z || r.size === z) && (!dg || r.dna_group === dg) && (!opR || opWhy(r) === opR) && (!sv || (sv === "@decide" ? TODEC.includes(r.snp_verdict.split(":")[0]) : r.snp_verdict === sv)) && (!sh || (sh === "3" ? r.shared >= 3 : r.shared === +sh)) && (!s || r.strain.toLowerCase() === s) && (!c || r.chr.toLowerCase() === c) && (!ge || (r.gene + "," + r.expr_genes).toLowerCase().includes(ge)))
       .sort((a, b) => sdir * (col[2] ? num(a[sk]) - num(b[sk]) : String(a[sk]).localeCompare(String(b[sk]), "en", {numeric: true})));
     setTimeout(geMap, 0);
     $g("gecount").textContent = `${fm(shown.length)} of ${fm(G.cand.length)} runs, ${fm(mk(shown))} markers`;
@@ -1259,25 +1262,16 @@ else {
     catch (e) { console.warn("copy refused", e); b.textContent = "Copy refused by the browser"; }
     setTimeout(() => b.textContent = "Copy shown rows as TSV", 2500); };
   tiles(); gnerrDraw();
-  // Open errors: every run left, grouped by why it stays; a click opens it in Error detail with the GN small errors filters cleared
-  { const WHY = [["GN right at the SNPs", "Our crossover is off", "GATK, read SNP by SNP, gives GeneNetwork's genotype at the marker. Our crossover sits next to it, in a stretch with too few SNPs to place it better."],
-      ["marker not genotypable", "Marker cannot tell the parents apart", "Both DBA/2J assemblies carry the mm10 base at this marker, so it cannot tell C57BL/6J from DBA/2J. Kept as GeneNetwork says (2026-11-25)."],
-      ["our DNA at the SNPs", "Our DNA and the expression disagree", "GATK reads our genotype at the marker, but GeneNetwork's own expression data side with GeneNetwork: its animals may differ from the one we sequenced. Kept as GeneNetwork says (2026-11-30)."],
-      ["@decide", "To decide one by one", "The marker does not tell the parent in this strain, GATK has no SNP call there, or the calls are mixed. Proposals are on our task list."]];
-    const grp = r => { const v = r.snp_verdict.split(":")[0]; return TODEC.includes(v) ? "@decide" : v; };
-    const nGfix = G.gfix.length, nk = G.cand.length;
-    $g("opsum").textContent = `After ${nGfix} corrections, our DNA and GeneNetwork still disagree in ${nk} places (${G.cand.reduce((t, r) => t + +r.markers, 0)} markers). Each is listed here with the reason it stays. Click a row to see its evidence.`;
-    $g("opgroups").innerHTML = WHY.map(([k, h, why]) => { const R = G.cand.filter(r => grp(r) === k).sort((a, b) => a.chr.localeCompare(b.chr, "en", {numeric: true}) || a.start - b.start);
-      if (!R.length) return "";
-      return `<h2>${esc(h)} <span class="note" style="font-weight:400">${R.length}</span></h2><p class="note">${esc(why)}</p><div class="tbl"><table class="optab"><thead><tr><th>Strain</th><th>Chr</th><th>Mb</th><th>Gene</th><th>GeneNetwork</th><th>Our DNA</th><th>Markers</th></tr></thead><tbody>` +
-        R.map(r => `<tr data-oi="${G.cand.indexOf(r)}" style="cursor:pointer"><td>${esc(r.strain)}</td><td>${esc(r.chr)}</td><td>${(r.start / 1e6).toFixed(3)}${r.end !== r.start ? "-" + (r.end / 1e6).toFixed(3) : ""}</td><td>${esc(r.gene)}</td><td><b style="color:var(--${r.gn})">${r.gn}</b></td><td><b style="color:var(--${r.dna})">${r.dna}</b></td><td>${r.markers}</td></tr>`).join("") + "</tbody></table></div>"; }).join("");
-    $g("opgroups").onclick = e => { const tr = e.target.closest("tr[data-oi]"); if (!tr) return; const r = G.cand[+tr.dataset.oi];
-      ["gesize", "geshared", "gedg", "gesnp", "gestrain", "gechr", "gegene"].forEach(id => $g(id).value = ""); VER.forEach(v => on.add(v[0])); tiles(); gnerrDraw(); geOpen(shown.indexOf(r)); };
-    if (WHY.reduce((t, [k]) => t + G.cand.filter(r => grp(r) === k).length, 0) !== nk) console.error("Open errors: a run has no reason group"); }
+  // why each run stays: four reasons, as buttons that filter the table (one click on, again off)
+  { $g("opsum").textContent = `After ${G.gfix.length} corrections, our DNA and GeneNetwork still disagree in ${G.cand.length} places (${G.cand.reduce((t, r) => t + +r.markers, 0)} markers). Why each one stays:`;
+    const ow = () => { $g("opwhy").innerHTML = OPWHY.map(([k, h, why]) => { const n = G.cand.filter(r => opWhy(r) === k).length;
+      return n ? `<button type="button" data-ow="${esc(k)}" aria-pressed="${opR === k}"><b>${n}</b> ${esc(h)}<small>${esc(why)}</small></button>` : ""; }).join(""); };
+    ow(); $g("opwhy").onclick = e => { const b = e.target.closest("button[data-ow]"); if (!b) return; opR = opR === b.dataset.ow ? "" : b.dataset.ow; ow(); gnerrDraw(); };
+    if (OPWHY.reduce((t, [k]) => t + G.cand.filter(r => opWhy(r) === k).length, 0) !== G.cand.length) console.error("Open errors: a run has no reason"); }
   console.log(`GN errors: corrections ${G.ours.length}, candidate runs ${G.cand.length}`);
 }
 document.getElementById("spx").addEventListener("toggle", () => cisRedraw());   // canvases inside a closed section draw at their real width only once opened
-let t0 = location.hash === "#errors" ? "cis" : location.hash === "#genotypes" ? "tgeno" : location.hash === "#corrections" ? "tcorr" : location.hash === "#gn-errors" ? "tgnerr" : location.hash === "#open-errors" ? "topen" : null;
+let t0 = location.hash === "#errors" ? "cis" : location.hash === "#genotypes" ? "tgeno" : location.hash === "#corrections" ? "tcorr" : location.hash === "#gn-errors" || location.hash === "#open-errors" ? "tgnerr" : null;
 try { t0 = t0 || localStorage.getItem("bxdtab"); } catch (e) { console.warn("tab not read", e); }
 if (!CIS_URL) { tabB("cis").hidden = true; }
 else {
@@ -1295,7 +1289,7 @@ else {
     if (t0 === "cis") tabB(t0).click();
   }).catch(e => { console.error("explorer data failed to load", CIS_URL, e); for (const t of ["cis"]) { tabB(t).textContent = tabB(t).dataset.name + " (failed to load, reload the page)"; tabB(t).title = String(e); } });
 }
-if (t0 === "tgeno" || (t0 === "tgnerr" || t0 === "tcorr" || t0 === "topen") && D.gnerr) tabB(t0).click();
+if (t0 === "tgeno" || (t0 === "tgnerr" || t0 === "tcorr") && D.gnerr) tabB(t0).click();
 // Preset cases, right-hand panel
 // One line of evidence per case; swap when best fits like a typical sample
 const caseTitle = r => r.v === "UNCLEAR" ? `${r.s}: unclear (${dsTis(r.d).toLowerCase()})` : r.ba >= D.lab.median[r.d] - 0.1 ? `${r.s} is really ${r.best} (${dsTis(r.d).toLowerCase()})` : `${r.s} matches no GeneNetwork strain (${dsTis(r.d).toLowerCase()})`;
