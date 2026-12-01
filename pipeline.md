@@ -1209,9 +1209,10 @@ done
 sbatch -A ACF-UTHSC0007 -p short -q short -c 16 --mem=200G -t 3:00:00 -J merge150 -o pangeno/samp/logs/merge150.log scripts/pangeno_merge.sh smoothing/s152b/strains150.txt $W pangeno/samp/bxd150
     # 59 min; 153 samples (mm10, mhaESC, DBA2J and the 150 strains), 9557438 bubbles (the same as the founder graph alone); pangeno/samp/bxd150.{gbwt,gbz,vcf.gz}
 sbatch -A ACF-UTHSC0007 -p campus -q campus -c 2 --mem=96G -t 24:00:00 -J cmp150 -o pangeno/samp/logs/cmp150.log --wrap "set -euxo pipefail; python3 scripts/pangeno_cmp.py pangeno/samp/bxd150.vcf.gz pangeno/bxd150.inherited.vcf.gz cis_eqtl/gatk cis_eqtl/gatk/kmer_names.txt pangeno/samp/cmp150.tsv"
-    # 35 min; GATK founder SNPs, 610134440 strain x site: sampled 0.97181, inherited 0.99687; per strain median sampled 0.99579, inherited 0.99759; sampled >= inherited in 17 strains
-    # sampled < 0.99 in 54 strains: the 7 heterozygous BXD221-227 0.633-0.790 (one path cannot carry H), BXD124 0.8131, BXD162 0.8235, BXD201 0.8747, BXD219 0.8919, BXD218 0.9068 (inherited 0.993-0.997 in all of them)
-    # agreement of the two ways: SNV 0.96359, indel 0.93045, MNV 0.91684, SV 0.93824
+    # 33 min; GATK founder SNPs, 610147636 strain x site: sampled 0.97180, inherited 0.99689; per strain median sampled 0.99578, inherited 0.99762; sampled >= inherited in 9 strains
+    # sampled < 0.99 in 54 strains: the 7 heterozygous BXD221-227 0.633-0.790 (one path cannot carry H), BXD124 0.8131, BXD162 0.8235, BXD201 0.8747, BXD219 0.8919, BXD218 0.9068 (inherited 0.993-0.997 in all of them; consensus H 14.2%, 16.3%, 7.6%, 8.3%, 5.7% of their called bp)
+    # per strain, sampled agreement against the consensus H share of bp: Spearman -0.80 (150 strains); the 90 strains with H under 0.5%: sampled median 0.9976, min 0.9775 (BXD170_RwwJ, also the lowest inherited)
+    # agreement of the two ways: SNV 0.96356, indel 0.93042, MNV 0.91682, SV 0.93822
 sbatch -A ACF-UTHSC0007 -p short -q short -c 2 --mem=48G -t 3:00:00 -J gapsamp -o pangeno/samp/logs/gap_sampled.log --wrap "set -euxo pipefail; python3 scripts/gap_sampled.py pangeno/samp/bxd150.vcf.gz calls/consensus cis_eqtl/gatk cis_eqtl/gatk/kmer_names.txt 100000 pangeno/samp/gap_sampled.tsv"   # the strain paths inside the consensus gaps over 100 kb (decided 2026-11-30)
     # GATK founder SNPs in the gaps (rerun 2026-12-01): sides equal 8622 strain x site, sampled agrees 0.7400 (B/D only 0.9428), GATK H 0.215; sides differ 79770, agrees 0.8536 (B/D only 0.9760), GATK H 0.125
     # sampled D share of the founder-differing bubbles in the gaps: SNV 0.520 and 0.666, other types 0.786 and 0.808; copied to fixed/pangeno/gap_sampled.tsv
