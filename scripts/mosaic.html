@@ -647,9 +647,10 @@ table();
     row.insertAdjacentHTML("beforeend", `<span style="min-width:120px;color:var(--ink)" title="${tipOf(A.label)}">${nm(A.label)}</span>`);
     for (const [lab, ext] of kinds) {
       const b = document.createElement("button"); b.textContent = lab; row.appendChild(b);
-      if (!dl) { b.disabled = true; b.title = "Downloads are not available in this view"; continue; }
-      b.onclick = async () => {
-        try { await dl.save({ filename: A.files + ext, data: await (await fetch(A.files + ext)).blob() }); }
+      b.onclick = async () => {   // in an artifact the viewer's downloads; opened from disk or a web server, the browser's own save
+        try { const blob = await (await fetch(A.files + ext)).blob();
+          if (dl) await dl.save({ filename: A.files + ext, data: blob });
+          else { const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = A.files + ext; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 1000); } }
         catch (err) { if (!err || err.code !== "declined") { b.textContent = lab + ": unavailable"; console.error("download failed", A.files + ext, err); } }
       };
     }
