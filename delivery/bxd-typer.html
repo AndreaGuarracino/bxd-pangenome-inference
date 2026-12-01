@@ -68,12 +68,6 @@ tbody tr:hover{background:#eef2f7}
 .ge-err{color:#b3261e}.ge-ani{color:#9a6400}.ge-con{color:#6b4fa0}.ge-dna{color:#6b7680}
 #gecand{table-layout:fixed}#gecand td{overflow:hidden;text-overflow:ellipsis}
 .gechip{display:inline-block;padding:0 7px;border-radius:999px;font-size:11.5px;border:1px solid currentColor;white-space:nowrap;font-family:"IBM Plex Sans",system-ui,sans-serif}
-.getiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:8px}
-.getiles button{display:grid;gap:1px;text-align:left;border-left:4px solid currentColor;padding:6px 10px}
-.getiles button[aria-pressed="false"]{opacity:.45}.getiles button[aria-pressed]{background:var(--panel);color:var(--ink);border-color:var(--line);border-left-width:4px}
-.getiles button.ge-err[aria-pressed]{border-left-color:#b3261e}.getiles button.ge-ani[aria-pressed]{border-left-color:#9a6400}.getiles button.ge-con[aria-pressed]{border-left-color:#6b4fa0}.getiles button.ge-dna[aria-pressed]{border-left-color:#6b7680}
-.getiles b{font-family:"IBM Plex Mono",monospace;font-size:20px;font-weight:500;color:var(--ink)}
-.getiles span{color:var(--ink);font-size:12.5px}.getiles .gewhy{font-style:normal;color:var(--ink);font-size:11.5px;line-height:1.35;white-space:normal}.getiles small{color:var(--ink2);font-size:11.5px}
 .notes{margin:0;padding-left:18px;color:var(--ink)}
 .notes li{margin-bottom:4px}
 .dl{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
@@ -252,8 +246,7 @@ tr.sel{background:#e3ebf5}
 <h2>Runs</h2>
 <p class="note" data-lead="Each candidate: GeneNetwork markers where our DNA disagrees with GeneNetwork, judged by gene expression nearby.">A candidate is a run of GeneNetwork markers where our two DNA calls (GATK and consensus) agree with each other and contradict GeneNetwork. The cis-eQTL between the flanking agreeing markers say who is right: the expression comes from other animals of the same strain. Click a verdict to show or hide it; click a row to open it in the Error detail tab.</p>
 <p class="note gemma" data-lead="Expression evidence comes from our GEMMA scans of the original GeneNetwork data.">GEMMA scans: the -logP of every gene, and which genes count as cis-eQTL, come from our GEMMA scans of the original GeneNetwork expression on GeneNetwork and on k-mer, MC graph genotypes (the higher -logP of the two), before the corrections of 2026-10-20 (Corrections tab); the corrected samples were still in them, and the scans were not rerun. Votes and B and D group means use the corrected expression.</p>
-<div class="getiles" id="getiles"></div>
-<div class="bar"><div class="grp"><label class="lab" for="gesize">Markers</label><select id="gesize"><option value="">any</option><option>1</option><option>2-5</option><option>6-20</option><option>&gt;20</option></select></div>
+<div class="bar"><div class="grp"><label class="lab" for="gever">Expression says</label><select id="gever"></select></div><div class="grp"><label class="lab" for="gesize">Markers</label><select id="gesize"><option value="">any</option><option>1</option><option>2-5</option><option>6-20</option><option>&gt;20</option></select></div>
   <div class="grp"><label class="lab" for="gestrain">Strain</label><input id="gestrain" placeholder="BXD16" size="8"></div>
   <div class="grp"><label class="lab" for="gechr">Chr</label><input id="gechr" placeholder="17" size="3"></div>
   <div class="grp"><label class="lab" for="gegene">Gene</label><input id="gegene" placeholder="Gpr116" size="9"></div>
@@ -23253,9 +23246,10 @@ else {
   const on = new Set(VER.map(v => v[0])), mk = rs => rs.reduce((s, r) => s + +r.markers, 0), SZ = ["1", "2-5", "6-20", ">20"];
   $g("gematrix").innerHTML = "<thead><tr><th>Markers in the run</th>" + VER.map(v => `<th class="${v[1]}">${esc(v[0])}</th>`).join("") + "<th>all</th></tr></thead><tbody>" +
     SZ.map(z => { const rs = G.cand.filter(r => r.size === z); return `<tr><td>${esc(z)}</td>` + VER.map(v => `<td>${fm(rs.filter(r => r.verdict === v[0]).length)}</td>`).join("") + `<td>${fm(rs.length)}</td></tr>`; }).join("") + "</tbody>";
-  const tiles = () => { $g("getiles").innerHTML = VER.map(([v, c]) => { const rs = G.cand.filter(r => r.verdict === v);
-      return `<button type="button" class="${c}" data-v="${esc(v)}" aria-pressed="${on.has(v)}"><b>${fm(rs.length)}</b><span>${esc(v)}</span><small>${fm(mk(rs))} markers, ${pc(rs.length, G.cand.length)} of runs</small><em class="gewhy">${WHY[v]}</em></button>`; }).join(""); };
-  $g("getiles").onclick = e => { const b = e.target.closest("button[data-v]"); if (!b) return; on.has(b.dataset.v) ? on.delete(b.dataset.v) : on.add(b.dataset.v); tiles(); gnerrDraw(); };
+  const tiles = () => {   // the expression verdict as a filter menu: all, or one verdict
+    const sel = [...on].length === VER.length ? "" : [...on][0] || "";
+    $g("gever").innerHTML = `<option value="">anything (${fm(G.cand.length)})</option>` + VER.map(([v]) => `<option value="${esc(v)}" title="${esc(WHY[v])}"${v === sel ? " selected" : ""}>${esc(v)} (${fm(G.cand.filter(r => r.verdict === v).length)})</option>`).join(""); };
+  $g("gever").addEventListener("input", () => { const v = $g("gever").value; on.clear(); (v ? [v] : VER.map(x => x[0])).forEach(x => on.add(x)); gnerrDraw(); });
   const TODEC = ["marker not diagnostic", "no SNP call", "mixed at the SNPs"];   // SNP checks no rule decides
   const OPWHY = [["GN right at the SNPs", "our crossover is off", "GATK gives GeneNetwork's genotype at the marker; our crossover sits next to it, where too few SNPs place it better."],
     ["marker not genotypable", "the marker cannot tell the parents apart", "Both DBA/2J assemblies carry the mm10 base here. Kept as GeneNetwork says."],
