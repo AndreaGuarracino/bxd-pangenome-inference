@@ -101,7 +101,7 @@ table.optab{width:auto}table.optab td,table.optab th{padding:2px 14px 2px 0;text
 <p class="sub">Each BXD strain descends from two mouse strains, C57BL/6J (B, blue) and DBA/2J (D, red); each piece of its genome comes from one of them.</p>
 
 <div class="bar">
-  <div class="grp" id="arms"><label class="lab" for="armsel">Method</label><select id="armsel"></select><button id="armgn">GeneNetwork</button></div>
+  <div class="grp" id="arms"><label class="lab" for="armsel">Method</label><select id="armsel"></select></div>
   <div class="grp"><label class="lab" for="sort">Order</label>
     <select id="sort"><option value="num">name</option><option value="clu">clustering by similarity</option><option value="epoch">breeding epoch</option><option value="conc">GeneNetwork agreement</option><option value="brk">breakpoints</option></select><button id="dir" title="Click to reverse the order">↑ ascending</button></div>
   <div class="grp"><input type="checkbox" id="mm" checked> <label for="mm">mark disagreement with GeneNetwork</label></div>
@@ -395,8 +395,8 @@ const sarr = (on, d) => `<span class="sarr">${on ? (d > 0 ? "↑" : "↓") : ""}
 function btn(parent, text, on) { const b = document.createElement("button"); b.textContent = text; b.onclick = on; parent.appendChild(b); return b; }
 // one method from a list, GeneNetwork always one click away
 { const sel = document.getElementById("armsel"), gi = D.arms.findIndex(a => a.label === "GeneNetwork");
-  sel.innerHTML = D.arms.map((a, i) => i === gi ? "" : `<option value="${i}" title="${tipOf(a.label)}">${nm(a.label)}</option>`).join("");
-  sel.onchange = () => { arm = +sel.value; sync(); }; document.getElementById("armgn").onclick = () => { arm = gi; sync(); }; document.getElementById("armgn").title = tipOf("GeneNetwork");
+  sel.innerHTML = [gi].concat(D.arms.map((_, i) => i).filter(i => i !== gi)).map(i => `<option value="${i}" title="${tipOf(D.arms[i].label)}">${nm(D.arms[i].label)}</option>`).join("");   // GeneNetwork first, then our methods
+  sel.onchange = () => { arm = +sel.value; sync(); };
   const m = D.arms.findIndex(a => a.label === "consensus"); if (m >= 0) arm = m; }
 btn(document.getElementById("chrs"), "all", () => zoom(0, GEN));
 D.chroms.forEach(c => btn(document.getElementById("chrs"), c[0].slice(3), () => zoom(c[2], c[2] + c[1])));
@@ -424,7 +424,7 @@ function cluster(a) {
   return (clu[a] = C[0].leaves);
 }
 function sync() {
-  const gnOn = D.arms[arm].label === "GeneNetwork"; document.getElementById("armgn").setAttribute("aria-pressed", gnOn); if (!gnOn) document.getElementById("armsel").value = arm; document.getElementById("armsel").classList.toggle("on", !gnOn);
+  document.getElementById("armsel").value = arm; document.getElementById("armsel").classList.add("on");
   const A = D.arms[arm], g = k => D.strains.map((s, i) => s.group === k ? A.brk[i] : null);
   const c = A.conc.filter(x => x != null), mm = A.tot[1] - A.tot[2];
   document.getElementById("stats").innerHTML = A.label === "GeneNetwork"
