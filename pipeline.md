@@ -1063,7 +1063,7 @@ srun -A ACF-UTHSC0007 -p short -q short -c 1 --mem=8G -t 0:30:00 python3 scripts
 cd $R
 scp $I/annot/mm10.gc1mb.tsv annot/
 python3 scripts/genome_annot.py annot/mm10.gap.txt.gz annot/mm10.genomicSuperDups.txt.gz cis_eqtl/data/refGene.txt.gz annot/mm10.gc1mb.tsv calls/gatk_sites annot/mm10.annot.json
-    # founder SNPs 4551925 (GATK sites, chr1-19 and X); 1 Mb bins under 50: 758 of 2645 (the founders nearly identical there; the consensus gaps over 100 kb have a median 4.4 per Mb against 1730 genome-wide)
+    # founder SNPs 4551925 (GATK sites, chr1-19 and X); 1 Mb bins under 50: 758 of 2645 (the founders nearly identical there)
     # GC per Mb 34.95-53.69% over 2581 bins, protein-coding genes 21022, max 68 per Mb, centromeres 20 (chr1-19, X: 0.11-3 Mb), segdups merged 2779 intervals, 124175110 bp
     # MHC (H2) chr17 33974658-37483554, NK complex (Klr) chr6 128609226-131247362, rDNA: the one Rn45s copy in mm10, chr17 39842996-39848829
 python3 scripts/region_annot.py cis_eqtl/data/refGene.txt.gz annot/mm10.annot.json annot/mm10.rmsk.txt.gz annot/region
