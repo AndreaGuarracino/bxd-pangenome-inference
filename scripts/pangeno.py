@@ -1,12 +1,14 @@
 """Pangenome genotypes by inheritance: every bubble of the founder graph where the two founders differ, each strain given the allele
-of the founder its consensus calls there (B = mhaESC allele, D = DBA2J allele, H = both, no call = missing).
+of the founder its consensus calls there (B = mhaESC allele, D = DBA2J allele, H = both, no call = missing). Where mhaESC has no allele
+(mostly chrY: the haploid ES cell line has no Y), B is the mm10 allele (REF), since mm10 is C57BL/6J too; INFO BSRC says which.
 
 Input: the vg deconstruct VCF of the founder graph on the mm10 path (samples DBA2J and mhaESC, haploid GT), the consensus segments.
 A bubble is placed at its POS on mm10; its type comes from the founder alleles: SNV, MNV (same length), indel (< 50 bp length
-difference), SV (>= 50 bp). Bubbles where a founder has no allele, or both founders carry the same allele, are not written.
+difference), SV (>= 50 bp). Bubbles where DBA2J has no allele, or both founders carry the same allele, are not written.
 Output: a VCF on mm10 (contig names without the mm10#0# prefix), diploid GT, one column per strain, INFO TYPE, LEN (allele length
 difference), BAL and DAL (the founder allele indices); and a TSV of counts per chromosome, type and call.
-Usage: pangeno.py <deconstruct.vcf.gz> <consensus_dir/prefix> <strains.txt> <out.vcf> <out_counts.tsv>
+chrY outside <ytrust> (start-end bp; the rest of chrY is repeats: 0-0.5 Mb one bubble per 17 bp, > 5 Mb ampliconic) gets the INFO flag YREP.
+Usage: pangeno.py <deconstruct.vcf.gz> <consensus_dir/prefix> <strains.txt> <out.vcf> <out_counts.tsv> <ytrust start-end>
 Checks: every strain has a consensus file; records sorted by position within each contig; founder GT haploid; records add up. Logged,
 not checked: per strain and chromosome the share of bubbles with each call against the consensus share of bp (they differ where the
 founders are nearly identical and bubbles are rare, chr10 30-80 Mb: 300-1650 bubbles per 5 Mb against 10000-36000 elsewhere); the
@@ -16,6 +18,7 @@ import collections, gzip, os, sys, time
 import numpy as np
 
 VCF, CONS, STR, OUT, CNT = sys.argv[1:6]
+YA, YB = map(int, sys.argv[6].split("-"))
 strains = [l.strip() for l in open(STR) if l.strip()]
 log = lambda m: print(f"{time.strftime('%F %T')} {m}", file=sys.stderr, flush=True)
 log(f"inputs {VCF} {CONS} strains {len(strains)} ({STR}) -> {OUT}, {CNT}")
@@ -56,7 +59,9 @@ o = open(OUT, "w")
 o.write("##fileformat=VCFv4.2\n##source=bxd-typer pangeno.py (founder bubbles of vg deconstruct, alleles by the consensus call)\n")
 o.write('##INFO=<ID=TYPE,Number=1,Type=String,Description="SNV, MNV, indel (< 50 bp) or SV (>= 50 bp) between the founder alleles">\n')
 o.write('##INFO=<ID=LEN,Number=1,Type=Integer,Description="Length difference between the founder alleles">\n')
-o.write('##INFO=<ID=BAL,Number=1,Type=Integer,Description="Allele index of mhaESC (B)">\n##INFO=<ID=DAL,Number=1,Type=Integer,Description="Allele index of DBA2J (D)">\n')
+o.write('##INFO=<ID=BSRC,Number=1,Type=String,Description="Source of the B allele: mhaESC, or mm10 where mhaESC has no allele">\n')
+o.write('##INFO=<ID=BAL,Number=1,Type=Integer,Description="Allele index of the B founder (mhaESC, or mm10 = 0)">\n##INFO=<ID=DAL,Number=1,Type=Integer,Description="Allele index of DBA2J (D)">\n')
+o.write(f'##INFO=<ID=YREP,Number=0,Type=Flag,Description="chrY outside {YA}-{YB} bp, in repeats: the bubble itself is uncertain">\n')
 o.write('##FORMAT=<ID=GT,Number=1,Type=String,Description="Genotype: the B or D founder allele by the consensus call; H both; . no call">\n')
 
 
@@ -74,9 +79,11 @@ def flush(c, rows):
         m = np.array([r[5] == t for r in rows])
         for k, lab in enumerate((".", "B", "D", "H")):
             cnt[(c, t, lab)] += int((C[:, m] == k).sum())
-    for j, (p, idv, ref, alt, (b, d), t, ln) in enumerate(rows):
+    for j, (p, idv, ref, alt, (b, d), t, ln, bs) in enumerate(rows):
+        yr = ";YREP" if c == "chrY" and not YA <= p < YB else ""
+        cnt[(c, "all", "YREP")] += bool(yr)
         tok = (".", f"{b}/{b}", f"{d}/{d}", f"{min(b, d)}/{max(b, d)}")
-        o.write(f"{c}\t{p}\t{idv}\t{ref}\t{alt}\t.\t.\tTYPE={t};LEN={ln};BAL={b};DAL={d}\tGT\t" + "\t".join(tok[x] for x in C[:, j]) + "\n")
+        o.write(f"{c}\t{p}\t{idv}\t{ref}\t{alt}\t.\t.\tTYPE={t};LEN={ln};BSRC={bs};BAL={b};DAL={d}{yr}\tGT\t" + "\t".join(tok[x] for x in C[:, j]) + "\n")
     nout += len(rows)
     for i, s in enumerate(strains):   # placement check: bubble shares vs consensus bp shares, chromosomes with >= 1000 bubbles
         if len(rows) < 1000 or c not in SEG[s]:
@@ -109,15 +116,19 @@ for l in gzip.open(VCF, "rt"):
     gb, gd = f[si["mhaESC"]], f[si["DBA2J"]]
     if "/" in gb or "|" in gb or "/" in gd or "|" in gd:
         sys.exit(f"FATAL: founder GT not haploid at {f[0]}:{f[1]}: {gb} {gd}")
-    if gb == "." or gd == ".":
-        drop["a founder without an allele"] += 1
+    if gd == ".":
+        drop["DBA2J without an allele"] += 1
         continue
+    bs = "mhaESC"
+    if gb == ".":   # mhaESC does not pass the bubble: B from mm10, the REF
+        gb, bs = "0", "mm10"
+        cnt[(c, "all", "B from mm10")] += 1
     if gb == gd:
         drop["both founders the same allele"] += 1
         continue
     al = [f[3]] + f[4].split(",")
     b, d = int(gb), int(gd)
-    rows.append((int(f[1]), f[2], f[3], f[4], (b, d), vtype(al[b], al[d]), abs(len(al[b]) - len(al[d]))))
+    rows.append((int(f[1]), f[2], f[3], f[4], (b, d), vtype(al[b], al[d]), abs(len(al[b]) - len(al[d])), bs))
 flush(cur, rows)
 o.close()
 log(f"records {nin}, written {nout}, not written: {dict(drop)}; largest bubble vs bp call-share difference {MAXDEV[0]:.3f}")

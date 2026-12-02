@@ -1,0 +1,24 @@
++ python3 scripts/pangeno_check.py pangeno/bxd150.inherited.vcf.gz cis_eqtl/gatk cis_eqtl/gatk/kmer_names.txt pangeno/bxd150.inherited.gatk_check.tsv
+2026-12-01 13:00:49 GATK samples matched for 150 strains (first column when a strain has several)
+2026-12-01 13:01:14 chr1: SNV bubbles 546932, at GATK founder SNPs 430693
+2026-12-01 13:01:27 chr10: SNV bubbles 187023, at GATK founder SNPs 147447
+2026-12-01 13:01:47 chr11: SNV bubbles 320476, at GATK founder SNPs 214332
+2026-12-01 13:02:05 chr12: SNV bubbles 273649, at GATK founder SNPs 191676
+2026-12-01 13:02:19 chr13: SNV bubbles 201865, at GATK founder SNPs 155985
+2026-12-01 13:02:46 chr14: SNV bubbles 416501, at GATK founder SNPs 310446
+2026-12-01 13:02:58 chr15: SNV bubbles 165418, at GATK founder SNPs 131667
+2026-12-01 13:03:08 chr16: SNV bubbles 145835, at GATK founder SNPs 117135
+2026-12-01 13:03:25 chr17: SNV bubbles 246497, at GATK founder SNPs 187682
+2026-12-01 13:03:32 chr18: SNV bubbles 106400, at GATK founder SNPs 76263
+2026-12-01 13:03:43 chr19: SNV bubbles 152868, at GATK founder SNPs 122580
+2026-12-01 13:04:10 chr2: SNV bubbles 384312, at GATK founder SNPs 306451
+2026-12-01 13:04:31 chr3: SNV bubbles 313493, at GATK founder SNPs 242763
+2026-12-01 13:04:53 chr4: SNV bubbles 335017, at GATK founder SNPs 229041
+2026-12-01 13:05:11 chr5: SNV bubbles 266478, at GATK founder SNPs 201275
+2026-12-01 13:05:30 chr6: SNV bubbles 286489, at GATK founder SNPs 216596
+2026-12-01 13:05:58 chr7: SNV bubbles 418816, at GATK founder SNPs 314345
+2026-12-01 13:06:23 chr8: SNV bubbles 346339, at GATK founder SNPs 276699
+2026-12-01 13:06:39 chr9: SNV bubbles 231025, at GATK founder SNPs 183799
+2026-12-01 13:06:39 chrM: no GATK sites file, skipped (1 SNV bubbles)
+2026-12-01 13:06:42 chrX: SNV bubbles 38395, at GATK founder SNPs 24723
+2026-12-01 13:06:42 sites 4081598 (mhaESC allele = REF at 4081535); strain x site compared 610147636, agree 0.99689; B/D only 0.99989 of 592955664; table {('B', 'B'): 307393828, ('B', 'H'): 117018, ('D', 'D'): 285494564, ('D', 'H'): 1536290, ('D', 'B'): 51162, ('B', 'D'): 16110, ('H', 'D'): 14393, ('H', 'B'): 165279, ('H', 'H'): 15358992}

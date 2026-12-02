@@ -1,0 +1,27 @@
++ python3 scripts/pangeno.py pangeno/mcdef.deconstruct.vcf.gz calls/consensus/consensus smoothing/s152b/strains150.txt pangeno/bxd150.inherited.vcf pangeno/bxd150.inherited.counts.tsv
+2026-12-01 12:56:21 inputs pangeno/mcdef.deconstruct.vcf.gz calls/consensus/consensus strains 150 (smoothing/s152b/strains150.txt) -> pangeno/bxd150.inherited.vcf, pangeno/bxd150.inherited.counts.tsv
+2026-12-01 12:56:24 consensus read
+2026-12-01 12:56:37 chr1: 709468 bubbles written
+2026-12-01 12:56:41 chr10: 248018 bubbles written
+2026-12-01 12:56:47 chr11: 419363 bubbles written
+2026-12-01 12:56:53 chr12: 351775 bubbles written
+2026-12-01 12:56:58 chr13: 266821 bubbles written
+2026-12-01 12:57:06 chr14: 527330 bubbles written
+2026-12-01 12:57:10 chr15: 221141 bubbles written
+2026-12-01 12:57:13 chr16: 196978 bubbles written
+2026-12-01 12:57:18 chr17: 321618 bubbles written
+2026-12-01 12:57:20 chr18: 145852 bubbles written
+2026-12-01 12:57:23 chr19: 202026 bubbles written
+2026-12-01 12:57:32 chr2: 505833 bubbles written
+2026-12-01 12:57:39 chr3: 410366 bubbles written
+2026-12-01 12:57:46 chr4: 444343 bubbles written
+2026-12-01 12:57:51 chr5: 359207 bubbles written
+2026-12-01 12:57:57 chr6: 375156 bubbles written
+2026-12-01 12:58:06 chr7: 536678 bubbles written
+2026-12-01 12:58:13 chr8: 446872 bubbles written
+2026-12-01 12:58:18 chr9: 309280 bubbles written
+2026-12-01 12:58:18 chrM: 2 bubbles written
+2026-12-01 12:58:19 chrX: 79176 bubbles written
+2026-12-01 12:58:22 records 9557438, written 7077303, not written: {'both founders the same allele': 251217, 'a founder without an allele': 2228918}; largest bubble vs bp call-share difference 0.346
+2026-12-01 12:58:22 strain x bubble calls by type: MNV . 19196; MNV B 18590258; MNV D 16840635; MNV H 915611; MNV bubbles 242438; SNV . 267587; SNV B 404940415; SNV D 381865868; SNV H 20500480; SNV bubbles 5383829; SV . 6860; SV B 4607048; SV D 4334255; SV H 234387; SV bubbles 61217; indel . 982306; indel B 104067038; indel D 98193918; indel H 5229588; indel bubbles 1389819
++ /lustre/isaac24/proj/UTHSC0007/guarracino/condatools/pggb/0.7.4/bin/bgzip -f -l 9 -@ 4 pangeno/bxd150.inherited.vcf

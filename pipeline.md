@@ -522,7 +522,7 @@ sbatch $A -n 1 -c 2 --mem=16G -t 6:00:00 -J hall_mc -o smoothing/h_all/logs/mc.l
 sbatch $A -n 1 -c 2 --mem=16G -t 6:00:00 -J hall_pg -o smoothing/h_all/logs/pg.log --wrap 'for p in smoothing/grid/part.*; do python3 scripts/smooth_grid.py one pggbcut graphs/pggb/pggbcut.coords.tsv smoothing/grid/bl.mm10pg.json.gz smoothing/h_all/mm10pg 30 5 16 0.5 0.0418 dlocal=off $(sed "s|^|scores/kmer_pggb/scores.pggbcut.|;s|$|.tsv|" $p); done'
 # against GATK every 100 kb, all strains; the honest scores are the cross-validated ones above
 python3 scripts/h_eval.py calls/gatk /dev/null kmer_mc=calls/kmer_mc/kmer_mc:kmer_mc kmer_pggb=calls/kmer_pggb/kmer_pggb:kmer_pggb consensus=calls/consensus/consensus:consensus
-    # H recall, H precision, B/D agreement: kmer_mc 0.9955, 0.9949, 0.99988; kmer_pggb 0.9892, 0.9948, 0.99995; consensus 0.9956, 0.9983, 0.99987
+    # H recall, H precision, B/D agreement: kmer_mc 0.9955, 0.9972, 0.99988; kmer_pggb 0.9919, 0.9971, 0.99995; consensus 0.9957, 0.9990, 0.99984
     # old lines BXD1-BXD42, H precision: kmer_mc 0.9689, kmer_pggb 0.8367, consensus 0.9920
 ```
 
@@ -848,12 +848,13 @@ GN only keeps an island our DNA called, it never makes a call.
 ```shell
 # local
 cd $R
-python3 scripts/consensus.py calls/consensus_pre consensus "kmer_mc=calls/kmer_mc/kmer_mc:kmer_mc" "kmer_mc_mhaesc=calls/kmer_mc_mhaesc/kmer_mc_mhaesc:kmer_mc_mhaesc" "kmer_pggb_mhaesc=calls/kmer_pggb_mhaesc/kmer_pggb_mhaesc:kmer_pggb_mhaesc" "kmer_pggb=calls/kmer_pggb/kmer_pggb:kmer_pggb" "node_coverage=calls/node_coverage/node_coverage:node_coverage" island=500000 confirm=calls/gatk/gatk:gatk gn=$GENO gnskip=BXD194
-    # islands, shortest first (decided 2026-11-26): B kept 106 by GATK, 17 by GN, to D 324, to H 23; D kept 111 by GATK, 29 by GN, to B 550, to H 13; H kept 21 by GATK, 3 by GN, to B 445, to D 308
-    # consensus against GATK every 100 kb, all strains (scripts/h_eval.py): H recall 0.9956, H precision 0.9983, B/D agreement 0.99987
+python3 scripts/consensus.py calls/consensus_pre consensus "kmer_mc=calls/kmer_mc/kmer_mc:kmer_mc" "kmer_mc_mhaesc=calls/kmer_mc_mhaesc/kmer_mc_mhaesc:kmer_mc_mhaesc" "kmer_pggb_mhaesc=calls/kmer_pggb_mhaesc/kmer_pggb_mhaesc:kmer_pggb_mhaesc" "kmer_pggb=calls/kmer_pggb/kmer_pggb:kmer_pggb" "node_coverage=calls/node_coverage/node_coverage:node_coverage" island=500000 confirm=calls/gatk/gatk:gatk gn=$GENO gnskip=BXD194 sex=fixed/chry.tsv
+    # islands, shortest first (decided 2026-11-26): B kept 107 by GATK, 17 by GN, to D 330, to H 29; D kept 114 by GATK, 29 by GN, to B 566, to H 26; H kept 27 by GATK, 3 by GN, to B 459, to D 313
+    # chrY (decided 2026-12-01): female BXD31_TyJ 15 segments, 68343462 bp dropped; H on chrY of a male dropped: BXD24_TyJ-Cep290_J 1 segment, 110339 bp
+    # consensus against GATK every 100 kb, all strains (scripts/h_eval.py): H recall 0.9957, H precision 0.9990, B/D agreement 0.99984
 python3 scripts/gatk_bp.py calls/consensus_pre calls/gatk_sites calls/consensus 500000 1 100000 0.2 2   # breakpoints placed by the GATK founder SNPs (decided 2026-11-30)
-    # B/D breakpoints with a gap <= 100 kb 5375: moved 3183 (shift median 3031 bp), kept 2129, window H share > 0.2 7, cut at the window edge 56; gap over 100 kb kept 3352; wrong-side GATK SNPs at the moved ones 19083 -> 826
-    # edges facing a gap over 100 kb 14103: trimmed 59 (2 or more SNPs against), kept with 1 SNP against 201, with no SNP of the block's call within 500 kb 57; GN markers in the parts cut by 2+ SNPs: 57 against GN, 1 with GN
+    # B/D breakpoints with a gap <= 100 kb 5375: moved 3183 (shift median 3003 bp, 90% 17340, max 479676), kept 2129, window H share > 0.2 7, cut at the window edge 56; gap over 100 kb kept 3352; wrong-side GATK SNPs at the moved ones 19320 -> 826
+    # edges facing a gap over 100 kb 14103: trimmed 59 (2 or more SNPs against), kept with 1 SNP against 201, with no SNP of the block's call within 500 kb 57
 rsync -a calls/consensus $I/calls/
 ```
 
@@ -861,7 +862,7 @@ Per-strain metrics, 143 strains (GN: 141 with a column, BC-BXD: 25 strains):
 
 ```shell
 python3 scripts/per_strain.py $T calls/bcbxd/windows.tsv.gz fixed/per_strain.fixed-20261020.tsv fixed/per_strain_summary.fixed-20261020.tsv "kmer_mc=calls/kmer_mc/kmer_mc:kmer_mc" "kmer_pggb=calls/kmer_pggb/kmer_pggb:kmer_pggb" "node_coverage=calls/node_coverage/node_coverage:node_coverage" "consensus=calls/consensus/consensus:consensus" "gatk=calls/gatk/gatk:gatk"
-    # genome called (B, D or H), median (min-max): consensus 93.41% (90.01-95.73%), kmer_mc 92.13% (88.48-95.16%), node_coverage 97.57% (97.51-97.60%)
+    # genome called (B, D or H), median (min-max): consensus 93.46% (90.02-95.73%), kmer_mc 92.11% (88.48-95.16%), node_coverage 97.57% (97.51-97.60%)
 ```
 
 ## Expression data
@@ -1095,11 +1096,11 @@ EXPECT_CONSENSUS=3146 python3 scripts/gn_small_errors.py /tmp/gnfix/truth0.txt.g
     # runs 567 (928 markers; GATK SNPs stand in for an empty GATK window, user 2026-11-26); SNP check: our DNA at the SNPs 352, marker not diagnostic 149, GN right at the SNPs 46, no SNP call 11, marker not genotypable (kept as GN says) 7, mixed 2
 # reviewed runs: BXD55 chr4, BXD73 chr14, BXD73a and BXD85 chr13 (user, 2026-11-23); 22 runs where GATK reads our call at the marker SNPs (decided 2026-11-30): expression-confirmed BXD19 chr5, BXD31 chr14, BXD89 chr19; BXD174 chr13 and BXD95 chr2 (both k-mer methods); GN markers Zfp358 chr8 3.500 Mb (BXD2, 12, 20, 27, 28) and AU018091 chr7 3.078 Mb (BXD14, 29, 48a); single markers with a GATK tract of 93 kb or more (BXD1, 20, 32, 84, 102, 154, 180, 210, 214)
 # and 4 short tracts in our DNA where GATK reads our call (decided 2026-11-26): BXD15 chr1 43.18-43.61 Mb Nck2 (1705 SNPs, 7 markers with rs31012703), BXD38 chr6 10.784-10.865 Ndufa4 (226 and 195 SNPs, 2 markers with rs29926568 once the GATK SNPs stand in for an empty window), BXD77 chr18 85.520 Fbxo15 (282), BXD100 chr14 119.985 Oxgr1 (621)
-python3 scripts/gn_fixes.py /tmp/gnfix/truth0.txt.gz /tmp/gnfix/gn_small_errors.nofix.tsv cis_eqtl/corr/votes.tsv.gz 2026-11-23 fixed/gn_genotype_fixes.tsv fixed/gn_doubtful_regions.tsv snp=calls/gatk_sites/gn_markers_snp.tsv.gz asm=fixed/gn_markers_asm.tsv.gz reviewed=BXD55:4:109874495,BXD73:14:52257299,BXD73a:13:63391552,BXD85:13:63391552,BXD15:1:43176280,BXD38:6:10783841,BXD77:18:85520123,BXD100:14:119984934,BXD19:5:23859029:2026-11-30,BXD31:14:119984934:2026-11-30,BXD89:19:21519598:2026-11-30,BXD174:13:119618154:2026-11-30,BXD95:2:162692979:2026-11-30,BXD2:8:3500000:2026-11-30,BXD12:8:3500000:2026-11-30,BXD20:8:3500000:2026-11-30,BXD27:8:3500000:2026-11-30,BXD28:8:3500000:2026-11-30,BXD14:7:3078244:2026-11-30,BXD29:7:3078244:2026-11-30,BXD48a:7:3078244:2026-11-30,BXD1:12:9742519:2026-11-30,BXD20:6:65040686:2026-11-30,BXD32:13:71352395:2026-11-30,BXD84:16:35360327:2026-11-30,BXD102:16:35360327:2026-11-30,BXD154:16:97718129:2026-11-30,BXD180:5:150597426:2026-11-30,BXD210:18:3178994:2026-11-30,BXD214:16:5606907:2026-11-30
-    # fixes 498 rows, 851 markers: GN marker error 176, GN block under 0.5 Mb smoothed 156, GN breakpoint off 106, reviewed with the user 30, sure by the six rules 20, DNA only of 0.5 Mb or more 10; no fix where the SNPs say GN: BXD73b chr9 121.937 Mb; a second round of loci and fixes gives the same 498
+python3 scripts/gn_fixes.py /tmp/gnfix/truth0.txt.gz /tmp/gnfix/gn_small_errors.nofix.tsv cis_eqtl/corr/votes.tsv.gz 2026-11-23 fixed/gn_genotype_fixes.tsv fixed/gn_doubtful_regions.tsv snp=calls/gatk_sites/gn_markers_snp.tsv.gz asm=fixed/gn_markers_asm.tsv.gz reviewed=BXD55:4:109874495,BXD73:14:52257299,BXD73a:13:63391552,BXD85:13:63391552,BXD15:1:43176280,BXD38:6:10783841,BXD77:18:85520123,BXD100:14:119984934,BXD19:5:23859029:2026-11-30,BXD31:14:119984934:2026-11-30,BXD89:19:21519598:2026-11-30,BXD174:13:119618154:2026-11-30,BXD95:2:162692979:2026-11-30,BXD2:8:3500000:2026-11-30,BXD12:8:3500000:2026-11-30,BXD20:8:3500000:2026-11-30,BXD27:8:3500000:2026-11-30,BXD28:8:3500000:2026-11-30,BXD14:7:3078244:2026-11-30,BXD29:7:3078244:2026-11-30,BXD48a:7:3078244:2026-11-30,BXD1:12:9742519:2026-11-30,BXD20:6:65040686:2026-11-30,BXD32:13:71352395:2026-11-30,BXD84:16:35360327:2026-11-30,BXD102:16:35360327:2026-11-30,BXD154:16:97718129:2026-11-30,BXD180:5:150597426:2026-11-30,BXD210:18:3178994:2026-11-30,BXD214:16:5606907:2026-11-30 markers=BXD53:rsm10000006616:2026-12-01,BXD69:rsm10000003939:2026-12-01,BXD69:rsm10000003940:2026-12-01,BXD141:rs13482396:2026-12-01,BXD210:rsm10000002171:2026-12-01,BXD210:rs28186732:2026-12-01,BXD210:rs13477881:2026-12-01
+    # fixes 505 rows, 858 markers: GN marker error 176, GN block under 0.5 Mb smoothed 156, GN breakpoint off 106, reviewed with the user 30, sure by the six rules 20, DNA only of 0.5 Mb or more 10, reviewed marker by marker 7 (decided 2026-12-01: BXD53 rsm10000006616, BXD69 rsm10000003939 and rsm10000003940, BXD141 rs13482396, BXD210 rsm10000002171, rs28186732 and rs13477881)
     # chrX: 5 rows, BXD14 113.38-115.34 Mb 17 markers, BXD125 130.38 Mb 2, BXD210 153.50-153.55 Mb 4, BXD31 65.86 Mb 1 and 148.04 Mb 1
-    # kind: GN genotype error 192, marker not genotypable (both DBA/2J assemblies carry the mm10 base) 150, marker not diagnostic in this strain 122, not checked at the SNPs 1, mixed 33
-    # fix markers by assembly category: B/D SNP 538, not a B/D SNP 190, not checked 68, a C57BL/6 carries the DBA/2J base 55
+    # kind: GN genotype error 195, marker not genotypable (both DBA/2J assemblies carry the mm10 base) 150, marker not diagnostic in this strain 126, not checked at the SNPs 1, mixed 33
+    # fix markers by assembly category: B/D SNP 541, not a B/D SNP 190, not checked 68, a C57BL/6 carries the DBA/2J base 59
     # GN markers wrong in >= 3 strains: marker errors 27, doubtful (kept as GN says) 5
 python3 scripts/fix_truth.py $GENO fixed/BXD_current_rev050423.fixed-20261020.txt fixed-20261020 BXD194 fixes=fixed/gn_genotype_fixes.tsv && bgzip -l 9 -f fixed/BXD_current_rev050423.fixed-20261020.txt
 ```
@@ -1107,19 +1108,19 @@ python3 scripts/fix_truth.py $GENO fixed/BXD_current_rev050423.fixed-20261020.tx
 The runs left on the corrected GN copy; `EXPECT_CONSENSUS` is the number of consensus vs GN disagreeing pairs on the page:
 
 ```shell
-EXPECT_CONSENSUS=2295 python3 scripts/gn_small_errors.py $T cis_eqtl/corr/roles.loci.fixed-20261020.tsv.gz cis_eqtl/corr/votes.tsv.gz cis_eqtl/data/refGene.txt.gz fixed/gn_small_errors.fixed-20261020.tsv snp=calls/gatk_sites/gn_markers_snp.tsv.gz asm=fixed/gn_markers_asm.tsv.gz "gatk=calls/gatk/gatk:gatk" "consensus=calls/consensus/consensus:consensus" "kmer_mc=calls/kmer_mc/kmer_mc:kmer_mc" "kmer_pggb=calls/kmer_pggb/kmer_pggb:kmer_pggb" "bcbxd=calls/bcbxd/bcbxd:bcbxd"
-    # runs 69: SNP check: GN right at the SNPs: our breakpoint, not a GN error 46, marker not genotypable: crossover between the GATK SNPs around it, kept as GN says 7, our DNA at the SNPs 6 (expression disagrees, kept as GN says, user 2026-11-30), marker not diagnostic 5, no SNP call 4, mixed 1
+EXPECT_CONSENSUS=2288 python3 scripts/gn_small_errors.py $T cis_eqtl/corr/roles.loci.fixed-20261020.tsv.gz cis_eqtl/corr/votes.tsv.gz cis_eqtl/data/refGene.txt.gz fixed/gn_small_errors.fixed-20261020.tsv snp=calls/gatk_sites/gn_markers_snp.tsv.gz asm=fixed/gn_markers_asm.tsv.gz "gatk=calls/gatk/gatk:gatk" "consensus=calls/consensus/consensus:consensus" "kmer_mc=calls/kmer_mc/kmer_mc:kmer_mc" "kmer_pggb=calls/kmer_pggb/kmer_pggb:kmer_pggb" "bcbxd=calls/bcbxd/bcbxd:bcbxd"
+    # runs 66: SNP check: GN right at the SNPs: our breakpoint, not a GN error 47, marker not genotypable: crossover between the GATK SNPs around it, kept as GN says 7, our DNA at the SNPs 6 (expression disagrees, kept as GN says, user 2026-11-30), no SNP call 4, marker not diagnostic 2
     # the 7: BXD45, BXD55, BXD216 chr5 rsm10000002993; BXD95, BXD196 chr2 rsm10000001478; BXD152, BXD155 chr19 rsm10000013986 (decided 2026-11-25: keep as GN says)
-    # DNA only by group: marker wrong in 3+ strains 26, one marker, breakpoint one marker off 19, no second evidence 6, one marker, GN double crossover 5, partly on such markers 1
+    # DNA only by group: marker wrong in 3+ strains 27, one marker, breakpoint one marker off 19, one marker, GN double crossover 5, no second evidence 3
 ```
 
 Each group of runs against 10000 draws of the same runs (strain, chromosome, consecutive marker count) among the markers where the strain has a DNA call:
 
 ```shell
 python3 scripts/gn_errors_perm.py $T fixed/gn_small_errors.fixed-20261020.tsv annot/mm10.annot.json annot/region "gatk=calls/gatk/gatk:gatk" "consensus=calls/consensus/consensus:consensus" 10000 1 fixed/gn_errors_perm.fixed-20261020.tsv snp=calls/gatk_sites/gn_markers_snp.tsv.gz
-    # all 69 runs, observed vs random mean (p): genes per Mb 10.77 vs 8.91 (0.102), GC 0.4364 vs 0.4241 (0.0033), segdup 0.029 vs 0.0169 (0.624), LINE cover 12.37 vs 15.17% (0.187)
-    # pairs of runs of different strains within 1 Mb 106 vs 5.38 (0.0001), runs sharing a GN marker 43 vs 0.80 (0.0001)
-    # our DNA at the SNPs (6 runs): genes per Mb 14.67 vs 8.94 (0.120), GC 0.4824 vs 0.4307 (0.0002), pairs within 1 Mb 0 vs 0.03 (1.0)
+    # all 66 runs, observed vs random mean (p): genes per Mb 11.11 vs 8.94 (0.0657), GC 0.4371 vs 0.4243 (0.0024), segdup 0.0303 vs 0.0147 (0.249), LINE cover 12.55 vs 15.08% (0.250)
+    # pairs of runs of different strains within 1 Mb 106 vs 5.23 (0.0001), runs sharing a GN marker 43 vs 0.69 (0.0001)
+    # our DNA at the SNPs (6 runs): genes per Mb 14.67 vs 8.93 (0.125), GC 0.4824 vs 0.4305 (0.0005), pairs within 1 Mb 0 vs 0.03 (1.0)
 ```
 
 Enrichment of the error markers in clustered gene families and segmental duplications (Rob Williams, call 2026-11-12), against all GN markers:
@@ -1127,15 +1128,15 @@ Enrichment of the error markers in clustered gene families and segmental duplica
 ```shell
 python3 scripts/gene_family_test.py $T cis_eqtl/data/refGene.txt.gz annot/mm10.annot.json fixed/gn_small_errors.fixed-20261020.tsv fixed/gn_genotype_fixes.tsv fixed/gn_doubtful_regions.tsv fixed/gene_family_test.fixed-20261020.tsv
     # family clusters 97, 97.1 Mb (olfactory receptors 33, Zfp 19, vomeronasal receptors 15, ...); background: in clusters 0.0288, in segdups 0.0236 of 21056 markers
-    # doubtful markers 5: clusters 0, segdups 0; GN marker errors 27: clusters 3 (p more 0.0419); markers of the runs left 46: clusters 1 (p fewer 0.616), segdups 0 (0.334); all fixed markers 545: clusters 12 (p 0.209), segdups 8 (p fewer 0.105)
+    # doubtful markers 5: clusters 0, segdups 0; GN marker errors 27: clusters 3 (p more 0.0419); markers of the runs left 39: clusters 1 (p fewer 0.69), segdups 0 (p fewer 0.395); all fixed markers 552: clusters 12 (p fewer 0.195), segdups 8 (p fewer 0.0969)
 ```
 
 B/D call bias among discordant calls, method B and truth D against method D and truth B, counted as runs (consecutive discordant points of one strain in one direction), exact binomial, genome-wide and per 1 Mb window (BH q):
 
 ```shell
 python3 scripts/call_bias.py $T calls/bcbxd/windows.tsv.gz fixed/call_bias.fixed-20261020 "kmer_mc=calls/kmer_mc/kmer_mc:kmer_mc" "kmer_pggb=calls/kmer_pggb/kmer_pggb:kmer_pggb" "node_coverage=calls/node_coverage/node_coverage:node_coverage" "consensus=calls/consensus/consensus:consensus" "gatk=calls/gatk/gatk:gatk" "@gatk=calls/gatk/gatk:gatk"
-    # runs method B / truth D vs D / B (share B, p): consensus vs GN 217 / 297 (0.4222, 0.000481), vs BC-BXD 53 / 90 (0.3706, 0.00249; BC-BXD with chrX), vs GATK 516 / 557 (0.4809, 0.222)
-    # kmer_mc vs GATK 327 / 379 (0.4632, 0.0549), kmer_pggb vs GATK 220 / 240 (0.4783, 0.376), gatk vs GN 646 / 620 (0.5103, 0.482), node_coverage vs GATK 700 / 1578 (0.3073, 2.47e-77)
+    # runs method B / truth D vs D / B (share B, p): consensus vs GN 215 / 296 (0.4207, 0.000392), vs BC-BXD 53 / 90 (0.3706, 0.00249; BC-BXD with chrX), vs GATK 516 / 557 (0.4809, 0.222)
+    # kmer_mc vs GATK 327 / 379 (0.4632, 0.0549), kmer_pggb vs GATK 220 / 240 (0.4783, 0.376), gatk vs GN 644 / 615 (0.5115, 0.43), node_coverage vs GATK 700 / 1578 (0.3073, 2.47e-77)
 ```
 
 ## Page
@@ -1163,15 +1164,15 @@ python3 scripts/chry.py fixed/bam_idxstats.tsv calls/gatk_sites/kmer_names.txt $
     # consensus Y call of male strains: D 129 (all epochs), B 14 (all epoch 3: BXD71, 73, 73a, 73b, 75, 77, 79, 83, 84, 85, 87, 88_2, 95, 102); consensus, kmer_mc, kmer_pggb and GATK the same in all 142 male strains with all 4 (D 128, B 14), GATK D in the 9 GATK-only strains
     # not on chrY: node_coverage, kmer_mc_mhaesc, kmer_pggb_mhaesc (mhaESC has no Y); BC-BXD (at most 2 reads per 1 Mb window in chrY 0-5 Mb, called only at 90-91 Mb, the pseudoautosomal region)
 # our genotypes at the GN markers, the page's download (decided 2026-11-30: a GN file for the 150 strains, U where the founders are identical)
-EXPECT_DISAGREE=2295 python3 scripts/gn_geno.py $GENO calls/consensus/consensus annot/mm10.annot.json 50 page/bxd-consensus.geno.txt page/bxd-consensus.founder_identical.tsv truth=$T
-    # 21056 markers x 150 strains: B 1568073, D 1491432, H 70065, U 28830; markers in founder-identical 1 Mb bins 1150 (U cells there 22038); B/D cells against the GN copy 2295, as the methods table
+EXPECT_DISAGREE=2288 python3 scripts/gn_geno.py $GENO calls/consensus/consensus annot/mm10.annot.json 50 page/bxd-consensus.geno.txt page/bxd-consensus.founder_identical.tsv truth=$T
+    # 21056 markers x 150 strains: B 1568073, D 1491432, H 70065, U 28830; markers in founder-identical 1 Mb bins 1150 (U cells there 22038); B/D cells against the GN copy 2288, as the methods table
 PAGE=("k-mer, MC graph, B = mhaESC|kmer_mc_mhaesc|kmer_mc_mhaesc|calls/kmer_mc_mhaesc" "k-mer, PGGB graph, B = mhaESC|kmer_pggb_mhaesc|kmer_pggb_mhaesc|calls/kmer_pggb_mhaesc" "k-mer, MC graph|kmer_mc|kmer_mc|calls/kmer_mc" "k-mer, PGGB graph|kmer_pggb|kmer_pggb|calls/kmer_pggb" "node coverage|node_coverage|node_coverage|calls/node_coverage" "GATK alignment|gatk|gatk|calls/gatk" "consensus|consensus|consensus|calls/consensus|page/bxd-consensus" cis=cis_eqtl/spleen/explore.json anom=page/anomalies.json lab=cis_eqtl/corr/expr_identify.orig.json.gz ds=cis_eqtl/corr/gn_dataset_info.orig.tsv loci=cis_eqtl/corr/case_loci.orig.json.gz mh=cis_eqtl/corr/manhattan.orig.json.gz rule=cis_eqtl/corr/roles.loci.orig.tsv.rule.json "ids=RNA-seq reads (ENA)|cis_eqtl/corr/rna_identify.tsv|cis_eqtl/corr/rna_runs.tsv|calls/rna_ena/rna_windows.tsv.gz" "ids=BC-BXD DNA|cis_eqtl/corr/bcbxd_identify.tsv|cis_eqtl/corr/bcbxd_runs.tsv|calls/bcbxd/windows_all.tsv.gz" "ids=GATK DNA|cis_eqtl/corr/gatk_bam_identify.tsv|cis_eqtl/corr/gatk_runs_bam.tsv|calls/gatk:gatk:gatk" "dna=BC-BXD|calls/bcbxd/windows.tsv.gz" chry=fixed/chry.json nogn=BXD221,BXD222,BXD223,BXD224,BXD225,BXD226,BXD227)
 mkdir -p /tmp/page1 && python3 scripts/mosaic.py $T $EPOCHS scripts/mosaic.html /tmp/page1/bxdtyper-v1-mosaic.html "${PAGE[@]}" annot=annot/mm10.annot.json ranno=annot/region
 python3 scripts/methods_table.py /tmp/page1/bxdtyper-v1-mosaic.html fixed/methods.main.tsv
-    # genome called and GN disagreeing pairs (an H call is not compared): kmer_mc 92.09% 3846, kmer_pggb 88.61% 3363, node_coverage 97.57% 34074, gatk 50.93% 1776 (with chrX), consensus 93.27% 2295; GeneNetwork 95.98% over the strains it has a column for
+    # genome called and GN disagreeing pairs (an H call is not compared): kmer_mc 92.09% 3839, kmer_pggb 88.61% 3356, node_coverage 97.57% 34071, gatk 50.93% 1769 (with chrX), consensus 93.27% 2288; GeneNetwork 95.98% over the strains it has a column for
 python3 scripts/gn_errors_page.py page/gn-corrections-20261021.md fixed/expr_fixes.fixed-20261020.tsv fixed/gn_genotype_fixes.tsv fixed/gn_doubtful_regions.tsv $T calls/bcbxd/windows.tsv.gz calls/consensus fixed/methods.main.tsv cis_eqtl/corr/gatk_check.orig.log cis_eqtl/corr/gatk_check.fixed-20261020.log fixed/gn_small_errors.fixed-20261020.tsv cis_eqtl/corr/votes.tsv.gz cis_eqtl/data/api cis_eqtl/corr/expr_identify.fixed-20261020.tsv cis_eqtl/corr/expr_identify.fixed-20261020.json.gz fixed/call_bias.fixed-20261020.summary.tsv fixed/gn_errors_perm.fixed-20261020.tsv fixed/gene_family_test.fixed-20261020.tsv fixed/asm_check.tsv calls/gatk_sites/gn_markers_snp.tsv.gz $EPOCHS annot/region fixed/gn_markers_asm.tsv.gz fixed/bam_align_date.tsv page/gn-errors.json && bgzip -f -l 9 page/gn-errors.json
 python3 scripts/mosaic.py $T $EPOCHS scripts/mosaic.html page/bxdtyper-v1-mosaic.html "${PAGE[@]}" gnerr=page/gn-errors.json.gz annot=annot/mm10.annot.json ranno=annot/region
-    # interior haplotype blocks, median Mb: consensus F2 16.96, AI 13.01; GeneNetwork F2 17.56, AI 12.48; bias windows q < 0.05: 80 of 5323; dated dataset names 184 of 187
+    # interior haplotype blocks, median Mb: consensus F2 16.96, AI 13.01; GeneNetwork F2 17.57, AI 12.48; bias windows q < 0.05: 80 of 5319; dated dataset names 184 of 187
 cd page && python3 ../scripts/standalone.py bxdtyper-v1-mosaic.html bxd-typer.html bxdtyper-v1-mosaic.cis.json bxdtyper-v1-mosaic.gnvotes.json bxdtyper-v1-mosaic.gnexpr.*.json bxdtyper-v1-mosaic.ranno.chr*.json bxd-consensus.geno.txt bxd-consensus.founder_identical.tsv && cd ..   # one file for the repository, opens from disk (decided 2026-12-01)
     # 41 side files embedded (16.6 MB); page 29.5 MB, gzip 6.3 MB; page/bxd-typer.html 8.4 MB
 ```
@@ -1189,8 +1190,8 @@ By inheritance (decided 2026-11-27): the bubbles of the founder MC graph (mm10, 
 cd $out; mkdir -p pangeno; VG=/lustre/isaac24/proj/UTHSC0007/guarracino/tools/vg-1.76.1-SUBCHAIN-SCORE-SAMPLENAME/vg; BG=$CT/pggb/0.7.4/bin/bgzip
 sbatch -A ACF-UTHSC0007 -p short -q short -c 16 --mem=120G -t 3:00:00 -J decon -o pangeno/decon.log --wrap "set -euxo pipefail; \time -v $VG deconstruct -P mm10 -t 16 -v graphs/mc/mcdef.gbz | $BG -l 9 -@ 8 > pangeno/mcdef.deconstruct.vcf.gz"
     # 6.5 min, 35 GB; 9557438 bubbles, samples DBA2J and mhaESC (haploid GT)
-sbatch -A ACF-UTHSC0007 -p short -q short -c 4 --mem=48G -t 3:00:00 -J pangeno -o pangeno/pangeno.log --wrap "set -euxo pipefail; python3 scripts/pangeno.py pangeno/mcdef.deconstruct.vcf.gz calls/consensus/consensus smoothing/s152b/strains150.txt pangeno/bxd150.inherited.vcf pangeno/bxd150.inherited.counts.tsv; $BG -f -l 9 -@ 4 pangeno/bxd150.inherited.vcf"
-sbatch --dependency=afterok:<pangeno> -A ACF-UTHSC0007 -p short -q short -c 2 --mem=32G -t 3:00:00 -J pgcheck -o pangeno/check.log --wrap "set -euxo pipefail; python3 scripts/pangeno_check.py pangeno/bxd150.inherited.vcf.gz cis_eqtl/gatk cis_eqtl/gatk/kmer_names.txt pangeno/bxd150.inherited.gatk_check.tsv"
+sbatch -A ACF-UTHSC0007 -p short -q short -c 4 --mem=48G -t 3:00:00 -J pangeno -o pangeno/pangeno.log --wrap "set -euxo pipefail; python3 scripts/pangeno.py pangeno/mcdef.deconstruct.vcf.gz calls/consensus/consensus smoothing/s152b/strains150.txt pangeno/bxd150.inherited.vcf pangeno/bxd150.inherited.counts.tsv 500000-5000000; $BG -f -l 9 -@ 4 pangeno/bxd150.inherited.vcf"
+sbatch --dependency=afterok:<pangeno> -A ACF-UTHSC0007 -p short -q short -c 2 --mem=32G -t 3:00:00 -J pgcheck -o pangeno/check.log --wrap "set -euxo pipefail; python3 scripts/pangeno_check.py pangeno/bxd150.inherited.vcf.gz cis_eqtl/gatk/y cis_eqtl/gatk/kmer_names.txt pangeno/bxd150.inherited.gatk_check.tsv"
     # bubbles 9557438: written 7077303 (founders differ), a founder without an allele 2228918, both the same 251217; SNV 5383829, indel 1389819, MNV 242438, SV (>= 50 bp) 61217
     # pangeno/bxd150.inherited.vcf.gz (147 MB, ISAAC only); counts and the GATK table in fixed/pangeno/
     # against GATK at 4081598 founder SNPs that are SNV bubbles (mhaESC allele = mm10 base at 4081535): strain x site 610147636, agree 0.99689, B/D only 0.99989 of 592955664 (rerun 2026-12-01 on the consensus with GATK breakpoints);
@@ -1208,6 +1209,16 @@ done
     # 6 min per strain; 1 haplotype over 66 chains per strain
 sbatch -A ACF-UTHSC0007 -p short -q short -c 16 --mem=200G -t 3:00:00 -J merge150 -o pangeno/samp/logs/merge150.log scripts/pangeno_merge.sh smoothing/s152b/strains150.txt $W pangeno/samp/bxd150
     # 59 min; 153 samples (mm10, mhaESC, DBA2J and the 150 strains), 9557438 bubbles (the same as the founder graph alone); pangeno/samp/bxd150.{gbwt,gbz,vcf.gz}
+# BXD44_RwwJ and BXD90_RwwJ from their BAM-route k-mers (the graph does not need the consensus), then all 152 merged
+printf "BXD44_RwwJ\nBXD90_RwwJ\n" > pangeno/samp/strains_bam2.txt; cat smoothing/s152b/strains150.txt pangeno/samp/strains_bam2.txt > pangeno/samp/strains152.txt
+j=$(sbatch --parsable -A ACF-UTHSC0007 -p short -q short -c 8 --mem=64G -t 2:00:00 --array=1-2 -J ph152 -o pangeno/samp/logs/ph152_%a.log scripts/pangeno_paths.sh pangeno/samp/strains_bam2.txt kmers/bam_route $W)
+sbatch --dependency=afterok:$j -A ACF-UTHSC0007 -p short -q short -c 16 --mem=200G -t 3:00:00 -J merge152 -o pangeno/samp/logs/merge152.log scripts/pangeno_merge.sh pangeno/samp/strains152.txt $W pangeno/samp/bxd152
+    # 155 samples, 9557438 bubbles (the same as the founder graph)
+# chrY by inheritance (decided 2026-12-01): the sampled chrY paths are mixed in the repeats (chrY 0-0.5 Mb, one bubble per 17 bp, 28659 of 30812 bubbles of 0-5 Mb), so each male gets a copy of its founder's chrY walk (mm10 for a B chrY, DBA2J for D, by fixed/chry.tsv), a female none
+T=$SCR/ygfa; mkdir -p $T; rsync -a $R/fixed/chry.tsv $I/pangeno/samp/chry.tsv   # from local
+sbatch -A ACF-UTHSC0007 -p short -q short -c 4 --mem=64G -t 3:00:00 -J gfa152 -o $T/gfa152.log --wrap "set -euxo pipefail; $VG convert -f pangeno/samp/bxd152.gbz > $T/bxd152.gfa"
+    # 32118819635 bytes, header RS:Z:mm10, S 30502837, L 40626932
+sbatch -A ACF-UTHSC0007 -p campus-bigmem -q campus-bigmem -c 16 --mem=300G -t 24:00:00 -J ygraph -o pangeno/samp/logs/ygraph.log --wrap "set -euxo pipefail; python3 scripts/pangeno_y.py pangeno/samp/chry.tsv pangeno/samp/strains152.txt < $T/bxd152.gfa > $T/bxd152y.gfa; $VG gbwt -G $T/bxd152y.gfa --gbz-format -g pangeno/samp/bxd152y.gbz; $VG deconstruct -P mm10 -t 16 pangeno/samp/bxd152y.gbz | $BG -l 9 -@ 4 > pangeno/samp/bxd152y.vcf.gz"
 sbatch -A ACF-UTHSC0007 -p campus -q campus -c 2 --mem=96G -t 24:00:00 -J cmp150 -o pangeno/samp/logs/cmp150.log --wrap "set -euxo pipefail; python3 scripts/pangeno_cmp.py pangeno/samp/bxd150.vcf.gz pangeno/bxd150.inherited.vcf.gz cis_eqtl/gatk cis_eqtl/gatk/kmer_names.txt pangeno/samp/cmp150.tsv"
     # 33 min; GATK founder SNPs, 610147636 strain x site: sampled 0.97180, inherited 0.99689; per strain median sampled 0.99578, inherited 0.99762; sampled >= inherited in 9 strains
     # sampled < 0.99 in 54 strains: the 7 heterozygous BXD221-227 0.633-0.790 (one path cannot carry H), BXD124 0.8131, BXD162 0.8235, BXD201 0.8747, BXD219 0.8919, BXD218 0.9068 (inherited 0.993-0.997 in all of them; consensus H 14.2%, 16.3%, 7.6%, 8.3%, 5.7% of their called bp)

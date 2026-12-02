@@ -21,7 +21,7 @@ BXD24_TyJ-Cep290_J	1	male	0.479	0.318	D 1.0	D 1.0	D 1.0	D 1.0
 BXD27_TyJ	1	male	0.482	0.237	D 1.0	D 1.0	D 1.0	D 1.0	
 BXD28_TyJ	1	male	0.487	0.408	D 1.0	D 1.0	D 1.0	D 1.0	
 BXD29_Ty	1	male	0.471	0.415	D 1.0	D 1.0	D 1.0	D 1.0	
-BXD31_TyJ	1	female	0.89	0.025	D 0.565	D 0.565	D 1.0		female: no Y, calls are noise; B and D in the trusted part: consensus, kmer_mc
+BXD31_TyJ	1	female	0.89	0.025		D 0.565	D 1.0		female: no Y, calls are noise; B and D in the trusted part: kmer_mc
 BXD32_TyJ	1.5	male	0.472	0.355	D 1.0	D 0.999	D 1.0	D 1.0	B and D in the trusted part: kmer_mc
 BXD33_TyJ	2	male	0.487	0.397	D 1.0	D 1.0	D 1.0	D 1.0	
 BXD34_TyJ	2	male	0.486	0.404	D 1.0	D 1.0	D 1.0	D 1.0	

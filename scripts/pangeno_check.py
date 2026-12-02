@@ -77,7 +77,7 @@ for l in gzip.open(VCF, "rt"):
         cur, V = f[0], {}
     if not f[7].startswith("TYPE=SNV;"):
         continue
-    info = dict(x.split("=") for x in f[7].split(";"))
+    info = dict(x.split("=", 1) for x in f[7].split(";") if "=" in x)   # flags such as YREP carry no value
     b, d = info["BAL"], info["DAL"]
     m = {f"{b}/{b}": "B", f"{d}/{d}": "D", f"{min(b, d)}/{max(b, d)}": "H"}
     V[int(f[1])] = (b == "0", "".join(m.get(g, ".") for g in f[9:]))

@@ -1,6 +1,6 @@
 """GeneNetwork genotype fixes and doubtful markers, from the GN small-error runs found before any genotype fix.
 
-Usage: gn_fixes.py <truth.fixed.txt.gz> <gn_small_errors.tsv> <votes.tsv.gz> <date> <out_fixes.tsv> <out_doubtful.tsv> snp=<gn_markers_snp.tsv.gz> asm=<gn_markers_asm.tsv> [reviewed=strain:chr:start,...]
+Usage: gn_fixes.py <truth.fixed.txt.gz> <gn_small_errors.tsv> <votes.tsv.gz> <date> <out_fixes.tsv> <out_doubtful.tsv> snp=<gn_markers_snp.tsv.gz> asm=<gn_markers_asm.tsv> [reviewed=strain:chr:start,...] [markers=strain:marker:date,...]
   truth: the GN copy with the BXD194 column removed and no genotype fix; gn_small_errors.tsv: its runs.
 No fix at a cell where GATK, read SNP by SNP (gatk_seg.py snp), sides with GN over 2 kb or more: the GN call holds at the marker (its SNP,
 or the nearest SNP on each side) and on consecutive SNPs spanning >= 2 kb; a crossover lies between the marker and the edge of our 100 kb
@@ -16,6 +16,9 @@ Fixes, in this order, each on runs not already fixed:
      genotype; BC-BXD not siding with GN; no H at the ends;
   2. the runs named in reviewed= (reviewed with the user): expression-confirmed runs; DNA-only runs where GATK reads our call at the SNPs
      of every marker, fixed with the GN markers inside that GATK tract where GN, the consensus and the SNPs read as in the run (user 2026-11-26);
+  2c. the markers named in markers= (reviewed with the user marker by marker): each in a DNA-only run left open, where the consensus
+     calls the run's DNA genotype at the marker; for markers where GATK does not read our call (a single site under 2 kb: marker not
+     diagnostic in this strain), or a run fixed only in part (user 2026-12-01);
   3. DNA-only runs of 0.5 Mb or more, first to last marker (Rob Williams, call 2026-11-12);
   4. GN markers wrong in >= 3 strains that contradict both GN neighbours in every disagreeing strain: one fix per strain and marker;
   5. GN blocks under 0.5 Mb inside our block: DNA-only runs whose GN flanks both carry our call, where GATK at the SNPs does not side
@@ -32,6 +35,9 @@ TRUTH, RUNS, VOTES, DATE, OUTF, OUTD = sys.argv[1:7]
 OPT = dict(a.split("=", 1) for a in sys.argv[7:])
 REVD = {tuple(x.split(":")[:3]): (x.split(":")[3] if x.count(":") == 3 else None) for x in OPT.get("reviewed", "").split(",") if x}   # strain:chr:start[:date reviewed]
 REV = set(REVD)
+MK = [x.split(":") for x in OPT.get("markers", "").split(",") if x]   # strain:marker:date reviewed
+if any(len(x) != 3 for x in MK):
+    sys.exit(f"FATAL: markers= takes strain:marker:date, got {MK}")
 SNP = {(r["strain"], r["chr"], r["pos"]): (r["call"], r["tract_start"] or 0, r["tract_end"] or 0) for r in csv.DictReader(gzip.open(OPT["snp"], "rt"), delimiter="\t")}
 print(f"SNP calls at GN markers: {len(SNP)} cells", file=sys.stderr)
 ASM = {r["marker"]: r["category"].split(":")[0] for r in csv.DictReader(gzip.open(OPT["asm"], "rt"), delimiter="\t")}
@@ -151,7 +157,20 @@ missing = REV - {key(r) for r in R if r["verdict"] in ("GN error, expression agr
 if missing:
     sys.exit(f"FATAL: reviewed runs not found among the expression-confirmed or DNA-only runs: {sorted(missing)}")
 left = [r for r in left if not any((r["strain"], m) in done for m in r["loci"].split(","))]
-print(f"after the reviewed runs: fixes {len(fixes)}; runs left {len(left)} of {len(R)}", file=sys.stderr)
+for q, m, day in MK:   # 2c. reviewed markers (user 2026-12-01)
+    rr = [r for r in left if r["strain"] == q and r["verdict"] == "DNA only" and m in r["loci"].split(",")]
+    if len(rr) != 1:
+        sys.exit(f"FATAL: reviewed marker {q}:{m}: in {len(rr)} open DNA-only runs, not 1")
+    p = int(round(float(body[idx[m]][3]) * 1e6))
+    if at(CO, q, rr[0]["chr"], p) != rr[0]["dna"]:
+        sys.exit(f"FATAL: reviewed marker {q}:{m}: the consensus does not call {rr[0]['dna']} there")
+    n0 = len(fixes)
+    add(rr[0], "reviewed with the user, marker by marker", loci=[m], day=day)
+    if len(fixes) == n0:
+        sys.exit(f"FATAL: reviewed marker {q}:{m}: dropped, GATK sides with GN over 2 kb")
+    print(f"reviewed marker {q}:{m} ({rr[0]['chr']}:{p}): {fixes[-1][5]} -> {fixes[-1][6]}", file=sys.stderr)
+left = [r for r in left if not any((r["strain"], m) in done for m in r["loci"].split(","))]
+print(f"after the reviewed runs and markers: fixes {len(fixes)}; runs left {len(left)} of {len(R)}", file=sys.stderr)
 # 3: long DNA-only runs
 for r in left:
     if r["verdict"] == "DNA only" and int(r["end"]) - int(r["start"]) >= 500000:

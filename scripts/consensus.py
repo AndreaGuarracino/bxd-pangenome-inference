@@ -7,16 +7,19 @@ sides (one side at a chromosome end) takes that call unless a second source agre
 2026-11-12), the shortest block first, then the next on the merged calls (user 2026-11-26): the confirming method calls the island's call on more bp of it than the sides' call (GATK calls half of the genome,
 so its gaps count for neither), or more GN markers inside it say the island's call than the sides' call (GN as published, other animals;
 gnskip: columns that hold another strain). GN only keeps a DNA call, never makes one.
-Usage: consensus.py <out_dir> <name> <base=dir/prefix:method> <other=dir/prefix:method>... [island=<bp> confirm=dir/prefix:method gn=<geno.txt> gnskip=<a,b>]
-Checks: same strain set in every method; output not overlapping; the rule and the island step on known tables.
+chrY (sex=<chry.tsv>, the sex column of scripts/chry.py, from read depth on chrX and chrY): a female has no Y, so her chrY calls are dropped; a male
+has one Y, so an H call on chrY is dropped.
+Usage: consensus.py <out_dir> <name> <base=dir/prefix:method> <other=dir/prefix:method>... [island=<bp> confirm=dir/prefix:method gn=<geno.txt> gnskip=<a,b>] [sex=<chry.tsv>]
+Checks: same strain set in every method; output not overlapping; the rule and the island step on known tables; every strain has a sex of male or female.
 """
-import bisect, glob, gzip, os, re, sys
+import bisect, csv, glob, gzip, os, re, sys
 from collections import defaultdict
 
 OUT, NAME = sys.argv[1:3]
-KEYS = ("island=", "confirm=", "gn=", "gnskip=")
+KEYS = ("island=", "confirm=", "gn=", "gnskip=", "sex=")
 OPT = dict(a.split("=", 1) for a in sys.argv[3:] if a.startswith(KEYS))
 ARMS = [(a.split("=")[0], *a.split("=")[1].split(":")) for a in sys.argv[3:] if not a.startswith(KEYS)]
+SEXF = OPT.pop("sex", None)
 if OPT and set(OPT) != {"island", "confirm", "gn", "gnskip"}:
     sys.exit(f"FATAL: island=, confirm=, gn= and gnskip= go together, got {sorted(OPT)}")
 os.makedirs(OUT, exist_ok=True)
@@ -119,6 +122,13 @@ S = [strains(p) for _, p, _ in ARMS]
 common = sorted(set.intersection(*map(set, S)))
 if any(set(s) != set(common) for s in S):
     sys.exit(f"FATAL: strain sets differ: {[len(s) for s in S]}")
+SEX = {}
+if SEXF:
+    SEX = {r["strain"]: r["sex"] for r in csv.DictReader(open(SEXF), delimiter="\t")}
+    bad = [s for s in common if SEX.get(s) not in ("male", "female")]
+    if bad:
+        sys.exit(f"FATAL: no male/female sex in {SEXF} for {bad}")
+    print(f"sex {SEXF}: female {[s for s in common if SEX[s] == 'female']}", file=sys.stderr)
 print(f"base {ARMS[0][0]}, others {', '.join(a for a, *_ in ARMS[1:])}; strains {len(common)}", file=sys.stderr)
 NI = defaultdict(int)
 for si, s in enumerate(common):
@@ -146,6 +156,12 @@ for si, s in enumerate(common):
         segs, n = islands(segs, int(OPT["island"]), confirmed)
         for k, v in n.items():
             NI[k] += v
+    if SEX:
+        k = [x for x in segs if x[0] == "chrY" and (SEX[s] == "female" or x[3] == "H")]
+        if k:
+            segs = [x for x in segs if x not in k]
+            NI[f"chrY dropped ({SEX[s]})"] += sum(b - a + 1 for _, a, b, _ in k)
+            print(f"{s} ({SEX[s]}): chrY dropped {len(k)} segments, {sum(b - a + 1 for _, a, b, _ in k)} bp", file=sys.stderr)
     for x, y in zip(segs, segs[1:]):
         if x[0] == y[0] and y[1] <= x[2]:
             sys.exit(f"FATAL: {s} overlap {x} {y}")
@@ -153,4 +169,4 @@ for si, s in enumerate(common):
         o.write("method\tchr\tstart\tend\tcall\n"); o.writelines(f"{NAME}\t{c}\t{a}\t{b}\t{v}\n" for c, a, b, v in segs)
     if si % 20 == 0:
         print(f"{si + 1}/{len(common)} {s}: segments {len(segs)}, bp {sum(b - a + 1 for _, a, b, _ in segs)}", file=sys.stderr)
-print(f"wrote {len(common)} files {OUT}/{NAME}.*.seg.tsv" + (f"; islands: " + ", ".join(f"{k} {v}" for k, v in sorted(NI.items())) if OPT else ""), file=sys.stderr)
+print(f"wrote {len(common)} files {OUT}/{NAME}.*.seg.tsv" + (f"; islands and chrY: " + ", ".join(f"{k} {v}" for k, v in sorted(NI.items())) if NI else ""), file=sys.stderr)
