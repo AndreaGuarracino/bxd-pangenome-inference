@@ -1,0 +1,446 @@
+chr	comparison	result	cells
+chr1	GATK at snp rows that are GN markers	GATK no call	75
+chr1	GATK at snp rows that are GN markers	agree	193282
+chr1	GATK at snp rows that are GN markers	matrix B, GATK D	241
+chr1	GATK at snp rows that are GN markers	matrix B, GATK H	49
+chr1	GATK at snp rows that are GN markers	matrix D, GATK B	340
+chr1	GATK at snp rows that are GN markers	matrix D, GATK H	371
+chr1	GATK at snp rows that are GN markers	matrix H, GATK B	87
+chr1	GATK at snp rows that are GN markers	matrix H, GATK D	37
+chr1	GATK at snp rows that are GN markers	matrix U	1142
+chr1	GATK at the other snp rows	GATK no call	217326
+chr1	GATK at the other snp rows	agree	69616326
+chr1	GATK at the other snp rows	matrix B, GATK D	1412
+chr1	GATK at the other snp rows	matrix B, GATK H	12662
+chr1	GATK at the other snp rows	matrix D, GATK B	4610
+chr1	GATK at the other snp rows	matrix D, GATK H	182847
+chr1	GATK at the other snp rows	matrix H, GATK B	15473
+chr1	GATK at the other snp rows	matrix H, GATK D	961
+chr1	GATK at the other snp rows	matrix U	1687
+chr1	GN copy at GN markers	agree	203161
+chr1	GN copy at GN markers	matrix B, GN D	78
+chr1	GN copy at GN markers	matrix D, GN B	39
+chr1	GN copy at GN markers	not B/D in both	4358
+chr10	GATK at snp rows that are GN markers	GATK no call	118
+chr10	GATK at snp rows that are GN markers	agree	113533
+chr10	GATK at snp rows that are GN markers	matrix B, GATK D	122
+chr10	GATK at snp rows that are GN markers	matrix B, GATK H	27
+chr10	GATK at snp rows that are GN markers	matrix D, GATK B	60
+chr10	GATK at snp rows that are GN markers	matrix D, GATK H	167
+chr10	GATK at snp rows that are GN markers	matrix H, GATK B	111
+chr10	GATK at snp rows that are GN markers	matrix H, GATK D	57
+chr10	GATK at snp rows that are GN markers	matrix U	1781
+chr10	GATK at the other snp rows	GATK no call	79214
+chr10	GATK at the other snp rows	agree	23976994
+chr10	GATK at the other snp rows	matrix B, GATK D	1414
+chr10	GATK at the other snp rows	matrix B, GATK H	5448
+chr10	GATK at the other snp rows	matrix D, GATK B	1954
+chr10	GATK at the other snp rows	matrix D, GATK H	56312
+chr10	GATK at the other snp rows	matrix H, GATK B	7357
+chr10	GATK at the other snp rows	matrix H, GATK D	581
+chr10	GATK at the other snp rows	matrix U	8782
+chr10	GN copy at GN markers	agree	129878
+chr10	GN copy at GN markers	matrix B, GN D	75
+chr10	GN copy at GN markers	matrix D, GN B	48
+chr10	GN copy at GN markers	not B/D in both	4276
+chr11	GATK at snp rows that are GN markers	GATK no call	194
+chr11	GATK at snp rows that are GN markers	agree	213485
+chr11	GATK at snp rows that are GN markers	matrix B, GATK D	104
+chr11	GATK at snp rows that are GN markers	matrix B, GATK H	32
+chr11	GATK at snp rows that are GN markers	matrix D, GATK B	172
+chr11	GATK at snp rows that are GN markers	matrix D, GATK H	280
+chr11	GATK at snp rows that are GN markers	matrix H, GATK B	174
+chr11	GATK at snp rows that are GN markers	matrix H, GATK D	138
+chr11	GATK at snp rows that are GN markers	matrix U	1109
+chr11	GATK at the other snp rows	GATK no call	147271
+chr11	GATK at the other snp rows	agree	39093022
+chr11	GATK at the other snp rows	matrix B, GATK D	928
+chr11	GATK at the other snp rows	matrix B, GATK H	6194
+chr11	GATK at the other snp rows	matrix D, GATK B	2662
+chr11	GATK at the other snp rows	matrix D, GATK H	112253
+chr11	GATK at the other snp rows	matrix H, GATK B	8699
+chr11	GATK at the other snp rows	matrix H, GATK D	961
+chr11	GATK at the other snp rows	matrix U	2698
+chr11	GN copy at GN markers	agree	245473
+chr11	GN copy at GN markers	matrix B, GN D	53
+chr11	GN copy at GN markers	matrix D, GN B	90
+chr11	GN copy at GN markers	not B/D in both	4920
+chr12	GATK at snp rows that are GN markers	GATK no call	97
+chr12	GATK at snp rows that are GN markers	agree	120309
+chr12	GATK at snp rows that are GN markers	matrix B, GATK D	57
+chr12	GATK at snp rows that are GN markers	matrix B, GATK H	23
+chr12	GATK at snp rows that are GN markers	matrix D, GATK B	119
+chr12	GATK at snp rows that are GN markers	matrix D, GATK H	141
+chr12	GATK at snp rows that are GN markers	matrix H, GATK B	106
+chr12	GATK at snp rows that are GN markers	matrix H, GATK D	61
+chr12	GATK at snp rows that are GN markers	matrix U	687
+chr12	GATK at the other snp rows	GATK no call	136981
+chr12	GATK at the other snp rows	agree	32222729
+chr12	GATK at the other snp rows	matrix B, GATK D	1131
+chr12	GATK at the other snp rows	matrix B, GATK H	7767
+chr12	GATK at the other snp rows	matrix D, GATK B	3080
+chr12	GATK at the other snp rows	matrix D, GATK H	81258
+chr12	GATK at the other snp rows	matrix H, GATK B	10762
+chr12	GATK at the other snp rows	matrix H, GATK D	784
+chr12	GATK at the other snp rows	matrix U	9092
+chr12	GN copy at GN markers	agree	134904
+chr12	GN copy at GN markers	matrix B, GN D	6
+chr12	GN copy at GN markers	matrix D, GN B	17
+chr12	GN copy at GN markers	not B/D in both	2496
+chr13	GATK at snp rows that are GN markers	GATK no call	70
+chr13	GATK at snp rows that are GN markers	agree	113374
+chr13	GATK at snp rows that are GN markers	matrix B, GATK D	101
+chr13	GATK at snp rows that are GN markers	matrix B, GATK H	14
+chr13	GATK at snp rows that are GN markers	matrix D, GATK B	204
+chr13	GATK at snp rows that are GN markers	matrix D, GATK H	188
+chr13	GATK at snp rows that are GN markers	matrix H, GATK B	418
+chr13	GATK at snp rows that are GN markers	matrix H, GATK D	101
+chr13	GATK at snp rows that are GN markers	matrix U	1506
+chr13	GATK at the other snp rows	GATK no call	87867
+chr13	GATK at the other snp rows	agree	25290719
+chr13	GATK at the other snp rows	matrix B, GATK D	694
+chr13	GATK at the other snp rows	matrix B, GATK H	4762
+chr13	GATK at the other snp rows	matrix D, GATK B	2437
+chr13	GATK at the other snp rows	matrix D, GATK H	67932
+chr13	GATK at the other snp rows	matrix H, GATK B	7187
+chr13	GATK at the other snp rows	matrix H, GATK D	801
+chr13	GATK at the other snp rows	matrix U	4441
+chr13	GN copy at GN markers	agree	135315
+chr13	GN copy at GN markers	matrix B, GN D	33
+chr13	GN copy at GN markers	matrix D, GN B	121
+chr13	GN copy at GN markers	not B/D in both	4242
+chr14	GATK at snp rows that are GN markers	GATK no call	220
+chr14	GATK at snp rows that are GN markers	agree	180456
+chr14	GATK at snp rows that are GN markers	matrix B, GATK D	54
+chr14	GATK at snp rows that are GN markers	matrix B, GATK H	24
+chr14	GATK at snp rows that are GN markers	matrix D, GATK B	66
+chr14	GATK at snp rows that are GN markers	matrix D, GATK H	192
+chr14	GATK at snp rows that are GN markers	matrix H, GATK B	254
+chr14	GATK at snp rows that are GN markers	matrix H, GATK D	146
+chr14	GATK at snp rows that are GN markers	matrix U	532
+chr14	GATK at the other snp rows	GATK no call	228849
+chr14	GATK at the other snp rows	agree	51833353
+chr14	GATK at the other snp rows	matrix B, GATK D	869
+chr14	GATK at the other snp rows	matrix B, GATK H	11625
+chr14	GATK at the other snp rows	matrix D, GATK B	2795
+chr14	GATK at the other snp rows	matrix D, GATK H	137392
+chr14	GATK at the other snp rows	matrix H, GATK B	17426
+chr14	GATK at the other snp rows	matrix H, GATK D	876
+chr14	GATK at the other snp rows	matrix U	3287
+chr14	GN copy at GN markers	agree	211016
+chr14	GN copy at GN markers	matrix B, GN D	17
+chr14	GN copy at GN markers	not B/D in both	4182
+chr15	GATK at snp rows that are GN markers	GATK no call	102
+chr15	GATK at snp rows that are GN markers	agree	121484
+chr15	GATK at snp rows that are GN markers	matrix B, GATK D	98
+chr15	GATK at snp rows that are GN markers	matrix B, GATK H	22
+chr15	GATK at snp rows that are GN markers	matrix D, GATK B	59
+chr15	GATK at snp rows that are GN markers	matrix D, GATK H	243
+chr15	GATK at snp rows that are GN markers	matrix H, GATK B	74
+chr15	GATK at snp rows that are GN markers	matrix H, GATK D	61
+chr15	GATK at snp rows that are GN markers	matrix U	521
+chr15	GATK at the other snp rows	GATK no call	72298
+chr15	GATK at the other snp rows	agree	21047253
+chr15	GATK at the other snp rows	matrix B, GATK D	828
+chr15	GATK at the other snp rows	matrix B, GATK H	4287
+chr15	GATK at the other snp rows	matrix D, GATK B	1807
+chr15	GATK at the other snp rows	matrix D, GATK H	56696
+chr15	GATK at the other snp rows	matrix H, GATK B	3355
+chr15	GATK at the other snp rows	matrix H, GATK D	272
+chr15	GATK at the other snp rows	matrix U	1700
+chr15	GN copy at GN markers	agree	138490
+chr15	GN copy at GN markers	matrix B, GN D	21
+chr15	GN copy at GN markers	matrix D, GN B	28
+chr15	GN copy at GN markers	not B/D in both	2030
+chr16	GATK at snp rows that are GN markers	GATK no call	68
+chr16	GATK at snp rows that are GN markers	agree	87765
+chr16	GATK at snp rows that are GN markers	matrix B, GATK D	126
+chr16	GATK at snp rows that are GN markers	matrix B, GATK H	13
+chr16	GATK at snp rows that are GN markers	matrix D, GATK B	176
+chr16	GATK at snp rows that are GN markers	matrix D, GATK H	218
+chr16	GATK at snp rows that are GN markers	matrix H, GATK B	162
+chr16	GATK at snp rows that are GN markers	matrix H, GATK D	32
+chr16	GATK at snp rows that are GN markers	matrix U	664
+chr16	GATK at the other snp rows	GATK no call	64011
+chr16	GATK at the other snp rows	agree	18782016
+chr16	GATK at the other snp rows	matrix B, GATK D	1644
+chr16	GATK at the other snp rows	matrix B, GATK H	3444
+chr16	GATK at the other snp rows	matrix D, GATK B	2693
+chr16	GATK at the other snp rows	matrix D, GATK H	51190
+chr16	GATK at the other snp rows	matrix H, GATK B	4477
+chr16	GATK at the other snp rows	matrix H, GATK D	448
+chr16	GATK at the other snp rows	matrix U	2981
+chr16	GN copy at GN markers	agree	96325
+chr16	GN copy at GN markers	matrix B, GN D	66
+chr16	GN copy at GN markers	matrix D, GN B	49
+chr16	GN copy at GN markers	not B/D in both	2230
+chr17	GATK at snp rows that are GN markers	GATK no call	105
+chr17	GATK at snp rows that are GN markers	agree	80296
+chr17	GATK at snp rows that are GN markers	matrix B, GATK D	29
+chr17	GATK at snp rows that are GN markers	matrix B, GATK H	18
+chr17	GATK at snp rows that are GN markers	matrix D, GATK B	31
+chr17	GATK at snp rows that are GN markers	matrix D, GATK H	100
+chr17	GATK at snp rows that are GN markers	matrix H, GATK B	99
+chr17	GATK at snp rows that are GN markers	matrix H, GATK D	55
+chr17	GATK at snp rows that are GN markers	matrix U	131
+chr17	GATK at the other snp rows	GATK no call	114316
+chr17	GATK at the other snp rows	agree	30228884
+chr17	GATK at the other snp rows	matrix B, GATK D	875
+chr17	GATK at the other snp rows	matrix B, GATK H	6787
+chr17	GATK at the other snp rows	matrix D, GATK B	2110
+chr17	GATK at the other snp rows	matrix D, GATK H	80476
+chr17	GATK at the other snp rows	matrix H, GATK B	14143
+chr17	GATK at the other snp rows	matrix H, GATK D	1162
+chr17	GATK at the other snp rows	matrix U	1559
+chr17	GN copy at GN markers	agree	88648
+chr17	GN copy at GN markers	matrix B, GN D	10
+chr17	GN copy at GN markers	matrix D, GN B	2
+chr17	GN copy at GN markers	not B/D in both	1716
+chr18	GATK at snp rows that are GN markers	GATK no call	69
+chr18	GATK at snp rows that are GN markers	agree	87480
+chr18	GATK at snp rows that are GN markers	matrix B, GATK D	116
+chr18	GATK at snp rows that are GN markers	matrix B, GATK H	37
+chr18	GATK at snp rows that are GN markers	matrix D, GATK B	66
+chr18	GATK at snp rows that are GN markers	matrix D, GATK H	141
+chr18	GATK at snp rows that are GN markers	matrix H, GATK B	52
+chr18	GATK at snp rows that are GN markers	matrix H, GATK D	36
+chr18	GATK at snp rows that are GN markers	matrix U	1379
+chr18	GATK at the other snp rows	GATK no call	53665
+chr18	GATK at the other snp rows	agree	14972312
+chr18	GATK at the other snp rows	matrix B, GATK D	2928
+chr18	GATK at the other snp rows	matrix B, GATK H	8158
+chr18	GATK at the other snp rows	matrix D, GATK B	2318
+chr18	GATK at the other snp rows	matrix D, GATK H	40502
+chr18	GATK at the other snp rows	matrix H, GATK B	3559
+chr18	GATK at the other snp rows	matrix H, GATK D	177
+chr18	GATK at the other snp rows	matrix U	5725
+chr18	GN copy at GN markers	agree	96007
+chr18	GN copy at GN markers	matrix B, GN D	92
+chr18	GN copy at GN markers	matrix D, GN B	57
+chr18	GN copy at GN markers	not B/D in both	2943
+chr19	GATK at snp rows that are GN markers	GATK no call	45
+chr19	GATK at snp rows that are GN markers	agree	100923
+chr19	GATK at snp rows that are GN markers	matrix B, GATK D	88
+chr19	GATK at snp rows that are GN markers	matrix B, GATK H	37
+chr19	GATK at snp rows that are GN markers	matrix D, GATK B	124
+chr19	GATK at snp rows that are GN markers	matrix D, GATK H	211
+chr19	GATK at snp rows that are GN markers	matrix H, GATK B	63
+chr19	GATK at snp rows that are GN markers	matrix H, GATK D	50
+chr19	GATK at snp rows that are GN markers	matrix U	755
+chr19	GATK at the other snp rows	GATK no call	63917
+chr19	GATK at the other snp rows	agree	19696853
+chr19	GATK at the other snp rows	matrix B, GATK D	451
+chr19	GATK at the other snp rows	matrix B, GATK H	3396
+chr19	GATK at the other snp rows	matrix D, GATK B	1130
+chr19	GATK at the other snp rows	matrix D, GATK H	50253
+chr19	GATK at the other snp rows	matrix H, GATK B	6699
+chr19	GATK at the other snp rows	matrix H, GATK D	640
+chr19	GATK at the other snp rows	matrix U	2629
+chr19	GN copy at GN markers	agree	108480
+chr19	GN copy at GN markers	matrix B, GN D	10
+chr19	GN copy at GN markers	matrix D, GN B	12
+chr19	GN copy at GN markers	not B/D in both	2752
+chr2	GATK at snp rows that are GN markers	GATK no call	62
+chr2	GATK at snp rows that are GN markers	agree	143137
+chr2	GATK at snp rows that are GN markers	matrix B, GATK D	216
+chr2	GATK at snp rows that are GN markers	matrix B, GATK H	55
+chr2	GATK at snp rows that are GN markers	matrix D, GATK B	377
+chr2	GATK at snp rows that are GN markers	matrix D, GATK H	271
+chr2	GATK at snp rows that are GN markers	matrix H, GATK B	79
+chr2	GATK at snp rows that are GN markers	matrix H, GATK D	32
+chr2	GATK at snp rows that are GN markers	matrix U	2603
+chr2	GATK at the other snp rows	GATK no call	163619
+chr2	GATK at the other snp rows	agree	53298850
+chr2	GATK at the other snp rows	matrix B, GATK D	1185
+chr2	GATK at the other snp rows	matrix B, GATK H	9546
+chr2	GATK at the other snp rows	matrix D, GATK B	9189
+chr2	GATK at the other snp rows	matrix D, GATK H	136656
+chr2	GATK at the other snp rows	matrix H, GATK B	14835
+chr2	GATK at the other snp rows	matrix H, GATK D	1091
+chr2	GATK at the other snp rows	matrix U	79245
+chr2	GN copy at GN markers	agree	152425
+chr2	GN copy at GN markers	matrix B, GN D	87
+chr2	GN copy at GN markers	matrix D, GN B	113
+chr2	GN copy at GN markers	not B/D in both	5533
+chr3	GATK at snp rows that are GN markers	GATK no call	36
+chr3	GATK at snp rows that are GN markers	agree	102878
+chr3	GATK at snp rows that are GN markers	matrix B, GATK D	165
+chr3	GATK at snp rows that are GN markers	matrix B, GATK H	26
+chr3	GATK at snp rows that are GN markers	matrix D, GATK B	223
+chr3	GATK at snp rows that are GN markers	matrix D, GATK H	133
+chr3	GATK at snp rows that are GN markers	matrix H, GATK B	80
+chr3	GATK at snp rows that are GN markers	matrix H, GATK D	35
+chr3	GATK at snp rows that are GN markers	matrix U	544
+chr3	GATK at the other snp rows	GATK no call	153748
+chr3	GATK at the other snp rows	agree	45137113
+chr3	GATK at the other snp rows	matrix B, GATK D	1493
+chr3	GATK at the other snp rows	matrix B, GATK H	17327
+chr3	GATK at the other snp rows	matrix D, GATK B	3905
+chr3	GATK at the other snp rows	matrix D, GATK H	113419
+chr3	GATK at the other snp rows	matrix H, GATK B	15309
+chr3	GATK at the other snp rows	matrix H, GATK D	928
+chr3	GATK at the other snp rows	matrix U	2782
+chr3	GN copy at GN markers	agree	107052
+chr3	GN copy at GN markers	matrix B, GN D	15
+chr3	GN copy at GN markers	matrix D, GN B	26
+chr3	GN copy at GN markers	not B/D in both	1444
+chr4	GATK at snp rows that are GN markers	GATK no call	29
+chr4	GATK at snp rows that are GN markers	agree	94068
+chr4	GATK at snp rows that are GN markers	matrix B, GATK D	117
+chr4	GATK at snp rows that are GN markers	matrix B, GATK H	10
+chr4	GATK at snp rows that are GN markers	matrix D, GATK B	307
+chr4	GATK at snp rows that are GN markers	matrix D, GATK H	165
+chr4	GATK at snp rows that are GN markers	matrix H, GATK B	77
+chr4	GATK at snp rows that are GN markers	matrix H, GATK D	32
+chr4	GATK at snp rows that are GN markers	matrix U	651
+chr4	GATK at the other snp rows	GATK no call	232810
+chr4	GATK at the other snp rows	agree	40068098
+chr4	GATK at the other snp rows	matrix B, GATK D	2155
+chr4	GATK at the other snp rows	matrix B, GATK H	10268
+chr4	GATK at the other snp rows	matrix D, GATK B	7059
+chr4	GATK at the other snp rows	matrix D, GATK H	117244
+chr4	GATK at the other snp rows	matrix H, GATK B	19155
+chr4	GATK at the other snp rows	matrix H, GATK D	1082
+chr4	GATK at the other snp rows	matrix U	21705
+chr4	GN copy at GN markers	agree	101785
+chr4	GN copy at GN markers	matrix B, GN D	9
+chr4	GN copy at GN markers	matrix D, GN B	209
+chr4	GN copy at GN markers	not B/D in both	2530
+chr5	GATK at snp rows that are GN markers	GATK no call	133
+chr5	GATK at snp rows that are GN markers	agree	157899
+chr5	GATK at snp rows that are GN markers	matrix B, GATK D	113
+chr5	GATK at snp rows that are GN markers	matrix B, GATK H	44
+chr5	GATK at snp rows that are GN markers	matrix D, GATK B	237
+chr5	GATK at snp rows that are GN markers	matrix D, GATK H	251
+chr5	GATK at snp rows that are GN markers	matrix H, GATK B	147
+chr5	GATK at snp rows that are GN markers	matrix H, GATK D	84
+chr5	GATK at snp rows that are GN markers	matrix U	844
+chr5	GATK at the other snp rows	GATK no call	113600
+chr5	GATK at the other snp rows	agree	32450851
+chr5	GATK at the other snp rows	matrix B, GATK D	932
+chr5	GATK at the other snp rows	matrix B, GATK H	5896
+chr5	GATK at the other snp rows	matrix D, GATK B	3352
+chr5	GATK at the other snp rows	matrix D, GATK H	98611
+chr5	GATK at the other snp rows	matrix H, GATK B	7887
+chr5	GATK at the other snp rows	matrix H, GATK D	563
+chr5	GATK at the other snp rows	matrix U	1804
+chr5	GN copy at GN markers	agree	181024
+chr5	GN copy at GN markers	matrix B, GN D	34
+chr5	GN copy at GN markers	matrix D, GN B	28
+chr5	GN copy at GN markers	not B/D in both	3098
+chr6	GATK at snp rows that are GN markers	GATK no call	131
+chr6	GATK at snp rows that are GN markers	agree	187289
+chr6	GATK at snp rows that are GN markers	matrix B, GATK D	133
+chr6	GATK at snp rows that are GN markers	matrix B, GATK H	35
+chr6	GATK at snp rows that are GN markers	matrix D, GATK B	197
+chr6	GATK at snp rows that are GN markers	matrix D, GATK H	232
+chr6	GATK at snp rows that are GN markers	matrix H, GATK B	158
+chr6	GATK at snp rows that are GN markers	matrix H, GATK D	115
+chr6	GATK at snp rows that are GN markers	matrix U	950
+chr6	GATK at the other snp rows	GATK no call	137122
+chr6	GATK at the other snp rows	agree	35491206
+chr6	GATK at the other snp rows	matrix B, GATK D	1958
+chr6	GATK at the other snp rows	matrix B, GATK H	6789
+chr6	GATK at the other snp rows	matrix D, GATK B	2683
+chr6	GATK at the other snp rows	matrix D, GATK H	94925
+chr6	GATK at the other snp rows	matrix H, GATK B	9538
+chr6	GATK at the other snp rows	matrix H, GATK D	553
+chr6	GATK at the other snp rows	matrix U	2586
+chr6	GN copy at GN markers	agree	213304
+chr6	GN copy at GN markers	matrix B, GN D	43
+chr6	GN copy at GN markers	matrix D, GN B	24
+chr6	GN copy at GN markers	not B/D in both	3560
+chr7	GATK at snp rows that are GN markers	GATK no call	181
+chr7	GATK at snp rows that are GN markers	agree	179787
+chr7	GATK at snp rows that are GN markers	matrix B, GATK D	175
+chr7	GATK at snp rows that are GN markers	matrix B, GATK H	39
+chr7	GATK at snp rows that are GN markers	matrix D, GATK B	163
+chr7	GATK at snp rows that are GN markers	matrix D, GATK H	271
+chr7	GATK at snp rows that are GN markers	matrix H, GATK B	177
+chr7	GATK at snp rows that are GN markers	matrix H, GATK D	89
+chr7	GATK at snp rows that are GN markers	matrix U	1062
+chr7	GATK at the other snp rows	GATK no call	166421
+chr7	GATK at the other snp rows	agree	51584785
+chr7	GATK at the other snp rows	matrix B, GATK D	1905
+chr7	GATK at the other snp rows	matrix B, GATK H	9836
+chr7	GATK at the other snp rows	matrix D, GATK B	3244
+chr7	GATK at the other snp rows	matrix D, GATK H	141617
+chr7	GATK at the other snp rows	matrix H, GATK B	12494
+chr7	GATK at the other snp rows	matrix H, GATK D	1257
+chr7	GATK at the other snp rows	matrix U	5745
+chr7	GN copy at GN markers	agree	218255
+chr7	GN copy at GN markers	matrix B, GN D	43
+chr7	GN copy at GN markers	matrix D, GN B	33
+chr7	GN copy at GN markers	not B/D in both	3748
+chr8	GATK at snp rows that are GN markers	GATK no call	53
+chr8	GATK at snp rows that are GN markers	agree	90405
+chr8	GATK at snp rows that are GN markers	matrix B, GATK D	42
+chr8	GATK at snp rows that are GN markers	matrix B, GATK H	25
+chr8	GATK at snp rows that are GN markers	matrix D, GATK B	113
+chr8	GATK at snp rows that are GN markers	matrix D, GATK H	130
+chr8	GATK at snp rows that are GN markers	matrix H, GATK B	193
+chr8	GATK at snp rows that are GN markers	matrix H, GATK D	88
+chr8	GATK at snp rows that are GN markers	matrix U	759
+chr8	GATK at the other snp rows	GATK no call	177507
+chr8	GATK at the other snp rows	agree	45033336
+chr8	GATK at the other snp rows	matrix B, GATK D	940
+chr8	GATK at the other snp rows	matrix B, GATK H	10414
+chr8	GATK at the other snp rows	matrix D, GATK B	4169
+chr8	GATK at the other snp rows	matrix D, GATK H	113843
+chr8	GATK at the other snp rows	matrix H, GATK B	19930
+chr8	GATK at the other snp rows	matrix H, GATK D	1020
+chr8	GATK at the other snp rows	matrix U	15249
+chr8	GN copy at GN markers	agree	100167
+chr8	GN copy at GN markers	matrix B, GN D	26
+chr8	GN copy at GN markers	matrix D, GN B	126
+chr8	GN copy at GN markers	not B/D in both	2927
+chr9	GATK at snp rows that are GN markers	GATK no call	175
+chr9	GATK at snp rows that are GN markers	agree	177592
+chr9	GATK at snp rows that are GN markers	matrix B, GATK D	125
+chr9	GATK at snp rows that are GN markers	matrix B, GATK H	21
+chr9	GATK at snp rows that are GN markers	matrix D, GATK B	185
+chr9	GATK at snp rows that are GN markers	matrix D, GATK H	275
+chr9	GATK at snp rows that are GN markers	matrix H, GATK B	203
+chr9	GATK at snp rows that are GN markers	matrix H, GATK D	112
+chr9	GATK at snp rows that are GN markers	matrix U	1736
+chr9	GATK at the other snp rows	GATK no call	98447
+chr9	GATK at the other snp rows	agree	30117051
+chr9	GATK at the other snp rows	matrix B, GATK D	964
+chr9	GATK at the other snp rows	matrix B, GATK H	6026
+chr9	GATK at the other snp rows	matrix D, GATK B	2475
+chr9	GATK at the other snp rows	matrix D, GATK H	88558
+chr9	GATK at the other snp rows	matrix H, GATK B	6472
+chr9	GATK at the other snp rows	matrix H, GATK D	658
+chr9	GATK at the other snp rows	matrix U	190309
+chr9	GN copy at GN markers	agree	197009
+chr9	GN copy at GN markers	matrix B, GN D	26
+chr9	GN copy at GN markers	matrix D, GN B	175
+chr9	GN copy at GN markers	not B/D in both	4992
+chrX	GATK at snp rows that are GN markers	GATK no call	52
+chrX	GATK at snp rows that are GN markers	agree	68719
+chrX	GATK at snp rows that are GN markers	matrix B, GATK D	180
+chrX	GATK at snp rows that are GN markers	matrix B, GATK H	22
+chrX	GATK at snp rows that are GN markers	matrix D, GATK B	164
+chrX	GATK at snp rows that are GN markers	matrix D, GATK H	198
+chrX	GATK at snp rows that are GN markers	matrix H, GATK B	1
+chrX	GATK at snp rows that are GN markers	matrix H, GATK D	1
+chrX	GATK at snp rows that are GN markers	matrix U	2255
+chrX	GATK at the other snp rows	GATK no call	8428
+chrX	GATK at the other snp rows	agree	4101852
+chrX	GATK at the other snp rows	matrix B, GATK D	1615
+chrX	GATK at the other snp rows	matrix B, GATK H	1691
+chrX	GATK at the other snp rows	matrix D, GATK B	1802
+chrX	GATK at the other snp rows	matrix D, GATK H	15753
+chrX	GATK at the other snp rows	matrix H, GATK D	10
+chrX	GATK at the other snp rows	matrix U	13737
+chrX	GN copy at GN markers	agree	82596
+chrX	GN copy at GN markers	matrix B, GN D	210
+chrX	GN copy at GN markers	matrix D, GN B	162
+chrX	GN copy at GN markers	not B/D in both	3261
+chrY	GATK at the other snp rows	GATK no call	21382
+chrY	GATK at the other snp rows	agree	487065
+chrY	GATK at the other snp rows	matrix B, GATK D	120
+chrY	GATK at the other snp rows	matrix B, GATK H	79
+chrY	GATK at the other snp rows	matrix D, GATK B	2709
+chrY	GATK at the other snp rows	matrix D, GATK H	22696
+chrY	GATK at the other snp rows	matrix U	10869

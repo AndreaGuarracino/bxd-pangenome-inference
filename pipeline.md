@@ -1239,4 +1239,9 @@ ssh isaac 'zcat /lustre/isaac24/proj/UTHSC0007/guarracino/t2t-mouse/vg-haplotype
 python3 scripts/matrix_mm10.py $GENO calls/consensus/consensus calls/gatk_sites calls/gatk_founder_variants matrices/mm10 geno=page/bxd-consensus.geno.txt
     # 152 strains; rows 5135973 (GN markers 21056, founder SNP rows 4555510, founder indel rows 578972; a GN marker on a founder SNP is one row); cells B 391170297, D 369367512, H 19643359, U 486728
     # against page/bxd-consensus.geno.txt at the 21056 GN markers x 152 strains: 0 cells differ; largest file chr1 3.9 MB, all 38 MB
+rsync -a $I/cis_eqtl/gatk/y/sites.chrY.tsv.gz calls/gatk_founder_variants/sites.chrY.tsv.gz   # chrY founder SNPs with the GATK genotypes
+python3 scripts/matrix_check.py matrices/mm10 calls/gatk_sites calls/gatk_founder_variants $T fixed/matrix_check.tsv
+    # GN markers against the corrected GN copy: B/D cells 2943627, agree 2941314 (0.99921)
+    # GATK at the snp rows that are GN markers: compared 2628774, agree 2614161 (0.99444); at the other snp rows: compared 686857709, agree 684530668 (0.99661); chrX 0.99183 and 0.99494, chrY 487065 of 512669 (0.950)
+    # disagreements with GATK: matrix D, GATK H 1864611 (0.796), matrix H, GATK B 207472, matrix B, GATK H 152975, matrix D, GATK B 71566, matrix B, GATK D 28843, matrix H, GATK D 16187
 ```
