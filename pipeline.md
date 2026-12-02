@@ -1192,10 +1192,10 @@ sbatch -A ACF-UTHSC0007 -p short -q short -c 16 --mem=120G -t 3:00:00 -J decon -
     # 6.5 min, 35 GB; 9557438 bubbles, samples DBA2J and mhaESC (haploid GT)
 sbatch -A ACF-UTHSC0007 -p short -q short -c 4 --mem=48G -t 3:00:00 -J pangeno -o pangeno/pangeno.log --wrap "set -euxo pipefail; python3 scripts/pangeno.py pangeno/mcdef.deconstruct.vcf.gz calls/consensus/consensus smoothing/s152b/strains150.txt pangeno/bxd150.inherited.vcf pangeno/bxd150.inherited.counts.tsv 500000-5000000; $BG -f -l 9 -@ 4 pangeno/bxd150.inherited.vcf"
 sbatch --dependency=afterok:<pangeno> -A ACF-UTHSC0007 -p short -q short -c 2 --mem=32G -t 3:00:00 -J pgcheck -o pangeno/check.log --wrap "set -euxo pipefail; python3 scripts/pangeno_check.py pangeno/bxd150.inherited.vcf.gz cis_eqtl/gatk/y cis_eqtl/gatk/kmer_names.txt pangeno/bxd150.inherited.gatk_check.tsv"
-    # bubbles 9557438: written 7077303 (founders differ), a founder without an allele 2228918, both the same 251217; SNV 5383829, indel 1389819, MNV 242438, SV (>= 50 bp) 61217
+    # bubbles 9557438: written 8878354 (founders differ; B from mm10 where mhaESC has no allele 1803304, chrY 1799096 of them, YREP 1796943), DBA2J without an allele 425614, both the same 253470
     # pangeno/bxd150.inherited.vcf.gz (147 MB, ISAAC only); counts and the GATK table in fixed/pangeno/
-    # against GATK at 4081598 founder SNPs that are SNV bubbles (mhaESC allele = mm10 base at 4081535): strain x site 610147636, agree 0.99689, B/D only 0.99989 of 592955664 (rerun 2026-12-01 on the consensus with GATK breakpoints);
-    # the disagreements are mostly ours D, GATK H at single SNPs (1536290; BXD170_RwwJ 78727, BXD29_Ty 58142), where our GATK 100 kb windows say D; per strain agree min 0.97763 (BXD170_RwwJ), median 0.99762, max 0.99910
+    # against GATK at 4083078 founder SNPs that are SNV bubbles (mhaESC allele = REF at 4083015; chrY 1440): strain x site 610363273, agree 0.99688, B/D only 0.99988 of 593166656; chrY alone (the difference to the run without chrY) B/D 210021 of 210992
+    # the disagreements are mostly ours D, GATK H at single SNPs (1540693; BXD170_RwwJ 78783, BXD29_Ty 58163), where our GATK 100 kb windows say D; per strain agree min 0.97762 (BXD170_RwwJ), median 0.99760, max 0.99910
 ```
 
 Directly, as Macias-Velasco et al. 2026 did for the CC (decided 2026-11-27): each strain sampled from its own k-mers as one path of the founder graph (haploid, the strains are inbred), all 150 merged with the founders onto the same nodes in one graph, its bubbles on mm10, and both ways against GATK:
@@ -1214,6 +1214,8 @@ printf "BXD44_RwwJ\nBXD90_RwwJ\n" > pangeno/samp/strains_bam2.txt; cat smoothing
 j=$(sbatch --parsable -A ACF-UTHSC0007 -p short -q short -c 8 --mem=64G -t 2:00:00 --array=1-2 -J ph152 -o pangeno/samp/logs/ph152_%a.log scripts/pangeno_paths.sh pangeno/samp/strains_bam2.txt kmers/bam_route $W)
 sbatch --dependency=afterok:$j -A ACF-UTHSC0007 -p short -q short -c 16 --mem=200G -t 3:00:00 -J merge152 -o pangeno/samp/logs/merge152.log scripts/pangeno_merge.sh pangeno/samp/strains152.txt $W pangeno/samp/bxd152
     # 155 samples, 9557438 bubbles (the same as the founder graph)
+# two paths per strain (decided 2026-12-01: one path cannot carry H): vg haplotypes --preset diploid --diploid-sampling, males one path on chrX and chrY (--half-cov-contig); test BXD124_RwwJ chr8 bubbles where the founders differ, paths B+D in its consensus H tracts 0.991 (264650) and 0.992 (142886), B+B in B 0.954, D+D in D 0.977
+sbatch -A ACF-UTHSC0007 -p long -q long -c 1 --mem=2G -t 3-00:00:00 -J graph152 -o pangeno/graph/logs/driver.log scripts/graph152_driver.sh   # batches of 50 (QOS 56 jobs per user), merge, chrY by inheritance, pangeno/graph/bxd152.{gbz,vcf.gz}
 # chrY by inheritance (decided 2026-12-01): the sampled chrY paths are mixed in the repeats (chrY 0-0.5 Mb, one bubble per 17 bp, 28659 of 30812 bubbles of 0-5 Mb), so each male gets a copy of its founder's chrY walk (mm10 for a B chrY, DBA2J for D, by fixed/chry.tsv), a female none
 T=$SCR/ygfa; mkdir -p $T; rsync -a $R/fixed/chry.tsv $I/pangeno/samp/chry.tsv   # from local
 sbatch -A ACF-UTHSC0007 -p short -q short -c 4 --mem=64G -t 3:00:00 -J gfa152 -o $T/gfa152.log --wrap "set -euxo pipefail; $VG convert -f pangeno/samp/bxd152.gbz > $T/bxd152.gfa"
