@@ -124,7 +124,7 @@ GN genotypes without the BXD194 column, which holds BXD87 genotypes (21039 of 21
 ```shell
 python3 scripts/fix_truth.py $GENO fixed/BXD_current_rev050423.fixed-20261020.txt fixed-20261020 BXD194 fixes=fixed/gn_genotype_fixes.tsv
 bgzip -l 9 -f fixed/BXD_current_rev050423.fixed-20261020.txt
-    # markers 21056, columns 239 -> 238; genotype fixes 204 rows, 346 markers
+    # markers 21056, columns 239 -> 238; genotype fixes 505 rows, 858 markers
 ```
 
 ## Reads and k-mers
@@ -953,22 +953,22 @@ Cuts anchor -logP 15 and 3 sd, confirm 10 and 1 sd, veto 30 and 3 sd, 1 dataset 
 cd $R/cis_eqtl
 A=('kmer_mc=../calls/kmer_mc:kmer_mc:kmer_mc' 'kmer_pggb=../calls/kmer_pggb:kmer_pggb:kmer_pggb' 'node_coverage=../calls/node_coverage:node_coverage:node_coverage' 'consensus=../calls/consensus:consensus:consensus')
 python3 scripts/roles_loci.py corr/votes.tsv.gz GN1051 1 15,3 10,1 30,3 1 ../$T corr/roles.loci.fixed-20261020.tsv "${A[@]}" '@gatk=../calls/gatk:gatk:gatk' '@bcbxd=../calls/bcbxd:bcbxd:bcbxd' && bgzip -f -l 9 corr/roles.loci.fixed-20261020.tsv
-    # votes 2725556, loci 51632, confident 49061, against GATK 655 of 41183, against BC-BXD 50 of 3213 (with chrX, 2026-11-26)
+    # votes 2725581, loci 51450, confident 48880, against GATK 654 of 40966, against BC-BXD 50 of 3209 (with chrX)
 python3 scripts/gatk_check.py corr/roles.loci.fixed-20261020.tsv.gz - "gatk=../calls/gatk:gatk:gatk" "bcbxd=../calls/bcbxd:bcbxd:bcbxd" > corr/gatk_check.fixed-20261020.log
-    # confident loci against expression: GN 760 of 48144 (0.0158), kmer_mc 710 of 44787 (0.0159), kmer_pggb 701 of 44315 (0.0158), node_coverage 1329 of 45116 (0.0295)
-    #                                    consensus 711 of 44868 (0.0158), gatk 655 of 41146 (0.0159), bcbxd 50 of 3213 (0.0156) (GATK and BC-BXD with chrX, 2026-11-26)
+    # confident loci against expression: GN 759 of 47969 (0.0158), kmer_mc 724 of 44755 (0.0162), kmer_pggb 715 of 44283 (0.0161), node_coverage 1350 of 45128 (0.0299)
+    #                                    consensus 722 of 44838 (0.0161), gatk 654 of 40929 (0.0160), bcbxd 50 of 3209 (0.0156) (GATK and BC-BXD with chrX)
 python3 scripts/roles_loci.py corr/votes.orig.tsv.gz GN1051 1 15,3 10,1 30,3 1 $GENO corr/roles.loci.orig.tsv "${A[@]}" '@gatk=../calls/gatk:gatk:gatk' '@bcbxd=../calls/bcbxd:bcbxd:bcbxd' && bgzip -f -l 9 corr/roles.loci.orig.tsv
-    # votes 2751308, loci 51657, confident 49148, against GATK 782 of 41359, against BC-BXD 47 of 3222 (with chrX, 2026-11-26)
+    # votes 2751333, loci 51475, confident 48967, against GATK 781 of 41140, against BC-BXD 47 of 3218 (with chrX)
 python3 scripts/gatk_check.py corr/roles.loci.orig.tsv.gz - "gatk=../calls/gatk:gatk:gatk" "bcbxd=../calls/bcbxd:bcbxd:bcbxd" > corr/gatk_check.orig.log
-    # confident loci against expression: GN 996 of 48415 (0.0206), kmer_mc 850 of 44957 (0.0189), kmer_pggb 836 of 44523 (0.0188), node_coverage 1464 of 45292 (0.0323)
-    #                                    consensus 852 of 45042 (0.0189), gatk 782 of 41322 (0.0189), bcbxd 47 of 3222 (0.0146) (GATK and BC-BXD with chrX, 2026-11-26)
+    # confident loci against expression: GN 993 of 48238 (0.0206), kmer_mc 864 of 44924 (0.0192), kmer_pggb 849 of 44489 (0.0191), node_coverage 1485 of 45304 (0.0328)
+    #                                    consensus 864 of 45013 (0.0192), gatk 781 of 41103 (0.0190), bcbxd 47 of 3218 (0.0146) (GATK and BC-BXD with chrX)
 ```
 
 Expression sample identity, every vote at -logP 15 and 3 sd with 2 datasets, so that the agreement rule cannot hide a mislabelled sample, then the votes of each strain x dataset against every GN strain:
 
 ```shell
 python3 scripts/roles_loci.py corr/votes.tsv.gz GN1051 1 15,3 15,3 15,3 2 ../$T corr/multi_t15.loci.fixed-20261020.tsv '@gatk=../calls/gatk:gatk:gatk' && bgzip -f -l 9 corr/multi_t15.loci.fixed-20261020.tsv
-    # loci 51632, confident 25673, against GATK 16 of 21686
+    # loci 51450, confident 25629, against GATK 16 of 21945
 zcat ../$T > /tmp/truth.fixed.txt
 python3 scripts/expr_identify.py /tmp/truth.fixed.txt corr/multi_t15.loci.fixed-20261020.tsv.gz corr/votes.tsv.gz corr/expr_identify.fixed-20261020.tsv corr/expr_identify.fixed-20261020.json && bgzip -f -l 9 corr/expr_identify.fixed-20261020.json
     # pairs strain x dataset with >= 20 votes: 2252, OK 2239, SWAP 3, UNCLEAR 10, between groups median 0.083
@@ -978,7 +978,7 @@ The same on the original inputs, with the tissue of each dataset from the GN API
 
 ```shell
 python3 scripts/roles_loci.py corr/votes.orig.tsv.gz GN1051 1 15,3 15,3 15,3 2 $GENO corr/multi_t15.loci.orig.tsv '@gatk=../calls/gatk:gatk:gatk' && bgzip -f -l 9 corr/multi_t15.loci.orig.tsv
-    # loci 51657, confident 25592, against GATK 59 of 21640
+    # loci 51475, confident 25548, against GATK 59 of 21901
 python3 scripts/expr_identify.py $GENO corr/multi_t15.loci.orig.tsv.gz corr/votes.orig.tsv.gz corr/expr_identify.orig.tsv corr/expr_identify.orig.json && bgzip -f -l 9 corr/expr_identify.orig.json
     # pairs strain x dataset with >= 20 votes: 2272, OK 2238, SWAP 23, UNCLEAR 11, between groups median 0.082
 python3 scripts/expr_between.py corr/expr_identify.fixed-20261020.tsv corr/votes.tsv.gz corr/multi_t15.loci.fixed-20261020.tsv.rule.json ../calls/consensus/consensus 0.35 corr/expr_between.fixed-20261020.tsv   # samples with 35% or more genes between the B and D means (decided 2026-11-23)
@@ -986,7 +986,7 @@ python3 scripts/expr_between.py corr/expr_identify.fixed-20261020.tsv corr/votes
     # their dataset medians 0.000-0.142 and the strain's other datasets 0.053-0.149: the pairs, not the datasets or the strains; BXD27 in 3 liver datasets (0.359-0.400), BXD83 in 3 INIA datasets (0.351-0.387), BXD1 in 2
 python3 scripts/gn_info.py data/gn_catalog/info corr/multi_t15.loci.orig.tsv.gz corr/gn_dataset_info.orig.tsv main=data/api/summary.tsv extra=data/api_extra/summary.tsv
 python3 scripts/case_loci.py corr/expr_identify.orig.json.gz corr/votes.orig.tsv.gz corr/gn_dataset_info.orig.tsv data/api data/api_extra corr/case_loci.orig.json && bgzip -f -l 9 corr/case_loci.orig.json
-    # disagreeing votes 5293, datasets 46, probe sets 4318
+    # disagreeing votes 5287, datasets 46, probe sets 4315
 python3 scripts/manhattan.py corr/votes.orig.tsv.gz corr/roles.loci.orig.tsv.gz corr/manhattan.orig.json && bgzip -f -l 9 corr/manhattan.orig.json
     # datasets 77, with used genes 72, dataset x probe set 59517, used 35673
 ```
@@ -1043,7 +1043,7 @@ cd $R/cis_eqtl
 rsync -a $I/cis_eqtl/spleen/genes_dna.tsv $I/cis_eqtl/spleen/tracts_dna.tsv spleen/
 python3 scripts/explore.py data/api_fixed/UTHSC_SPL_RMA_1210.expr.tsv data/api/UTHSC_SPL_RMA_1210.traits.json data/refGene.txt.gz spleen/best spleen/dna spleen/tracts.tsv spleen/tracts_dna.tsv spleen/genes_dna.tsv spleen/flips 5 spleen/explore.json "gn|GeneNetwork" "kmer_mc|k-mer, MC graph" "kmer_pggb|k-mer, PGGB graph" "node_coverage|node coverage" "gatk|GATK alignment" "consensus|consensus"
     # tracts 29: animals differ 16, not checked 13; known answer BXD69 at Trim12a holds, BXD65b is not in the corrected spleen data
-    # probe sets with cis -logP >= 5 in any source 1716 (150-strain calls, 2026-11-27; 1717 before); kmer_mc, kmer_pggb and consensus spleen scans rerun (jobs 6671874-6671876)
+    # probe sets with cis -logP >= 5 in any source 1715 (150-strain calls); kmer_mc, kmer_pggb and consensus spleen scans rerun (jobs 6671874-6671876)
 ```
 
 ## Genome annotation
