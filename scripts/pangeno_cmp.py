@@ -5,7 +5,8 @@ Per strain and bubble type (from pangeno.py): bubbles where both have a call, ag
 that are SNV bubbles, each way against GATK, and where the two ways differ, which one GATK sides with.
 A sampled allele is B or D when it is the mhaESC or the DBA2J allele, "mm10" when it is the mm10 allele and neither founder's, else "other";
 the sampled call is that label when the strain's alleles (one or two paths) carry one label, H when they are B and D, "." when one is
-missing, else "mixed";
+missing, else "mixed"; on chrX, chrY and chrM one path is the whole genotype (a male has one X and one Y, vg deconstruct writes "1|."), so
+the missing second allele there is dropped;
 an inherited call is B, D or H. Bubbles are matched on contig, position and the snarl id (the same founder graph).
 Usage: pangeno_cmp.py <merged.vcf.gz> <inherited.vcf.gz> <sites_dir> <kmer_names.txt> <out.tsv>
 Checks: the same strains in both VCFs; every inherited bubble found in the merged VCF; each strain matches one GATK sample.
@@ -81,6 +82,8 @@ for c, irows in II:
             g = f[9 + i]
             inh = "." if g == "." else "B" if g == f"{b}/{b}" else "D" if g == f"{d}/{d}" else "H"
             gs = {lab(a) for a in re.split(r"[|/]", m[mj[i]].split(":")[0])}
+            if c in ("chrX", "chrY", "chrM") and len(gs) == 2 and "." in gs:
+                gs.discard(".")
             smp = "." if "." in gs else gs.pop() if len(gs) == 1 else "H" if gs == {"B", "D"} else "mixed"
             ic.append((inh, smp))
             if inh != "." and smp != ".":

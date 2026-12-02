@@ -364,6 +364,8 @@ BXD39	17	31471362	31631156	3	D	B	1	0			2026-11-25	GN breakpoint off: GATK reads 
 BXD39	7	19118009	19118009	1	D	B	0	0			2026-11-25	GN breakpoint off: GATK reads our call at the SNPs of the run	GN genotype error	B/D SNP 1	rs233127051
 BXD39	8	30612720	30612720	1	D	B	0	0			2026-11-25	GN breakpoint off: GATK reads our call at the SNPs of the run	GN genotype error	B/D SNP 1	rs51450663
 BXD40	7	6024860	6024860	1	B	D	0	0			2026-11-25	GN breakpoint off: GATK reads our call at the SNPs of the run	GN genotype error	B/D SNP 1	rs31568496
+BXD44	12	98800000	99576264	2	D	B	2	0	6	0	2026-11-23	sure by the six rules	mixed: 1 error, 1 not genotypable	B/D SNP 1; not a B/D SNP 1	rsm10000008949,rs32932796
+BXD44	9	122015240	122015240	1	B	D	0	0			2026-11-25	GN breakpoint off: GATK reads our call at the SNPs of the run	GN genotype error	a C57BL/6 carries the DBA/2J base 1	rs29688168
 BXD45	7	40269026	40269601	3	D	B	0	0			2026-11-25	GN block under 0.5 Mb inside our block, GATK not siding with GN (Rob Williams, call 2026-11-12: smooth blocks under 0.5 Mb)	marker not diagnostic in this strain	B/D SNP 2; not checked 1	rsm10000004407,rsm10000004408,rsm10000004409
 BXD48	1	137454386	137454386	1	B	D	0	0			2026-11-25	GN block under 0.5 Mb inside our block, GATK not siding with GN (Rob Williams, call 2026-11-12: smooth blocks under 0.5 Mb)	marker not genotypable: both DBA/2J assemblies carry the mm10 base	not a B/D SNP 1	rsm10000000694
 BXD48a	1	167169180	167169180	1	B	D	1	0			2026-11-25	GN breakpoint off: GATK reads our call at the SNPs of the run	marker not genotypable: both DBA/2J assemblies carry the mm10 base	not a B/D SNP 1	rsm10000000763
@@ -483,7 +485,7 @@ BXD83	7	117533336	117533336	1	D	B	0	0			2026-11-23	GN marker error: contradicts 
 BXD84	12	113623590	113623590	1	B	D	0	0			2026-11-23	GN marker error: contradicts both GN neighbours in every disagreeing strain	marker not diagnostic in this strain	B/D SNP 1	rsm10000009489
 BXD84	16	35171449	35360327	2	B	D	0	0			2026-11-30	reviewed with the user	GN genotype error	B/D SNP 2	rsm10000012461,rs4172693
 BXD84	9	74556284	74556284	1	B	D	0	0			2026-11-25	GN block under 0.5 Mb inside our block, GATK not siding with GN (Rob Williams, call 2026-11-12: smooth blocks under 0.5 Mb)	GN genotype error	not checked 1	rsm10000006832
-BXD85	13	63391552	63391552	1	B	D	9	1			2026-11-23	reviewed with the user	marker not diagnostic in this strain	B/D SNP 1	rsm10000009880
+BXD85	13	63391552	63391552	1	B	D	10	0	14	1	2026-11-23	sure by the six rules	marker not diagnostic in this strain	B/D SNP 1	rsm10000009880
 BXD85	14	14781489	14781489	1	D	B	0	0			2026-11-25	GN block under 0.5 Mb inside our block, GATK not siding with GN (Rob Williams, call 2026-11-12: smooth blocks under 0.5 Mb)	GN genotype error	not checked 1	rsm10000010585
 BXD86	9	94450015	94450015	1	B	D	0	0			2026-11-25	GN block under 0.5 Mb inside our block, GATK not siding with GN (Rob Williams, call 2026-11-12: smooth blocks under 0.5 Mb)	GN genotype error	not checked 1	rsm10000006503
 BXD87	13	109116566	109116566	1	D	B	0	0			2026-11-23	GN marker error: contradicts both GN neighbours in every disagreeing strain	marker not diagnostic in this strain	B/D SNP 1	rsm10000010184
@@ -498,6 +500,10 @@ BXD9	2	127254179	127254194	2	B	D	0	0			2026-11-25	GN block under 0.5 Mb inside o
 BXD9	7	134827021	134827021	1	D	B	0	0			2026-11-25	GN breakpoint off: GATK reads our call at the SNPs of the run	GN genotype error	B/D SNP 1	rs32302795
 BXD9	8	29612404	29612404	1	D	B	0	0			2026-11-25	GN breakpoint off: GATK reads our call at the SNPs of the run	GN genotype error	B/D SNP 1	rs49984277
 BXD9	8	39958817	39958817	1	B	D	0	0			2026-11-25	GN breakpoint off: GATK reads our call at the SNPs of the run	GN genotype error	B/D SNP 1	rs45936922
+BXD90	11	9058923	9058958	2	D	B	0	0			2026-11-25	GN block under 0.5 Mb inside our block, GATK not siding with GN (Rob Williams, call 2026-11-12: smooth blocks under 0.5 Mb)	marker not diagnostic in this strain	B/D SNP 2	rsm10000007537,rsm10000007538
+BXD90	14	52257299	52257299	1	B	D	0	0			2026-11-23	GN marker error: contradicts both GN neighbours in every disagreeing strain	marker not diagnostic in this strain	B/D SNP 1	rsm10000010969
+BXD90	16	90831775	90831775	1	B	D	1	0			2026-11-25	GN block under 0.5 Mb inside our block, GATK not siding with GN (Rob Williams, call 2026-11-12: smooth blocks under 0.5 Mb)	marker not genotypable: both DBA/2J assemblies carry the mm10 base	not a B/D SNP 1	rsm10000012809
+BXD90	9	94450015	94450015	1	B	D	0	0			2026-11-25	GN block under 0.5 Mb inside our block, GATK not siding with GN (Rob Williams, call 2026-11-12: smooth blocks under 0.5 Mb)	GN genotype error	not checked 1	rsm10000006503
 BXD95	2	162692979	162891287	2	D	B	0	0			2026-11-30	reviewed with the user	GN genotype error	B/D SNP 2	rs27300581,rs28245692
 BXD95	9	49575689	49575689	1	B	D	0	0			2026-11-25	GN block under 0.5 Mb inside our block, GATK not siding with GN (Rob Williams, call 2026-11-12: smooth blocks under 0.5 Mb)	GN genotype error	not checked 1	rsm10000006201
 BXD98	9	49575689	49575689	1	B	D	0	0			2026-11-25	GN block under 0.5 Mb inside our block, GATK not siding with GN (Rob Williams, call 2026-11-12: smooth blocks under 0.5 Mb)	GN genotype error	not checked 1	rsm10000006201
