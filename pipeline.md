@@ -594,6 +594,8 @@ done
     # BXD44 jobs 6665968-6665971, BXD90 6665972-6665975; the gzip -9 and pigz -9 of the original chain kept so the inputs match the 143
     # then pangosity per sample (p1, median of the sample's own values: appending samples changes no other column, only column order), arm3_seg.py on 145 columns
     # reads healthy (2026-11-26): BAM quickcheck ok, 828 and 836 M reads (median of all BAMs 842 M); kmer_mc on 145 strains vs GATK 0.99971 and 0.99935, vs GN 0.99816 and 0.99903, vs BC-BXD 0.99659 and 0.99598, inside the range of the 143 (medians 0.99964, 0.99865, 0.99327)
+    # gafpack done 2026-12-02 (BXD44 15:29:47, BXD90 12:05:39)
+sbatch -A ACF-UTHSC0007 -p short -q short -c 16 --mem=200G -t 3:00:00 -J nc152 -o $SCR/nc152.log scripts/nc152.sh   # pangosity with BXD1_TyJ as control, the 152-sample matrix, arm3_seg.py on 152 columns
 ```
 
 ## GATK calls
@@ -1219,6 +1221,8 @@ W=$SCR/samp2; T=$SCR/ygfa; mkdir -p pangeno/graph/logs
 d=$(sbatch --parsable -A ACF-UTHSC0007 -p short -q short -c 1 --mem=2G -t 3:00:00 -J graph152 -o pangeno/graph/logs/driver.log scripts/graph152_driver.sh)   # batches of 50 (QOS 56 jobs per user)
 m=$(sbatch --parsable --dependency=afterok:$d -A ACF-UTHSC0007 -p short -q short -c 16 --mem=250G -t 3:00:00 -J mergeD -o pangeno/graph/logs/merge.log scripts/pangeno_merge.sh pangeno/samp/strains152.txt $W $W/bxd152d)
 sbatch --dependency=afterok:$m -A ACF-UTHSC0007 -p short -q short -c 16 --mem=250G -t 3:00:00 -J graphY -o pangeno/graph/logs/graphY.log --wrap "set -euxo pipefail; $VG convert -f $W/bxd152d.gbz > $T/bxd152d.gfa; python3 scripts/pangeno_y.py pangeno/samp/chry.tsv pangeno/samp/strains152.txt < $T/bxd152d.gfa > $T/bxd152dy.gfa; $VG gbwt -G $T/bxd152dy.gfa --gbz-format -g pangeno/graph/bxd152.gbz; $VG paths -M -x pangeno/graph/bxd152.gbz | cut -f3,5 | sort | uniq -c > pangeno/graph/bxd152.paths_per_sample.txt; $VG deconstruct -P mm10 -t 16 pangeno/graph/bxd152.gbz | $BG -l 9 -@ 4 > pangeno/graph/bxd152.vcf.gz"
+    # pangeno_y.py: chrY B 14, D 137 (22 DBA2J chrY walks), none for the female BXD31_TyJ; one copy of chrM and of the chrX contigs in males, unplaced chrY contigs dropped (B: mm10 copies)
+sbatch -A ACF-UTHSC0007 -p campus -q campus -c 2 --mem=96G -t 24:00:00 -J cmp152 -o pangeno/graph/logs/cmp152.log --wrap "set -euxo pipefail; python3 scripts/pangeno_cmp.py pangeno/graph/bxd152.vcf.gz pangeno/bxd150.inherited.vcf.gz cis_eqtl/gatk/y cis_eqtl/gatk/kmer_names.txt pangeno/graph/cmp152.tsv"
 # chrY by inheritance (decided 2026-12-01): the sampled chrY paths are mixed in the repeats (chrY 0-0.5 Mb, one bubble per 17 bp, 28659 of 30812 bubbles of 0-5 Mb), so each male gets a copy of its founder's chrY walk (mm10 for a B chrY, DBA2J for D, by fixed/chry.tsv), a female none
 T=$SCR/ygfa; mkdir -p $T; rsync -a $R/fixed/chry.tsv $I/pangeno/samp/chry.tsv   # from local
 sbatch -A ACF-UTHSC0007 -p short -q short -c 4 --mem=64G -t 3:00:00 -J gfa152 -o $T/gfa152.log --wrap "set -euxo pipefail; $VG convert -f pangeno/samp/bxd152.gbz > $T/bxd152.gfa"

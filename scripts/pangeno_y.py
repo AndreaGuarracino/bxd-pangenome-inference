@@ -1,6 +1,8 @@
-"""chrY of the strain-path graph by inheritance: chrY does not recombine, so a male strain carries the chrY of its founder father, and its
+"""Sex chromosomes and chrM of the strain-path graph. chrY by inheritance: chrY does not recombine, so a male strain carries the chrY of its founder father, and its
 sampled chrY path (unreliable in the chrY repeats) is replaced by a copy of that founder's chrY walk: mm10 chrY for a B chrY, the DBA2J
-chrY walks for a D chrY; a female gets no chrY walk.
+chrY walks for a D chrY; a female gets no chrY walk. The unplaced chrY contigs (chrY_*_random) of the strains are dropped too, and a B chrY gets copies of the
+mm10 ones. A male keeps one copy (haplotype 1) of every chrX contig, as vg haplotypes --half-cov-contig does for chrX itself; every strain
+keeps one copy of chrM (one mitochondrial genome).
 Streams the GFA of the merged graph (vg convert -f) from stdin to stdout: S and L lines unchanged; walks of the strains on chrY dropped;
 walks of the founders and of the strains elsewhere unchanged; at the end one copy of the founder chrY walks per male strain, named after it.
 The founder chrY: the mm10 chrY walk, and the DBA2J walks whose nodes all lie in the node ID range of the mm10 chrY walk (the MC graph numbers
@@ -38,15 +40,20 @@ if miss:
 log(f"strains {len(strains)}: chrY B {sum(v == 'B' for v in Y.values())}, D {sum(v == 'D' for v in Y.values())}, none (female) {[s for s, v in Y.items() if v is None]}")
 nodes = lambda walk: [int(x) for x in re.findall(r"[<>](\d+)", walk)]
 SS = set(strains)
-n = Counter(); mm10y = None; mm10_other = []; dba = []
+n = Counter(); mm10y = None; mm10_other = []; dba = []; myr = []
 for l in sys.stdin:
     if l[0] == "W":
         f = l.rstrip("\n").split("\t")   # W sample hap seqid start end walk
         if f[1] in SS:
-            if f[3] == "chrY":
-                n[f"strain chrY walks dropped"] += 1
+            if f[3].startswith("chrY"):
+                n["strain chrY walks dropped" if f[3] == "chrY" else "strain unplaced chrY walks dropped"] += 1
+                continue
+            if f[2] != "1" and (f[3] == "chrM" or (f[3].startswith("chrX") and Y[f[1]] is not None)):
+                n[f"strain {f[3].split('_')[0]} haplotype {f[2]} walks dropped (one copy)"] += 1
                 continue
         elif f[1] == "mm10":
+            if f[3].startswith("chrY_"):
+                myr.append(f)
             if f[3] == "chrY":
                 if mm10y is not None:
                     sys.exit("FATAL: two mm10 chrY walks")
@@ -78,6 +85,7 @@ if part:
     sys.exit(f"FATAL: DBA2J walks partly in the chrY range: {[(f[3], f[4]) for f in part[:5]]}")
 log(f"mm10 chrY walk: {len(ids)} steps, node range {lo}-{hi}; DBA2J chrY walks {len(dy)} ({sum(len(nodes(f[6])) for f in dy)} steps) of {len(dba)}")
 src = {"B": [mm10y], "D": dy}
+log(f"mm10 unplaced chrY walks {len(myr)}: {[f[3] for f in myr]}")
 for s in strains:
     if Y[s] is None:
         continue
@@ -87,6 +95,10 @@ for s in strains:
         sys.stdout.write("\t".join(["W", s, "1", "chrY", str(off), str(off + ln), f[6]]) + "\n")
         off += ln
         n[f"chrY copies of {Y[s]}"] += 1
+    if Y[s] == "B":
+        for f in myr:
+            sys.stdout.write("\t".join(["W", s, "1", f[3], f[4], f[5], f[6]]) + "\n")
+            n["unplaced chrY copies of B"] += 1
 log("walks: " + ", ".join(f"{k} {v}" for k, v in sorted(n.items())))
 if n["strain chrY walks dropped"] == 0:
     sys.exit("FATAL: no strain chrY walk dropped")

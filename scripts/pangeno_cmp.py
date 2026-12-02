@@ -1,8 +1,11 @@
 """Pangenome genotypes, the two ways against each other and against GATK: the strains sampled as paths of the founder graph (vg haplotypes
---preset haploid --num-haplotypes 1, merged with the founders, vg deconstruct on mm10) and the genotypes by inheritance (pangeno.py).
+--preset diploid --diploid-sampling, one path on chrX and chrY in males, chrY by inheritance; merged with the founders, vg deconstruct on
+mm10) and the genotypes by inheritance (pangeno.py).
 Per strain and bubble type (from pangeno.py): bubbles where both have a call, agreeing; at the GATK founder SNPs (C57BL/6J 0/0, DBA/2J 1/1)
 that are SNV bubbles, each way against GATK, and where the two ways differ, which one GATK sides with.
 A sampled allele is B or D when it is the mhaESC or the DBA2J allele, "mm10" when it is the mm10 allele and neither founder's, else "other";
+the sampled call is that label when the strain's alleles (one or two paths) carry one label, H when they are B and D, "." when one is
+missing, else "mixed";
 an inherited call is B, D or H. Bubbles are matched on contig, position and the snarl id (the same founder graph).
 Usage: pangeno_cmp.py <merged.vcf.gz> <inherited.vcf.gz> <sites_dir> <kmer_names.txt> <out.tsv>
 Checks: the same strains in both VCFs; every inherited bubble found in the merged VCF; each strain matches one GATK sample.
@@ -67,7 +70,7 @@ for c, irows in II:
         m = M.get((f[1], f[2]))
         if m is None:
             sys.exit(f"FATAL: inherited bubble {c}:{f[1]} {f[2]} not in the merged VCF")
-        info = dict(x.split("=") for x in f[7].split(";"))
+        info = dict(x.split("=", 1) for x in f[7].split(";") if "=" in x)   # flags such as YREP carry no value
         t, b, d = info["TYPE"], info["BAL"], info["DAL"]
         # allele sequences: the merged and the inherited VCF list alleles in their own order; compare by sequence
         ial = [f[3]] + f[4].split(","); mal = [m[3]] + m[4].split(",")
@@ -77,7 +80,8 @@ for c, irows in II:
         for i, s in enumerate(strains):
             g = f[9 + i]
             inh = "." if g == "." else "B" if g == f"{b}/{b}" else "D" if g == f"{d}/{d}" else "H"
-            smp = lab(m[mj[i]].split("|")[0].split("/")[0])
+            gs = {lab(a) for a in re.split(r"[|/]", m[mj[i]].split(":")[0])}
+            smp = "." if "." in gs else gs.pop() if len(gs) == 1 else "H" if gs == {"B", "D"} else "mixed"
             ic.append((inh, smp))
             if inh != "." and smp != ".":
                 T[s][(t, "agree" if inh == smp else f"inherited {inh}, sampled {smp}")] += 1
