@@ -1185,55 +1185,58 @@ The three documents sent on 2026-10-21 (`page/bxd-label-corrections.html`, `page
 
 ## Pangenome genotypes
 
-By inheritance (decided 2026-11-27): the bubbles of the founder MC graph (mm10, mhaESC, DBA/2J) on the mm10 path, then each strain the allele of the founder its consensus calls at the bubble:
+Matrix 2, by inheritance (decided 2026-11-27): the bubbles of the founder MC graph (mm10, mhaESC, DBA/2J) on the mm10 path, then each strain the allele of the founder its consensus calls at the bubble; B from mm10 where mhaESC has no allele (mostly chrY), chrY outside 0.5-5 Mb flagged YREP:
 
 ```shell
 # ISAAC
 cd $out; mkdir -p pangeno; VG=/lustre/isaac24/proj/UTHSC0007/guarracino/tools/vg-1.76.1-SUBCHAIN-SCORE-SAMPLENAME/vg; BG=$CT/pggb/0.7.4/bin/bgzip
 sbatch -A ACF-UTHSC0007 -p short -q short -c 16 --mem=120G -t 3:00:00 -J decon -o pangeno/decon.log --wrap "set -euxo pipefail; \time -v $VG deconstruct -P mm10 -t 16 -v graphs/mc/mcdef.gbz | $BG -l 9 -@ 8 > pangeno/mcdef.deconstruct.vcf.gz"
     # 6.5 min, 35 GB; 9557438 bubbles, samples DBA2J and mhaESC (haploid GT)
-sbatch -A ACF-UTHSC0007 -p short -q short -c 4 --mem=48G -t 3:00:00 -J pangeno -o pangeno/pangeno.log --wrap "set -euxo pipefail; python3 scripts/pangeno.py pangeno/mcdef.deconstruct.vcf.gz calls/consensus/consensus smoothing/s152b/strains150.txt pangeno/bxd150.inherited.vcf pangeno/bxd150.inherited.counts.tsv 500000-5000000; $BG -f -l 9 -@ 4 pangeno/bxd150.inherited.vcf"
-sbatch --dependency=afterok:<pangeno> -A ACF-UTHSC0007 -p short -q short -c 2 --mem=32G -t 3:00:00 -J pgcheck -o pangeno/check.log --wrap "set -euxo pipefail; python3 scripts/pangeno_check.py pangeno/bxd150.inherited.vcf.gz cis_eqtl/gatk/y cis_eqtl/gatk/kmer_names.txt pangeno/bxd150.inherited.gatk_check.tsv"
-    # bubbles 9557438: written 8878354 (founders differ; B from mm10 where mhaESC has no allele 1803304, chrY 1799096 of them, YREP 1796943), DBA2J without an allele 425614, both the same 253470
-    # pangeno/bxd150.inherited.vcf.gz (147 MB, ISAAC only); counts and the GATK table in fixed/pangeno/
-    # against GATK at 4083078 founder SNPs that are SNV bubbles (mhaESC allele = REF at 4083015; chrY 1440): strain x site 610363273, agree 0.99688, B/D only 0.99988 of 593166656; chrY alone (the difference to the run without chrY) B/D 210021 of 210992
-    # the disagreements are mostly ours D, GATK H at single SNPs (1540693; BXD170_RwwJ 78783, BXD29_Ty 58163), where our GATK 100 kb windows say D; per strain agree min 0.97762 (BXD170_RwwJ), median 0.99760, max 0.99910
+printf "BXD44_RwwJ\nBXD90_RwwJ\n" > pangeno/samp/strains_bam2.txt; cat smoothing/s152b/strains150.txt pangeno/samp/strains_bam2.txt > pangeno/samp/strains152.txt
+j=$(sbatch --parsable -A ACF-UTHSC0007 -p short -q short -c 4 --mem=48G -t 3:00:00 -J pangeno -o pangeno/pangeno152.log --wrap "set -euxo pipefail; python3 scripts/pangeno.py pangeno/mcdef.deconstruct.vcf.gz calls/consensus/consensus pangeno/samp/strains152.txt pangeno/bxd152.inherited.vcf pangeno/bxd152.inherited.counts.tsv 500000-5000000; $BG -f -l 9 -@ 4 pangeno/bxd152.inherited.vcf")
+sbatch --dependency=afterok:$j -A ACF-UTHSC0007 -p short -q short -c 2 --mem=32G -t 3:00:00 -J pgcheck -o pangeno/check152.log --wrap "set -euxo pipefail; python3 scripts/pangeno_check.py pangeno/bxd152.inherited.vcf.gz cis_eqtl/gatk/y cis_eqtl/gatk/kmer_names.txt pangeno/bxd152.inherited.gatk_check.tsv"
+    # 6 min; bubbles 9557438: written 8878354 (founders differ; B from mm10 where mhaESC has no allele 1803304, YREP 1796943), DBA2J without an allele 425614, both the same 253470; counts and the GATK table in fixed/pangeno/
+    # against GATK at 4083078 founder SNPs that are SNV bubbles (mhaESC allele = REF at 4083015; chrY 1440): strain x site 618498361, agree 0.99689, B/D only 0.99988 of 601286845
+    # the disagreements are mostly ours D, GATK H at single SNPs (1554861; BXD170_RwwJ 78783, BXD29_Ty 58163), where our GATK 100 kb windows say D; per strain agree min 0.97762 (BXD170_RwwJ), median 0.99760, max 0.99910
+mkdir -p pangeno/split && cd pangeno/split
+zcat ../bxd152.inherited.vcf.gz | awk -F'\t' '/^#/ {h = h $0 "\n"; next} $1 != c {if (c != "") close(f); c = $1; f = "bxd152.graph." c ".vcf"; printf "%s", h > f} {print > f}'; for f in bxd152.graph.*.vcf; do $BG -f -l 9 -@ 4 $f; done
+    # 23 files, 8878354 records; chr1 709470 records 14.1 MB, chrY 1799096 records 30.0 MB (decided 2026-12-02: one file is fine)
+# local
+rsync -a "$I/pangeno/split/bxd152.graph.*.vcf.gz" $R/matrices/graph/
 ```
 
-Directly, as Macias-Velasco et al. 2026 did for the CC (decided 2026-11-27): each strain sampled from its own k-mers as one path of the founder graph (haploid, the strains are inbred), all 150 merged with the founders onto the same nodes in one graph, its bubbles on mm10, and both ways against GATK:
+The strain-path graph, as Macias-Velasco et al. 2026 did for the CC (decided 2026-11-27): each strain sampled from its own k-mers as paths of the founder graph, two paths (decided 2026-12-01: one path cannot carry H; vg haplotypes --preset diploid --diploid-sampling, males one path on chrX and chrY with --half-cov-contig), all 152 merged with the founders onto the same nodes in one graph; then chrY by inheritance, since the sampled chrY paths are mixed in the chrY repeats (chrY 0-0.5 Mb: one bubble per 17 bp, 28659 of 30812 bubbles of 0-5 Mb): each male gets a copy of its founder's chrY walk (mm10 for a B chrY, the 22 DBA2J chrY walks for D, by fixed/chry.tsv), a female none; one copy of chrM, and of the chrX contigs in males:
 
 ```shell
 # ISAAC
-cd $out; W=$SCR/samph150; mkdir -p $W pangeno/samp/logs
-for r in 1-50 51-100 101-150; do   # short allows 56 jobs per user: one batch after the other
-  sbatch --wait -A ACF-UTHSC0007 -p short -q short -c 8 --mem=64G -t 2:00:00 --array=$r -J ph150 -o pangeno/samp/logs/ph150_%a.log scripts/pangeno_paths.sh smoothing/s152b/strains150.txt kmers/strains $W
-done
-    # 6 min per strain; 1 haplotype over 66 chains per strain
-sbatch -A ACF-UTHSC0007 -p short -q short -c 16 --mem=200G -t 3:00:00 -J merge150 -o pangeno/samp/logs/merge150.log scripts/pangeno_merge.sh smoothing/s152b/strains150.txt $W pangeno/samp/bxd150
-    # 59 min; 153 samples (mm10, mhaESC, DBA2J and the 150 strains), 9557438 bubbles (the same as the founder graph alone); pangeno/samp/bxd150.{gbwt,gbz,vcf.gz}
-# BXD44_RwwJ and BXD90_RwwJ from their BAM-route k-mers (the graph does not need the consensus), then all 152 merged
-printf "BXD44_RwwJ\nBXD90_RwwJ\n" > pangeno/samp/strains_bam2.txt; cat smoothing/s152b/strains150.txt pangeno/samp/strains_bam2.txt > pangeno/samp/strains152.txt
-j=$(sbatch --parsable -A ACF-UTHSC0007 -p short -q short -c 8 --mem=64G -t 2:00:00 --array=1-2 -J ph152 -o pangeno/samp/logs/ph152_%a.log scripts/pangeno_paths.sh pangeno/samp/strains_bam2.txt kmers/bam_route $W)
-sbatch --dependency=afterok:$j -A ACF-UTHSC0007 -p short -q short -c 16 --mem=200G -t 3:00:00 -J merge152 -o pangeno/samp/logs/merge152.log scripts/pangeno_merge.sh pangeno/samp/strains152.txt $W pangeno/samp/bxd152
-    # 155 samples, 9557438 bubbles (the same as the founder graph)
-# two paths per strain (decided 2026-12-01: one path cannot carry H): vg haplotypes --preset diploid --diploid-sampling, males one path on chrX and chrY (--half-cov-contig); test BXD124_RwwJ chr8 bubbles where the founders differ, paths B+D in its consensus H tracts 0.991 (264650) and 0.992 (142886), B+B in B 0.954, D+D in D 0.977
-W=$SCR/samp2; T=$SCR/ygfa; mkdir -p pangeno/graph/logs
-d=$(sbatch --parsable -A ACF-UTHSC0007 -p short -q short -c 1 --mem=2G -t 3:00:00 -J graph152 -o pangeno/graph/logs/driver.log scripts/graph152_driver.sh)   # batches of 50 (QOS 56 jobs per user)
+cd $out; W=$SCR/samp2; T=$SCR/ygfa; mkdir -p $T pangeno/graph/logs; rsync -a $R/fixed/chry.tsv $I/pangeno/samp/chry.tsv   # the rsync from local
+d=$(sbatch --parsable -A ACF-UTHSC0007 -p short -q short -c 1 --mem=2G -t 3:00:00 -J graph152 -o pangeno/graph/logs/driver.log scripts/graph152_driver.sh)   # pangeno_paths.sh in batches of 50 (QOS 56 jobs per user)
 m=$(sbatch --parsable --dependency=afterok:$d -A ACF-UTHSC0007 -p short -q short -c 16 --mem=250G -t 3:00:00 -J mergeD -o pangeno/graph/logs/merge.log scripts/pangeno_merge.sh pangeno/samp/strains152.txt $W $W/bxd152d)
 sbatch --dependency=afterok:$m -A ACF-UTHSC0007 -p short -q short -c 16 --mem=250G -t 3:00:00 -J graphY -o pangeno/graph/logs/graphY.log --wrap "set -euxo pipefail; $VG convert -f $W/bxd152d.gbz > $T/bxd152d.gfa; python3 scripts/pangeno_y.py pangeno/samp/chry.tsv pangeno/samp/strains152.txt < $T/bxd152d.gfa > $T/bxd152dy.gfa; $VG gbwt -G $T/bxd152dy.gfa --gbz-format -g pangeno/graph/bxd152.gbz; $VG paths -M -x pangeno/graph/bxd152.gbz | cut -f3,5 | sort | uniq -c > pangeno/graph/bxd152.paths_per_sample.txt; $VG deconstruct -P mm10 -t 16 pangeno/graph/bxd152.gbz | $BG -l 9 -@ 4 > pangeno/graph/bxd152.vcf.gz"
-    # pangeno_y.py: chrY B 14, D 137 (22 DBA2J chrY walks), none for the female BXD31_TyJ; one copy of chrM and of the chrX contigs in males, unplaced chrY contigs dropped (B: mm10 copies)
-sbatch -A ACF-UTHSC0007 -p campus -q campus -c 2 --mem=96G -t 24:00:00 -J cmp152 -o pangeno/graph/logs/cmp152.log --wrap "set -euxo pipefail; python3 scripts/pangeno_cmp.py pangeno/graph/bxd152.vcf.gz pangeno/bxd150.inherited.vcf.gz cis_eqtl/gatk/y cis_eqtl/gatk/kmer_names.txt pangeno/graph/cmp152.tsv"
-# chrY by inheritance (decided 2026-12-01): the sampled chrY paths are mixed in the repeats (chrY 0-0.5 Mb, one bubble per 17 bp, 28659 of 30812 bubbles of 0-5 Mb), so each male gets a copy of its founder's chrY walk (mm10 for a B chrY, DBA2J for D, by fixed/chry.tsv), a female none
-T=$SCR/ygfa; mkdir -p $T; rsync -a $R/fixed/chry.tsv $I/pangeno/samp/chry.tsv   # from local
-sbatch -A ACF-UTHSC0007 -p short -q short -c 4 --mem=64G -t 3:00:00 -J gfa152 -o $T/gfa152.log --wrap "set -euxo pipefail; $VG convert -f pangeno/samp/bxd152.gbz > $T/bxd152.gfa"
-    # 32118819635 bytes, header RS:Z:mm10, S 30502837, L 40626932
-sbatch -A ACF-UTHSC0007 -p campus-bigmem -q campus-bigmem -c 16 --mem=300G -t 24:00:00 -J ygraph -o pangeno/samp/logs/ygraph.log --wrap "set -euxo pipefail; python3 scripts/pangeno_y.py pangeno/samp/chry.tsv pangeno/samp/strains152.txt < $T/bxd152.gfa > $T/bxd152y.gfa; $VG gbwt -G $T/bxd152y.gfa --gbz-format -g pangeno/samp/bxd152y.gbz; $VG deconstruct -P mm10 -t 16 pangeno/samp/bxd152y.gbz | $BG -l 9 -@ 4 > pangeno/samp/bxd152y.vcf.gz"
-sbatch -A ACF-UTHSC0007 -p campus -q campus -c 2 --mem=96G -t 24:00:00 -J cmp150 -o pangeno/samp/logs/cmp150.log --wrap "set -euxo pipefail; python3 scripts/pangeno_cmp.py pangeno/samp/bxd150.vcf.gz pangeno/bxd150.inherited.vcf.gz cis_eqtl/gatk cis_eqtl/gatk/kmer_names.txt pangeno/samp/cmp150.tsv"
-    # 33 min; GATK founder SNPs, 610147636 strain x site: sampled 0.97180, inherited 0.99689; per strain median sampled 0.99578, inherited 0.99762; sampled >= inherited in 9 strains
-    # sampled < 0.99 in 54 strains: the 7 heterozygous BXD221-227 0.633-0.790 (one path cannot carry H), BXD124 0.8131, BXD162 0.8235, BXD201 0.8747, BXD219 0.8919, BXD218 0.9068 (inherited 0.993-0.997 in all of them; consensus H 14.2%, 16.3%, 7.6%, 8.3%, 5.7% of their called bp)
-    # per strain, sampled agreement against the consensus H share of bp: Spearman -0.80 (150 strains); the 90 strains with H under 0.5%: sampled median 0.9976, min 0.9775 (BXD170_RwwJ, also the lowest inherited)
-    # agreement of the two ways: SNV 0.96356, indel 0.93042, MNV 0.91682, SV 0.93822
-sbatch -A ACF-UTHSC0007 -p short -q short -c 2 --mem=48G -t 3:00:00 -J gapsamp -o pangeno/samp/logs/gap_sampled.log --wrap "set -euxo pipefail; python3 scripts/gap_sampled.py pangeno/samp/bxd150.vcf.gz calls/consensus cis_eqtl/gatk cis_eqtl/gatk/kmer_names.txt 100000 pangeno/samp/gap_sampled.tsv"   # the strain paths inside the consensus gaps over 100 kb (decided 2026-11-30)
-    # GATK founder SNPs in the gaps (rerun 2026-12-01): sides equal 8622 strain x site, sampled agrees 0.7400 (B/D only 0.9428), GATK H 0.215; sides differ 79770, agrees 0.8536 (B/D only 0.9760), GATK H 0.125
-    # sampled D share of the founder-differing bubbles in the gaps: SNV 0.520 and 0.666, other types 0.786 and 0.808; copied to fixed/pangeno/gap_sampled.tsv
+    # sampling 2 h 17 min (6 min per strain, test BXD124_RwwJ chr8 where the founders differ: paths B+D in its H tracts 0.991 and 0.992, B+B in B 0.954, D+D in D 0.977); merge 1 h 34 min; graphY 45 min
+    # pangeno_y.py: chrY B 14, D 137 (22 DBA2J chrY walks), none for the female BXD31_TyJ; strain chrY walks dropped 405; one copy of chrM (152) and of chrX in males (151)
+    # copies per strain: autosomes 2 in all 152; chrM 1; chrX 1 in the 151 males, 2 in BXD31_TyJ; chrY 1 in the 151 males; unplaced chrY contigs only in the 14 B chrY males; pangeno/graph/bxd152.gbz 1429603352 bytes, bxd152.vcf.gz 9557438 records
+sbatch -A ACF-UTHSC0007 -p short -q short -c 2 --mem=96G -t 3:00:00 -J cmp152 -o pangeno/graph/logs/cmp152.log --wrap "set -euxo pipefail; python3 scripts/pangeno_cmp.py pangeno/graph/bxd152.vcf.gz pangeno/bxd152.inherited.vcf.gz cis_eqtl/gatk/y cis_eqtl/gatk/kmer_names.txt pangeno/graph/cmp152.tsv"
+    # 56 min; GATK founder SNPs (chrX 3744437, chrY 212511 strain x site), 618498361 strain x site: graph 0.99636, inheritance 0.99689; where they differ GATK sides with inheritance 370556, with the graph 40602
+    # per strain median graph 0.99704, inheritance 0.99761; lowest graph BXD170_RwwJ 0.9768, BXD29_Ty 0.9814 (also the lowest by inheritance)
+    # agreement of the two ways: SNV 0.98677, indel 0.93633, MNV 0.97824, SV 0.95578; copied to fixed/pangeno/cmp152.tsv
+```
+
+## Matrix 1: genotypes at mm10 positions
+
+Every GN marker and every mm10 site where the founders differ (GATK founder SNPs as above, and founder indels with the same filter), the consensus call at each; one file per chromosome in `matrices/mm10/`:
+
+```shell
+# ISAAC
+cd $c/gatk
+sbatch -A ACF-UTHSC0007 -p short -q short -c 2 --mem=8G -t 3:00:00 --array=1-21 -J findel -o indels_%a.log ../../scripts/founder_indels.sh
+    # founder indels: chr1 58226, chr2 45650, chr3 37151, chr4 35360, chr5 27965, chr6 29361, chr7 43504, chr8 37987, chr9 26368, chr10 20293, chr11 34110, chr12 26265, chr13 21961, chr14 41958, chr15 17411, chr16 15856, chr17 25407, chr18 12884, chr19 17360, chrX 3223, chrY 672
+# local
+cd $R; mkdir -p calls/gatk_founder_variants
+rsync -a "$I/cis_eqtl/gatk/indels.chr*.tsv.gz" calls/gatk_founder_variants/
+ssh isaac 'zcat /lustre/isaac24/proj/UTHSC0007/guarracino/t2t-mouse/vg-haplotypes/cis_eqtl/gatk/y/sites.chrY.tsv.gz | cut -f1,2' | bgzip -l 9 > calls/gatk_founder_variants/snps.chrY.tsv.gz
+    # 3585 chrY founder SNPs
+python3 scripts/matrix_mm10.py $GENO calls/consensus/consensus calls/gatk_sites calls/gatk_founder_variants matrices/mm10 geno=page/bxd-consensus.geno.txt
+    # 152 strains; rows 5135973 (GN markers 21056, founder SNP rows 4555510, founder indel rows 578972; a GN marker on a founder SNP is one row); cells B 391170297, D 369367512, H 19643359, U 486728
+    # against page/bxd-consensus.geno.txt at the 21056 GN markers x 152 strains: 0 cells differ; largest file chr1 3.9 MB, all 38 MB
 ```

@@ -13,9 +13,13 @@ Download `page/bxd-typer.html` and open it in a browser (Chrome, Firefox, Safari
 - **Corrections**: every correction we made, in time order.
 - **Downloads** (Genotypes tab): our genotypes at the GeneNetwork markers in GeneNetwork's `.geno` format.
 
-## The genotype file
+## The three products
 
-`page/bxd-typer.html` → Downloads → `bxd-consensus.geno.txt`: our consensus genotype (B, D, H, U) for 150 strains at the 21,056 GeneNetwork markers. U where no method can tell the two parents apart, including the regions where C57BL/6J and DBA/2J are nearly identical (listed in `page/bxd-consensus.founder_identical.tsv`).
+1. **Matrix 1, genotypes at mm10 positions** (`matrices/mm10/bxd152.mm10.chr*.tsv.gz`, one file per chromosome): 152 strains (columns) at 5,135,973 mm10 positions (rows): all 21,056 GeneNetwork markers (marker name and cM in the row) and every site where C57BL/6J and DBA/2J differ in the GATK joint calls (4,555,510 SNP rows, 578,972 indel rows). Values: our consensus call, B (C57BL/6J), D (DBA/2J), H (both) or U (no call: no evidence, between a B and a D call, or where the two parents are nearly identical).
+2. **Matrix 2, genotypes at the bubbles of the parents' graph** (`matrices/graph/bxd152.graph.chr*.vcf.gz`, one VCF per chromosome): 8,878,354 bubbles of the graph of mm10, mhaESC (C57BL/6J) and DBA/2J where the two parents carry different alleles (SNVs, indels, MNVs, structural variants), each strain with the allele of the parent our consensus calls there. On chrY, outside 0.5-5 Mb, bubbles in repeats carry the flag YREP.
+3. **The parents' graph with the strains as paths** (on ISAAC: `/lustre/isaac24/proj/UTHSC0007/guarracino/t2t-mouse/vg-haplotypes/pangeno/graph/bxd152.gbz`, 1.4 GB, and its bubbles `bxd152.vcf.gz`): mm10, mhaESC, DBA/2J and the 152 strains, each strain sampled from its own reads, two paths per strain (one per chromosome copy, so heterozygous tracts carry both alleles), one path on chrX and chrY in males, chrY copied from the father's founder. Against GATK at the parents' SNPs it agrees with the strains at 0.99636, matrix 2 at 0.99689.
+
+The page also offers our genotypes at the GeneNetwork markers in GeneNetwork's `.geno` format (`bxd-consensus.geno.txt`); they equal matrix 1 at those markers.
 
 ## Layout
 
@@ -24,6 +28,7 @@ Download `page/bxd-typer.html` and open it in a browser (Chrome, Firefox, Safari
 - `fixed/`: our corrected copy of the GeneNetwork genotypes, the corrections, and results on them.
 - `annot/`: mm10 annotation used by the page.
 - `page/`: the page (`bxd-typer.html`) and the files it offers for download.
+- `matrices/`: matrix 1 (`mm10/`) and matrix 2 (`graph/`).
 - `inputs/`: inputs from other projects (`inputs/genenetwork/`).
 - `scripts/`: every script that makes the results; `scripts/ab_check.sh` reruns the local part of the pipeline, from the files below to the page, into one directory.
 
@@ -36,13 +41,6 @@ On a computer (python3 with numpy, pandas and numba; htslib's bgzip; google-chro
 ```shell
 bash scripts/ab_check.sh /path/to/out   # the consensus, the expression checks, the GeneNetwork errors and the page, into one directory
 ```
-
-## Pangenome genotypes
-
-Every bubble of the founder graph (mm10, mhaESC, DBA/2J) on mm10, with each strain's allele, on ISAAC:
-
-- `/lustre/isaac24/proj/UTHSC0007/guarracino/t2t-mouse/vg-haplotypes/pangeno/bxd150.inherited.vcf.gz` (147 MB): each strain gets the allele of the parent that our consensus calls at the bubble. 7,077,303 bubbles where the parents differ, 150 strains. Counts in `fixed/pangeno/bxd150.inherited.counts.tsv`, the check against GATK in `fixed/pangeno/bxd150.inherited.gatk_check.tsv`.
-- `/lustre/isaac24/proj/UTHSC0007/guarracino/t2t-mouse/vg-haplotypes/pangeno/samp/bxd150.gbz`, `bxd150.gbwt` and `bxd150.vcf.gz`: each strain as one path sampled from its own k-mers, all 150 in one graph with the founders, and the bubbles of that graph.
 
 ## Data
 
