@@ -225,7 +225,7 @@ for x in fixes:   # kind, before loci
     k = collections.Counter("not genotypable" if ASM[m] == "not a B/D SNP" else "error" if c == x[6] else "not diagnostic" if c == x[5] else "not checked"
                             for m, c in ((m, SNP.get((x[0], body[idx[m]][0], str(int(round(float(body[idx[m]][3]) * 1e6)))), ("U",))[0]) for m in L))
     x.insert(13, {"error": "GN genotype error", "not diagnostic": "marker not diagnostic in this strain", "not checked": "not checked at the SNPs",
-                  "not genotypable": "marker not genotypable: both DBA/2J assemblies carry the mm10 base"}[next(iter(k))]
+                  "not genotypable": "marker not genotypable: no C57BL/6J vs DBA/2J difference at the GN position (position likely off, asked GN)"}[next(iter(k))]
              if len(k) == 1 else "mixed: " + ", ".join(f"{v} {n}" for n, v in sorted(k.items())))
     x.insert(14, "; ".join(f"{a} {n}" for a, n in sorted(collections.Counter(ASM[m] for m in L).items())))
 fixes.sort(key=lambda x: (x[0], x[1], int(x[2])))

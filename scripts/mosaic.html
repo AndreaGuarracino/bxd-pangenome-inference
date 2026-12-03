@@ -991,7 +991,7 @@ else {
   $g("gever").addEventListener("input", () => { const v = $g("gever").value; on.clear(); (v ? [v] : VER.map(x => x[0])).forEach(x => on.add(x)); gnerrDraw(); });
   const TODEC = ["marker not diagnostic", "no SNP call", "mixed at the SNPs"];   // SNP checks no rule decides
   const OPWHY = [["GN right at the SNPs", "our crossover is off", "GATK gives GeneNetwork's genotype at the marker; our crossover sits next to it, where too few SNPs place it better."],
-    ["marker not genotypable", "the marker cannot tell the parents apart", "Both DBA/2J assemblies carry the mm10 base here. Kept as GeneNetwork says."],
+    ["marker not genotypable", "the marker cannot tell the parents apart", "C57BL/6J and DBA/2J have the same base at the GeneNetwork position (the position is likely off; we asked GeneNetwork). Kept as GeneNetwork says."],
     ["our DNA at the SNPs", "our DNA and the expression disagree", "GATK reads our genotype, but GeneNetwork's own expression sides with GeneNetwork. Kept as GeneNetwork says."],
     ["@decide", "to decide one by one", "The marker does not tell the parent here, GATK has no SNP call, or the calls are mixed."]];
   const opWhy = r => { const v = r.snp_verdict.split(":")[0]; return TODEC.includes(v) ? "@decide" : v; };

@@ -32,7 +32,8 @@ Local:
 
 ```shell
 R=$(git rev-parse --show-toplevel)   # this repository
-GENO=$R/inputs/genenetwork/BXD_current_rev050423.txt.gz
+GN0=$R/inputs/genenetwork/BXD_current_rev050423.txt.gz   # the GN genotype file as downloaded
+GENO=$R/fixed/BXD_current_rev050423.positions-20261202.txt.gz   # the GN file with the checked marker positions (GN Mb in fixed/gn_marker_positions.tsv)
 T=fixed/BXD_current_rev050423.fixed-20261020.txt.gz   # relative: outputs record this path
 EPOCHS=$R/inputs/genenetwork/epochs_full.txt
 I=isaac:/lustre/isaac24/proj/UTHSC0007/guarracino/t2t-mouse/vg-haplotypes
@@ -90,7 +91,7 @@ GATK joint calls (David Ashbrook): `/lustre/isaac24/proj/UTHSC0007/Joint_calling
 BC-BXD, other animals: `/lustre/isaac24/proj/UTHSC0007/BC-BXD-WGS_Dec_2023/BXD/bam`, 109 BWA BAMs on mm10, specimen ids in `/lustre/isaac24/proj/UTHSC0007/BC-BXD-WGS_Dec_2023/BXD/id_specimenID.txt`.
 mm10 of the BC-BXD and RNA-seq pileups (David Ashbrook): `/lustre/isaac24/proj/UTHSC0007/AD_BXD_retina/Ref/refdata-gex-mm10-2020-A/fasta/genome.fa`, STAR index `/lustre/isaac24/proj/UTHSC0007/AD_BXD_retina/Ref/mm10_star_index_2025`.
 mm10 for GC per Mb: `/lustre/isaac24/proj/UTHSC0007/UCSC_Mouse_reference/refdata-UCSC_mm10/fasta/genome.fa`.
-Local: GN genotypes `$GENO` and strain epochs `$EPOCHS` (from panQTL_paper `3_smoothing`, in the repo since 2026-12-01), node presence of the 143 strains on the PGGB graph (`143samples.p1.median.bimbam.gz`, `meta_mm10.tsv`, `143samples.pack-list.tsv`) and its HMM `1_genotype.py` (panQTL_paper), in `$out/inputs/node_coverage/` on ISAAC (Node coverage).
+Local: GN genotypes `$GN0` (`$GENO`: the same with the checked marker positions, GN marker positions below) and strain epochs `$EPOCHS` (from panQTL_paper `3_smoothing`, in the repo since 2026-12-01), node presence of the 143 strains on the PGGB graph (`143samples.p1.median.bimbam.gz`, `meta_mm10.tsv`, `143samples.pack-list.tsv`) and its HMM `1_genotype.py` (panQTL_paper), in `$out/inputs/node_coverage/` on ISAAC (Node coverage).
 UCSC mm10 tables from https://hgdownload.soe.ucsc.edu/goldenPath/mm10/database/: `gap`, `genomicSuperDups`, `rmsk` (2026-11-12, Genome annotation), `cis_eqtl/data/refGene.txt.gz` (2026-10-02, md5 c3a09fe4cc9c6e5fcc1dc26a536c67ff).
 ENA read reports of 8 RNA-seq projects from https://www.ebi.ac.uk/ena/portal/api/filereport (2026-10-03, RNA-seq calls).
 GN expression from https://genenetwork.org/api/v_pre1 and https://files.genenetwork.org/current (2026-10-02 to 2026-10-04, Expression data): `cis_eqtl/data/gn_catalog/candidates.json` has one dataset per experiment (ProbeFreezeId) of the BXD catalog, RMA and both sexes preferred, no sex subset, exon level, MAS5, PDNN, score or difference set (82 experiments), and `extra.json` the other 105 datasets of those experiments.
@@ -101,7 +102,7 @@ GN genotypes:
 
 ```shell
 # local
-zcat $GENO | md5sum
+zcat $GN0 | md5sum
     # faaad431ff63c79f245e20690f3c8446: 21056 markers, 198 BXD + 37 F1 columns, chr1-19 and X, mm10
 zcat $GENO | ssh isaac 'cat > /lustre/isaac24/proj/UTHSC0007/guarracino/t2t-mouse/vg-haplotypes/geno.txt'
 ```
@@ -709,6 +710,27 @@ python3 cis_eqtl/scripts/seg_identify.py $GENO calls/gatk gatk cis_eqtl/corr/gat
     # verdicts OK 143, SWAP 2, NOT_IN_GN 7 (again 2026-11-27 with GATK chrX and the 3 renamed runs: the same verdicts, about 330 more markers per strain)
 ```
 
+## GN marker positions
+
+Every GN marker position checked (decided 2026-12-02): EVA (the mouse dbSNP rs, GRCm38 = GCA_000001635.2 to .8) for the rs markers, Karl Broman's probe-aligned MUGA/MegaMUGA/GigaMUGA positions (https://github.com/kbroman/MUGAarrays, UWisc/gm_uwisc_v4.csv, mm_uwisc_v4.csv, muga_uwisc_v4.csv, downloaded 2026-12-02), the GATK founder SNPs, and the assemblies at the GN base (fixed/gn_markers_asm.tsv.gz):
+
+```shell
+# local
+cd $R
+python3 scripts/eva_positions.py $GN0 fixed/gn_markers_eva.tsv; python3 scripts/eva_positions.py $GN0 fixed/gn_markers_eva.tsv resume=errors
+    # 6156 rs markers: 6127 placed on GRCm38 (retired or merged rs read from the HTTP 410 body), 29 unknown to EVA (HTTP 404)
+mkdir -p ~/.cache/muga_annot; for f in gm_uwisc_v4.csv mm_uwisc_v4.csv muga_uwisc_v4.csv; do curl -s -o ~/.cache/muga_annot/$f https://raw.githubusercontent.com/kbroman/MUGAarrays/main/UWisc/$f; done
+python3 scripts/gn_marker_positions.py $GN0 fixed/gn_markers_eva.tsv calls/gatk_sites 100 ~/.cache/muga_annot fixed/gn_marker_positions.tsv
+    # 21056 markers: confirmed (GN position is a GATK founder SNP) 17450, corrected_eva 45, corrected_array 25, uncertain 3536 (of which the assemblies show a B/D SNP at the GN base 910, not checked 1157, founders identical 1419); EVA on another chromosome 3
+    # rs markers with one EVA position: 6072 of 6124 at the GN position; corrections offset 1 bp 36, 2-10 bp 8, 11 bp-1 kb 23, > 1 kb 3
+    # the nearest GATK founder SNP is not used to correct: on the rs markers it matched EVA in 38 of 48
+python3 scripts/gn_marker_report.py fixed/gn_marker_positions.tsv fixed/gn_markers_asm.tsv.gz page/gn-marker-positions-20261202.tsv
+    # 1492 rows for GN (Rob Williams, Arthur Centeno), short codes (decided 2026-12-02): issue off 70 (rs 46, rsm 20, other 4), same_base 1419 (rs 15, rsm 1354, other 50), other_chr 3; columns marker chr gn_pos found_pos offset_bp issue source nearest_bd_snp_bp
+python3 scripts/gn_positions_apply.py $GN0 fixed/gn_marker_positions.tsv fixed/gn_markers_asm.tsv.gz fixed/BXD_current_rev050423.positions-20261202.txt /tmp/asm_pos.tsv && bgzip -l 9 -f fixed/BXD_current_rev050423.positions-20261202.txt && bgzip -l 9 -c /tmp/asm_pos.tsv > fixed/gn_markers_asm.positions-20261202.tsv.gz
+    # $GENO: 70 marker positions set to the position found (decided 2026-12-02: the found position, the GN one in fixed/gn_marker_positions.tsv); only the Mb column changes; 36 rows reordered; the 70 get the assembly category 'B/D SNP: position found by ...'
+zcat $GENO | ssh isaac 'cat > /lustre/isaac24/proj/UTHSC0007/guarracino/t2t-mouse/vg-haplotypes/geno.txt'   # every ISAAC step reading geno.txt
+```
+
 ## BC-BXD calls
 
 Allele counts at the 4524185 founder SNPs in each BC-BXD BAM, with B6Spleen and DBASpleen as controls:
@@ -1094,11 +1116,11 @@ The GN genotype fixes, chosen by `scripts/gn_fixes.py` from the runs on the GN c
 ```shell
 mkdir -p /tmp/gnfix
 python3 scripts/fix_truth.py $GENO /tmp/gnfix/truth0.txt fixed-20261020 BXD194 && bgzip -f -l 9 /tmp/gnfix/truth0.txt
-EXPECT_CONSENSUS=3179 python3 scripts/gn_small_errors.py /tmp/gnfix/truth0.txt.gz cis_eqtl/corr/roles.loci.fixed-20261020.tsv.gz cis_eqtl/corr/votes.tsv.gz cis_eqtl/data/refGene.txt.gz /tmp/gnfix/gn_small_errors.nofix.tsv snp=calls/gatk_sites/gn_markers_snp.tsv.gz asm=fixed/gn_markers_asm.tsv.gz "gatk=calls/gatk/gatk:gatk" "consensus=calls/consensus/consensus:consensus" "kmer_mc=calls/kmer_mc/kmer_mc:kmer_mc" "kmer_pggb=calls/kmer_pggb/kmer_pggb:kmer_pggb" "bcbxd=calls/bcbxd/bcbxd:bcbxd"
+EXPECT_CONSENSUS=3179 python3 scripts/gn_small_errors.py /tmp/gnfix/truth0.txt.gz cis_eqtl/corr/roles.loci.fixed-20261020.tsv.gz cis_eqtl/corr/votes.tsv.gz cis_eqtl/data/refGene.txt.gz /tmp/gnfix/gn_small_errors.nofix.tsv snp=calls/gatk_sites/gn_markers_snp.tsv.gz asm=fixed/gn_markers_asm.positions-20261202.tsv.gz "gatk=calls/gatk/gatk:gatk" "consensus=calls/consensus/consensus:consensus" "kmer_mc=calls/kmer_mc/kmer_mc:kmer_mc" "kmer_pggb=calls/kmer_pggb/kmer_pggb:kmer_pggb" "bcbxd=calls/bcbxd/bcbxd:bcbxd"
     # runs 574 (937 markers; GATK SNPs stand in for an empty GATK window, user 2026-11-26); SNP check: our DNA at the SNPs 357, marker not diagnostic 151, GN right at the SNPs 46, no SNP call 11, marker not genotypable (kept as GN says) 7, mixed 2
 # reviewed runs: BXD55 chr4, BXD73 chr14, BXD73a and BXD85 chr13 (user, 2026-11-23); 22 runs where GATK reads our call at the marker SNPs (decided 2026-11-30): expression-confirmed BXD19 chr5, BXD31 chr14, BXD89 chr19; BXD174 chr13 and BXD95 chr2 (both k-mer methods); GN markers Zfp358 chr8 3.500 Mb (BXD2, 12, 20, 27, 28) and AU018091 chr7 3.078 Mb (BXD14, 29, 48a); single markers with a GATK tract of 93 kb or more (BXD1, 20, 32, 84, 102, 154, 180, 210, 214)
 # and 4 short tracts in our DNA where GATK reads our call (decided 2026-11-26): BXD15 chr1 43.18-43.61 Mb Nck2 (1705 SNPs, 7 markers with rs31012703), BXD38 chr6 10.784-10.865 Ndufa4 (226 and 195 SNPs, 2 markers with rs29926568 once the GATK SNPs stand in for an empty window), BXD77 chr18 85.520 Fbxo15 (282), BXD100 chr14 119.985 Oxgr1 (621)
-python3 scripts/gn_fixes.py /tmp/gnfix/truth0.txt.gz /tmp/gnfix/gn_small_errors.nofix.tsv cis_eqtl/corr/votes.tsv.gz 2026-11-23 fixed/gn_genotype_fixes.tsv fixed/gn_doubtful_regions.tsv snp=calls/gatk_sites/gn_markers_snp.tsv.gz asm=fixed/gn_markers_asm.tsv.gz reviewed=BXD55:4:109874495,BXD73:14:52257299,BXD73a:13:63391552,BXD85:13:63391552,BXD15:1:43176280,BXD38:6:10783841,BXD77:18:85520123,BXD100:14:119984934,BXD19:5:23859029:2026-11-30,BXD31:14:119984934:2026-11-30,BXD89:19:21519598:2026-11-30,BXD174:13:119618154:2026-11-30,BXD95:2:162692979:2026-11-30,BXD2:8:3500000:2026-11-30,BXD12:8:3500000:2026-11-30,BXD20:8:3500000:2026-11-30,BXD27:8:3500000:2026-11-30,BXD28:8:3500000:2026-11-30,BXD14:7:3078244:2026-11-30,BXD29:7:3078244:2026-11-30,BXD48a:7:3078244:2026-11-30,BXD1:12:9742519:2026-11-30,BXD20:6:65040686:2026-11-30,BXD32:13:71352395:2026-11-30,BXD84:16:35360327:2026-11-30,BXD102:16:35360327:2026-11-30,BXD154:16:97718129:2026-11-30,BXD180:5:150597426:2026-11-30,BXD210:18:3178994:2026-11-30,BXD214:16:5606907:2026-11-30 markers=BXD53:rsm10000006616:2026-12-01,BXD69:rsm10000003939:2026-12-01,BXD69:rsm10000003940:2026-12-01,BXD141:rs13482396:2026-12-01,BXD210:rsm10000002171:2026-12-01,BXD210:rs28186732:2026-12-01,BXD210:rs13477881:2026-12-01
+python3 scripts/gn_fixes.py /tmp/gnfix/truth0.txt.gz /tmp/gnfix/gn_small_errors.nofix.tsv cis_eqtl/corr/votes.tsv.gz 2026-11-23 fixed/gn_genotype_fixes.tsv fixed/gn_doubtful_regions.tsv snp=calls/gatk_sites/gn_markers_snp.tsv.gz asm=fixed/gn_markers_asm.positions-20261202.tsv.gz reviewed=BXD55:4:109874495,BXD73:14:52257299,BXD73a:13:63391552,BXD85:13:63391552,BXD15:1:43176280,BXD38:6:10783841,BXD77:18:85520123,BXD100:14:119984934,BXD19:5:23859029:2026-11-30,BXD31:14:119984934:2026-11-30,BXD89:19:21519598:2026-11-30,BXD174:13:119618154:2026-11-30,BXD95:2:162692979:2026-11-30,BXD2:8:3500000:2026-11-30,BXD12:8:3500000:2026-11-30,BXD20:8:3500000:2026-11-30,BXD27:8:3500000:2026-11-30,BXD28:8:3500000:2026-11-30,BXD14:7:3078244:2026-11-30,BXD29:7:3078244:2026-11-30,BXD48a:7:3078244:2026-11-30,BXD1:12:9742519:2026-11-30,BXD20:6:65040686:2026-11-30,BXD32:13:71352395:2026-11-30,BXD84:16:35360327:2026-11-30,BXD102:16:35360327:2026-11-30,BXD154:16:97718129:2026-11-30,BXD180:5:150597426:2026-11-30,BXD210:18:3178994:2026-11-30,BXD214:16:5606907:2026-11-30 markers=BXD53:rsm10000006616:2026-12-01,BXD69:rsm10000003939:2026-12-01,BXD69:rsm10000003940:2026-12-01,BXD141:rs13482396:2026-12-01,BXD210:rsm10000002171:2026-12-01,BXD210:rs28186732:2026-12-01,BXD210:rs13477881:2026-12-01
     # fixes 511 rows, 866 markers: GN marker error 177, GN block under 0.5 Mb smoothed 159, GN breakpoint off 107, reviewed with the user 29, sure by the six rules 22, DNA only of 0.5 Mb or more 10, reviewed marker by marker 7 (decided 2026-12-01: BXD53 rsm10000006616, BXD69 rsm10000003939 and rsm10000003940, BXD141 rs13482396, BXD210 rsm10000002171, rs28186732 and rs13477881)
     # chrX: 5 rows, BXD14 113.38-115.34 Mb 17 markers, BXD125 130.38 Mb 2, BXD210 153.50-153.55 Mb 4, BXD31 65.86 Mb 1 and 148.04 Mb 1
     # kind: GN genotype error 197, marker not genotypable (both DBA/2J assemblies carry the mm10 base) 151, marker not diagnostic in this strain 128, not checked at the SNPs 1, mixed 34
@@ -1110,7 +1132,7 @@ python3 scripts/fix_truth.py $GENO fixed/BXD_current_rev050423.fixed-20261020.tx
 The runs left on the corrected GN copy; `EXPECT_CONSENSUS` is the number of consensus vs GN disagreeing pairs on the page:
 
 ```shell
-EXPECT_CONSENSUS=2313 python3 scripts/gn_small_errors.py $T cis_eqtl/corr/roles.loci.fixed-20261020.tsv.gz cis_eqtl/corr/votes.tsv.gz cis_eqtl/data/refGene.txt.gz fixed/gn_small_errors.fixed-20261020.tsv snp=calls/gatk_sites/gn_markers_snp.tsv.gz asm=fixed/gn_markers_asm.tsv.gz "gatk=calls/gatk/gatk:gatk" "consensus=calls/consensus/consensus:consensus" "kmer_mc=calls/kmer_mc/kmer_mc:kmer_mc" "kmer_pggb=calls/kmer_pggb/kmer_pggb:kmer_pggb" "bcbxd=calls/bcbxd/bcbxd:bcbxd"
+EXPECT_CONSENSUS=2313 python3 scripts/gn_small_errors.py $T cis_eqtl/corr/roles.loci.fixed-20261020.tsv.gz cis_eqtl/corr/votes.tsv.gz cis_eqtl/data/refGene.txt.gz fixed/gn_small_errors.fixed-20261020.tsv snp=calls/gatk_sites/gn_markers_snp.tsv.gz asm=fixed/gn_markers_asm.positions-20261202.tsv.gz "gatk=calls/gatk/gatk:gatk" "consensus=calls/consensus/consensus:consensus" "kmer_mc=calls/kmer_mc/kmer_mc:kmer_mc" "kmer_pggb=calls/kmer_pggb/kmer_pggb:kmer_pggb" "bcbxd=calls/bcbxd/bcbxd:bcbxd"
     # runs 67: SNP check: GN right at the SNPs: our breakpoint, not a GN error 47, marker not genotypable: crossover between the GATK SNPs around it, kept as GN says 7, our DNA at the SNPs 7 (6 where the expression disagrees, kept as GN says, user 2026-11-30; BXD90 chr14 119.985 Mb, new with BXD90), no SNP call 4, marker not diagnostic 2
     # the 7: BXD45, BXD55, BXD216 chr5 rsm10000002993; BXD95, BXD196 chr2 rsm10000001478; BXD152, BXD155 chr19 rsm10000013986 (decided 2026-11-25: keep as GN says)
     # DNA only by group: marker wrong in 3+ strains 27, one marker, breakpoint one marker off 19, one marker, GN double crossover 5, no second evidence 3, one marker, short tract in our DNA 1
@@ -1182,24 +1204,6 @@ cd page && python3 ../scripts/standalone.py bxdtyper-v1-mosaic.html bxd-typer.ht
 ## Documents sent
 
 The three documents sent on 2026-10-21 (`page/bxd-label-corrections.html`, `page/bxd-label-corrections-email.html`, `page/gn-corrections-20261021.md`) are frozen as sent; we removed their scripts (fix_page.py, arthur_md.py, static_page.py) on 2026-12-01. `page/gn-corrections-20261021.md` is in the repository since 2026-12-01 (the Corrections tab reads it); the two label pages stay only on Andrea's computer.
-
-## GN marker positions
-
-Every GN marker position checked (decided 2026-12-02): EVA (the mouse dbSNP rs, GRCm38 = GCA_000001635.2 to .8) for the rs markers, Karl Broman's probe-aligned MUGA/MegaMUGA/GigaMUGA positions (https://github.com/kbroman/MUGAarrays, UWisc/gm_uwisc_v4.csv, mm_uwisc_v4.csv, muga_uwisc_v4.csv, downloaded 2026-12-02), the GATK founder SNPs, and the assemblies at the GN base (fixed/gn_markers_asm.tsv.gz):
-
-```shell
-# local
-cd $R
-python3 scripts/eva_positions.py $GENO fixed/gn_markers_eva.tsv; python3 scripts/eva_positions.py $GENO fixed/gn_markers_eva.tsv resume=errors
-    # 6156 rs markers: 6127 placed on GRCm38 (retired or merged rs read from the HTTP 410 body), 29 unknown to EVA (HTTP 404)
-mkdir -p ~/.cache/muga_annot; for f in gm_uwisc_v4.csv mm_uwisc_v4.csv muga_uwisc_v4.csv; do curl -s -o ~/.cache/muga_annot/$f https://raw.githubusercontent.com/kbroman/MUGAarrays/main/UWisc/$f; done
-python3 scripts/gn_marker_positions.py $GENO fixed/gn_markers_eva.tsv calls/gatk_sites 100 ~/.cache/muga_annot fixed/gn_marker_positions.tsv
-    # 21056 markers: confirmed (GN position is a GATK founder SNP) 17450, corrected_eva 45, corrected_array 25, uncertain 3536 (of which the assemblies show a B/D SNP at the GN base 910, not checked 1157, founders identical 1419); EVA on another chromosome 3
-    # rs markers with one EVA position: 6072 of 6124 at the GN position; corrections offset 1 bp 36, 2-10 bp 8, 11 bp-1 kb 23, > 1 kb 3
-    # the nearest GATK founder SNP is not used to correct: on the rs markers it matched EVA in 38 of 48
-python3 scripts/gn_marker_report.py fixed/gn_marker_positions.tsv fixed/gn_markers_asm.tsv.gz page/gn-marker-positions-20261202.tsv
-    # 1492 rows for GN (Rob Williams, Arthur Centeno), short codes (decided 2026-12-02): issue off 70 (rs 46, rsm 20, other 4), same_base 1419 (rs 15, rsm 1354, other 50), other_chr 3; columns marker chr gn_pos found_pos offset_bp issue source nearest_bd_snp_bp
-```
 
 ## Pangenome genotypes
 
