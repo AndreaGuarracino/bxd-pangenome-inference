@@ -2,6 +2,7 @@
 wrong; when unsure the conservative choice: GN, GATK or the majority). Per GN marker cell (strain in both, marker): g = corrected GN copy,
 f = consensus, k = GATK 100 kb window, s = GATK SNP call at the marker (gatk_seg.py snp) with its tract; strong GATK = k, else s on a tract
 >= 2 kb (as gn_small_errors.py). The final value V:
+  no call in both   V = strong GATK (gatk_only), else no call;
   f = g             V = g (agree; GATK against both is a GATK error: gatk_wrong);
   strong = g        V = g (gatk_gn: our call wrong);
   strong = f        V = f (gatk_ours: GN wrong), unless the expression of the run sides with GN (gn_small_errors verdict 'sequenced
@@ -15,13 +16,15 @@ V on the marker base and, over the GATK SNP tract with that call around the mark
 gap: no fill without evidence, as GAPMAX 100 kb in gatk_bp.py), and the stretch out to the nearest called SNP outside the tract left without
 a call where the consensus says otherwise (the crossover lies there); V clipped to the markers around it with another final value, the
 stretch to the markers around it; one table row per cell not 'agree'.
-Usage: reconcile.py <corrected GN copy> <consensus dir/prefix> <gatk dir/prefix> <gn_markers_snp.tsv.gz> <gn_small_errors.tsv> <strains.txt>
+A column of GN's file that the corrected copy lacks (BXD194: GN's holds BXD87's genotypes) is restored at its place for a strain of ours,
+GN counting as no call there (user 2026-12-03).
+Usage: reconcile.py <corrected GN copy> <GN file as downloaded> <consensus dir/prefix> <gatk dir/prefix> <gn_markers_snp.tsv.gz> <gn_small_errors.tsv> <strains.txt>
        <out dir/prefix> <out final GN.txt> <out cells.tsv>
 Checks: the final consensus equals the final GN at every marker cell, else FATAL; segments sorted, not overlapping; counts per rule logged.
 """
 import bisect, collections, gzip, os, re, sys, time
 
-TF, CP, GP, SNPF, SEF, STR, OP, OG, OC = sys.argv[1:10]
+TF, G0, CP, GP, SNPF, SEF, STR, OP, OG, OC = sys.argv[1:11]
 log = lambda m: print(f"{time.strftime('%F %T')} {m}", file=sys.stderr, flush=True)
 op = lambda p: gzip.open(p, "rt") if p.endswith(".gz") else open(p)
 short = lambda n: "BXD24_Cep290" if "Cep290" in n else re.sub(r"^BXD0*", "BXD", n.split("_")[0])
@@ -29,6 +32,15 @@ strains = [l.strip() for l in open(STR) if l.strip()]
 lines = op(TF).read().rstrip("\n").split("\n")
 head = [l for l in lines if l[0] in "#@"]; body = [l.split("\t") for l in lines if l[0] not in "#@"]
 H, R = body[0], body[1:]
+ours = {short(l.strip()) for l in open(STR) if l.strip()}
+H0 = next(l.rstrip("\n").split("\t") for l in op(G0) if l[0] not in "#@")
+back = [x for x in H0 if x not in H and x in ours]
+for x in back:
+    j = next((H.index(y) + 1 for y in reversed(H0[:H0.index(x)]) if y in H), 4)
+    H.insert(j, x)
+    for r in R:
+        r.insert(j, "U")
+log(f"columns restored from {G0}: {back}")
 POS = [int(round(float(r[3]) * 1e6)) for r in R]
 log(f"GN copy {TF}: markers {len(R)}, columns {len(H) - 4}; strains {len(strains)}")
 SNP = {}
@@ -87,7 +99,9 @@ with open(OC, "w") as oc:
                 c = "chr" + r[0]; g, f, k = r[j], at(C, "chr" + r[0], p), at(G, c, p)
                 sn = SNP.get((q, r[0], p)); sc = sn[0] if sn else "U"; tl = sn[2] - sn[1] if sn and sn[1] is not None else -1
                 strong = k if k != "U" else sc if sc != "U" and tl >= 2000 else None
-                if f == g:
+                if f == g == "U" and strong:
+                    V, why = strong, "gatk_only"
+                elif f == g:
                     V, why = g, "gatk_wrong" if strong and strong != g else "agree"
                 elif g != "U" and strong == g:
                     V, why = g, "gatk_gn"
