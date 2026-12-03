@@ -1,13 +1,13 @@
 group	runs	property	observed	null_mean	null_2.5%	null_97.5%	p
-all runs	67	genes_per_mb	10.9701	8.9066	6.7164	11.3134	0.0785
+all runs	67	genes_per_mb	10.9701	8.9064	6.7164	11.3134	0.0785
 all runs	67	gc	0.4366	0.424	0.4158	0.4323	0.0031
 all runs	67	segdup	0.0299	0.0146	0.0	0.0448	0.2551
 all runs	67	mb_from_start	101.7736	78.429	68.2685	88.3361	0.0001
-all runs	67	LINE_cover	12.3619	15.1766	11.1146	19.788	0.2005
-all runs	67	SINE_cover	8.1728	8.91	7.12	10.8518	0.4474
-all runs	67	LTR_cover	10.6179	10.5633	8.2079	13.3376	0.9687
-all runs	67	DNA_cover	0.8562	1.2149	0.7784	1.7236	0.1399
-all runs	67	tandem_cover	3.5981	3.3813	2.8385	3.9792	0.449
+all runs	67	LINE_cover	12.3619	15.1768	11.1146	19.788	0.2004
+all runs	67	SINE_cover	8.1728	8.9099	7.119	10.8517	0.4478
+all runs	67	LTR_cover	10.6179	10.5638	8.2079	13.3376	0.9684
+all runs	67	DNA_cover	0.8562	1.2149	0.7784	1.7236	0.1398
+all runs	67	tandem_cover	3.5981	3.3814	2.8385	3.9792	0.4492
 all runs	67	pairs_within_1mb	106	5.2703	1	11	0.0001
 all runs	67	runs_sharing_a_marker	43	0.6987	0	4	0.0001
 GN error, expression agrees	2	genes_per_mb	17	10.1182	1	27.5	0.2761
@@ -43,15 +43,15 @@ conflict	7	DNA_cover	0.6273	1.2654	0.2418	2.978	0.3488
 conflict	7	tandem_cover	4.5705	3.4767	2.0334	5.3355	0.1833
 conflict	7	pairs_within_1mb	3	0.068	0	1	0.0003
 conflict	7	runs_sharing_a_marker	3	0.0168	0	0	0.0001
-DNA only	55	genes_per_mb	9.9818	8.6509	6.2727	11.3455	0.306
-DNA only	55	gc	0.4239	0.4218	0.413	0.4306	0.6375
+DNA only	55	genes_per_mb	9.9818	8.6508	6.2727	11.3455	0.306
+DNA only	55	gc	0.4239	0.4218	0.413	0.4306	0.6373
 DNA only	55	segdup	0.0	0.0122	0.0	0.0545	0.6433
 DNA only	55	mb_from_start	96.6831	77.2146	66.2994	88.1219	0.0006
-DNA only	55	LINE_cover	14.5152	15.5716	11.0121	20.5829	0.669
-DNA only	55	SINE_cover	8.0121	8.556	6.6492	10.6944	0.6028
-DNA only	55	LTR_cover	10.4545	10.6108	7.9492	13.6435	0.915
-DNA only	55	DNA_cover	0.9394	1.2031	0.7216	1.7818	0.3326
-DNA only	55	tandem_cover	2.8182	3.3565	2.7673	4.0061	0.0863
+DNA only	55	LINE_cover	14.5152	15.5721	11.0121	20.5829	0.6689
+DNA only	55	SINE_cover	8.0121	8.5558	6.6485	10.6944	0.6033
+DNA only	55	LTR_cover	10.4545	10.6109	7.9492	13.6409	0.9151
+DNA only	55	DNA_cover	0.9394	1.203	0.7214	1.7818	0.3327
+DNA only	55	tandem_cover	2.8182	3.3565	2.7673	4.0061	0.0864
 DNA only	55	pairs_within_1mb	99	3.8916	1	9	0.0001
 DNA only	55	runs_sharing_a_marker	37	0.4485	0	2	0.0001
 SNP check: our DNA at the SNPs	7	genes_per_mb	12.8571	8.5105	2.8571	16.7143	0.2149

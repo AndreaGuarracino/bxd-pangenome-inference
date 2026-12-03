@@ -13,7 +13,7 @@ window the SNPs with reads, the reads with the B (mm10) allele and with the D al
 Mode snp: gatk_seg.py snp <sites_dir> <names.txt> <geno.txt> <out.tsv>: per cell (every GN marker on chr1-19 and X x every GN column that is a
 GATK strain), the GATK call of that strain at the founder SNP at the same bp, and at the nearest called SNP on each side; call = the SNP at the bp, else both sides when
 they agree, else U; the tract of that call around the marker (consecutive called SNPs with that call, uncalled SNPs skipped): first and
-last SNP and their number. Checks: every cell strain is a GATK strain.
+last SNP and their number, and the nearest called SNP outside it on each side (out_left, out_right: the crossover lies between). Checks: every cell strain is a GATK strain.
 """
 import glob, gzip, os, re, statistics as st, sys
 from collections import defaultdict
@@ -59,7 +59,7 @@ if SNP:
             cells += [(q, f[0], int(round(float(f[3]) * 1e6))) for q in hd]
     G3 = {"0/0": "B", "1/1": "D", "0/1": "H"}
     with open(OUT, "w") as o:
-        o.write("strain\tchr\tpos\tat_bp\tleft_pos\tleft\tright_pos\tright\tcall\ttract_start\ttract_end\ttract_snps\n")
+        o.write("strain\tchr\tpos\tat_bp\tleft_pos\tleft\tright_pos\tright\tcall\ttract_start\ttract_end\ttract_snps\tout_left\tout_right\n")
         for c in sorted({x[1] for x in cells}, key=lambda x: (len(x), x)):
             fn = f"{SD}/sites.chr{c}.tsv.gz"
             with gzip.open(fn, "rt") as f:
@@ -92,14 +92,15 @@ if SNP:
                 j = next((j for j in range(k + (at != "-"), len(P)) if g[j] != "U"), None)
                 lf, rt = (g[i] if i is not None else "U"), (g[j] if j is not None else "U")
                 call = at if at not in ("-", "U") else lf if lf == rt else "U"
-                a = b = None
+                a = b = ol = orr = None
                 y = k if at == call else i   # a called SNP inside the tract: the marker SNP, or the left neighbour (same call as the right one)
                 if call != "U" and y is not None:
                     t = RUN[q][0][y]; a, b, n = RUN[q][1][t], RUN[q][2][t], RUN[q][3][t]
+                    ol, orr = (RUN[q][2][t - 1] if t > 0 else None), (RUN[q][1][t + 1] if t + 1 < len(RUN[q][1]) else None)
                 else:
                     n = 0
                 o.write(f"{q}\t{c}\t{p}\t{at}\t{P[i] if i is not None else ''}\t{lf}\t{P[j] if j is not None else ''}\t{rt}\t{call}\t"
-                        f"{P[a] if a is not None else ''}\t{P[b] if b is not None else ''}\t{n}\n")
+                        f"{P[a] if a is not None else ''}\t{P[b] if b is not None else ''}\t{n}\t{P[ol] if ol is not None else ''}\t{P[orr] if orr is not None else ''}\n")
             print(f"{fn}: SNPs {len(P)}, cells {sum(x[1] == c for x in cells)}", file=sys.stderr)
     raise SystemExit(0)
 if AD:

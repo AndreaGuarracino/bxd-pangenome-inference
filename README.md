@@ -50,7 +50,9 @@ In this repository:
 
 - `inputs/genenetwork/BXD_current_rev050423.txt.gz`: the GeneNetwork genotypes we check (21,056 markers, 198 BXD and 37 F1 columns, mm10; md5 of the uncompressed file faaad431ff63c79f245e20690f3c8446).
 - `inputs/genenetwork/epochs_full.txt`: the breeding epoch of each strain.
+- `fixed/BXD_current_rev050423.positions-20261202.txt.gz`: the GeneNetwork genotypes with 69 marker positions corrected (checked against EVA, MUGA-family array probes and GATK; `fixed/gn_marker_positions.tsv` has every marker, its GeneNetwork position and the position used).
 - `fixed/BXD_current_rev050423.fixed-20261020.txt.gz`: our corrected copy of the GeneNetwork genotypes; `fixed/gn_genotype_fixes.tsv` and `fixed/expr_fixes.fixed-20261020.tsv`: the corrections.
+- `fixed/BXD_current_rev050423.final-20261202.txt.gz`: the final GeneNetwork genotypes, in GeneNetwork's format: the corrected copy where GeneNetwork, our calls and GATK agree (3,824 of 4,927,104 cells differ from GeneNetwork's file); `fixed/final_cells.tsv.gz`: every cell where they did not agree, its values and the rule that decided; `calls/final/`: the final calls of the 152 strains, which agree with it at every marker.
 - `calls/<method>/`: genotype segments per strain; `calls/bcbxd/windows.tsv.gz`: BC-BXD DNA per 1 Mb window; `calls/rna_ena/rna_windows.tsv.gz`: calls from public RNA-seq.
 - `calls/gatk_sites/`: GATK founder SNPs per chromosome (`sites.chr*.tsv.gz`) and at the GeneNetwork markers (`gn_markers_snp.tsv.gz`); `calls/gatk_ad/ad_windows.tsv.gz`: GATK allele depths per window.
 - `cis_eqtl/data/refGene.txt.gz`: from https://hgdownload.soe.ucsc.edu/goldenPath/mm10/database/refGene.txt.gz (2026-10-02).

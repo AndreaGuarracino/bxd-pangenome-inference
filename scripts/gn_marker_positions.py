@@ -8,18 +8,39 @@ Per marker, in this order:
                    probe-aligned mm10 positions, kbroman/MUGAarrays UWisc *_uwisc_v4.csv) sits on a founder SNP: that position;
   uncertain        none of the above: the GN position is no founder SNP, and neither EVA nor the arrays place the marker on one (a nearest
                    founder SNP is not used: on the rs markers it matched EVA in 38 of 48);
+a correction is kept only if GN's genotypes of the marker disagree with the GATK calls (<gatk dir/prefix> segments, which do not use GN
+positions) at the new position no more often than at the GN position, when GATK calls there (Rob Williams 2026-12-02: a position must fit the genetic map; rs4161352_UT:
+EVA 1 Mb away, 0 disagreements at the GN position, 1 at EVA's), else uncertain (status corrected_rejected);
 the position used: the corrected one, else the GN one. chrY and chrM markers are kept as GN gives them (no GATK founder SNP table there).
-Usage: gn_marker_positions.py <GN geno.txt[.gz]> <eva.tsv> <snp_dir (sites.chrN.tsv.gz)> <W bp> <array_dir (*_uwisc_v4.csv)> <out.tsv>
+Usage: gn_marker_positions.py <GN geno.txt[.gz]> <eva.tsv> <snp_dir (sites.chrN.tsv.gz)> <W bp> <array_dir (*_uwisc_v4.csv)> <gatk dir/prefix> <out.tsv>
 Checks: every GN marker one row; the EVA contig of each chromosome by the GN chromosome of its markers (the majority), and markers whose EVA
 contig names another chromosome are counted; counts per status logged.
 """
-import bisect, collections, csv, gzip, sys, time
+import bisect, collections, csv, glob, gzip, os, re, sys, time
 
-GENO, EVA, SD, W, AD, OUT = sys.argv[1], sys.argv[2], sys.argv[3], int(sys.argv[4]), sys.argv[5], sys.argv[6]
+GENO, EVA, SD, W, AD, GP, OUT = sys.argv[1], sys.argv[2], sys.argv[3], int(sys.argv[4]), sys.argv[5], sys.argv[6], sys.argv[7]
 log = lambda m: print(f"{time.strftime('%F %T')} {m}", file=sys.stderr, flush=True)
 op = lambda p: gzip.open(p, "rt") if p.endswith(".gz") else open(p)
-R = [l.rstrip("\n").split("\t") for l in op(GENO) if l[0] not in "#@"][1:]
-log(f"GN markers {len(R)}")
+HR = [l.rstrip("\n").split("\t") for l in op(GENO) if l[0] not in "#@"]; HD, R = HR[0], HR[1:]
+GS = {}   # GN column -> chrom -> sorted GATK segments
+for fn in glob.glob(f"{GP}.*.seg.tsv"):
+    d = collections.defaultdict(list)
+    for l in list(open(fn))[1:]:
+        _, c, a, b, v = l.rstrip("\n").split("\t"); d[c[3:]].append((int(a), int(b), v))
+    GS[(lambda x: "BXD24_Cep290" if "Cep290" in x else re.sub(r"^BXD0*", "BXD", x.split("_")[0]))(os.path.basename(fn)[len(os.path.basename(GP)) + 1:-len(".seg.tsv")])] = {c: sorted(v) for c, v in d.items()}
+GJ = [(j, GS[s]) for j, s in enumerate(HD) if s in GS and s != "BXD194"]   # the GN BXD194 column holds BXD87
+
+
+def gdis(r, c, p):   # GN genotypes of the row against the GATK calls at c:p: B/D cells that differ, B/D cells
+    k = t = 0
+    for j, S in GJ:
+        L = S.get(c, []); i = bisect.bisect_right(L, (p, 10 ** 12, "Z")) - 1
+        if i >= 0 and L[i][1] >= p and L[i][2] in ("B", "D") and r[j] in ("B", "D"):
+            k += L[i][2] != r[j]; t += 1
+    return k, t
+
+
+log(f"GN markers {len(R)}; GN columns with GATK calls {len(GJ)}")
 E = {}
 for l in list(open(EVA))[1:]:
     rs, m, c, s = l.rstrip("\n").split("\t")
@@ -75,8 +96,12 @@ with open(OUT, "w") as o:
             st, q = "corrected_array", arr[0]
         else:
             st, q = "uncertain", p
+        (k0, t0), (k1, t1) = (gdis(r, c, p), gdis(r, c, q)) if st.startswith("corrected") else ((0, 0), (0, 0))
+        if t0 and k1 * t0 > k0 * max(t1, 1):
+            log(f"{m}: {st} {c}:{p} -> {q} rejected, GN vs GATK disagreements {k0} of {t0} at the GN position, {k1} of {t1} at the new one")
+            st, q = "corrected_rejected", p
         n[st] += 1
-        if st.startswith("corrected"):
+        if st.startswith("corrected") and st != "corrected_rejected":
             off[q - p] += 1
         o.write(f"{m}\t{c}\t{p}\t{ev}\t{(arr[1] + ':' + str(arr[0])) if arr else ''}\t{nb - p}\t{st}\t{q}\n")
 log(f"markers {sum(v for k, v in n.items() if k != 'EVA placement on another chromosome')}; " + "; ".join(f"{k} {v}" for k, v in sorted(n.items())))
