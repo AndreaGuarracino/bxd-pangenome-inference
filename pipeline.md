@@ -1183,6 +1183,24 @@ cd page && python3 ../scripts/standalone.py bxdtyper-v1-mosaic.html bxd-typer.ht
 
 The three documents sent on 2026-10-21 (`page/bxd-label-corrections.html`, `page/bxd-label-corrections-email.html`, `page/gn-corrections-20261021.md`) are frozen as sent; we removed their scripts (fix_page.py, arthur_md.py, static_page.py) on 2026-12-01. `page/gn-corrections-20261021.md` is in the repository since 2026-12-01 (the Corrections tab reads it); the two label pages stay only on Andrea's computer.
 
+## GN marker positions
+
+Every GN marker position checked (decided 2026-12-02): EVA (the mouse dbSNP rs, GRCm38 = GCA_000001635.2 to .8) for the rs markers, Karl Broman's probe-aligned MUGA/MegaMUGA/GigaMUGA positions (https://github.com/kbroman/MUGAarrays, UWisc/gm_uwisc_v4.csv, mm_uwisc_v4.csv, muga_uwisc_v4.csv, downloaded 2026-12-02), the GATK founder SNPs, and the assemblies at the GN base (fixed/gn_markers_asm.tsv.gz):
+
+```shell
+# local
+cd $R
+python3 scripts/eva_positions.py $GENO fixed/gn_markers_eva.tsv; python3 scripts/eva_positions.py $GENO fixed/gn_markers_eva.tsv resume=errors
+    # 6156 rs markers: 6127 placed on GRCm38 (retired or merged rs read from the HTTP 410 body), 29 unknown to EVA (HTTP 404)
+mkdir -p ~/.cache/muga_annot; for f in gm_uwisc_v4.csv mm_uwisc_v4.csv muga_uwisc_v4.csv; do curl -s -o ~/.cache/muga_annot/$f https://raw.githubusercontent.com/kbroman/MUGAarrays/main/UWisc/$f; done
+python3 scripts/gn_marker_positions.py $GENO fixed/gn_markers_eva.tsv calls/gatk_sites 100 ~/.cache/muga_annot fixed/gn_marker_positions.tsv
+    # 21056 markers: confirmed (GN position is a GATK founder SNP) 17450, corrected_eva 45, corrected_array 25, uncertain 3536 (of which the assemblies show a B/D SNP at the GN base 910, not checked 1157, founders identical 1419); EVA on another chromosome 3
+    # rs markers with one EVA position: 6072 of 6124 at the GN position; corrections offset 1 bp 36, 2-10 bp 8, 11 bp-1 kb 23, > 1 kb 3
+    # the nearest GATK founder SNP is not used to correct: on the rs markers it matched EVA in 38 of 48
+python3 scripts/gn_marker_report.py fixed/gn_marker_positions.tsv fixed/gn_markers_asm.tsv.gz page/gn-marker-positions-20261202.tsv
+    # 1492 rows for GN (Rob Williams, Arthur Centeno), short codes (decided 2026-12-02): issue off 70 (rs 46, rsm 20, other 4), same_base 1419 (rs 15, rsm 1354, other 50), other_chr 3; columns marker chr gn_pos found_pos offset_bp issue source nearest_bd_snp_bp
+```
+
 ## Pangenome genotypes
 
 Matrix 2, by inheritance (decided 2026-11-27): the bubbles of the founder MC graph (mm10, mhaESC, DBA/2J) on the mm10 path, then each strain the allele of the founder its consensus calls at the bubble; B from mm10 where mhaESC has no allele (mostly chrY), chrY outside 0.5-5 Mb flagged YREP:
