@@ -1,6 +1,6 @@
 """Interactive B/D mosaic page: strains on rows, genome on x, one tab per method.
 
-Usage: mosaic.py <truth.txt> <epochs.txt> <template.html> <out.html> <label|src|method|seg_dir|page_prefix>... [cis=<explore.json>] [anom=<anomalies.json>] [lab=<expr_identify.json>] [ds=<gn_dataset_info.tsv>] [loci=<case_loci.json.gz>] [mh=<manhattan.json.gz>] [gnerr=<gn_errors.json>] [annot=<mm10.annot.json>] [ranno=<region_annot dir>] [rule=<roles.rule.json>] [chry=<chry.json>] [m1=<matrix 1>] [ids=<label>|<identify.tsv>|<runs.tsv>|<windows.tsv.gz or seg_dir:src:method>]... [dna=<label>|<windows.tsv.gz>]
+Usage: mosaic.py <truth.txt> <epochs.txt> <template.html> <out.html> <label|src|method|seg_dir|page_prefix>... [cis=<explore.json>] [anom=<anomalies.json>] [lab=<expr_identify.json>] [ds=<gn_dataset_info.tsv>] [loci=<case_loci.json.gz>] [mh=<manhattan.json.gz>] [gnerr=<gn_errors.json>] [annot=<mm10.annot.json>] [ranno=<region_annot dir>] [rule=<roles.rule.json>] [chry=<chry.json>] [gnplus=<final GN file with every sequenced strain>] [ids=<label>|<identify.tsv>|<runs.tsv>|<windows.tsv.gz or seg_dir:src:method>]... [dna=<label>|<windows.tsv.gz>]
 Coordinates are kept in kb; GeneNetwork is shown as a method, runs of equal markers.
 """
 import csv, bisect, glob, json, os, re, shutil, subprocess, sys
@@ -23,7 +23,7 @@ ANNOT = [a[6:] for a in sys.argv[5:] if a.startswith("annot=")]
 RANNO = [a[6:] for a in sys.argv[5:] if a.startswith("ranno=")]
 CHRY = [a[5:] for a in sys.argv[5:] if a.startswith("chry=")]
 NOGN = {x for a in sys.argv[5:] if a.startswith("nogn=") for x in a[5:].split(",")}
-M1 = [a[3:] for a in sys.argv[5:] if a.startswith("m1=")]   # matrix 1: the GeneNetwork row of a strain GeneNetwork has no column for (user 2026-12-04)   # strains GeneNetwork has no column for (user 2026-11-27: BXD221-227)
+GNPLUS = [a[7:] for a in sys.argv[5:] if a.startswith("gnplus=")]   # the final GN file with every sequenced strain (final-20261204): the GeneNetwork row of a strain GeneNetwork has no column for (user 2026-12-04)
 
 
 def ids_calls(spec, runs):   # B/D/H calls per run: windows table, or one segment file per run
@@ -58,7 +58,7 @@ def ids_load(lab, idf, runf, calls):   # identity rows not OK, with project, spe
     if any(not x["calls"] for x in out):   # listed, shown as text only
         print(f"WARNING: {lab}: runs without calls in {calls}: {[x['run'] for x in out if not x['calls']]}", file=sys.stderr)
     return out
-SPECS = [s.split("|") for s in sys.argv[5:] if not s.startswith(("cis=", "anom=", "lab=", "ds=", "loci=", "mh=", "rule=", "ids=", "dna=", "gnerr=", "annot=", "ranno=", "chry=", "nogn=", "m1="))]
+SPECS = [s.split("|") for s in sys.argv[5:] if not s.startswith(("cis=", "anom=", "lab=", "ds=", "loci=", "mh=", "rule=", "ids=", "dna=", "gnerr=", "annot=", "ranno=", "chry=", "nogn=", "gnplus="))]
 FILES = {x[0]: os.path.basename(x[4]) for x in SPECS if len(x) > 4}   # page file prefix
 SPECS = [x[:4] for x in SPECS]
 EP = dict(l.split()[:2] for l in open(EPO) if not l.startswith("sample"))
@@ -154,25 +154,26 @@ for s in strains:
         else:
             L.append((p, p, v))
 FILL = set()
-if M1:   # strains without a GeneNetwork column: their row from matrix 1 (our final calls at the GeneNetwork markers), flagged in the page
-    m1 = [l.rstrip("\n").split("\t") for l in open(M1[0])]
+if GNPLUS:   # strains without a GeneNetwork column: their column of the final GN file with every sequenced strain (our final calls at the GeneNetwork markers), flagged in the page
+    gp = [l.rstrip("\n").split("\t") for l in open(GNPLUS[0]) if l[0] not in "#@"]
     for s in strains:
         if tcol[s] is not None:
             continue
-        if s not in m1[0]:
-            sys.exit(f"FATAL: {s} has neither a GeneNetwork column nor a matrix 1 column")
-        j = m1[0].index(s)
-        for r in sorted(m1[1:], key=lambda r: (r[0], int(r[1]))):
-            v, L = r[j], gn[s][r[0]]
-            if v not in CODE or r[0] not in OFF:
+        x = "BXD24_Cep290" if "Cep290" in s else s.split("_")[0]
+        if x not in gp[0]:
+            sys.exit(f"FATAL: {s} has neither a GeneNetwork column nor a column in {GNPLUS[0]}")
+        j = gp[0].index(x)
+        for r in sorted(gp[1:], key=lambda r: ("chr" + r[0], round(float(r[3]) * 1e6))):
+            c, v = "chr" + r[0], r[j]
+            if v not in CODE or c not in OFF:
                 continue
-            p = int(r[1])
+            p, L = round(float(r[3]) * 1e6), gn[s][c]
             if L and L[-1][2] == v:
                 L[-1] = (L[-1][0], p, v)
             else:
                 L.append((p, p, v))
         FILL.add(s)
-    print(f"GeneNetwork row from matrix 1 for {len(FILL)} strains without a column: {sorted(FILL)}", file=sys.stderr)
+    print(f"GeneNetwork row from the final GN file for {len(FILL)} strains without a column: {sorted(FILL)}", file=sys.stderr)
 arms.append(("GeneNetwork", gn))
 
 data = dict(dnalab=DNA[0][0] if DNA else None, chroms=[[c, L // 1000, OFF[c]] for c, L in CH], strains=[], arms=[], anom=json.load(open(ANOM[0])) if ANOM else None, lab=json.load(open(LAB[0])) if LAB else None,
