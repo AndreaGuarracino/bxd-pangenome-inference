@@ -37,12 +37,9 @@ GN = collections.defaultdict(list); CM = {r[1]: r[2] for r in R}
 for r in R:
     GN["chr" + r[0]].append((P[r[1]], r[1], r[2]))
 CONS = {}
-PAR = {"C57BL_6J": "B", "DBA_2J": "D"}   # the corrected parents, columns of the matrices
 
 
 def cons(s, c, p):
-    if s in PAR:   # the parents: B and D everywhere
-        return PAR[s]
     if s not in CONS:
         d = collections.defaultdict(list)
         for l in list(open(f"{PRE}.{s}.seg.tsv"))[1:]:
@@ -55,8 +52,6 @@ def cons(s, c, p):
 
 
 def inside(s, c, p, d=10000):   # p lies d bp or more inside its call block
-    if s in PAR:
-        return True
     L, st = CONS[s].get(c, ([], []))
     k = bisect.bisect_right(st, p) - 1
     return k >= 0 and L[k][0] + d <= p <= L[k][1] - d
@@ -131,8 +126,8 @@ for l in op(VCF):
     f = l.rstrip("\n").split("\t")
     if f[0] == "#CHROM":
         H = f; ib, idd = H.index("C57BL_6J"), H.index("DBA_2J")
-        strains = [x for x in H[9:] if x not in ("mhaESC", "DBA2J", "DBA2J_fix", "mm10")]; sj = [H.index(s) for s in strains]
-        NB = sum(x not in PAR for x in strains)   # files named by the BXD strains
+        strains = [x for x in H[9:] if x not in ("mhaESC", "DBA2J", "DBA2J_fix", "mm10", "C57BL_6J", "DBA_2J")]   # the parents define B and D, they are no column (user 2026-12-03); sj = [H.index(s) for s in strains]
+        NB = len(strains)
         log(f"strains {len(strains)}")
         continue
     c = f[0].split("#")[-1]
@@ -193,7 +188,7 @@ if len(M1) != len(want):
 with gzip.open(f"{OUT}/bxd{NB}.gn_markers{'.' + OPT['chroms'] if ONLY else ''}.tsv.gz", "wt") as o:
     o.write("chr\tpos\tmarker\tcM\t" + "\t".join(strains) + "\n")
     o.writelines("\t".join(M1[m]) + "\n" for m in want)
-log(f"matrix 1: {len(want)} GN markers x {len(strains)} columns ({NB} BXD strains and the parents)")
+log(f"matrix 1: {len(want)} GN markers x {len(strains)} strains")
 if n["B/D swapped inside a block"] > 0.00001 * n["rows"] * len(strains):
     sys.exit(f"FATAL: {n['B/D swapped inside a block']} cells with the other parent 10 kb or more inside a call block (check 2: strains follow their parent)")
 if TG and n["GN copy: cells differ"]:

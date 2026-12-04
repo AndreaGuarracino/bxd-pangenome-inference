@@ -125,7 +125,7 @@ GN genotypes without the BXD194 column, which holds BXD87 genotypes (21039 of 21
 ```shell
 python3 scripts/fix_truth.py $GENO fixed/BXD_current_rev050423.fixed-20261020.txt fixed-20261020 BXD194 fixes=fixed/gn_genotype_fixes.tsv
 bgzip -l 9 -f fixed/BXD_current_rev050423.fixed-20261020.txt
-    # markers 21056, columns 239 -> 238; genotype fixes 505 rows, 858 markers
+    # markers 21056, columns 239 -> 238; genotype fixes 512 rows, 867 markers
 ```
 
 ## Reads and k-mers
@@ -146,7 +146,7 @@ BXD221, BXD222, BXD223, BXD224_RwwJ, BXD225, BXD226, BXD227 (epoch 6; reads, BAM
 ```shell
 cd $out; R=/lustre/isaac24/proj/UTHSC0007/data/BXD_extracted; : > list7.txt
 for s in BXD221 BXD222 BXD223 BXD224_RwwJ BXD225 BXD226 BXD227; do printf "%s\t%s,%s\n" $s $(ls $R/$s/*/*_R1_001.fastq.gz) $(ls $R/$s/*/*_R2_001.fastq.gz) >> list7.txt; done; cut -f1 list7.txt > strains7.txt
-    # R1 29-36 GB, R2 36-44 GB
+    # R1 29-36 GiB, R2 36-44 GiB
 sbatch -A ACF-UTHSC0007 -p short -q short -c 28 --mem=120G -t 3:00:00 --array=1-7 -J kmc7 -o kmers/strains/kmc7_%a.log scripts/kmc.sh list7.txt kmers/strains
     # job 6668534
 ```
@@ -219,7 +219,7 @@ done
     # mc, pg_y and the mhaESC methods jobs 6668997-6669002; pg after the PGGB halves were joined, jobs 6669076-6669077
 ```
 
-The sequenced BXD221-227 animals are 20-36% heterozygous (GATK H share 0.195-0.360; the 143: median 0, max 0.171): their short runs sit in their H regions (GATK H at 22-33% of them, B/D at 4-5.5%; inbred strains H 0%, B/D 13-14%) and raised the kmer_mc blacklist from 9032 to 11391 subchains.
+The sequenced BXD221-227 animals are 20-36% heterozygous (GATK H share 0.195-0.360; the 143: median 0, max 0.181 without chrY on the current calls, BXD162): their short runs sit in their H regions (GATK H at 22-33% of them, B/D at 4-5.5%; inbred strains H 0%, B/D 13-14%) and raised the kmer_mc blacklist from 9032 to 11391 subchains.
 The blacklist from the 145 inbred strains only (decided 2026-11-26), for all 152, in `smoothing/s152b`: smooth_seg.py blfrom=, and the 145-strain blacklists of `smoothing/s145` for smooth_grid.py one:
 
 ```shell
@@ -268,7 +268,7 @@ Tried first: samtools collate for pairs (111 GB of temporary files and 3.3 GB of
 W=$SCR/reads; mkdir -p $W; ST=$CT/pggb/0.7.4/bin/samtools; B=/lustre/isaac24/proj/UTHSC0007/DNA_seq_bam_files
 cd $out && mkdir -p kmers/bam_route && : > $W/fq.list; i=0
 for x in 4512-JFI-0363_BXD44_RwwJ:BXD44_RwwJ 4512-JFI-0395_BXD090_RwwJ:BXD90_RwwJ 4512-JFI-0486_BXD045_RwwJ:BXD45_RwwJ; do b=${x%%:*}; n=${x#*:}; i=$((i+1)); printf "%s\t%s\n" $n $W/$n.fastq >> $W/fq.list; sbatch -A ACF-UTHSC0007 -p short -q short -c 24 --mem 120G -t 3:00:00 -J kmcfq_$n -o $W/kmcfq_$n.log --wrap "set -euxo pipefail; $ST fastq -@ 8 -F 0x900 -n $B/${b}_phased_possorted_bam.bam > $W/$n.fastq; SLURM_ARRAY_TASK_ID=$i bash scripts/kmc.sh $W/fq.list kmers/bam_route; rm $W/$n.fastq"; done
-    # 21-22 minutes each; reads: BXD44 810775604, BXD90 826904946, BXD45 698586080; unique counted k-mers 3091409345, 3197823285, 2832039446
+    # 18-22 minutes each; reads: BXD44 810775604, BXD90 826904946, BXD45 698586080; unique counted k-mers 3091409345, 3197823285, 2832039446
 ```
 
 The 3 strains scored on the 4 k-mer arms as above, in `scores_bam/` (`--export=ALL,EMIT=a,b,c` splits EMIT at its commas: export first):
@@ -440,7 +440,7 @@ MM=/lustre/isaac24/proj/UTHSC0007/guarracino/condatools/minimap2/2.30/bin/minima
 mkdir -p $W && cd $W
 for r in chr1:183000000-183600000 chr7:3000000-3300000 chr8:19950000-20150000 chr10:7450000-7650000; do c=${r%%:*}; n=$(echo $r | tr ':-' '__'); samtools faidx $AS/mm10.pansn.fa.gz "mm10#1#$r" > $n.mm10.fa; samtools faidx $AS/mm39.pansn.fa.gz "mm39#1#$c" > mm39.$c.fa; samtools faidx $AS/mhaESC.C57BL_6.fa.gz "mhaESC#1#$(printf Chr%02d ${c#chr})" > mha.$c.fa; for t in mm39 mha; do $MM -cx asm5 --cs -t 4 $t.$c.fa $n.mm10.fa > $n.vs_$t.paf; done; done
 python3 $out/scripts/asm_diff.py $W
-    # chr7 vs mm39: 383 mismatches, mm10-only indels +154, +75, +121, +120, +1098 (3270404), +90, -236; vs mhaESC 384 and the same indels
+    # chr7 vs mm39: 383 mismatches, mm10-only indels +154, +75, +121, +120, +1098 (3270404), +90, -236; vs mhaESC 384 and the same indels plus -192 (3008947) and -273 (3039632)
     # chr10 vs mm39 222 and +56, +547; vs mhaESC 220 and the same; chr1 vs mm39 610, vs mhaESC 691; chr8 vs mm39 0 differences, vs mhaESC 4 mismatches
 for t in mm10 mm39 mha; do $MM -x asm5 -t 8 -d whole.$t.mmi $([ $t = mha ] && echo $AS/mhaESC.C57BL_6.fa.gz || echo $AS/$t.pansn.fa.gz); $MM -x asm5 -N 50 -p 0.5 -t 8 whole.$t.mmi chr8_19950000_20150000.mm10.fa > chr8.whole_$t.paf; awk '$4-$3 >= 5000 {n++; s+=$4-$3} END {print n, s}' chr8.whole_$t.paf; done
     # alignments >= 5 kb of the 200 kb, query bp: mm10 3, 432480; mm39 2, 386808; mhaESC 17, 3210241
@@ -721,12 +721,12 @@ python3 scripts/eva_positions.py $GN0 fixed/gn_markers_eva.tsv; python3 scripts/
     # 6156 rs markers: 6127 placed on GRCm38 (retired or merged rs read from the HTTP 410 body), 29 unknown to EVA (HTTP 404)
 mkdir -p ~/.cache/muga_annot; for f in gm_uwisc_v4.csv mm_uwisc_v4.csv muga_uwisc_v4.csv; do curl -s -o ~/.cache/muga_annot/$f https://raw.githubusercontent.com/kbroman/MUGAarrays/main/UWisc/$f; done
 python3 scripts/gn_marker_positions.py $GN0 fixed/gn_markers_eva.tsv calls/gatk_sites 100 ~/.cache/muga_annot calls/gatk/gatk fixed/gn_marker_positions.tsv fixed/gn_markers_asm.tsv.gz fixed/BXD_current_rev050423.positions-20261202.txt /tmp/asm_pos.tsv && bgzip -l 9 -f fixed/BXD_current_rev050423.positions-20261202.txt && bgzip -l 9 -c /tmp/asm_pos.tsv > fixed/gn_markers_asm.positions-20261202.tsv.gz
-    # 21056 markers: confirmed (GN position is a GATK founder SNP) 17450, corrected_eva 45, corrected_array 25, uncertain 3536 (of which the assemblies show a B/D SNP at the GN base 910, not checked 1157, founders identical 1419); EVA on another chromosome 3
+    # 21056 markers: confirmed (GN position is a GATK founder SNP) 17450, corrected_eva 44, corrected_array 25, corrected_rejected 1 (rs4161352_UT: GN fits GATK better, 2026-12-02), uncertain 3536 (of which the assemblies show a B/D SNP at the GN base 910, not checked 1157, founders identical 1419); EVA on another chromosome 3
     # rs markers with one EVA position: 6072 of 6124 at the GN position; corrections offset 1 bp 36, 2-10 bp 8, 11 bp-1 kb 23, > 1 kb 3
     # the nearest GATK founder SNP is not used to correct: on the rs markers it matched EVA in 38 of 48
 python3 scripts/gn_marker_report.py fixed/gn_marker_positions.tsv fixed/gn_markers_asm.tsv.gz page/gn-marker-positions-20261202.tsv
-    # 1492 rows for GN (Rob Williams, Arthur Centeno), short codes (decided 2026-12-02): issue off 70 (rs 46, rsm 20, other 4), same_base 1419 (rs 15, rsm 1354, other 50), other_chr 3; columns marker chr gn_pos found_pos offset_bp issue source nearest_bd_snp_bp
-    # $GENO: 70 marker positions set to the position found (decided 2026-12-02: the found position, the GN one in fixed/gn_marker_positions.tsv); only the Mb column changes; 36 rows reordered; the 70 get the assembly category 'B/D SNP: position found by ...'
+    # 1492 rows for GN (Rob Williams, Arthur Centeno), short codes (decided 2026-12-02): issue off 70 (rs 46, rsm 20, other 4), same_base 1419 (rs 15, rsm 1354, other 50), other_chr 3; columns marker chr gn_pos found_pos offset_bp issue source nearest_bd_snp_bp; this count is the file sent (70 off); a rerun now has 69
+    # $GENO: 69 marker positions set to the position found (decided 2026-12-02: the found position, the GN one in fixed/gn_marker_positions.tsv); only the Mb column changes; 28 rows reordered; the 69 get the assembly category 'B/D SNP: position found by ...'
 zcat $GENO | ssh isaac 'cat > /lustre/isaac24/proj/UTHSC0007/guarracino/t2t-mouse/vg-haplotypes/geno.txt'   # every ISAAC step reading geno.txt
 ```
 
@@ -762,7 +762,7 @@ export -f one
 xargs -P 8 -I{} bash -c 'one {}' < part.0$SLURM_ARRAY_TASK_ID
 echo "part $SLURM_ARRAY_TASK_ID done"
 S
-    # 109 samples, 3530972 to 3764391 covered founder sites
+    # 109 samples, 3045430 to 4260095 covered founder sites
 ```
 
 Calls per sample in 1 Mb windows with >= 20 reads (B when D reads <= 0.1, D when >= 0.9, H between 0.3 and 0.7), then each sample against every GN strain:
@@ -821,7 +821,7 @@ for f in calls_id/rna.*.seg.tsv; do s=$(basename $f .seg.tsv); awk -F'\t' 'BEGIN
     # windows.tsv.gz: chrX 16202 rows, chrY 469; H share of called windows: autosomes 0.5183, chrX 0.4601 (these animals carry H on every chromosome)
 ```
 
-Node coverage on chrY (tried 2026-11-25, arm3_seg.py with Y): the node table holds 376955 chrY nodes, but none of the B side in 0-5 Mb (B 0, Bmm10 0; D 2468, Dmm10 8859), since the B side comes from mhaESC, which has no Y; the HMM called D over all of chrY in 143 of 143 strains, also in the 14 where kmer_mc and GATK read B, so node coverage keeps no chrY (arm3_seg.py unchanged; chr1-19 and X were identical with and without Y).
+Node coverage on chrY (tried 2026-11-25, arm3_seg.py with Y): the node table holds 376955 chrY nodes, but none of the B side in 0-5 Mb (B 0, Bmm10 0; D 2468, Dmm10 8859), since the B side comes from mhaESC, which has no Y; the HMM called D over all of chrY in 142 of 143 strains (BXD31_TyJ, female, has B and D), also in the 14 where kmer_mc and GATK read B, so node coverage keeps no chrY (arm3_seg.py unchanged; chr1-19 and X were identical with and without Y).
 
 ## RNA-seq calls
 
@@ -1206,7 +1206,7 @@ python3 scripts/methods_table.py /tmp/page1/bxdtyper-v1-mosaic.html fixed/method
     # genome called and GN disagreeing pairs (an H call is not compared): kmer_mc 92.07% 3889, kmer_pggb 88.59% 3406, node_coverage 97.57% 34436, gatk 50.93% 1803 (with chrX), consensus 93.25% 2316; GeneNetwork 95.97% over the strains it has a column for
 python3 scripts/gn_errors_page.py page/gn-corrections-20261021.md fixed/expr_fixes.fixed-20261020.tsv fixed/gn_genotype_fixes.tsv fixed/gn_doubtful_regions.tsv $T calls/bcbxd/windows.tsv.gz calls/consensus fixed/methods.main.tsv cis_eqtl/corr/gatk_check.orig.log cis_eqtl/corr/gatk_check.fixed-20261020.log fixed/gn_small_errors.fixed-20261020.tsv cis_eqtl/corr/votes.tsv.gz cis_eqtl/data/api cis_eqtl/corr/expr_identify.fixed-20261020.tsv cis_eqtl/corr/expr_identify.fixed-20261020.json.gz fixed/call_bias.fixed-20261020.summary.tsv fixed/gn_errors_perm.fixed-20261020.tsv fixed/gene_family_test.fixed-20261020.tsv fixed/asm_check.tsv calls/gatk_sites/gn_markers_snp.tsv.gz $EPOCHS annot/region fixed/gn_markers_asm.tsv.gz fixed/bam_align_date.tsv page/gn-errors.json && bgzip -f -l 9 page/gn-errors.json
 python3 scripts/mosaic.py $T $EPOCHS scripts/mosaic.html page/bxdtyper-v1-mosaic.html "${PAGE[@]}" gnerr=page/gn-errors.json.gz annot=annot/mm10.annot.json ranno=annot/region
-    # interior haplotype blocks, median Mb: consensus F2 16.96, AI 13.05; GeneNetwork F2 17.57, AI 12.54; bias windows q < 0.05: 81 of 5341; dated dataset names 184 of 187
+    # interior haplotype blocks, median Mb: consensus F2 16.96, AI 13.05; GeneNetwork F2 17.57, AI 12.54; bias windows q < 0.05: 81 of 5342; dated dataset names 184 of 187
 cd page && python3 ../scripts/standalone.py bxdtyper-v1-mosaic.html bxd-typer.html bxdtyper-v1-mosaic.cis.json bxdtyper-v1-mosaic.gnvotes.json bxdtyper-v1-mosaic.gnexpr.*.json bxdtyper-v1-mosaic.ranno.chr*.json bxd-consensus.geno.txt bxd-consensus.founder_identical.tsv && cd ..   # one file for the repository, opens from disk (decided 2026-12-01)
     # 41 side files embedded (16.7 MB); page 29.7 MB, gzip 6.3 MB; page/bxd-typer.html 8.4 MB
 ```

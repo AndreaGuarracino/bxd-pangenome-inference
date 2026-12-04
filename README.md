@@ -15,7 +15,7 @@ Download `page/bxd-typer.html` and open it in a browser (Chrome, Firefox, Safari
 
 ## The three products
 
-All three come from the final calls (`calls/final/`) and each contains the one before it (`scripts/graph3.sh`, code.md "Graph 3 and matrices"). Values: B (C57BL/6J), D (DBA/2J), H (both), U (no call). Columns: the 152 sequenced strains and the two corrected parents (C57BL_6J, DBA_2J).
+All three come from the final calls (`calls/final/`) and each contains the one before it (`scripts/graph3.sh`, code.md "Graph 3 and matrices"). Values: B (C57BL/6J), D (DBA/2J), H (both), U (no call). Columns: the 152 sequenced strains.
 
 1. **Matrix 1:** `matrices/bxd152.gn_markers.tsv.gz`, the genotypes at the 21,056 GeneNetwork markers. The same values in GeneNetwork's format, with GeneNetwork's columns: `fixed/BXD_current_rev050423.final-20261202.txt.gz`.
 2. **Matrix 2:** `matrices/bxd152.graph.chr*.tsv.gz`, one file per chromosome: every site where the two parents differ in graph 3, on mm10, plus the GeneNetwork markers (9,396,828 rows: SNV 6,095,087, MNV 1,796,805, indel 1,439,902, SV 63,272, markers without a bubble 1,762). The rows with a marker name are matrix 1.
