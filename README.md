@@ -15,20 +15,22 @@ Download `page/bxd-typer.html` and open it in a browser (Chrome, Firefox, Safari
 
 ## The three products
 
-1. **Matrix 1, genotypes at mm10 positions** (`matrices/mm10/bxd152.mm10.chr*.tsv.gz`, one file per chromosome): 152 strains (columns) at 5,135,973 mm10 positions (rows): all 21,056 GeneNetwork markers (marker name and cM in the row) and every site where C57BL/6J and DBA/2J differ in the GATK joint calls (4,555,510 SNP rows, 578,972 indel rows). Values: our consensus call, B (C57BL/6J), D (DBA/2J), H (both) or U (no call: no evidence, between a B and a D call, or where the two parents are nearly identical).
-2. **Matrix 2, genotypes at the bubbles of the parents' graph** (`matrices/graph/bxd152.graph.chr*.vcf.gz`, one VCF per chromosome): 8,878,354 bubbles of the graph of mm10, mhaESC (C57BL/6J) and DBA/2J where the two parents carry different alleles (SNVs, indels, MNVs, structural variants), each strain with the allele of the parent our consensus calls there. On chrY, outside 0.5-5 Mb, bubbles in repeats carry the flag YREP.
-3. **The parents' graph with the strains as paths** (on ISAAC: `/lustre/isaac24/proj/UTHSC0007/guarracino/t2t-mouse/vg-haplotypes/pangeno/graph/bxd152.gbz`, 1.4 GB, and its bubbles `bxd152.vcf.gz`): mm10, mhaESC, DBA/2J and the 152 strains, each strain sampled from its own reads, two paths per strain (one per chromosome copy, so heterozygous tracts carry both alleles), one path on chrX and chrY in males, chrY copied from the father's founder. Against GATK at the parents' SNPs it agrees with the strains at 0.99636, matrix 2 at 0.99689.
+All three come from the final calls (`calls/final/`) and each contains the one before it (`scripts/graph3.sh`, code.md "Graph 3 and matrices"). Values: B (C57BL/6J), D (DBA/2J), H (both), U (no call). Columns: the 152 sequenced strains and the two corrected parents (C57BL_6J, DBA_2J).
 
-The page also offers our genotypes at the GeneNetwork markers in GeneNetwork's `.geno` format (`bxd-consensus.geno.txt`); they equal matrix 1 at those markers.
+1. **Matrix 1:** `matrices/bxd152.gn_markers.tsv.gz`, the genotypes at the 21,056 GeneNetwork markers. The same values in GeneNetwork's format, with GeneNetwork's columns: `fixed/BXD_current_rev050423.final-20261202.txt.gz`.
+2. **Matrix 2:** `matrices/bxd152.graph.chr*.tsv.gz`, one file per chromosome: every site where the two parents differ in graph 3, on mm10, plus the GeneNetwork markers (9,396,828 rows: SNV 6,095,087, MNV 1,796,805, indel 1,439,902, SV 63,272, markers without a bubble 1,762). The rows with a marker name are matrix 1.
+3. **Graph 3** (on ISAAC, `/lustre/isaac24/proj/UTHSC0007/guarracino/t2t-mouse/vg-haplotypes/pangeno/graph3/final/`): the graph of mm10, mhaESC and DBA/2J, with the parents' sequence corrected at the GATK founder SNPs and every strain and parent as paths. GFA `bxd152.final.gfa.gz` (P lines, 7.2 GB), `bxd152.final.gbz`, its bubbles `bxd152.final.vcf.gz`. It comes from the Minigraph-Cactus graph, which does not hold all of the mhaESC and DBA/2J assemblies.
+
+The page also offers our consensus at the GeneNetwork markers in GeneNetwork's `.geno` format (`bxd-consensus.geno.txt`).
 
 ## Layout
 
 - `calls/<method>/`: genotype segments per strain and method (`kmer_mc`, `kmer_pggb`, `kmer_mc_mhaesc`, `kmer_pggb_mhaesc`, `node_coverage`, `gatk`, `consensus`, `bcbxd`).
 - `cis_eqtl/`: expression data checks.
+- `matrices/`: matrix 1 and matrix 2.
 - `fixed/`: our corrected copy of the GeneNetwork genotypes, the corrections, and results on them.
 - `annot/`: mm10 annotation used by the page.
 - `page/`: the page (`bxd-typer.html`) and the files it offers for download.
-- `matrices/`: matrix 1 (`mm10/`) and matrix 2 (`graph/`).
 - `inputs/`: inputs from other projects (`inputs/genenetwork/`).
 - `scripts/`: every script that makes the results; `scripts/ab_check.sh` reruns the local part of the pipeline, from the files below to the page, into one directory.
 
@@ -52,7 +54,7 @@ In this repository:
 - `inputs/genenetwork/epochs_full.txt`: the breeding epoch of each strain.
 - `fixed/BXD_current_rev050423.positions-20261202.txt.gz`: the GeneNetwork genotypes with 69 marker positions corrected (checked against EVA, MUGA-family array probes and GATK; `fixed/gn_marker_positions.tsv` has every marker, its GeneNetwork position and the position used).
 - `fixed/BXD_current_rev050423.fixed-20261020.txt.gz`: our corrected copy of the GeneNetwork genotypes; `fixed/gn_genotype_fixes.tsv` and `fixed/expr_fixes.fixed-20261020.tsv`: the corrections.
-- `fixed/BXD_current_rev050423.final-20261202.txt.gz`: the final GeneNetwork genotypes, in GeneNetwork's format: the corrected copy where GeneNetwork, our calls and GATK agree (3,824 of 4,927,104 cells differ from GeneNetwork's file); `fixed/final_cells.tsv.gz`: every cell where they did not agree, its values and the rule that decided; `calls/final/`: the final calls of the 152 strains, which agree with it at every marker.
+- `fixed/BXD_current_rev050423.final-20261202.txt.gz`: the final GeneNetwork genotypes, in GeneNetwork's format: the corrected copy where GeneNetwork, our calls and GATK agree (same columns as GeneNetwork's file; the BXD194 column, which in GeneNetwork's file holds BXD87's genotypes, holds our BXD194 genotypes; outside it 3,833 cells differ from GeneNetwork's file); `fixed/final_cells.tsv.gz`: every cell where they did not agree, its values and the rule that decided; `calls/final/`: the final calls of the 152 strains, which agree with it at every marker.
 - `calls/<method>/`: genotype segments per strain; `calls/bcbxd/windows.tsv.gz`: BC-BXD DNA per 1 Mb window; `calls/rna_ena/rna_windows.tsv.gz`: calls from public RNA-seq.
 - `calls/gatk_sites/`: GATK founder SNPs per chromosome (`sites.chr*.tsv.gz`) and at the GeneNetwork markers (`gn_markers_snp.tsv.gz`); `calls/gatk_ad/ad_windows.tsv.gz`: GATK allele depths per window.
 - `cis_eqtl/data/refGene.txt.gz`: from https://hgdownload.soe.ucsc.edu/goldenPath/mm10/database/refGene.txt.gz (2026-10-02).

@@ -1168,10 +1168,10 @@ python3 scripts/call_bias.py $T calls/bcbxd/windows.tsv.gz fixed/call_bias.fixed
 One value per strain at every GN marker, where the corrected GN copy and our calls agree (decided 2026-12-02: correct GN where we know it is wrong, our calls where we know they are wrong, GATK where we know it is wrong; when unsure GN, GATK or the majority). Rules in `scripts/reconcile.py`: GATK (100 kb window, else the SNPs at the marker on a tract of 2 kb or more) decides between GN and our consensus, the cis-eQTL verdict of the run breaks a tie in favour of GN, without GATK GN stays; markers at the same bp get one value. Where our call changes, the new value covers the GATK SNP tract around the marker only where the consensus already had a call (a gap stays a gap, as GAPMAX), else the marker base. The final calls (`calls/final/`) are the source of graph 3; the final GN copy is matrix 1 (decided 2026-12-03: give it to Flavia for tests).
 
 ```shell
-python3 scripts/reconcile.py $T calls/consensus/consensus calls/gatk/gatk calls/gatk_sites/gn_markers_snp.tsv.gz fixed/gn_small_errors.fixed-20261020.tsv calls/gatk_sites/kmer_names.txt calls/final/final fixed/BXD_current_rev050423.final-20261202.txt fixed/final_cells.tsv && bgzip -l 9 -f fixed/BXD_current_rev050423.final-20261202.txt fixed/final_cells.tsv
-    # 3,011,008 cells (152 strains, 9 without a GN column: BXD194, BXD221-227, Cep290): agree 2,974,558; our call wrong (GATK = GN) 28,828; GN wrong (GATK = ours) 2,535; tie by expression, GN kept 14; majority 640; no GATK, GN kept 2,191; same bp 16 (14 GN positions hold 2 or more markers, 23 cells where GN gives them different values); GN without a call 7; GATK wrong (GN = ours) 2,219
-    # bp over 152 strains B 189.63 -> 190.06 Gb, D 188.22 -> 187.64 Gb, H 8.88 -> 8.61 Gb; segments 15,352 -> 44,547
-    # final GN against GN's file: BXD194 removed, 69 positions moved, 3,824 of 4,927,104 cells changed in 143 strains: H to D 1,323, H to B 1,154, B to D 704, D to B 377, B to H 105, D to H 102, U to D 37, U to B 16, U to H 6
+python3 scripts/reconcile.py $T $GN0 calls/consensus/consensus calls/gatk/gatk calls/gatk_sites/gn_markers_snp.tsv.gz fixed/gn_small_errors.fixed-20261020.tsv calls/gatk_sites/kmer_names.txt calls/final/final fixed/BXD_current_rev050423.final-20261202.txt fixed/final_cells.tsv && bgzip -l 9 -f fixed/BXD_current_rev050423.final-20261202.txt fixed/final_cells.tsv
+    # 3,032,064 cells (152 strains; GN's BXD194 column holds BXD87 genotypes, so it is restored with GN counting as no call; BXD221-227 and Cep290 have no GN column): agree 2,974,563; our call wrong (GATK = GN) 28,829; GATK = ours where GN differs or has no call 23,398 (BXD194 20,863); no call in both, GATK taken 162 (BXD194 152); tie by expression, GN kept 14; majority 669; no GATK, GN kept 2,191; same bp 14 (14 GN positions hold 2 or more markers); GN without a call 14; GATK wrong (GN = ours) 2,210
+    # bp over 152 strains B 189.63 -> 190.06 Gb, D 188.22 -> 187.64 Gb, H 8.88 -> 8.61 Gb; segments 15,352 -> 44,716
+    # final GN against GN's file (same 239 columns): 69 positions moved; BXD194 replaced by our calls (11,502 of 21,056 cells differ from GN's); outside it 3,833 cells changed in 143 strains: H to D 1,323, H to B 1,154, B to D 704, D to B 377, B to H 105, D to H 102, U to D 42, U to B 20, U to H 6
 ```
 
 ## Page
@@ -1216,65 +1216,22 @@ cd page && python3 ../scripts/standalone.py bxdtyper-v1-mosaic.html bxd-typer.ht
 
 The three documents sent on 2026-10-21 (`page/bxd-label-corrections.html`, `page/bxd-label-corrections-email.html`, `page/gn-corrections-20261021.md`) are frozen as sent; we removed their scripts (fix_page.py, arthur_md.py, static_page.py) on 2026-12-01. `page/gn-corrections-20261021.md` is in the repository since 2026-12-01 (the Corrections tab reads it); the two label pages stay only on Andrea's computer.
 
-## Pangenome genotypes
+## Graph 3 and matrices
 
-Matrix 2, by inheritance (decided 2026-11-27): the bubbles of the founder MC graph (mm10, mhaESC, DBA/2J) on the mm10 path, then each strain the allele of the founder its consensus calls at the bubble; B from mm10 where mhaESC has no allele (mostly chrY), chrY outside 0.5-5 Mb flagged YREP:
+The products (decided 2026-12-02/03), matrix 1 in matrix 2 in graph 3, all from the final calls: graph 3 is the founder MC graph with the parents' sequence fixed at the GATK founder SNPs and every strain and parent as paths; matrix 2 is its B/D bubbles on mm10 plus the GN markers; matrix 1 is the GN marker rows of matrix 2 and equals the final GN copy. One script, which stops at the first failed check (`scripts/graph3.sh`: founder_fix.py, odgi sort and unchop, gfaffix, odgi validate, consensus_paths.py, vg gbwt, vg deconstruct, matrix_graph.py).
 
 ```shell
-# ISAAC
-cd $out; mkdir -p pangeno; VG=/lustre/isaac24/proj/UTHSC0007/guarracino/tools/vg-1.76.1-SUBCHAIN-SCORE-SAMPLENAME/vg; BG=$CT/pggb/0.7.4/bin/bgzip
-sbatch -A ACF-UTHSC0007 -p short -q short -c 16 --mem=120G -t 3:00:00 -J decon -o pangeno/decon.log --wrap "set -euxo pipefail; \time -v $VG deconstruct -P mm10 -t 16 -v graphs/mc/mcdef.gbz | $BG -l 9 -@ 8 > pangeno/mcdef.deconstruct.vcf.gz"
-    # 6.5 min, 35 GB; 9557438 bubbles, samples DBA2J and mhaESC (haploid GT)
-printf "BXD44_RwwJ\nBXD90_RwwJ\n" > pangeno/samp/strains_bam2.txt; cat smoothing/s152b/strains150.txt pangeno/samp/strains_bam2.txt > pangeno/samp/strains152.txt
-j=$(sbatch --parsable -A ACF-UTHSC0007 -p short -q short -c 4 --mem=48G -t 3:00:00 -J pangeno -o pangeno/pangeno152.log --wrap "set -euxo pipefail; python3 scripts/pangeno.py pangeno/mcdef.deconstruct.vcf.gz calls/consensus/consensus pangeno/samp/strains152.txt pangeno/bxd152.inherited.vcf pangeno/bxd152.inherited.counts.tsv 500000-5000000; $BG -f -l 9 -@ 4 pangeno/bxd152.inherited.vcf")
-sbatch --dependency=afterok:$j -A ACF-UTHSC0007 -p short -q short -c 2 --mem=32G -t 3:00:00 -J pgcheck -o pangeno/check152.log --wrap "set -euxo pipefail; python3 scripts/pangeno_check.py pangeno/bxd152.inherited.vcf.gz cis_eqtl/gatk/y cis_eqtl/gatk/kmer_names.txt pangeno/bxd152.inherited.gatk_check.tsv"
-    # 6 min; bubbles 9557438: written 8878354 (founders differ; B from mm10 where mhaESC has no allele 1803304, YREP 1796943), DBA2J without an allele 425614, both the same 253470; counts and the GATK table in fixed/pangeno/
-    # against GATK at 4083078 founder SNPs that are SNV bubbles (mhaESC allele = REF at 4083015; chrY 1440): strain x site 618498361, agree 0.99689, B/D only 0.99988 of 601286845
-    # the disagreements are mostly ours D, GATK H at single SNPs (1554861; BXD170_RwwJ 78783, BXD29_Ty 58163), where our GATK 100 kb windows say D; per strain agree min 0.97762 (BXD170_RwwJ), median 0.99760, max 0.99910
-mkdir -p pangeno/split && cd pangeno/split
-zcat ../bxd152.inherited.vcf.gz | awk -F'\t' '/^#/ {h = h $0 "\n"; next} $1 != c {if (c != "") close(f); c = $1; f = "bxd152.graph." c ".vcf"; printf "%s", h > f} {print > f}'; for f in bxd152.graph.*.vcf; do $BG -f -l 9 -@ 4 $f; done
-    # 23 files, 8878354 records; chr1 709470 records 14.1 MB, chrY 1799096 records 30.0 MB (decided 2026-12-02: one file is fine)
 # local
-rsync -a "$I/pangeno/split/bxd152.graph.*.vcf.gz" $R/matrices/graph/
-```
-
-The strain-path graph, as Macias-Velasco et al. 2026 did for the CC (decided 2026-11-27): each strain sampled from its own k-mers as paths of the founder graph, two paths (decided 2026-12-01: one path cannot carry H; vg haplotypes --preset diploid --diploid-sampling, males one path on chrX and chrY with --half-cov-contig), all 152 merged with the founders onto the same nodes in one graph; then chrY by inheritance, since the sampled chrY paths are mixed in the chrY repeats (chrY 0-0.5 Mb: one bubble per 17 bp, 28659 of 30812 bubbles of 0-5 Mb): each male gets a copy of its founder's chrY walk (mm10 for a B chrY, the 22 DBA2J chrY walks for D, by fixed/chry.tsv), a female none; one copy of chrM, and of the chrX contigs in males:
-
-```shell
+cd $R; rsync -a scripts/graph3.sh scripts/founder_fix.py scripts/consensus_paths.py scripts/matrix_graph.py $I/scripts/
+rsync -a calls/final $I/calls/; rsync -a fixed/BXD_current_rev050423.final-20261202.txt.gz $I/fixed/; rsync -a fixed/chry.tsv $I/pangeno/samp/chry.tsv
 # ISAAC
-cd $out; W=$SCR/samp2; T=$SCR/ygfa; mkdir -p $T pangeno/graph/logs; rsync -a $R/fixed/chry.tsv $I/pangeno/samp/chry.tsv   # the rsync from local
-d=$(sbatch --parsable -A ACF-UTHSC0007 -p short -q short -c 1 --mem=2G -t 3:00:00 -J graph152 -o pangeno/graph/logs/driver.log scripts/graph152_driver.sh)   # pangeno_paths.sh in batches of 50 (QOS 56 jobs per user)
-m=$(sbatch --parsable --dependency=afterok:$d -A ACF-UTHSC0007 -p short -q short -c 16 --mem=250G -t 3:00:00 -J mergeD -o pangeno/graph/logs/merge.log scripts/pangeno_merge.sh pangeno/samp/strains152.txt $W $W/bxd152d)
-sbatch --dependency=afterok:$m -A ACF-UTHSC0007 -p short -q short -c 16 --mem=250G -t 3:00:00 -J graphY -o pangeno/graph/logs/graphY.log --wrap "set -euxo pipefail; $VG convert -f $W/bxd152d.gbz > $T/bxd152d.gfa; python3 scripts/pangeno_y.py pangeno/samp/chry.tsv pangeno/samp/strains152.txt < $T/bxd152d.gfa > $T/bxd152dy.gfa; $VG gbwt -G $T/bxd152dy.gfa --gbz-format -g pangeno/graph/bxd152.gbz; $VG paths -M -x pangeno/graph/bxd152.gbz | cut -f3,5 | sort | uniq -c > pangeno/graph/bxd152.paths_per_sample.txt; $VG deconstruct -P mm10 -t 16 pangeno/graph/bxd152.gbz | $BG -l 9 -@ 4 > pangeno/graph/bxd152.vcf.gz"
-    # sampling 2 h 17 min (6 min per strain, test BXD124_RwwJ chr8 where the founders differ: paths B+D in its H tracts 0.991 and 0.992, B+B in B 0.954, D+D in D 0.977); merge 1 h 34 min; graphY 45 min
-    # pangeno_y.py: chrY B 14, D 137 (22 DBA2J chrY walks), none for the female BXD31_TyJ; strain chrY walks dropped 405; one copy of chrM (152) and of chrX in males (151)
-    # copies per strain: autosomes 2 in all 152; chrM 1; chrX 1 in the 151 males, 2 in BXD31_TyJ; chrY 1 in the 151 males; unplaced chrY contigs only in the 14 B chrY males; pangeno/graph/bxd152.gbz 1429603352 bytes, bxd152.vcf.gz 9557438 records
-sbatch -A ACF-UTHSC0007 -p short -q short -c 2 --mem=96G -t 3:00:00 -J cmp152 -o pangeno/graph/logs/cmp152.log --wrap "set -euxo pipefail; python3 scripts/pangeno_cmp.py pangeno/graph/bxd152.vcf.gz pangeno/bxd152.inherited.vcf.gz cis_eqtl/gatk/y cis_eqtl/gatk/kmer_names.txt pangeno/graph/cmp152.tsv"
-    # 56 min; GATK founder SNPs (chrX 3744437, chrY 212511 strain x site), 618498361 strain x site: graph 0.99636, inheritance 0.99689; where they differ GATK sides with inheritance 370556, with the graph 40602
-    # per strain median graph 0.99704, inheritance 0.99761; lowest graph BXD170_RwwJ 0.9768, BXD29_Ty 0.9814 (also the lowest by inheritance)
-    # agreement of the two ways: SNV 0.98677, indel 0.93633, MNV 0.97824, SV 0.95578; copied to fixed/pangeno/cmp152.tsv
-```
-
-## Matrix 1: genotypes at mm10 positions
-
-Every GN marker and every mm10 site where the founders differ (GATK founder SNPs as above, and founder indels with the same filter), the consensus call at each; one file per chromosome in `matrices/mm10/`:
-
-```shell
-# ISAAC
-cd $c/gatk
-sbatch -A ACF-UTHSC0007 -p short -q short -c 2 --mem=8G -t 3:00:00 --array=1-21 -J findel -o indels_%a.log ../../scripts/founder_indels.sh
-    # founder indels: chr1 58226, chr2 45650, chr3 37151, chr4 35360, chr5 27965, chr6 29361, chr7 43504, chr8 37987, chr9 26368, chr10 20293, chr11 34110, chr12 26265, chr13 21961, chr14 41958, chr15 17411, chr16 15856, chr17 25407, chr18 12884, chr19 17360, chrX 3223, chrY 672
+cd $out; W=$SCR/cgraph; mkdir -p pangeno/graph3/logs
+$VG convert -f graphs/mc/mcdef.gbz > $W/mcdef.gfa
+sbatch -A ACF-UTHSC0007 -p short -q short -c 16 --mem=250G -t 3:00:00 -J graph3 -o pangeno/graph3/logs/graph3.final.log --wrap "bash scripts/graph3.sh $W/mcdef.gfa cis_eqtl/gatk/founder.vcf.gz,cis_eqtl/gatk/founder.chrX.vcf.gz cis_eqtl/gatk cis_eqtl/gatk/kmer_names.txt calls/final/final pangeno/samp/chry.tsv fixed/BXD_current_rev050423.final-20261202.txt.gz pangeno/graph3/final"
+    # 2 h 16 min; founder_fix 13 min, odgi and gfaffix about 25 min, consensus_paths 25 min, vg gbwt 11 min, vg deconstruct 39 min, matrices 16 min
+    # founder fixes: 9,615 new ALT nodes for DBA2J, B from mm10 in 569 windows (120,832 SNPs) and 6,661 single sites; paths 87,651 fragments
+    # checks, 22 chromosomes: matrix 1 21,056 rows = GN markers, 0 cells differ from the final GN; parents at the segregating GATK founder SNPs 4,445,801 right, 0 wrong (indel bubble 72,040, no bubble 27,874, no DBA_2J path 1,561); 0 B/D swaps 10 kb inside a block; 588 strain cells differ from the final calls
 # local
-cd $R; mkdir -p calls/gatk_founder_variants
-rsync -a "$I/cis_eqtl/gatk/indels.chr*.tsv.gz" calls/gatk_founder_variants/
-ssh isaac 'zcat /lustre/isaac24/proj/UTHSC0007/guarracino/t2t-mouse/vg-haplotypes/cis_eqtl/gatk/y/sites.chrY.tsv.gz | cut -f1,2' | bgzip -l 9 > calls/gatk_founder_variants/snps.chrY.tsv.gz
-    # 3585 chrY founder SNPs
-python3 scripts/matrix_mm10.py $GENO calls/consensus/consensus calls/gatk_sites calls/gatk_founder_variants matrices/mm10 geno=page/bxd-consensus.geno.txt
-    # 152 strains; rows 5135973 (GN markers 21056, founder SNP rows 4555510, founder indel rows 578972; a GN marker on a founder SNP is one row); cells B 391170297, D 369367512, H 19643359, U 486728
-    # against page/bxd-consensus.geno.txt at the 21056 GN markers x 152 strains: 0 cells differ; largest file chr1 3.9 MB, all 38 MB
-rsync -a $I/cis_eqtl/gatk/y/sites.chrY.tsv.gz calls/gatk_founder_variants/sites.chrY.tsv.gz   # chrY founder SNPs with the GATK genotypes
-python3 scripts/matrix_check.py matrices/mm10 calls/gatk_sites calls/gatk_founder_variants $T fixed/matrix_check.tsv
-    # GN markers against the corrected GN copy: B/D cells 2943627, agree 2941314 (0.99921)
-    # GATK at the snp rows that are GN markers: compared 2628774, agree 2614161 (0.99444); at the other snp rows: compared 686857709, agree 684530668 (0.99661); chrX 0.99183 and 0.99494, chrY 487065 of 512669 (0.950)
-    # disagreements with GATK: matrix D, GATK H 1864611 (0.796), matrix H, GATK B 207472, matrix B, GATK H 152975, matrix D, GATK B 71566, matrix B, GATK D 28843, matrix H, GATK D 16187
+mkdir -p $R/matrices; rsync -a "$I/pangeno/graph3/final/matrix/*.tsv.gz" $R/matrices/
+    # 23 files, 69 MB, largest chrY 14.6 MB; checked locally: matrix 1 = final GN in 3,032,064 cells (144 strains), all 21,056 matrix 1 rows identical in matrix 2
 ```
