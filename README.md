@@ -1,4 +1,4 @@
-# bxd-pangenome-genotypes
+# bxd-pangenome-inference
 
 Genotypes of the BXD mouse strains read from short DNA reads with a pangenome of the two parents, C57BL/6J (B) and DBA/2J (D), and the GeneNetwork genotypes corrected with that DNA and with gene expression.
 
