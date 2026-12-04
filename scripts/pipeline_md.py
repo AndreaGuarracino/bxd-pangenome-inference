@@ -30,6 +30,6 @@ n = len(re.findall(r"\(user (20\d\d-\d\d-\d\d)", s)); s = re.sub(r"\(user (20\d\
 bad = [m for m in ("/home/", "Dropbox", "claude.ai", "$PM", "$PG") if m in s] + re.findall(r"/scratch/(?!\$USER)[a-z0-9]+/", s)
 if bad:
     sys.exit(f"FATAL: left in the output: {bad}")
-s = s.replace("# bxd-typer\n", "# bxd-typing pipeline\n\nEvery command that made the results, in order, with the numbers each step printed (indented `#` lines). Generated from our working notes by `scripts/pipeline_md.py`.\n", 1)
+s = s.replace("# bxd-typer\n", "# bxd-pangenome-inference pipeline\n\nEvery command that made the results, in order, with the numbers each step printed (indented `#` lines). Generated from our working notes by `scripts/pipeline_md.py`.\n", 1)
 open(OUT, "w").write(s)
 log(f"wrote {OUT}: {s.count(chr(10))} lines")

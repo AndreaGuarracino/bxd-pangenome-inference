@@ -19,12 +19,16 @@ stretch to the markers around it; one table row per cell not 'agree'.
 A column of GN's file that the corrected copy lacks (BXD194: GN's holds BXD87's genotypes) is restored at its place for a strain of ours,
 GN counting as no call there (user 2026-12-03).
 Usage: reconcile.py <corrected GN copy> <GN file as downloaded> <consensus dir/prefix> <gatk dir/prefix> <gn_markers_snp.tsv.gz> <gn_small_errors.tsv> <strains.txt>
-       <out dir/prefix> <out final GN.txt> <out cells.tsv>
+       <out dir/prefix> <out final GN.txt> <out cells.tsv> [<out final GN plus.txt>]
+  final GN plus: the final GN with the sequenced strains GeneNetwork has no column for appended at the end (user 2026-12-04), their final calls
+  at each marker; its first columns equal the final GN.
 Checks: the final consensus equals the final GN at every marker cell, else FATAL; segments sorted, not overlapping; counts per rule logged.
 """
 import bisect, collections, gzip, os, re, sys, time
 
 TF, G0, CP, GP, SNPF, SEF, STR, OP, OG, OC = sys.argv[1:11]
+OG2 = sys.argv[11] if len(sys.argv) > 11 else None
+EXTRA = {}   # strain GeneNetwork has no column for -> its final calls
 log = lambda m: print(f"{time.strftime('%F %T')} {m}", file=sys.stderr, flush=True)
 op = lambda p: gzip.open(p, "rt") if p.endswith(".gz") else open(p)
 short = lambda n: "BXD24_Cep290" if "Cep290" in n else re.sub(r"^BXD0*", "BXD", n.split("_")[0])
@@ -162,7 +166,7 @@ with open(OC, "w") as oc:
                 if bad:
                     sys.exit(f"FATAL: {s} {c}: final consensus differs from the final GN at {len(bad)} markers, e.g. {bad[:3]}")
         else:
-            n["strains without a GN column (consensus kept)"] += 1
+            n["strains without a GN column (consensus kept)"] += 1; EXTRA[q] = C
         with open(f"{OP}.{s}.seg.tsv", "w") as o:
             o.write("method\tchr\tstart\tend\tcall\n")
             for c in sorted(C, key=lambda c: (len(c), c)):
@@ -170,6 +174,14 @@ with open(OC, "w") as oc:
                     o.write(f"final\t{c}\t{x}\t{y}\t{w}\n"); bp[("after", w)] += y - x + 1
 with open(OG, "w") as o:
     o.write("\n".join(head + ["# final-20261202: our strains set to the final calls (scripts/reconcile.py: GN, consensus, GATK, expression)", "\t".join(H)] + ["\t".join(r) for r in R]) + "\n")
+if OG2:
+    xs = sorted(EXTRA, key=lambda q: (int(re.match(r"BXD(\d+)", q).group(1)), q))
+    R2 = [r + [at(EXTRA[q], "chr" + r[0], p) for q in xs] for r, p in zip(R, POS)]
+    if any(r2[:len(H)] != r for r2, r in zip(R2, R)):
+        sys.exit("FATAL: final GN plus: the GeneNetwork columns differ from the final GN")
+    with open(OG2, "w") as o:
+        o.write("\n".join(head + ["# final-20261204: the final GN, plus the sequenced strains GeneNetwork has no column for, at the end (our final calls; BXD221-227 are not yet inbred: many H)", "\t".join(H + xs)] + ["\t".join(r) for r in R2]) + "\n")
+    log(f"final GN plus: {len(xs)} columns appended: {xs}; calls " + ", ".join(f"{v} {sum(r[len(H):].count(v) for r in R2)}" for v in "BDHU"))
 log("cells: " + "; ".join(f"{k} {v}" for k, v in sorted(n.items())))
 log("bp per call before -> after: " + "; ".join(f"{w} {bp[('before', w)]} -> {bp[('after', w)]}" for w in sorted({w for _, w in bp})))
 log(f"wrote {OP}.*.seg.tsv, {OG}, {OC}")

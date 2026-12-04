@@ -10,7 +10,7 @@ Open `page/bxd-typer.html` in a browser: every sequenced strain along the genome
 
 All come from the final calls (`calls/final/`), and each contains the one before it. Values: B, D, H (both), U (no call).
 
-1. `fixed/BXD_current_rev050423.final-20261202.txt.gz`: GeneNetwork's genotype file, corrected, in its own layout. `matrices/bxd152.gn_markers.tsv.gz` (matrix 1) holds the same markers with one column per sequenced strain.
+1. `fixed/BXD_current_rev050423.final-20261202.txt.gz`: GeneNetwork's genotype file, corrected, in its own layout. `fixed/BXD_current_rev050423.final-20261204.txt.gz`: the same, plus the 8 sequenced strains GeneNetwork has no column for (BXD24_Cep290, BXD221-227) at the end; BXD221-227 are not yet inbred and carry many H. `matrices/bxd152.gn_markers.tsv.gz` (matrix 1) holds the same markers with one column per sequenced strain.
 2. `matrices/bxd152.graph.chr*.tsv.gz` (matrix 2): every site where the parents differ in graph 3, on mm10, with the genotype of every strain; the rows with a marker name are matrix 1.
 3. Graph 3, on ISAAC (`/lustre/isaac24/proj/UTHSC0007/guarracino/t2t-mouse/vg-haplotypes/pangeno/graph3/final/`): the graph of mm10, mhaESC and DBA/2J with every strain and parent as a path, in GFA.
 
