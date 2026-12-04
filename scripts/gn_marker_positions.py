@@ -12,13 +12,17 @@ a correction is kept only if GN's genotypes of the marker disagree with the GATK
 positions) at the new position no more often than at the GN position, when GATK calls there (Rob Williams 2026-12-02: a position must fit the genetic map; rs4161352_UT:
 EVA 1 Mb away, 0 disagreements at the GN position, 1 at EVA's), else uncertain (status corrected_rejected);
 the position used: the corrected one, else the GN one. chrY and chrM markers are kept as GN gives them (no GATK founder SNP table there).
+Then the GN genotype file with these positions (user 2026-12-02: write the position found, the GN one kept apart): the Mb of each corrected
+marker set to the position found, every other field unchanged, rows re-sorted by position within a chromosome; one '#' line records it. And the
+assembly category table: the moved markers sit on a GATK founder SNP, so 'B/D SNP' with the source.
 Usage: gn_marker_positions.py <GN geno.txt[.gz]> <eva.tsv> <snp_dir (sites.chrN.tsv.gz)> <W bp> <array_dir (*_uwisc_v4.csv)> <gatk dir/prefix> <out.tsv>
-Checks: every GN marker one row; the EVA contig of each chromosome by the GN chromosome of its markers (the majority), and markers whose EVA
+       <gn_markers_asm.tsv.gz> <out_geno.txt> <out_asm.tsv>
+Checks: every corrected marker found once in the genotype file and in the category table; every GN marker one row; the EVA contig of each chromosome by the GN chromosome of its markers (the majority), and markers whose EVA
 contig names another chromosome are counted; counts per status logged.
 """
 import bisect, collections, csv, glob, gzip, os, re, sys, time
 
-GENO, EVA, SD, W, AD, GP, OUT = sys.argv[1], sys.argv[2], sys.argv[3], int(sys.argv[4]), sys.argv[5], sys.argv[6], sys.argv[7]
+GENO, EVA, SD, W, AD, GP, OUT, ASM, OGENO, OASM = sys.argv[1:11]; W = int(W)
 log = lambda m: print(f"{time.strftime('%F %T')} {m}", file=sys.stderr, flush=True)
 op = lambda p: gzip.open(p, "rt") if p.endswith(".gz") else open(p)
 HR = [l.rstrip("\n").split("\t") for l in op(GENO) if l[0] not in "#@"]; HD, R = HR[0], HR[1:]
@@ -108,3 +112,37 @@ log(f"markers {sum(v for k, v in n.items() if k != 'EVA placement on another chr
 log(f"corrections, offset (new minus GN) most common: {off.most_common(10)}")
 if sum(v for k, v in n.items() if k != "EVA placement on another chromosome") != len(R):
     sys.exit("FATAL: markers do not add up")
+
+# the genotype file and the category table with the corrected positions
+C = {r["marker"]: r for r in csv.DictReader(open(OUT), delimiter="\t") if r["status"] in ("corrected_eva", "corrected_array")}
+lines = op(GENO).read().split("\n")
+if lines[-1] == "":
+    lines.pop()
+head = [l for l in lines if l.startswith(("#", "@"))]; body = [l for l in lines if not l.startswith(("#", "@"))]
+H, R = body[0], [l.split("\t") for l in body[1:]]
+seen = 0; moved = []
+for r in R:
+    c = C.get(r[1])
+    if c:
+        if r[0] != c["chr"] or int(round(float(r[3]) * 1e6)) != int(c["gn_pos"]):
+            sys.exit(f"FATAL: {r[1]} at {r[0]}:{r[3]} in the GN file, {c['chr']}:{c['gn_pos']} in {OUT}")
+        r[3] = f"{int(c['pos']) / 1e6:.6f}"; seen += 1; moved.append(r[1])
+if seen != len(C):
+    sys.exit(f"FATAL: corrected markers found {seen}, in {OUT} {len(C)}")
+order = {c: k for k, c in enumerate(dict.fromkeys(r[0] for r in R))}
+S = sorted(R, key=lambda r: (order[r[0]], float(r[3])))
+reordered = sum(1 for a, b in zip(R, S) if a is not b)
+with open(OGENO, "w") as o:
+    o.write("\n".join(head + [f"# positions-20261202: {seen} marker positions set to the position found (EVA or MUGA-family array probe on a GATK C57BL/6J vs DBA/2J SNP; scripts/gn_marker_positions.py), the GN position in fixed/gn_marker_positions.tsv", H] + ["\t".join(r) for r in S]) + "\n")
+n = 0
+with gzip.open(ASM, "rt") as f, open(OASM, "w") as o:
+    for l in f:
+        x = l.rstrip("\n").split("\t")
+        if x[0] in C:
+            c = C[x[0]]; x[2] = c["pos"]
+            x[3] = f"B/D SNP: position found by {'EVA' if c['status'] == 'corrected_eva' else 'array probe ' + c['array_marker'].split(':')[0]}, a GATK founder SNP"
+            n += 1
+        o.write("\t".join(x) + "\n")
+if n != seen:
+    sys.exit(f"FATAL: {n} moved markers in {ASM}, {seen} moved")
+log(f"markers {len(R)}; positions set {seen}; rows whose order changed {reordered}; assembly categories set {n}; wrote {OGENO}, {OASM}")

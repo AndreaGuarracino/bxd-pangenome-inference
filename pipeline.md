@@ -720,13 +720,12 @@ cd $R
 python3 scripts/eva_positions.py $GN0 fixed/gn_markers_eva.tsv; python3 scripts/eva_positions.py $GN0 fixed/gn_markers_eva.tsv resume=errors
     # 6156 rs markers: 6127 placed on GRCm38 (retired or merged rs read from the HTTP 410 body), 29 unknown to EVA (HTTP 404)
 mkdir -p ~/.cache/muga_annot; for f in gm_uwisc_v4.csv mm_uwisc_v4.csv muga_uwisc_v4.csv; do curl -s -o ~/.cache/muga_annot/$f https://raw.githubusercontent.com/kbroman/MUGAarrays/main/UWisc/$f; done
-python3 scripts/gn_marker_positions.py $GN0 fixed/gn_markers_eva.tsv calls/gatk_sites 100 ~/.cache/muga_annot calls/gatk/gatk fixed/gn_marker_positions.tsv
+python3 scripts/gn_marker_positions.py $GN0 fixed/gn_markers_eva.tsv calls/gatk_sites 100 ~/.cache/muga_annot calls/gatk/gatk fixed/gn_marker_positions.tsv fixed/gn_markers_asm.tsv.gz fixed/BXD_current_rev050423.positions-20261202.txt /tmp/asm_pos.tsv && bgzip -l 9 -f fixed/BXD_current_rev050423.positions-20261202.txt && bgzip -l 9 -c /tmp/asm_pos.tsv > fixed/gn_markers_asm.positions-20261202.tsv.gz
     # 21056 markers: confirmed (GN position is a GATK founder SNP) 17450, corrected_eva 45, corrected_array 25, uncertain 3536 (of which the assemblies show a B/D SNP at the GN base 910, not checked 1157, founders identical 1419); EVA on another chromosome 3
     # rs markers with one EVA position: 6072 of 6124 at the GN position; corrections offset 1 bp 36, 2-10 bp 8, 11 bp-1 kb 23, > 1 kb 3
     # the nearest GATK founder SNP is not used to correct: on the rs markers it matched EVA in 38 of 48
 python3 scripts/gn_marker_report.py fixed/gn_marker_positions.tsv fixed/gn_markers_asm.tsv.gz page/gn-marker-positions-20261202.tsv
     # 1492 rows for GN (Rob Williams, Arthur Centeno), short codes (decided 2026-12-02): issue off 70 (rs 46, rsm 20, other 4), same_base 1419 (rs 15, rsm 1354, other 50), other_chr 3; columns marker chr gn_pos found_pos offset_bp issue source nearest_bd_snp_bp
-python3 scripts/gn_positions_apply.py $GN0 fixed/gn_marker_positions.tsv fixed/gn_markers_asm.tsv.gz fixed/BXD_current_rev050423.positions-20261202.txt /tmp/asm_pos.tsv && bgzip -l 9 -f fixed/BXD_current_rev050423.positions-20261202.txt && bgzip -l 9 -c /tmp/asm_pos.tsv > fixed/gn_markers_asm.positions-20261202.tsv.gz
     # $GENO: 70 marker positions set to the position found (decided 2026-12-02: the found position, the GN one in fixed/gn_marker_positions.tsv); only the Mb column changes; 36 rows reordered; the 70 get the assembly category 'B/D SNP: position found by ...'
 zcat $GENO | ssh isaac 'cat > /lustre/isaac24/proj/UTHSC0007/guarracino/t2t-mouse/vg-haplotypes/geno.txt'   # every ISAAC step reading geno.txt
 ```
