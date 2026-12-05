@@ -100,15 +100,24 @@ for l in open(GFA):
             p = int(f[4]); L = mm10.setdefault(f[3], [])
             for o, m in st:
                 L.append((m, p)); p += ln[m]
-        elif f[1] in ("mhaESC", "DBA2J"):
+        else:
             RAW.append((f, st))
 MAXID = len(ln) - 1
+BNS = {f[1] for f, _ in RAW} - {"DBA2J"}   # the B founder: the one walk sample besides mm10 and DBA2J (mhaESC in mcdef, C57BL6J_T2T in the 2026-12-04 graph)
+if len(BNS) != 1 or "DBA2J" not in {f[1] for f, _ in RAW}:
+    sys.exit(f"FATAL: founder walk samples {sorted({f[1] for f, _ in RAW})}: need DBA2J and exactly one B founder besides mm10")
+BN = BNS.pop()
+log(f"B founder {BN}")
 POS, MI = {}, {}   # node -> (chrom, mm10 position); node -> index in the mm10 walk
 for c, L in mm10.items():
     for i, (m, p) in enumerate(L):
         POS.setdefault(m, (c, p)); MI.setdefault(m, i)
+MCNT = collections.Counter(m for L in mm10.values() for m, _ in L)
+UNI = {m for m, k in MCNT.items() if k == 1}   # nodes the mm10 walks visit once: the only anchors (a PGGB graph has loops)
+log(f"mm10 nodes visited more than once (not anchors): {len(MCNT) - len(UNI)}")
 for w, (f, st) in enumerate(RAW):   # walks in the mm10 direction, with their anchors
-    an = [(k, POS[m]) for k, (o, m) in enumerate(st) if m in POS]
+    wc = collections.Counter(m for o, m in st)
+    an = [(k, POS[m]) for k, (o, m) in enumerate(st) if m in UNI and wc[m] == 1]   # anchors on nodes the mm10 walks and this walk visit once (a PGGB graph has loops)
     if not an:
         continue
     c = collections.Counter(x for _, (x, _) in an).most_common(1)[0][0]
@@ -117,7 +126,7 @@ for w, (f, st) in enumerate(RAW):   # walks in the mm10 direction, with their an
     s2 = [("<" if o == ">" else ">", m) for o, m in reversed(st)] if flip else st
     an = [(len(st) - 1 - k, p) for k, p in reversed(an)] if flip else an
     FW[(f[1], c)].append((w, flip, s2, [k for k, _ in an], [p for _, p in an]))
-log(f"nodes {MAXID}; founder walks {len(RAW)}; with anchors " + ", ".join(f"{k} {sum(len(v) for (F, _), v in FW.items() if F == k)}" for k in ("mhaESC", "DBA2J")))
+log(f"nodes {MAXID}; founder walks {len(RAW)}; with anchors " + ", ".join(f"{k} {sum(len(v) for (F, _), v in FW.items() if F == k)}" for k in (BN, "DBA2J")))
 
 
 def base_at(F, c, p0):   # every founder walk reading 0-based mm10 p0 on F (contigs may overlap): [(base, walk, step, node, offset in the node, orientation)]
@@ -153,9 +162,9 @@ def base_at(F, c, p0):   # every founder walk reading 0-based mm10 p0 on F (cont
 FIX = collections.defaultdict(list)   # node -> [(seq offset, ALT in the node's forward strand, walk, step in the mm10 direction)]
 BW = collections.defaultdict(lambda: [0, 0]); BS = []
 with gzip.open(OST, "wt") as o:
-    o.write("chr\tpos\tref\talt\tsegregates\tmhaESC\tDBA2J\taction\n")
+    o.write(f"chr\tpos\tref\talt\tsegregates\t{BN}\tDBA2J\taction\n")
     for (c, p), (r, a) in sorted(AL.items()):
-        rb, rd = base_at("mhaESC", c, p - 1), base_at("DBA2J", c, p - 1)
+        rb, rd = base_at(BN, c, p - 1), base_at("DBA2J", c, p - 1)
         act = []
         bad_b = any(x[0] != r for x in rb)
         if (c, p) in REAL:
@@ -163,13 +172,13 @@ with gzip.open(OST, "wt") as o:
                 BW[(c, (p - 1) // W)][0] += 1
                 if bad_b:
                     BW[(c, (p - 1) // W)][1] += 1; BS.append((c, p)); act.append("B_mm10")
-            n["mhaESC " + ("not read (no walk or complex)" if not rb else "wrong" if bad_b else "right")] += 1
+            n[f"{BN} " + ("not read (no walk or complex)" if not rb else "wrong" if bad_b else "right")] += 1
             n["DBA2J " + ("not read (no walk or complex)" if not rd else "wrong" if any(x[0] != a for x in rd) else "right")] += 1
             for base, w, k, m, q, oo in rd:
                 if base != a:
                     FIX[m].append((q, a if oo == ">" else a.translate(COMP), w, k)); act.append("D_node")
         o.write(f"{c}\t{p}\t{r}\t{a}\t{int((c, p) in REAL)}\t{''.join(sorted({x[0] for x in rb})) or '.'}\t{''.join(sorted({x[0] for x in rd})) or '.'}\t{','.join(sorted(set(act))) or '.'}\n")
-log("; ".join(f"{k} {v}" for k, v in sorted(n.items()) if k.startswith(("mhaESC", "DBA2J"))))
+log("; ".join(f"{k} {v}" for k, v in sorted(n.items()) if k.startswith((BN, "DBA2J"))))
 # B from mm10: windows where mhaESC is wrong at >= FR of the sites read, and the single sites outside them
 WIN = {k for k, (t, x) in BW.items() if x >= FR * t and x >= 3}
 iv = collections.defaultdict(list)
@@ -194,7 +203,7 @@ for (F, c), v in FW.items():
                 if s2[k][0] == ">":
                     DA.setdefault(s2[k][1], (s2, k))
 for (F, c), v in FW.items():
-    if F != "mhaESC" or (ONLY and c not in ONLY):
+    if F != BN or (ONLY and c not in ONLY):
         continue
     M = mm10[c]
     for w, flip, s2, ks, ps in v:
@@ -207,13 +216,13 @@ for (F, c), v in FW.items():
                 continue
             da, db = DA.get(a), DA.get(b)
             if not (da and db and da[0] is db[0] and da[1] < db[1] and da[0][da[1] + 1:db[1]] == mid):
-                n["mhaESC differs, DBA2J too or no DBA2J walk: B follows mhaESC"] += 1; continue
+                n[f"{BN} differs, DBA2J too or no DBA2J walk: B follows {BN}"] += 1; continue
             g0, g1 = ps[x] + ln[a], ps[x + 1]   # the mm10 stretch between the anchors (0-based, end excluded)
             if b6hit(c, g0 - 1, g1 + 1):
-                n["mhaESC alone differs, a strain carries it (GATK): B follows mhaESC"] += 1; continue
-            n["mhaESC alone differs, no strain carries it: B follows mm10"] += 1
+                n[f"{BN} alone differs, a strain carries it (GATK): B follows {BN}"] += 1; continue
+            n[f"{BN} alone differs, no strain carries it: B follows mm10"] += 1
             iv[c].append((max(g0 - 51, 0), g1 + 50))
-log("; ".join(f"{k} {v}" for k, v in sorted(n.items()) if k.startswith("mhaESC ")))
+log("; ".join(f"{k} {v}" for k, v in sorted(n.items()) if k.startswith(BN + " ")))
 with open(BED, "w") as o:
     for c in sorted(iv):
         m = []

@@ -73,23 +73,31 @@ for l in sys.stdin:
             p = int(f[4]); S, P = mm10.setdefault(f[3], [[], []])
             for o, m in steps:
                 S.append((o, m)); P.append(p); p += ln[m]
-        elif f[1] in ("mhaESC", "DBA2J", "DBA2J_fix"):
+        elif f[1] != "mm10":
             walks.append((f[1], steps))
     if "only_walks" not in OPT:
         out.write(l)
 DF = "DBA2J_fix" if any(x == "DBA2J_fix" for x, _ in walks) else "DBA2J"
-walks = [w for w in walks if w[0] in ("mhaESC", DF)]
-log(f"nodes {len(ln) - 1}; mm10 chromosomes {len(mm10)}; founder walks {len(walks)}; D founder {DF}")
+BNS = {x for x, _ in walks} - {"DBA2J", "DBA2J_fix"}   # the B founder: the one walk sample besides mm10 and DBA2J (mhaESC in mcdef, C57BL6J_T2T in the 2026-12-04 graph)
+if len(BNS) != 1 or "DBA2J" not in {x for x, _ in walks}:
+    sys.exit(f"FATAL: founder walk samples {sorted({x for x, _ in walks})}: need DBA2J and exactly one B founder besides mm10")
+BN = BNS.pop()
+walks = [w for w in walks if w[0] in (BN, DF)]
+log(f"nodes {len(ln) - 1}; mm10 chromosomes {len(mm10)}; founder walks {len(walks)}; B founder {BN}; D founder {DF}")
 POS = {}   # node -> (chrom, mm10 position)
+MCNT = collections.Counter(m for S, P in mm10.values() for o, m in S)
 for c, (S, P) in mm10.items():
     for (o, m), p in zip(S, P):
         POS.setdefault(m, (c, p))
+UNI = {m for m, k in MCNT.items() if k == 1}   # anchors only on nodes the mm10 walks visit once (a PGGB graph has loops: a node visited twice has no single position)
+log(f"mm10 nodes visited more than once (not anchors): {len(MCNT) - len(UNI)}")
 # founder walks in the mm10 direction, with anchors: per founder and chromosome, a list of (steps, anchor step indices, anchor positions)
 FW = collections.defaultdict(list)
 for c, (S, P) in mm10.items():
     FW[("mm10", c)].append((S, list(range(len(S))), P))
 for smp, steps in walks:
-    an = [(k, POS[m]) for k, (o, m) in enumerate(steps) if m in POS]
+    wc = collections.Counter(m for o, m in steps)
+    an = [(k, POS[m]) for k, (o, m) in enumerate(steps) if m in UNI and wc[m] == 1]   # and that this walk visits once
     if not an:
         continue
     c = collections.Counter(x for _, (x, _) in an).most_common(1)[0][0]
@@ -101,12 +109,12 @@ for smp, steps in walks:
 SH = bytearray(len(ln))   # per node: 1 on a mhaESC walk, 2 on a D walk, 4 on the mm10 walk
 for smp, steps in walks:
     for o, m in steps:
-        SH[m] |= 1 if smp == "mhaESC" else 2
+        SH[m] |= 1 if smp == BN else 2
 for S, P in mm10.values():
     for o, m in S:
         SH[m] |= 4
 for c in mm10:   # B from mm10 also where mhaESC has no walk (chrY among them): the complement of the mhaESC anchor spans
-    cov = sorted((ps[0], ps[-1] + ln[st[ks[-1]][1]] - 1) for st, ks, ps in FW.get(("mhaESC", c), []))
+    cov = sorted((ps[0], ps[-1] + ln[st[ks[-1]][1]] - 1) for st, ks, ps in FW.get((BN, c), []))
     e = 0; end = mm10[c][1][-1] + ln[mm10[c][0][-1][1]] - 1
     for a, b in cov + [(end + 1, end + 1)]:
         if a > e:
@@ -115,7 +123,7 @@ for c in mm10:   # B from mm10 also where mhaESC has no walk (chrY among them): 
 for c in BMM:
     BMM[c] = sorted(BMM[c])
 log("founder walks with anchors: " + ", ".join(f"{k[0]}:{k[1]} {len(v)}" for k, v in sorted(FW.items()) if k[0] != "mm10" and (ONLY is None or k[1] in ONLY)))
-log(f"B from mm10 bp (bmm10= and no mhaESC walk): {sum(b - a + 1 for c, L in BMM.items() if ONLY is None or c in ONLY for a, b in L)}")
+log(f"B from mm10 bp (bmm10= and no {BN} walk): {sum(b - a + 1 for c, L in BMM.items() if ONLY is None or c in ONLY for a, b in L)}")
 
 
 def bound(steps, ks, i, d, bit):   # from anchor index i, step by d to the first anchor whose node the other parent there carries (None within 1000)
@@ -216,11 +224,11 @@ def inmm(c, a, b):   # [a, b] cut into stretches that follow mhaESC or mm10 for 
         if y < a:
             continue
         if x > a:
-            out.append(("mhaESC", a, x - 1))
+            out.append((BN, a, x - 1))
         out.append(("mm10", max(a, x), min(b, y))); a = min(b, y) + 1
         if a > b:
             return out
-    return out + [("mhaESC", a, b)] if a <= b else out
+    return out + [(BN, a, b)] if a <= b else out
 
 
 def runs(segs, copy, c, fill):   # the blocks of one copy as runs of one walk: (call, founder, a, b); H gives B on copy 1, D on copy 2; with fill, the gaps between blocks as S runs
@@ -246,11 +254,11 @@ def keep(c, w):   # per edge of the D walk w on chromosome c: 1 when mm10 and B 
                     U[-1][1] = max(U[-1][1], y)
                 else:
                     U.append([x, y])
-            EDG[c] = (E(mm10[c][0]), set().union(*(E(st) for st, _, _ in FW.get(("mhaESC", c), []))), [x for x, _ in U], [y for _, y in U])
+            EDG[c] = (E(mm10[c][0]), set().union(*(E(st) for st, _, _ in FW.get((BN, c), []))), [x for x, _ in U], [y for _, y in U])
         EM, EH, U0, U1 = EDG[c]; st = FW[(DF, c)][w][0]; kp = bytearray(len(st) - 1)
         for k in range(len(st) - 1):
             e = (st[k][1], st[k][0], st[k + 1][1], st[k + 1][0])
-            if e in EM:
+            if e in EM and st[k][1] in UNI and st[k + 1][1] in UNI:   # a gap piece only over nodes with one mm10 position
                 i = bisect.bisect_right(U0, POS[st[k][1]][1]) - 1
                 kp[k] = e in EH or (i >= 0 and POS[st[k][1]][1] <= U1[i])
         KEEP[(c, w)] = kp
@@ -298,7 +306,7 @@ for s, CS, sex in paths:
                 OF = DF if v == "B" else inmm(c, b, b)[0][0]   # the other parent at the end of the run
                 bit = 2 if v == "B" else (4 if OF == "mm10" else 1)
                 P = [(p0, p1, (F, c), w, i, j) for p0, p1, w, i, j in piece(F, c, a, b, bit, OF)]
-                if F == "mhaESC":   # the stretches of a B run that no chosen mhaESC piece covers follow mm10
+                if F == BN:   # the stretches of a B run that no chosen mhaESC piece covers follow mm10
                     e, G = a, []
                     for p0, p1, K, w, i, j in P:
                         if p0 > e:
@@ -308,7 +316,7 @@ for s, CS, sex in paths:
                         G.append((e, b))
                     for x, y in G:
                         P += [(p0, p1, ("mm10", c), w, i, j) for p0, p1, w, i, j in piece("mm10", c, x, y, bit, OF)]
-                        n["bp B mm10 (no chosen mhaESC piece)"] += y - x + 1
+                        n[f"bp B mm10 (no chosen {BN} piece)"] += y - x + 1
                     P.sort()
                 if v == "S":
                     P = split(P, c)

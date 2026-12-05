@@ -128,10 +128,13 @@ for l in op(VCF):
     f = l.rstrip("\n").split("\t")
     if f[0] == "#CHROM":
         H = f; ib, idd = H.index("C57BL_6J"), H.index("DBA_2J")
-        strains = [x for x in H[9:] if x not in ("mhaESC", "DBA2J", "DBA2J_fix", "mm10", "C57BL_6J", "DBA_2J")]   # the parents define B and D, they are no column (user 2026-12-03)
+        CALLS = sorted(re.sub(r"^.*/" + re.escape(os.path.basename(PRE)) + r"\.|\.seg\.tsv$", "", x) for x in glob.glob(f"{PRE}.*.seg.tsv"))
+        strains = [x for x in H[9:] if x in CALLS]   # the strains: samples with final calls; founders and parents define B and D, they are no column (user 2026-12-03)
+        if sorted(strains) != CALLS:
+            sys.exit(f"FATAL: strains with calls missing from the VCF: {sorted(set(CALLS) - set(strains))}")
         sj = [H.index(s) for s in strains]
         NB = len(strains)
-        log(f"strains {len(strains)}")
+        log(f"strains {len(strains)}; other samples (founders, parents): {[x for x in H[9:] if x not in CALLS]}")
         continue
     c = f[0].split("#")[-1]
     if c != cur:
