@@ -340,14 +340,15 @@ sbatch $A -c 4 scripts/build.sh chr1 195471971 cut
 
 ## Minigraph-Cactus graph
 
-`mc.sh` writes the founder FASTAs without the PanSN prefix, then runs cactus-pangenome with default clip and mm10 as reference:
+`mc.sh` writes the founder FASTAs without the PanSN prefix, then runs cactus-pangenome with default clip and mm10 as reference, writing the clipped and the full (unclipped) graph; B = mhaESC for the graph the calls use (mcdef), B = the C57BL/6J T2T of Keane for graph 3 (decided 2026-12-04: Keane is C57BL/6J, mhaESC carries blocks of another haplotype; all founder sequence):
 
 ```shell
 # ISAAC
 cd $dir_base/mc
-sbatch -A ACF-UTHSC0007 -p campus-bigmem -q campus-bigmem -c 48 -t 24:00:00 $out/scripts/mc.sh out mm10-B-D mm10
+sbatch -A ACF-UTHSC0007 -p campus-bigmem -q campus-bigmem -c 48 -t 24:00:00 $out/scripts/mc.sh out mm10-B-D mm10 mhaESC $dir_base/assemblies/mhaESC.C57BL_6.fa.gz
     # 3:06:48 wall, 109837360 kB max RSS
     # clipped: DBA2J 372444522 bp (12.704%), mhaESC 226600497 bp (8.172%), mm10 0
+mkdir -p logs; sbatch -A ACF-UTHSC0007 -p short -q short -c 112 --mem=500G -t 3:00:00 -J mc_b6j -o logs/mc.mm10-B6J-D.%j.log $out/scripts/mc.sh out_b6j mm10-B6J-D mm10 C57BL6J_T2T $dir_base/assemblies/C57BL_6J_T2T_v1.pansn.fa.gz   # job 6729586; resubmit the same line if it times out (cactus --restart)
 # cactus is not deterministic: out/mm10-B-D.gfa.gz is the record, indexed again with the vg lines of scripts/build.sh
 mkdir -p $out/graphs/mc; for x in gbz dist hapl; do ln -s $PWD/out/mm10-B-D.$x $out/graphs/mc/mcdef.$x; done
 $VG haplotypes -i $out/graphs/mc/mcdef.hapl --statistics mm10 $out/graphs/mc/mcdef.gbz |
@@ -1202,11 +1203,11 @@ python3 scripts/chry.py fixed/bam_idxstats.tsv calls/gatk_sites/kmer_names.txt $
 EXPECT_DISAGREE=2316 python3 scripts/gn_geno.py $GENO calls/consensus/consensus annot/mm10.annot.json 50 page/bxd-consensus.geno.txt page/bxd-consensus.founder_identical.tsv truth=$T
     # 21056 markers x 152 strains: B 1587264, D 1513790, H 70091, U 29367; markers in founder-identical 1 Mb bins 1150 (U cells there 22476); B/D cells against the GN copy 2316, as the methods table
 PAGE=("k-mer, MC graph, B = mhaESC|kmer_mc_mhaesc|kmer_mc_mhaesc|calls/kmer_mc_mhaesc" "k-mer, PGGB graph, B = mhaESC|kmer_pggb_mhaesc|kmer_pggb_mhaesc|calls/kmer_pggb_mhaesc" "k-mer, MC graph|kmer_mc|kmer_mc|calls/kmer_mc" "k-mer, PGGB graph|kmer_pggb|kmer_pggb|calls/kmer_pggb" "node coverage|node_coverage|node_coverage|calls/node_coverage" "GATK alignment|gatk|gatk|calls/gatk" "consensus|consensus|consensus|calls/consensus|page/bxd-consensus" cis=cis_eqtl/spleen/explore.json anom=page/anomalies.json lab=cis_eqtl/corr/expr_identify.orig.json.gz ds=cis_eqtl/corr/gn_dataset_info.orig.tsv loci=cis_eqtl/corr/case_loci.orig.json.gz mh=cis_eqtl/corr/manhattan.orig.json.gz rule=cis_eqtl/corr/roles.loci.orig.tsv.rule.json "ids=RNA-seq reads (ENA)|cis_eqtl/corr/rna_identify.tsv|cis_eqtl/corr/rna_runs.tsv|calls/rna_ena/rna_windows.tsv.gz" "ids=BC-BXD DNA|cis_eqtl/corr/bcbxd_identify.tsv|cis_eqtl/corr/bcbxd_runs.tsv|calls/bcbxd/windows_all.tsv.gz" "ids=GATK DNA|cis_eqtl/corr/gatk_bam_identify.tsv|cis_eqtl/corr/gatk_runs_bam.tsv|calls/gatk:gatk:gatk" "dna=BC-BXD|calls/bcbxd/windows.tsv.gz" chry=fixed/chry.json nogn=BXD221,BXD222,BXD223,BXD224,BXD225,BXD226,BXD227)
-mkdir -p /tmp/page1 && python3 scripts/mosaic.py $T $EPOCHS scripts/mosaic.html /tmp/page1/bxdtyper-v1-mosaic.html "${PAGE[@]}" annot=annot/mm10.annot.json ranno=annot/region m1=matrices/bxd152.gn_markers.tsv.gz
+mkdir -p /tmp/page1 && python3 scripts/mosaic.py $T $EPOCHS scripts/mosaic.html /tmp/page1/bxdtyper-v1-mosaic.html "${PAGE[@]}" annot=annot/mm10.annot.json ranno=annot/region gnplus=fixed/BXD_current_rev050423.final-20261204.txt.gz
 python3 scripts/methods_table.py /tmp/page1/bxdtyper-v1-mosaic.html fixed/methods.main.tsv
     # genome called and GN disagreeing pairs (an H call is not compared): kmer_mc 92.07% 3889, kmer_pggb 88.59% 3406, node_coverage 97.57% 34436, gatk 50.93% 1803 (with chrX), consensus 93.25% 2316; GeneNetwork 95.97% over the strains it has a column for
 python3 scripts/gn_errors_page.py page/gn-corrections-20261021.md fixed/expr_fixes.fixed-20261020.tsv fixed/gn_genotype_fixes.tsv fixed/gn_doubtful_regions.tsv $T calls/bcbxd/windows.tsv.gz calls/consensus fixed/methods.main.tsv cis_eqtl/corr/gatk_check.orig.log cis_eqtl/corr/gatk_check.fixed-20261020.log fixed/gn_small_errors.fixed-20261020.tsv cis_eqtl/corr/votes.tsv.gz cis_eqtl/data/api cis_eqtl/corr/expr_identify.fixed-20261020.tsv cis_eqtl/corr/expr_identify.fixed-20261020.json.gz fixed/call_bias.fixed-20261020.summary.tsv fixed/gn_errors_perm.fixed-20261020.tsv fixed/gene_family_test.fixed-20261020.tsv fixed/asm_check.tsv calls/gatk_sites/gn_markers_snp.tsv.gz $EPOCHS annot/region fixed/gn_markers_asm.tsv.gz fixed/bam_align_date.tsv page/gn-errors.json && bgzip -f -l 9 page/gn-errors.json
-python3 scripts/mosaic.py $T $EPOCHS scripts/mosaic.html page/bxdtyper-v1-mosaic.html "${PAGE[@]}" gnerr=page/gn-errors.json.gz annot=annot/mm10.annot.json ranno=annot/region m1=matrices/bxd152.gn_markers.tsv.gz
+python3 scripts/mosaic.py $T $EPOCHS scripts/mosaic.html page/bxdtyper-v1-mosaic.html "${PAGE[@]}" gnerr=page/gn-errors.json.gz annot=annot/mm10.annot.json ranno=annot/region gnplus=fixed/BXD_current_rev050423.final-20261204.txt.gz
     # interior haplotype blocks, median Mb: consensus F2 16.96, AI 13.05; GeneNetwork F2 17.57, AI 12.54; bias windows q < 0.05: 81 of 5342; dated dataset names 184 of 187
 cd page && python3 ../scripts/standalone.py bxdtyper-v1-mosaic.html bxd-typer.html bxdtyper-v1-mosaic.cis.json bxdtyper-v1-mosaic.gnvotes.json bxdtyper-v1-mosaic.gnexpr.*.json bxdtyper-v1-mosaic.ranno.chr*.json bxd-consensus.geno.txt bxd-consensus.founder_identical.tsv && cd ..   # one file for the repository, opens from disk (decided 2026-12-01)
     # 41 side files embedded (16.7 MB); page 29.7 MB, gzip 6.3 MB; page/bxd-typer.html 8.4 MB
@@ -1218,21 +1219,22 @@ The three documents sent on 2026-10-21 (`page/bxd-label-corrections.html`, `page
 
 ## Graph 3 and matrices
 
-The products (decided 2026-12-02/03), matrix 1 in matrix 2 in graph 3, all from the final calls: graph 3 is the founder MC graph with the parents' sequence fixed at the GATK founder SNPs and every strain and parent as paths; matrix 2 is its B/D bubbles on mm10 plus the GN markers; matrix 1 is the GN marker rows of matrix 2 and equals the final GN copy. One script, which stops at the first failed check (`scripts/graph3.sh`: founder_fix.py, odgi explode into connected components, then per component consensus_paths.py, odgi sort -p gYs, odgi unchop, gfaffix, odgi validate, path sequences checked unchanged, vg gbwt, vg deconstruct, matrix_graph.py; odgi squeeze joins the components in one GFA).
+The products (decided 2026-12-02/03/04), the final GN file in matrix 2 in graph 3, all from the final calls: graph 3 is the founder MC graph with the parents' sequence fixed at the GATK founder SNPs and every strain and parent as paths; matrix 2 is its B/D bubbles on mm10 plus the GN markers; its GN marker rows equal the final GN file with every sequenced strain (final-20261204) in every cell of the 152 strains (decided 2026-12-04: no separate matrix 1 file, it repeated the final GN file). One script, which stops at the first failed check (`scripts/graph3.sh`: founder_fix.py, odgi explode into connected components, then per component consensus_paths.py, odgi sort -p gYs, odgi unchop, gfaffix, odgi validate, path sequences checked unchanged, vg gbwt, vg deconstruct, matrix_graph.py; odgi squeeze joins the components in one GFA).
 
 ```shell
 # local
 cd $R; rsync -a scripts/graph3.sh scripts/founder_fix.py scripts/consensus_paths.py scripts/matrix_graph.py $I/scripts/
-rsync -a calls/final $I/calls/; rsync -a fixed/BXD_current_rev050423.final-20261202.txt.gz $I/fixed/; rsync -a fixed/chry.tsv $I/pangeno/samp/chry.tsv
+rsync -a calls/final $I/calls/; rsync -a fixed/BXD_current_rev050423.final-20261204.txt.gz $I/fixed/; rsync -a fixed/chry.tsv $I/pangeno/samp/chry.tsv
 # ISAAC
 cd $out; W=$SCR/cgraph; mkdir -p pangeno/graph3/logs
 $VG convert -f graphs/mc/mcdef.gbz > $W/mcdef.gfa
-sbatch -A ACF-UTHSC0007 -p campus -q campus -c 48 --mem=180G -t 24:00:00 -J graph3 -o pangeno/graph3/logs/graph3.final.log --wrap "bash scripts/graph3.sh $W/mcdef.gfa cis_eqtl/gatk/founder.vcf.gz,cis_eqtl/gatk/founder.chrX.vcf.gz cis_eqtl/gatk cis_eqtl/gatk/kmer_names.txt calls/final/final pangeno/samp/chry.tsv fixed/BXD_current_rev050423.final-20261202.txt.gz pangeno/graph3/final 3 16"
+sbatch -A ACF-UTHSC0007 -p campus -q campus -c 48 --mem=180G -t 24:00:00 -J graph3 -o pangeno/graph3/logs/graph3.final.log --wrap "bash scripts/graph3.sh $W/mcdef.gfa cis_eqtl/gatk/founder.vcf.gz,cis_eqtl/gatk/founder.chrX.vcf.gz cis_eqtl/gatk cis_eqtl/gatk/b6alt.bed.gz cis_eqtl/gatk/kmer_names.txt calls/final/final pangeno/samp/chry.tsv fixed/BXD_current_rev050423.final-20261204.txt.gz pangeno/graph3/final 3 16"
     # numbers below from the previous version (founder graph normalized, one genome GBZ: job 6724502); per-component run pending
+    # test chr18+chr19 (job 6729522, short -c 48, 2 components x 24 threads, 34 min, truth final-20261204): GN cells agree chr18 105,336, chr19 118,256, differ 0; parents at the segregating GATK founder SNPs right 98,349 / 130,067, wrong 0; nodes chr18 564,240 -> 500,122, chr19 610,660 -> 573,769; paths 159,376, sequence unchanged; strain cells differing from the calls 10 / 6
     # 2 h 16 min; founder_fix 13 min, odgi and gfaffix about 25 min, consensus_paths 25 min, vg gbwt 11 min, vg deconstruct 39 min, matrices 16 min
     # founder fixes: 9,615 new ALT nodes for DBA2J, B from mm10 in 569 windows (120,832 SNPs) and 6,661 single sites; paths 87,651 fragments
-    # checks, 22 chromosomes: matrix 1 21,056 rows = GN markers, 0 cells differ from the final GN; parents at the segregating GATK founder SNPs 4,445,801 right, 0 wrong (indel bubble 72,040, no bubble 27,874, no DBA_2J path 1,561); 0 B/D swaps 10 kb inside a block; 588 strain cells differ from the final calls
+    # checks, 22 chromosomes: 21,056 GN marker rows = GN markers, 0 cells differ from the final GN (final-20261202, 144 strains); parents at the segregating GATK founder SNPs 4,445,801 right, 0 wrong (indel bubble 72,040, no bubble 27,874, no DBA_2J path 1,561); 0 B/D swaps 10 kb inside a block; 588 strain cells differ from the final calls
 # local
 mkdir -p $R/matrices; rsync -a "$I/pangeno/graph3/final/matrix/*.tsv.gz" $R/matrices/
-    # 23 files, 69 MB, largest chrY 14.6 MB; checked locally: matrix 1 = final GN in 3,032,064 cells (144 strains), all 21,056 matrix 1 rows identical in matrix 2
+    # 23 files, 69 MB, largest chrY 14.6 MB; checked locally: GN marker rows = final GN in 3,032,064 cells (144 strains)
 ```

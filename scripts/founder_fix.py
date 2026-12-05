@@ -10,8 +10,13 @@ stretch maps base by base, else the site is 'complex' and left alone), on every 
   DBA2J (D): a base other than ALT gets a new 1 bp node with ALT; the node holding the site is cut at that base (every walk spells the same
     sequence through the pieces) and a copy of each DBA2J walk, sample DBA2J_fix, goes through the new nodes; mm10, mhaESC and the DBA2J
     walks keep their sequence.
+B from the population (David Ashbrook, meeting 2026-12-04: define B and D from the BXD strains and see which of the three parents they match;
+keep all three parental choices in the graph): between two consecutive anchors of a mhaESC walk where mhaESC alone differs (its steps differ
+from mm10's while DBA2J takes mm10's) and no strain of the GATK joint calls carries it (b6alt.bed: C57BL/6J homozygous non-reference in either
+library), the B paths follow mm10 there too (out BED, 50 bp on each side); the mhaESC walk keeps its sequence. 98.9% of the 85,242 autosome
+SNP rows of that kind had no GATK record or C57BL/6J 0/0 (2026-12-04).
 Usage: founder_fix.py <founders.gfa> <founder.vcf.gz[,...]> <sites_dir (sites.chrN.tsv.gz)> <final dir/prefix> <names.txt> <W> <F>
-       <out.gfa> <out_bmm10.bed> <out_sites.tsv.gz> [chroms=chr19,...]
+       <b6alt.bed[.gz]> <out.gfa> <out_bmm10.bed> <out_sites.tsv.gz> [chroms=chr19,...]
   out.gfa: every walk as a P line (sample#haplotype#contig, [start-end] when it does not start at 0)
 Checks: every cut node spells its old sequence through its pieces; every DBA2J_fix walk has the length of its DBA2J walk and differs from it at
 as many bases as it has fixed sites; counts logged per founder and outcome.
@@ -20,9 +25,9 @@ import bisect, collections, gzip, re, sys, time
 from array import array
 import numpy as np
 
-GFA, VCFS, SD, FP, NM, W, FR, OUT, BED, OST = sys.argv[1:11]
+GFA, VCFS, SD, FP, NM, W, FR, B6F, OUT, BED, OST = sys.argv[1:12]
 W, FR = int(W), float(FR)
-OPT = dict(a.split("=", 1) for a in sys.argv[11:])
+OPT = dict(a.split("=", 1) for a in sys.argv[12:])
 ONLY = set(OPT["chroms"].split(",")) if "chroms" in OPT else None
 log = lambda m: print(f"{time.strftime('%F %T')} {m}", file=sys.stderr, flush=True)
 COMP = str.maketrans("ACGTNacgtn", "TGCANtgcan")
@@ -98,10 +103,10 @@ for l in open(GFA):
         elif f[1] in ("mhaESC", "DBA2J"):
             RAW.append((f, st))
 MAXID = len(ln) - 1
-POS = {}
+POS, MI = {}, {}   # node -> (chrom, mm10 position); node -> index in the mm10 walk
 for c, L in mm10.items():
-    for m, p in L:
-        POS.setdefault(m, (c, p))
+    for i, (m, p) in enumerate(L):
+        POS.setdefault(m, (c, p)); MI.setdefault(m, i)
 for w, (f, st) in enumerate(RAW):   # walks in the mm10 direction, with their anchors
     an = [(k, POS[m]) for k, (o, m) in enumerate(st) if m in POS]
     if not an:
@@ -173,6 +178,42 @@ for c, i in WIN:
 for c, p in BS:
     if (c, (p - 1) // W) not in WIN:
         iv[c].append((max(p - 51, 0), p + 50))
+# B from the population: stretches where mhaESC alone differs and no strain carries it
+B6 = collections.defaultdict(list)
+for l in (gzip.open(B6F, "rt") if B6F.endswith(".gz") else open(B6F)):
+    c, a, b = l.split("\t")[:3]; B6[c].append((int(a), int(b)))
+for L in B6.values():
+    L.sort()
+ML = max((b - a for L in B6.values() for a, b in L), default=0)
+b6hit = lambda c, x, y: any(B6[c][j][1] > x for j in range(bisect.bisect_left(B6[c], (x - ML, 0)), bisect.bisect_left(B6[c], (y, 0))))
+DA = {}   # forward DBA2J anchor node -> (its walk steps, step)
+for (F, c), v in FW.items():
+    if F == "DBA2J":
+        for w, flip, s2, ks, ps in v:
+            for k in ks:
+                if s2[k][0] == ">":
+                    DA.setdefault(s2[k][1], (s2, k))
+for (F, c), v in FW.items():
+    if F != "mhaESC" or (ONLY and c not in ONLY):
+        continue
+    M = mm10[c]
+    for w, flip, s2, ks, ps in v:
+        for x in range(len(ks) - 1):
+            k1, k2 = ks[x], ks[x + 1]; (o1, a), (o2, b) = s2[k1], s2[k2]
+            if o1 != ">" or o2 != ">" or POS[a][0] != c or POS[b][0] != c or MI[a] >= MI[b]:
+                continue
+            mid = [(">", m) for m, _ in M[MI[a] + 1:MI[b]]]
+            if s2[k1 + 1:k2] == mid:
+                continue
+            da, db = DA.get(a), DA.get(b)
+            if not (da and db and da[0] is db[0] and da[1] < db[1] and da[0][da[1] + 1:db[1]] == mid):
+                n["mhaESC differs, DBA2J too or no DBA2J walk: B follows mhaESC"] += 1; continue
+            g0, g1 = ps[x] + ln[a], ps[x + 1]   # the mm10 stretch between the anchors (0-based, end excluded)
+            if b6hit(c, g0 - 1, g1 + 1):
+                n["mhaESC alone differs, a strain carries it (GATK): B follows mhaESC"] += 1; continue
+            n["mhaESC alone differs, no strain carries it: B follows mm10"] += 1
+            iv[c].append((max(g0 - 51, 0), g1 + 50))
+log("; ".join(f"{k} {v}" for k, v in sorted(n.items()) if k.startswith("mhaESC ")))
 with open(BED, "w") as o:
     for c in sorted(iv):
         m = []

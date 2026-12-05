@@ -3,7 +3,9 @@ of every strain and of the parents expressed as a variation graph). Per strain a
 mm10 walk (C57BL/6J) where mhaESC has no walk, on chrY, and in the intervals of bmm10= (founder_fix.py: where mhaESC carries another
 haplotype or a base the C57BL/6J reads do not); a D block follows the DBA2J_fix walks (founder_fix.py: DBA2J with the DBA/2J bases of the
 reads) when the graph has them, else DBA2J; an H block B on copy 1 and D on copy 2; where the calls make no call the path breaks, as an
-assembly in contigs (user: rule a). Two copies on autosomes; one copy of chrX and chrY in a male (a second one only over an H call), no chrY in a female (sex from chry.tsv).
+assembly in contigs (user: rule a), except where the parents carry the same sequence (user 2026-12-03): between two blocks the path follows
+the D walk over the edges that mm10 and B (mhaESC, or mm10 where B follows mm10) also take, and breaks at every bubble where they differ (the
+call there is unknown; a piece of one node is dropped). Two copies on autosomes; one copy of chrX and chrY in a male (a second one only over an H call), no chrY in a female (sex from chry.tsv).
 With parents=1, C57BL_6J (B everywhere) and DBA_2J (D everywhere), one copy, by the same rules.
 Positions: founder walks are turned to the mm10 direction (by their anchors, the nodes they share with the mm10 walk of their chromosome; every
 mm10 node is an anchor of the mm10 walk) and cut at anchors; a run of one founder over [a, b] (0-based) takes the walk steps from the anchor that
@@ -221,18 +223,59 @@ def inmm(c, a, b):   # [a, b] cut into stretches that follow mhaESC or mm10 for 
     return out + [("mhaESC", a, b)] if a <= b else out
 
 
-def runs(segs, copy, c):   # the blocks of one copy as runs of one walk: (call, founder, a, b); H gives B on copy 1, D on copy 2
+def runs(segs, copy, c, fill):   # the blocks of one copy as runs of one walk: (call, founder, a, b); H gives B on copy 1, D on copy 2; with fill, the gaps between blocks as S runs
     R = []
     for a, b, v in segs:
         v = v if v != "H" else ("B" if copy == 1 else "D")
         if R and R[-1][0] == v and a <= R[-1][2] + 1:
             R[-1][2] = b
         else:
+            if fill and R and a > R[-1][2] + 1:
+                R.append(["S", R[-1][2] + 1, a - 1])
             R.append([v, a, b])
-    return [(v, F, x, y) for v, a, b in R for F, x, y in (inmm(c, a, b) if v == "B" else [(DF, a, b)])]
+    return [(v, F, x, y) for v, a, b in R for F, x, y in (inmm(c, a, b) if v == "B" else [("gap" if v == "S" else DF, a, b)])]
 
 
-IDX, OIX, TILE = {}, {}, {}
+def keep(c, w):   # per edge of the D walk w on chromosome c: 1 when mm10 and B (mhaESC, or mm10 in the B-from-mm10 intervals) take it too
+    if (c, w) not in KEEP:
+        E = lambda st: {(st[k][1], st[k][0], st[k + 1][1], st[k + 1][0]) for k in range(len(st) - 1)}
+        if c not in EDG:
+            U = []
+            for x, y in BMM.get(c, []):
+                if U and x <= U[-1][1] + 1:
+                    U[-1][1] = max(U[-1][1], y)
+                else:
+                    U.append([x, y])
+            EDG[c] = (E(mm10[c][0]), set().union(*(E(st) for st, _, _ in FW.get(("mhaESC", c), []))), [x for x, _ in U], [y for _, y in U])
+        EM, EH, U0, U1 = EDG[c]; st = FW[(DF, c)][w][0]; kp = bytearray(len(st) - 1)
+        for k in range(len(st) - 1):
+            e = (st[k][1], st[k][0], st[k + 1][1], st[k + 1][0])
+            if e in EM:
+                i = bisect.bisect_right(U0, POS[st[k][1]][1]) - 1
+                kp[k] = e in EH or (i >= 0 and POS[st[k][1]][1] <= U1[i])
+        KEEP[(c, w)] = kp
+    return KEEP[(c, w)]
+
+
+def split(P, c):   # the D walk pieces of a gap cut at every edge the parents do not share; pieces of one node dropped
+    out = []
+    for p0, p1, K, w, i, j in P:
+        kp = keep(c, w); st = FW[K][w][0]; x = i
+        while x < j:
+            e = kp.find(0, x, j)
+            e = j if e < 0 else e
+            if e > x:
+                out.append((POS[st[x][1]][1], POS[st[e][1]][1], K, w, x, e)); n["gap bp kept"] += POS[st[e][1]][1] + ln[st[e][1]] - POS[st[x][1]][1]
+            else:
+                n["gap one-node pieces dropped"] += 1
+            x = e + 1
+    return out
+
+
+IDX, OIX, TILE, KEEP, EDG = {}, {}, {}, {}, {}
+for c in mm10:
+    if (DF, c) in FW:
+        FW[("gap", c)] = FW[(DF, c)]
 n = collections.Counter()
 paths = [(s, CONS[s], SEX[s]) for s in strains]
 if "parents" in OPT:
@@ -251,7 +294,7 @@ for s, CS, sex in paths:
             use = hseg if cp not in copies else segs
             frags = []   # [start position, [(founder key, walk, i, j), ...]]
             prev = None
-            for v, F, a, b in runs(use, cp, c):
+            for v, F, a, b in runs(use, cp, c, cp in copies):
                 OF = DF if v == "B" else inmm(c, b, b)[0][0]   # the other parent at the end of the run
                 bit = 2 if v == "B" else (4 if OF == "mm10" else 1)
                 P = [(p0, p1, (F, c), w, i, j) for p0, p1, w, i, j in piece(F, c, a, b, bit, OF)]
@@ -267,6 +310,8 @@ for s, CS, sex in paths:
                         P += [(p0, p1, ("mm10", c), w, i, j) for p0, p1, w, i, j in piece("mm10", c, x, y, bit, OF)]
                         n["bp B mm10 (no chosen mhaESC piece)"] += y - x + 1
                     P.sort()
+                if v == "S":
+                    P = split(P, c)
                 if not P:
                     n["runs without a founder walk"] += 1; prev = None
                     continue
@@ -276,6 +321,8 @@ for s, CS, sex in paths:
                     if touch and frags:
                         K1, w1, i1, j1 = frags[-1][1][-1]
                         J = joint(K1, w1, j1, K2, w2, i2, max(a, p0))
+                        if J and ((K2[0] == "gap" and J[0] != j1) or (K1[0] == "gap" and keep(c, w1).find(0, j1, J[0]) >= 0)):
+                            J = None; n["gap joins refused (a bubble between)"] += 1   # a block never extends into a gap, a gap piece only over shared edges
                         if J and J[1] <= j2:
                             frags[-1][1][-1] = (K1, w1, i1, J[0]); frags[-1][1].append((K2, w2, J[1] + 1, j2)); n["switches joined"] += 1
                         else:

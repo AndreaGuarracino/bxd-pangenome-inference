@@ -9,10 +9,10 @@ Usage: matrix_graph.py <graph3.vcf.gz> <GN geno.txt[.gz]> <gn_marker_positions.t
 With sites=<founder_sites.tsv.gz> (founder_fix.py): at every GATK founder SNP that segregates, the parent paths must carry its bases (C57BL_6J the
 C57BL/6J base, DBA_2J the DBA/2J base: the graph reflects GATK); a site whose DBA2J base founder_fix.py read and that the parents carry
 wrongly is FATAL; sites in an indel bubble, without a DBA_2J path or without a bubble are counted.
-With truth=<final GN copy>: at every GN marker row, every cell of a GN strain equals the GN copy (B, D, H, U), else FATAL (user 2026-12-02: the
+With truth=<final GN file with every sequenced strain, final-20261204>: at every GN marker row, every cell of every strain equals it (B, D, H, U), else FATAL (user 2026-12-02: the
 matrix contains GN).
-Matrix 1: the GN marker rows of matrix 2, one row per marker, in GN order (bxd<N>.gn_markers.tsv.gz; with chroms=, bxd<N>.gn_markers.<chroms>.tsv.gz).
-Checks: B/D swapped against the calls 10 kb or more inside a block in at most 1 cell in 100,000 (more: FATAL); every GN marker of the chromosomes written in one row, and in matrix 1; every value equal to the consensus call at the row position, counted per
+The GN marker rows of matrix 2 are the final GN file itself (user 2026-12-04: no separate matrix 1); with truth= they are checked against it.
+Checks: B/D swapped against the calls 10 kb or more inside a block in at most 1 cell in 100,000 (more: FATAL); every GN marker of the chromosomes written in one row; every value equal to the consensus call at the row position, counted per
 chromosome (a difference is logged: it can only come from a path cut at an anchor next to a block edge); rows sorted.
 """
 import bisect, collections, csv, glob, gzip, os, re, subprocess, sys, time
@@ -91,7 +91,9 @@ def flush(c, rows, strains, n):
             o.write(f"{c}\t{r[0]}\t{r[1]}\t{r[2]}\t{r[3]}\t{r[4]}\t{r[5]}\t" + "\t".join(v) + "\n")
     subprocess.run(["bgzip", "-f", "-l", "9", fn], check=True)
     if TG:   # the GN marker rows against the corrected GN copy
-        short = {x: ("BXD24-Cep290" if "Cep290" in x else x.split("_")[0]) for x in strains}
+        short = {x: ("BXD24_Cep290" if "Cep290" in x else x.split("_")[0]) for x in strains}   # the column names of the final GN file
+        if [x for x in strains if short[x] not in T[0]]:
+            sys.exit(f"FATAL: strains without a column in the final GN file: {[x for x in strains if short[x] not in T[0]]}")
         for p in byp:
             r = byp[p]
             for loc in (r[4].split(",") if r[4] else []):
@@ -126,7 +128,8 @@ for l in op(VCF):
     f = l.rstrip("\n").split("\t")
     if f[0] == "#CHROM":
         H = f; ib, idd = H.index("C57BL_6J"), H.index("DBA_2J")
-        strains = [x for x in H[9:] if x not in ("mhaESC", "DBA2J", "DBA2J_fix", "mm10", "C57BL_6J", "DBA_2J")]   # the parents define B and D, they are no column (user 2026-12-03); sj = [H.index(s) for s in strains]
+        strains = [x for x in H[9:] if x not in ("mhaESC", "DBA2J", "DBA2J_fix", "mm10", "C57BL_6J", "DBA_2J")]   # the parents define B and D, they are no column (user 2026-12-03)
+        sj = [H.index(s) for s in strains]
         NB = len(strains)
         log(f"strains {len(strains)}")
         continue
@@ -184,11 +187,8 @@ if SITES:
         sys.exit(f"FATAL: {sc[('DBA2J read', 'wrong')]} GATK founder SNPs where the parent paths carry the wrong base")
 want = [r[1] for r in R if ONLY is None or "chr" + r[0] in ONLY]
 if len(M1) != len(want):
-    sys.exit(f"FATAL: matrix 1 has {len(M1)} markers, the GN file {len(want)} on these chromosomes")
-with gzip.open(f"{OUT}/bxd{NB}.gn_markers{'.' + OPT['chroms'] if ONLY else ''}.tsv.gz", "wt") as o:
-    o.write("chr\tpos\tmarker\tcM\t" + "\t".join(strains) + "\n")
-    o.writelines("\t".join(M1[m]) + "\n" for m in want)
-log(f"matrix 1: {len(want)} GN markers x {len(strains)} strains")
+    sys.exit(f"FATAL: matrix 2 has {len(M1)} GN marker rows, the GN file {len(want)} markers on these chromosomes")
+log(f"GN marker rows: {len(want)} GN markers x {len(strains)} strains")
 if n["B/D swapped inside a block"] > 0.00001 * n["rows"] * len(strains):
     sys.exit(f"FATAL: {n['B/D swapped inside a block']} cells with the other parent 10 kb or more inside a call block (check 2: strains follow their parent)")
 if TG and n["GN copy: cells differ"]:
