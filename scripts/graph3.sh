@@ -29,7 +29,7 @@ for g in $T/cc.*.gfa; do
     echo -e "$(stat -c %s $g)\t$g\t${c:--}"
 done | sort -k1,1nr > $T/comps.tsv
 echo "components $(grep -c . $T/comps.tsv), with a chromosome $(awk '$3 != "-"' $T/comps.tsv | wc -l)"
-for c in $CS; do [ $(awk -v c=$c '$3 == c' $T/comps.tsv | wc -l) -eq 1 ] || { echo "FATAL: $c not in exactly one component"; exit 1; }; done
+for c in $CS; do [ $c = - ] || [ $(awk -v c=$c '$3 == c' $T/comps.tsv | wc -l) -eq 1 ] || { echo "FATAL: $c not in exactly one component"; exit 1; }; done   # '-' in [chroms]: the components of the unplaced contigs
 if [ -n "$CH" ]; then awk -v cs=" $CS " 'index(cs, " " $3 " ")' $T/comps.tsv > $T/comps.sel; mv $T/comps.sel $T/comps.tsv; fi
 comp() {   # one component: paths, normalization, checks; with a chromosome, GBZ, vg deconstruct, matrix 2
     set -euxo pipefail
@@ -65,7 +65,7 @@ cut -f2,3 $T/comps.tsv | xargs -P $NP -L 1 bash -c 'comp "$0" "$1" 2> "$OUT/logs
 ( echo -e "component\tchrom\tbp\tnodes\tedges\tpaths\tsteps\tbp_norm\tnodes_norm\tedges_norm\tpaths_norm\tsteps_norm"; cat $T/cc.*/stats.tsv | sort -k2,2V ) > $OUT/normalization.tsv
 awk -F'\t' 'NR > 1 {for (i = 3; i <= 12; i++) s[i] += $i} END {printf "total: bp %d -> %d, nodes %d -> %d, edges %d -> %d, paths %d\n", s[3], s[8], s[4], s[9], s[5], s[10], s[6]}' $OUT/normalization.tsv
 # one GFA: the components joined (chromosomes first), every path sequence checked against the components
-{ for c in $CS -; do awk -v c=$c '$3 == c {print $2}' $T/comps.tsv; done; } | sed "s|^$T/\(cc\.[0-9]*\)\.gfa$|$T/\1/n.og|" > $T/og.txt
+{ for c in $(echo $CS - | tr ' ' '\n' | awk '!s[$0]++'); do awk -v c=$c '$3 == c {print $2}' $T/comps.tsv; done; } | sed "s|^$T/\(cc\.[0-9]*\)\.gfa$|$T/\1/n.og|" > $T/og.txt
 \time -v $OB/odgi squeeze -f $T/og.txt -o $T/g.og -t 16
 $OB/odgi validate -i $T/g.og -t 16
 $OB/odgi paths -i $T/g.og -f | python3 -c '

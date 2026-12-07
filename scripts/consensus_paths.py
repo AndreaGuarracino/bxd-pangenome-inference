@@ -79,9 +79,9 @@ for l in sys.stdin:
         out.write(l)
 DF = "DBA2J_fix" if any(x == "DBA2J_fix" for x, _ in walks) else "DBA2J"
 BNS = {x for x, _ in walks} - {"DBA2J", "DBA2J_fix"}   # the B founder: the one walk sample besides mm10 and DBA2J (mhaESC in mcdef, C57BL6J_T2T in the 2026-12-04 graph)
-if len(BNS) != 1 or "DBA2J" not in {x for x, _ in walks}:
-    sys.exit(f"FATAL: founder walk samples {sorted({x for x, _ in walks})}: need DBA2J and exactly one B founder besides mm10")
-BN = BNS.pop()
+if len(BNS) > 1 or "DBA2J" not in {x for x, _ in walks}:
+    sys.exit(f"FATAL: founder walk samples {sorted({x for x, _ in walks})}: need DBA2J and at most one B founder besides mm10")
+BN = BNS.pop() if BNS else "no B founder walk"   # none on a chromosome the B assembly lacks (Keane: chrX, chrY, chrM): B follows mm10 there, through the no-B-walk intervals below
 walks = [w for w in walks if w[0] in (BN, DF)]
 log(f"nodes {len(ln) - 1}; mm10 chromosomes {len(mm10)}; founder walks {len(walks)}; B founder {BN}; D founder {DF}")
 POS = {}   # node -> (chrom, mm10 position)
@@ -339,8 +339,19 @@ for s, CS, sex in paths:
                         frags.append([p0, [(K2, w2, i2, j2)]])
                     prev, pend = b, p1
                 n[f"bp {v} {F}"] += b - a + 1
-            for p, parts in frags:
-                st = [x for K, w, i, j in parts for x in FW[K][w][0][i:j + 1]]
+            FR = sorted(((p, [x for K, w, i, j in parts for x in FW[K][w][0][i:j + 1]]) for p, parts in frags), key=lambda f: (f[0], -len(f[1])))
+            kept, used = [], set()   # fragments may overlap (a piece runs on to a node the other parent shares); two from the same mm10 position would share a name: the shorter
+            for p, st in FR:         # one then starts at its next node with one mm10 position (a founder walk without anchors over a long stretch, e.g. DBA2J chr7 105.19-106.42 Mb)
+                while p in used:
+                    k = next((k for k, (_, m) in enumerate(st) if m in UNI and POS[m][1] > p), None)
+                    n["fragments sharing a start with a longer one, moved to their next anchor"] += 1
+                    if k is None:
+                        n["fragments sharing a start, no later anchor: dropped"] += 1; n["fragments sharing a start, dropped bp"] += sum(ln[m] for _, m in st); st = None
+                        break
+                    n["fragments sharing a start, bp before the next anchor"] += sum(ln[m] for _, m in st[:k]); st = st[k:]; p = POS[st[0][1]][1]
+                if st is not None:
+                    used.add(p); kept.append((p, st))
+            for p, st in kept:
                 L = sum(ln[m] for _, m in st)
                 out.write(f"P\t{s}#{cp}#{c}[{p}-{p + L}]\t" + ",".join(f"{m}{'+' if o == '>' else '-'}" for o, m in st) + "\t*\n")
                 n["fragments"] += 1; n["fragment bp"] += L

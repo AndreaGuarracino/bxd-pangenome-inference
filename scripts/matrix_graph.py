@@ -127,11 +127,21 @@ for l in op(VCF):
         continue
     f = l.rstrip("\n").split("\t")
     if f[0] == "#CHROM":
-        H = f; ib, idd = H.index("C57BL_6J"), H.index("DBA_2J")
+        H = f
+        if "C57BL_6J" not in H or "DBA_2J" not in H:   # a parent without a path here (chrM in the 2026-12-05 graph: our DBA/2J chrM has no node shared with mm10): no B/D site to write
+            gm = [r[1] for r in R if ONLY is not None and "chr" + r[0] in ONLY]
+            if ONLY is None or gm:
+                sys.exit(f"FATAL: parent paths in the VCF {[x for x in ('C57BL_6J', 'DBA_2J') if x in H]}, and GN markers here: {len(gm) if ONLY else 'all chromosomes'}")
+            log(f"{sorted(ONLY)}: parent paths in the VCF {[x for x in ('C57BL_6J', 'DBA_2J') if x in H]}, no GN marker: no B/D site, no matrix 2 rows")
+            sys.exit(0)
+        ib, idd = H.index("C57BL_6J"), H.index("DBA_2J")
         CALLS = sorted(re.sub(r"^.*/" + re.escape(os.path.basename(PRE)) + r"\.|\.seg\.tsv$", "", x) for x in glob.glob(f"{PRE}.*.seg.tsv"))
         strains = [x for x in H[9:] if x in CALLS]   # the strains: samples with final calls; founders and parents define B and D, they are no column (user 2026-12-03)
-        if sorted(strains) != CALLS:
-            sys.exit(f"FATAL: strains with calls missing from the VCF: {sorted(set(CALLS) - set(strains))}")
+        miss = sorted(set(CALLS) - set(strains))   # a female has no chrY path (consensus_paths.py): the only strains allowed to miss
+        if [x for x in miss if not (ONLY == {"chrY"} and SEX.get(x) == "female")]:
+            sys.exit(f"FATAL: strains with calls missing from the VCF: {miss}")
+        if miss:
+            log(f"females without a chrY path, no column here: {miss}")
         sj = [H.index(s) for s in strains]
         NB = len(strains)
         log(f"strains {len(strains)}; other samples (founders, parents): {[x for x in H[9:] if x not in CALLS]}")
