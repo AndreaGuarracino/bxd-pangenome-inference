@@ -198,6 +198,9 @@ if SITES:
     log("GATK founder SNPs that segregate, parents in the graph: " + "; ".join(f"{k[0]}, {k[1]} {v}" for k, v in sorted(sc.items())))
     if sc[("DBA2J read", "wrong")]:
         sys.exit(f"FATAL: {sc[('DBA2J read', 'wrong')]} GATK founder SNPs where the parent paths carry the wrong base")
+    nb = [f"{c}:{p}" for c, (sp, sv) in SITES.items() for p, (r, a, dr) in zip(sp, sv) if dr and (c, p) not in SST]
+    if nb:   # D differs from B here (GATK, DBA2J base read) but no B/D record covers the site: the parents share the path or the VCF lost the bubble (2026-12-07: 113,556 sites, flat vg deconstruct)
+        sys.exit(f"FATAL: {len(nb)} GATK founder SNPs with the DBA2J base read and no B/D record over them, first {nb[:20]}")
 want = [r[1] for r in R if ONLY is None or "chr" + r[0] in ONLY]
 if len(M1) != len(want):
     sys.exit(f"FATAL: matrix 2 has {len(M1)} GN marker rows, the GN file {len(want)} markers on these chromosomes")

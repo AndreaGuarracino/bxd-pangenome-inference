@@ -21,7 +21,7 @@ All come from the final calls (`calls/final/`), and each contains the one before
 - `matrices/`: matrix 2.
 - `cis_eqtl/`: the gene expression checks.
 - `inputs/genenetwork/`: GeneNetwork's genotype file as downloaded and the breeding epochs.
-- `page/`: the page, and the corrections sent to GeneNetwork on 2026-10-21.
+- `page/`: the page, the corrections sent to GeneNetwork on 2026-10-21, and `inversion_markers.chr3_chr6.tsv.gz` (sent 2026-12-11): the matrix 2 rows over the DBA/2J inversions on chr3 (28,849,036-31,719,001) and chr6 (132,799,312-132,987,566) and 5 Mb on each side, with a column region (left, inside, right).
 - `scripts/`: every script; `pipeline.md`: every command in order, with the numbers each step printed.
 
 ## Rerun

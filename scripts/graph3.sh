@@ -55,7 +55,9 @@ for h in sys.stdin.buffer:
     [ $c != - ] || { rm $W/n.gfa; return; }
     \time -v $VG gbwt -G $W/n.gfa --path-regex '([^#]+)#([^#]+)#([^[]+)(\[([0-9]+)-[0-9]+\])?' --path-fields _SHC_F --set-reference mm10 --gbz-format -g $W/n.gbz
     rm $W/n.gfa
-    \time -v $VG deconstruct -P mm10 -t $TH $W/n.gbz | bgzip -l 9 -@ 4 > $OUT/vcf/$N.final.$c.vcf.gz
+    # -a, then the records without an ancestor record (LV=0): a top-level snarl with a boundary off mm10 (a founder tip, e.g. a 6.1 Mb Keane-only node on chr14)
+    # gets no record, and without -a its children vanish too (chr14 0-19 Mb, 2026-12-07); where the parent has a record, LV=0 gives the same records as without -a
+    \time -v $VG deconstruct -P mm10 -a -t $TH $W/n.gbz | awk -F'\t' '/^#/ || $8 ~ /(^|;)LV=0(;|$)/' | bgzip -l 9 -@ 4 > $OUT/vcf/$N.final.$c.vcf.gz
     rm $W/n.gbz
     \time -v python3 scripts/matrix_graph.py $OUT/vcf/$N.final.$c.vcf.gz $GN - $PRE $CHRY $OUT/matrix chroms=$c sites=$OUT/founder_sites.tsv.gz truth=$GN
 }
