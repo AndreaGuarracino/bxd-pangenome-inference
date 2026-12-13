@@ -17,11 +17,12 @@ All come from the final calls (`calls/final/`), and each contains the one before
 ## Layout
 
 - `calls/`: genotype segments per strain, one directory per method; `calls/final/` the final calls.
-- `fixed/`: the corrected GeneNetwork files and every correction (`gn_genotype_fixes.tsv`, `final_cells.tsv.gz`, `expr_fixes.fixed-20261020.tsv`, `gn_marker_positions.tsv`).
+- `fixed/`: the corrected GeneNetwork files and every correction (`gn_genotype_fixes.tsv`, `final_cells.tsv.gz`, `expr_fixes.fixed-20261020.tsv`, `gn_marker_positions.tsv`), the GN markers on GRCm39 (`gn_markers_grcm39.tsv.gz`, with the checks of the marker base: `gn_markers_grcm39.asm_base.tsv`, `gn_markers_grcm39.base_reads.tsv`, `gn_markers_grcm39.dba_base_bxd.tsv`) and the founder SNPs near the two hand-placed GN gap markers (`gap_snps.chr2.tsv`, `gap_snps.chr14.tsv`).
 - `matrices/`: matrix 2.
 - `cis_eqtl/`: the gene expression checks.
 - `inputs/genenetwork/`: GeneNetwork's genotype file as downloaded and the breeding epochs.
 - `page/`: the page, the corrections sent to GeneNetwork on 2026-10-21, and `inversion_markers.chr3_chr6.tsv.gz` (sent 2026-12-11): the matrix 2 rows over the DBA/2J inversions on chr3 (28,849,036-31,719,001) and chr6 (132,799,312-132,987,566) and 5 Mb on each side, with a column region (left, inside, right).
+- `cis_eqtl/inv/`: the chr3 and chr6 DBA/2J inversions (`inversions.tsv`), their genotype from the 10x barcodes at the breakpoints (`inv_bp_reads.tsv`), the D vs B expression test of every probe set within 5 Mb (`inv_expr.tsv.gz`), the GN probe sequences and the founder SNPs inside them, and the data of the page tab Inversions (`inv_page.json`).
 - `scripts/`: every script; `pipeline.md`: every command in order, with the numbers each step printed.
 
 ## Rerun

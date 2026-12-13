@@ -1,0 +1,3 @@
+chrom	mm10_pos	B	D	H	missing	block_agree	block_disagree	block_nocall	gnH_B	gnH_D	gnH_other	gnH_unsequenced
+chr14	3038373	101	49	2	0	0	0	152	0	1	2	26
+chr14	3434074	88	53	1	10	138	1	13	2	1	0	26

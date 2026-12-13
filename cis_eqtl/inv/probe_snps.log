@@ -1,0 +1,5 @@
+2026-12-11 21:22:34 records 550, probe sets 74, regions {'chr3': (27849036, 32719001), 'chr6': (131799312, 133987566)}
+2026-12-11 21:22:36 founder SNPs in the regions: chr3 9838, chr6 14033
+2026-12-11 21:22:37 known answer passed: planted SNP counted
+2026-12-11 21:22:37 probes placed 491 of 509
+2026-12-11 21:22:37 probe sets 74, with >= 1 probe holding a founder SNP 10

@@ -9,6 +9,13 @@ f = consensus, k = GATK 100 kb window, s = GATK SNP call at the marker (gatk_seg
                     animal differs' or 'conflict'): a tie, V = g (expr_gn);
   strong, a third   the majority of g, f, strong, s; a tie gives g (majority);
   no strong GATK    V = g (no_gatk), f where GN has no call (gn_missing).
+DBA_BASE markers (dba_base=<fixed/gn_markers_grcm39.tsv.gz>, issue column DBA_BASE; user 2026-12-12): markers where mm10 has a C57BL/6J-private base that the C57BL/6J
+of older BXD epochs lacked, so GN and the GATK SNP at the marker read old-epoch B as D. There V = B (dba_base) where GN says D, the
+consensus B, the two GN markers around it B, and no strong GATK D (a D tract of 2 kb or more, or the 100 kb window).
+gap= (Rob 2026-12-13): a hand-placed gap-filling marker moves to a real B/D SNP of the gap and takes its name; our strains get V there as everywhere,
+GN's H calls of the other inbred strains (copied gap fills) become missing; each sequenced strain gets its GATK genotype at the SNP
+(calls/gatk_sites/sites.<chrom>.tsv.gz; its libraries must agree): the consensus block there (gap_block), else the GATK genotype (gap_snp), else
+no call (gap_none); a GATK genotype against the block is logged (one SNP against a block of many). drop=: markers removed (rsm10000010398).
 Markers at the same bp (14 positions in GN, 23 cells where GN gives them different values) get one value when theirs differ: the majority of
 their GN values, f, strong and s; a tie gives s, the GATK SNP read at that bp, when it has one (same_bp).
 Outputs: the corrected GN copy with V in every cell of our strains (final GN); the consensus with V at every marker: where V differs from f,
@@ -18,7 +25,7 @@ a call where the consensus says otherwise (the crossover lies there); V clipped 
 stretch to the markers around it; one table row per cell not 'agree'.
 A column of GN's file that the corrected copy lacks (BXD194: GN's holds BXD87's genotypes) is restored at its place for a strain of ours,
 GN counting as no call there (user 2026-12-03).
-Usage: reconcile.py <corrected GN copy> <GN file as downloaded> <consensus dir/prefix> <gatk dir/prefix> <gn_markers_snp.tsv.gz> <gn_small_errors.tsv> <strains.txt>
+Usage: reconcile.py [dba_base=<gn_markers_grcm39.tsv.gz>] [gap=<marker>:<bp>:<new name>] [drop=<marker,...>] <corrected GN copy> <GN file as downloaded> <consensus dir/prefix> <gatk dir/prefix> <gn_markers_snp.tsv.gz> <gn_small_errors.tsv> <strains.txt>
        <out dir/prefix> <out final GN.txt> <out cells.tsv> [<out final GN plus.txt>]
   final GN plus: the final GN with the sequenced strains GeneNetwork has no column for appended at the end (user 2026-12-04), their final calls
   at each marker; its first columns equal the final GN.
@@ -26,8 +33,12 @@ Checks: the final consensus equals the final GN at every marker cell, else FATAL
 """
 import bisect, collections, gzip, os, re, sys, time
 
-TF, G0, CP, GP, SNPF, SEF, STR, OP, OG, OC = sys.argv[1:11]
-OG2 = sys.argv[11] if len(sys.argv) > 11 else None
+KW = ("dba_base=", "gap=", "drop=")
+O = {a.split("=")[0]: a.split("=", 1)[1] for a in sys.argv[1:] if a.startswith(KW)}
+DB = {x[0] for x in (l.rstrip("\n").split("\t") for l in gzip.open(O["dba_base"], "rt")) if x[8] == "DBA_BASE"} if "dba_base" in O else set()
+A = [a for a in sys.argv[1:] if not a.startswith(KW)]
+TF, G0, CP, GP, SNPF, SEF, STR, OP, OG, OC = A[:10]
+OG2 = A[10] if len(A) > 10 else None
 EXTRA = {}   # strain GeneNetwork has no column for -> its final calls
 log = lambda m: print(f"{time.strftime('%F %T')} {m}", file=sys.stderr, flush=True)
 op = lambda p: gzip.open(p, "rt") if p.endswith(".gz") else open(p)
@@ -45,6 +56,37 @@ for x in back:
     for r in R:
         r.insert(j, "U")
 log(f"columns restored from {G0}: {back}")
+if DB - {r[1] for r in R}: sys.exit(f"FATAL: DBA_BASE markers not in {TF}: {sorted(DB - {r[1] for r in R})}")
+log(f"DBA_BASE markers {len(DB)}")
+if "dba_base" in O and not DB: sys.exit("FATAL: dba_base given but no DBA_BASE marker read")
+for m in filter(None, O.get("drop", "").split(",")):   # markers to drop (Rob 2026-12-13: rsm10000010398, BXD48a "B" a curation error)
+    i = [k for k, r in enumerate(R) if r[1] == m]
+    if len(i) != 1: sys.exit(f"FATAL: drop {m}: {len(i)} rows")
+    log(f"dropped marker {m} (chr{R[i[0]][0]} {R[i[0]][3]} Mb)"); R.pop(i[0])
+if "gap" in O:   # a gap-filling marker becomes a real SNP (Rob 2026-12-13): moved and renamed; GN's H calls of strains not ours (gap fill) set to missing
+    m, bp, nm = O["gap"].split(":"); i = [k for k, r in enumerate(R) if r[1] == m]
+    if len(i) != 1: sys.exit(f"FATAL: gap {m}: {len(i)} rows")
+    r = R[i[0]]; old = r[3]; r[1], r[3] = nm, f"{int(bp) / 1e6:.6f}"
+    nb = [float(R[k][3]) for k in (i[0] - 1, i[0] + 1) if 0 <= k < len(R) and R[k][0] == r[0]]
+    if len(nb) != 2 or not nb[0] < float(r[3]) < nb[1]: sys.exit(f"FATAL: gap {nm} at {r[3]} Mb not between its neighbours {nb}")
+    hu = [H[j] for j in range(4, len(H)) if H[j] not in ours and r[j] == "H" and not H[j].endswith("F1")]   # an F1's H is real
+    for j in range(4, len(H)):
+        if H[j] in hu: r[j] = "U"
+    log(f"marker {m} (chr{r[0]} {old} Mb) -> {nm} at {r[3]} Mb; H set to missing in {len(hu)} inbred strains without sequence: {hu}")
+    vk = lambda n: None if re.search(r"Tlr4|_C57BL|_DBA", n) else "BXD128a" if n.startswith("4512-JFI-0457_") else "BXD24_Cep290" if "Cep290" in n else re.sub(r"^BXD0*", "BXD", re.sub(r"^4512-JFI-\d+_", "", n).split("_")[0])
+    sf = f"{os.path.dirname(SNPF)}/sites.chr{r[0]}.tsv.gz"; hd = None; GAPGT = {}
+    for l in gzip.open(sf, "rt"):
+        x = l.rstrip("\n").split("\t")
+        if hd is None: hd = x; continue
+        if int(x[1]) == int(bp): break
+    else: sys.exit(f"FATAL: {sf} has no site {bp}")
+    fo = {g for n, g in zip(hd[2:], x[2:]) if re.search(r"_C57BL_6J_", n)}, {g for n, g in zip(hd[2:], x[2:]) if re.search(r"_DBA_2J_", n)}
+    if fo != ({"0/0"}, {"1/1"}): sys.exit(f"FATAL: {nm}: C57BL/6J {fo[0]}, DBA/2J {fo[1]}: not a founder SNP")
+    lib = collections.defaultdict(set)
+    for n, g in zip(hd[2:], x[2:]):
+        if vk(n) and g in ("0/0", "1/1", "0/1"): lib[vk(n)].add({"0/0": "B", "1/1": "D", "0/1": "H"}[g])
+    GAPGT = {q: next(iter(v)) for q, v in lib.items() if len(v) == 1}
+    log(f"{nm}: GATK genotypes of {len(GAPGT)} strains ({collections.Counter(GAPGT.values())}), libraries disagree in {sum(len(v) > 1 for v in lib.values())}")
 POS = [int(round(float(r[3]) * 1e6)) for r in R]
 log(f"GN copy {TF}: markers {len(R)}, columns {len(H) - 4}; strains {len(strains)}")
 SNP = {}
@@ -99,11 +141,16 @@ with open(OC, "w") as oc:
                 bp[("before", w)] += y - x + 1
         if q in H:
             j = H.index(q); D = collections.defaultdict(dict); X = []   # chrom -> {p: (V, f, snp)}; decisions
-            for r, p in zip(R, POS):
+            for ri, (r, p) in enumerate(zip(R, POS)):
                 c = "chr" + r[0]; g, f, k = r[j], at(C, "chr" + r[0], p), at(G, c, p)
                 sn = SNP.get((q, r[0], p)); sc = sn[0] if sn else "U"; tl = sn[2] - sn[1] if sn and sn[1] is not None else -1
                 strong = k if k != "U" else sc if sc != "U" and tl >= 2000 else None
-                if f == g == "U" and strong:
+                if "gap" in O and r[1] == nm:   # GN's gap fill is no evidence: the consensus block, else the strain's GATK genotype at the SNP
+                    V, why = (f, "gap_block") if f != "U" else (GAPGT[q], "gap_snp") if q in GAPGT else ("U", "gap_none")
+                    if f != "U" and GAPGT.get(q, f) != f: n["gap: GATK SNP differs from the block"] += 1; log(f"{nm} {q}: block {f}, GATK SNP {GAPGT[q]}")
+                elif r[1] in DB and g == "D" and f == "B" and strong != "D" and all(0 <= x < len(R) and R[x][0] == r[0] and R[x][j] == "B" for x in (ri - 1, ri + 1)):
+                    V, why = "B", "dba_base"   # the old base read as D on a C57BL/6J chromosome
+                elif f == g == "U" and strong:
                     V, why = strong, "gatk_only"
                 elif f == g:
                     V, why = g, "gatk_wrong" if strong and strong != g else "agree"
